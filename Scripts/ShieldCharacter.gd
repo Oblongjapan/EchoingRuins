@@ -43,7 +43,7 @@ func _ready() -> void:
 	_set_blocking(false)
 
 func _before_move(_delta: float) -> void:
-	var toss_active := not get_tree().get_nodes_in_group("shield_toss").is_empty()
+	var toss_active := not _get_own_tosses().is_empty()
 	var want_block := can_block and is_action_held() and not toss_active
 	if want_block != blocking:
 		_set_blocking(want_block)
@@ -53,8 +53,23 @@ func _before_move(_delta: float) -> void:
 		elif can_shield_toss and not blocking:
 			_shield_toss()
 
-func _recall_shield() -> void:
+# A replayed Guardian only manages the shields it threw. The live Guardian manages every shield that
+# isn't a replay's (including ones left behind by an earlier form), and recalls replays' shields too.
+func _get_own_tosses() -> Array[Node]:
+	var tosses: Array[Node] = []
 	for toss in get_tree().get_nodes_in_group("shield_toss"):
+		var thrower_node = toss.thrower
+		var thrown_by_replay: bool = is_instance_valid(thrower_node) and thrower_node.replaying
+		var owned: bool = (toss.thrower == self) if replaying else not thrown_by_replay
+		if owned:
+			tosses.append(toss)
+	return tosses
+
+func _recall_shield() -> void:
+	var tosses := _get_own_tosses()
+	if not replaying:
+		tosses = get_tree().get_nodes_in_group("shield_toss")
+	for toss in tosses:
 		toss.recall()
 
 func _set_blocking(active: bool) -> void:
