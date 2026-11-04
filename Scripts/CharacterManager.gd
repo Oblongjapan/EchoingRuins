@@ -2,6 +2,13 @@ extends Node2D
 
 const MAX_LOADOUT_SIZE := 3
 const CAMERA_OFFSET := Vector2(52, 79)
+const SCOUT_ID := "default"
+const TIME_SHIFT_SECONDS := 5.0
+const TIME_SHIFT_COLORS: Dictionary = {
+	"warrior": Color(1.0, 0.0, 0.0, 0.5),
+	"shield": Color(0.0, 0.3, 1.0, 0.5),
+}
+const RECORDING_HUD_SCRIPT := preload("res://Scripts/RecordingHud.gd")
 const CHARACTER_SCENES: Dictionary = {
 	"default": preload("res://Scenes/Characters/Default.tscn"),
 	"warrior": preload("res://Scenes/Characters/Warrior.tscn"),
@@ -14,9 +21,19 @@ const CHARACTER_SCENES: Dictionary = {
 
 var loadout: Array[String] = ["default"]
 var current_character_index := 0
-var active_player: CharacterBody2D
+var active_player: PlayerCharacter
+
+# Saved Time Shift recordings by character id: {frames, position, velocity, facing, indicator}.
+var recordings: Dictionary = {}
+var recording_id := ""
+var recording_frames: Array[Dictionary] = []
+var recording_start: Dictionary = {}
+var recording_hud: CanvasLayer
 
 func _ready() -> void:
+	recording_hud = CanvasLayer.new()
+	recording_hud.set_script(RECORDING_HUD_SCRIPT)
+	add_child(recording_hud)
 	debug_menu.loadout_changed.connect(_on_loadout_changed)
 	_replace_player(loadout[current_character_index], Vector2.ZERO, Vector2.ZERO)
 	camera.make_current()
@@ -24,6 +41,12 @@ func _ready() -> void:
 	debug_menu.set_active_character(loadout[current_character_index])
 
 func _physics_process(_delta: float) -> void:
+	if recording_id != "":
+		var max_frames := roundi(TIME_SHIFT_SECONDS * Engine.physics_ticks_per_second)
+		if recording_frames.size() >= max_frames:
+			_end_recording()
+		else:
+			recording_hud.update_progress(recording_frames.size(), max_frames)
 	if is_instance_valid(active_player):
 		camera.global_position = active_player.global_position + CAMERA_OFFSET
 
@@ -39,7 +62,10 @@ func _input(event: InputEvent) -> void:
 		_set_debug_menu_open(false)
 		get_viewport().set_input_as_handled()
 	elif key_event.keycode == KEY_SHIFT and not debug_menu.panel.visible:
-		_shift_character()
+		if key_event.location == KEY_LOCATION_LEFT:
+			_time_shift()
+		else:
+			_shift_character()
 		get_viewport().set_input_as_handled()
 
 func _toggle_debug_menu() -> void:
@@ -47,8 +73,115 @@ func _toggle_debug_menu() -> void:
 
 func _set_debug_menu_open(open: bool) -> void:
 	debug_menu.panel.visible = open
+	for player in _get_players():
+		player.set_physics_process(not open)
+
+func _get_players() -> Array[PlayerCharacter]:
+	var players: Array[PlayerCharacter] = []
+	for child in player_container.get_children():
+		if child is PlayerCharacter and not child.is_queued_for_deletion():
+			players.append(child)
+	return players
+
+func _time_shift() -> void:
+	if not is_instance_valid(active_player):
+		return
+	var character_id := loadout[current_character_index]
+	if character_id == SCOUT_ID:
+		_play_recordings()
+	elif TIME_SHIFT_COLORS.has(character_id):
+		if recording_id != "":
+			_end_recording()
+		else:
+			_begin_recording(character_id)
+
+func _begin_recording(character_id: String) -> void:
+	_clear_recording(character_id)
+	recording_id = character_id
+	recording_frames = []
+	recording_start = {
+		"position": active_player.global_position,
+		"velocity": active_player.velocity,
+		"facing": active_player.get_facing(),
+		"center": active_player.get_center(),
+	}
+	active_player.recording_buffer = recording_frames
+	active_player.is_recording = true
+	recording_hud.start(TIME_SHIFT_COLORS[character_id])
+	recording_hud.update_progress(0, roundi(TIME_SHIFT_SECONDS * Engine.physics_ticks_per_second))
+
+# Locks in the current recording (possibly shorter than the full length). Empty ones are discarded.
+func _end_recording() -> void:
+	if recording_id == "":
+		return
+	recording_hud.stop()
 	if is_instance_valid(active_player):
-		active_player.set_physics_process(not open)
+		active_player.is_recording = false
+	if not recording_frames.is_empty():
+		recordings[recording_id] = {
+			"frames": recording_frames,
+			"position": recording_start["position"],
+			"velocity": recording_start["velocity"],
+			"facing": recording_start["facing"],
+			"indicator": _make_indicator(recording_id, recording_start["center"]),
+		}
+	recording_id = ""
+	recording_frames = []
+	recording_start = {}
+
+func _clear_recording(character_id: String) -> void:
+	var recording: Dictionary = recordings.get(character_id, {})
+	if recording.is_empty():
+		return
+	if is_instance_valid(recording["indicator"]):
+		recording["indicator"].queue_free()
+	recordings.erase(character_id)
+
+func _make_indicator(character_id: String, center: Vector2) -> ColorRect:
+	var player_size := Vector2(8.0, 7.0)
+	var shape := active_player.collision_shape.shape as RectangleShape2D
+	if shape:
+		player_size = shape.size
+	var indicator := ColorRect.new()
+	indicator.color = TIME_SHIFT_COLORS[character_id]
+	indicator.size = player_size / 2.0
+	indicator.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	indicator.z_index = 1
+	add_child(indicator)
+	indicator.global_position = center - indicator.size / 2.0
+	return indicator
+
+# The Scout's Time Shift: spawns a replaying Warrior and/or Guardian for each saved recording, consuming them.
+func _play_recordings() -> void:
+	for character_id in recordings.keys():
+		_spawn_ghost(character_id, recordings[character_id])
+	for character_id in recordings.keys():
+		_clear_recording(character_id)
+	_ignore_ghost_collisions()
+
+func _spawn_ghost(character_id: String, recording: Dictionary) -> void:
+	var ghost := (CHARACTER_SCENES[character_id] as PackedScene).instantiate() as PlayerCharacter
+	if ghost == null:
+		return
+	# Only the active player gets a camera.
+	for ghost_camera in ghost.find_children("*", "Camera2D", true, false):
+		ghost.remove_child(ghost_camera)
+		ghost_camera.free()
+	ghost.replaying = true
+	ghost.replay_frames = recording["frames"]
+	player_container.add_child(ghost)
+	ghost.set_facing(recording["facing"])
+	ghost.global_position = recording["position"]
+	ghost.velocity = recording["velocity"]
+	ghost.set_physics_process(not debug_menu.panel.visible)
+
+# Replaying characters pass through the other characters; they still collide with the world and each other's shields.
+func _ignore_ghost_collisions() -> void:
+	var players := _get_players()
+	for a in players:
+		for b in players:
+			if a != b and (a.replaying or b.replaying):
+				a.add_collision_exception_with(b)
 
 func _shift_character() -> void:
 	if loadout.size() < 2:
@@ -90,21 +223,21 @@ func _replace_player(
 	inherited_velocity: Vector2,
 ) -> void:
 	var character_scene: PackedScene = CHARACTER_SCENES[character_id]
-	var new_player := character_scene.instantiate() as CharacterBody2D
+	var new_player := character_scene.instantiate() as PlayerCharacter
 	if new_player == null:
-		push_error("Character scene did not instantiate a CharacterBody2D: %s" % character_id)
+		push_error("Character scene did not instantiate a PlayerCharacter: %s" % character_id)
 		return
 
+	_end_recording()
 	var facing := 1
 	if is_instance_valid(active_player):
-		if active_player.has_method("get_facing"):
-			facing = active_player.get_facing()
+		facing = active_player.get_facing()
 		player_container.remove_child(active_player)
 		active_player.queue_free()
 	active_player = new_player
 	player_container.add_child(active_player)
-	if active_player.has_method("set_facing"):
-		active_player.set_facing(facing)
+	active_player.set_facing(facing)
 	active_player.global_position = spawn_global_position
 	active_player.velocity = inherited_velocity
 	active_player.set_physics_process(not debug_menu.panel.visible)
+	_ignore_ghost_collisions()

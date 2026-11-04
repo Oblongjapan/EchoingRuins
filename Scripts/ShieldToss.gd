@@ -25,6 +25,7 @@ var stuck := false
 var strike_pass := 0
 var struck: Array[Node] = []
 var ignored_players: Array[PhysicsBody2D] = []
+var thrower: Node
 
 func _ready() -> void:
 	add_to_group("shield_platform")
@@ -33,7 +34,8 @@ func _ready() -> void:
 	hitbox.monitoring = false
 
 # Call after adding to the tree. origin is the thrower's center.
-func setup(origin: Vector2, facing: int) -> void:
+func setup(origin: Vector2, facing: int, owner_player: Node = null) -> void:
+	thrower = owner_player
 	last_anchor = origin
 	start_pos = origin + Vector2(START_OFFSET.x * facing, START_OFFSET.y)
 	hold_pos = _push_out_of_walls(origin + Vector2(HOLD_OFFSET.x * facing, HOLD_OFFSET.y), facing, origin)
@@ -160,8 +162,11 @@ func _begin_return() -> void:
 
 func _get_anchor() -> Vector2:
 	for node in get_tree().get_nodes_in_group("player"):
-		last_anchor = node.get_center()
 		_ignore_player(node)
+		if not is_instance_valid(thrower) and not node.replaying:
+			last_anchor = node.get_center()
+	if is_instance_valid(thrower):
+		last_anchor = thrower.get_center()
 	return last_anchor
 
 # The returning shield passes through the player (whichever form is active) instead of bumping into it.

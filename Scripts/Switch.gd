@@ -6,6 +6,7 @@ const TILE_SIZE := 8
 const TILESET_TEXTURE := preload("res://Assets/Tilemaps/Terrain/Dev Terrain 64x64.png")
 const SWITCH_ATLAS_COORDS := Vector2i(5, 7)
 const DOOR_LINK_GROUP_PREFIX := "door_link_"
+const TRIGGER_SOUND := "res://Audio/SFX/Switch trigger.wav"
 
 # Opens every linked Door while this switch is pressed.
 @export var link_id: StringName = &""
@@ -13,10 +14,15 @@ const DOOR_LINK_GROUP_PREFIX := "door_link_"
 
 var _bodies := 0
 var _pressed := false
+var _trigger_audio: AudioStreamPlayer2D
 
 func _ready() -> void:
 	if Engine.is_editor_hint():
 		return
+	if ResourceLoader.exists(TRIGGER_SOUND):
+		_trigger_audio = AudioStreamPlayer2D.new()
+		_trigger_audio.stream = load(TRIGGER_SOUND)
+		add_child(_trigger_audio)
 	if hit_to_activate:
 		add_to_group("switch")
 		area_entered.connect(_on_area_entered)
@@ -55,6 +61,8 @@ func _set_pressed(pressed: bool) -> void:
 	if _pressed == pressed:
 		return
 	_pressed = pressed
+	if pressed and _trigger_audio:
+		_trigger_audio.play()
 	if link_id == &"":
 		return
 	for door in get_tree().get_nodes_in_group(DOOR_LINK_GROUP_PREFIX + link_id):

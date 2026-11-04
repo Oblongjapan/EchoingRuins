@@ -33,16 +33,15 @@ func _ready() -> void:
 	sword.visible = false
 	sword_hitbox.monitoring = false
 
-func _physics_process(delta: float) -> void:
+func _before_move(_delta: float) -> void:
 	if not animation_player.is_playing():
-		if Input.is_action_just_pressed("special"):
+		if is_special_just_pressed():
 			_start_attack(&"LungeAttack")
-		elif Input.is_action_just_pressed("action"):
+		elif is_action_just_pressed():
 			_start_attack(&"Attack")
 
 	horizontal_movement_override = lunge_moving
 	horizontal_velocity_override = _locked_facing * lunge_speed if lunge_moving else 0.0
-	super._physics_process(delta)
 
 func _start_attack(animation_name: StringName) -> void:
 	_locked_facing = get_facing()

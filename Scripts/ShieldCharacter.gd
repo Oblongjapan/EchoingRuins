@@ -42,17 +42,16 @@ func _ready() -> void:
 	block_area.area_entered.connect(_on_block_contact)
 	_set_blocking(false)
 
-func _physics_process(delta: float) -> void:
+func _before_move(_delta: float) -> void:
 	var toss_active := not get_tree().get_nodes_in_group("shield_toss").is_empty()
-	var want_block := can_block and Input.is_action_pressed("action") and not toss_active
+	var want_block := can_block and is_action_held() and not toss_active
 	if want_block != blocking:
 		_set_blocking(want_block)
-	if Input.is_action_just_pressed("special"):
+	if is_special_just_pressed():
 		if toss_active:
 			_recall_shield()
 		elif can_shield_toss and not blocking:
 			_shield_toss()
-	super._physics_process(delta)
 
 func _recall_shield() -> void:
 	for toss in get_tree().get_nodes_in_group("shield_toss"):
@@ -95,4 +94,4 @@ func _on_block_contact(target: Node2D) -> void:
 func _shield_toss() -> void:
 	var toss := SHIELD_TOSS_SCENE.instantiate()
 	get_tree().current_scene.add_child(toss)
-	toss.setup(get_center(), get_facing())
+	toss.setup(get_center(), get_facing(), self)

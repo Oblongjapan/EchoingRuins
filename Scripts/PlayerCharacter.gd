@@ -42,6 +42,15 @@ var air_boost := 0.0
 var horizontal_movement_override := false
 var horizontal_velocity_override := 0.0
 
+# Time Shift: set recording_buffer to capture this player's inputs, or set replaying
+# with replay_frames (before adding to the tree) to play recorded inputs back instead of the keyboard.
+var recording_buffer: Array[Dictionary] = []
+var is_recording := false
+var replaying := false
+var replay_frames: Array[Dictionary] = []
+var replay_index := 0
+var input_state: Dictionary = {}
+
 func _ready() -> void:
 	add_to_group("player")
 	platform_on_leave = CharacterBody2D.PLATFORM_ON_LEAVE_DO_NOTHING
@@ -87,6 +96,53 @@ func _get_shield_jump_boost() -> float:
 	return 0.0
 
 func _physics_process(delta: float) -> void:
+	if not _update_input():
+		return
+	_before_move(delta)
+	_move(delta)
+
+# Latches this frame's inputs: live from the keyboard, or from the recording when replaying.
+# Returns false once a replay has run out of frames (the ghost removes itself).
+func _update_input() -> bool:
+	if replaying:
+		if replay_index >= replay_frames.size():
+			queue_free()
+			return false
+		input_state = replay_frames[replay_index]
+		replay_index += 1
+		return true
+
+	input_state = {
+		"axis": Input.get_axis("ui_left", "ui_right"),
+		"jump": Input.is_action_just_pressed("ui_up"),
+		"action": Input.is_action_pressed("action"),
+		"action_just": Input.is_action_just_pressed("action"),
+		"special_just": Input.is_action_just_pressed("special"),
+	}
+	if is_recording:
+		recording_buffer.append(input_state)
+	return true
+
+func get_input_axis() -> float:
+	return input_state.get("axis", 0.0)
+
+func is_jump_just_pressed() -> bool:
+	return input_state.get("jump", false)
+
+func is_action_held() -> bool:
+	return input_state.get("action", false)
+
+func is_action_just_pressed() -> bool:
+	return input_state.get("action_just", false)
+
+func is_special_just_pressed() -> bool:
+	return input_state.get("special_just", false)
+
+# Hook for form abilities; runs after inputs are latched and before movement.
+func _before_move(_delta: float) -> void:
+	pass
+
+func _move(delta: float) -> void:
 	if not is_on_floor():
 		velocity += get_gravity() * gravity_scale * delta
 		if max_fall_speed > 0.0:
@@ -96,11 +152,11 @@ func _physics_process(delta: float) -> void:
 
 	var direction := 0.0
 	if not movement_locked:
-		if can_jump and not jump_locked and Input.is_action_just_pressed("ui_up") and is_on_floor():
+		if can_jump and not jump_locked and is_jump_just_pressed() and is_on_floor():
 			air_boost = _get_shield_jump_boost()
 			velocity.y = jump_velocity
 		if can_move:
-			direction = Input.get_axis("ui_left", "ui_right")
+			direction = get_input_axis()
 
 	if horizontal_movement_override:
 		velocity.x = horizontal_velocity_override

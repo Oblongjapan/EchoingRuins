@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://d0l2h6bkpssop"
+path="res://.godot/imported/Door opening.mp3-e5e5f4c9665117393f27f54e2fc8ccf0.mp3str"
+
+[deps]
+
+source_file="res://Audio/SFX/Door opening.mp3"
+dest_files=["res://.godot/imported/Door opening.mp3-e5e5f4c9665117393f27f54e2fc8ccf0.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

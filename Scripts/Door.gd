@@ -6,6 +6,7 @@ const TILE_SIZE := 8
 const TILESET_TEXTURE := preload("res://Assets/Tilemaps/Terrain/Dev Terrain 64x64.png")
 const LINK_GROUP_PREFIX := "door_link_"
 const DOOR_ATLAS_COORDS := Vector2i(3, 7)
+const OPEN_SOUND := "res://Audio/SFX/Door opening.wav"
 
 # Origin is the top-left corner so the door lines up with the tile grid.
 @export_range(1, 32) var height_tiles: int = 3:
@@ -20,6 +21,7 @@ var _closed_pos: Vector2
 var _offset := 0.0  # how far the door has slid up, in pixels
 var _pressed_switches := 0
 var _shape := RectangleShape2D.new()
+var _open_audio: AudioStreamPlayer2D
 
 @onready var _collision: CollisionShape2D = $CollisionShape2D
 
@@ -31,6 +33,10 @@ func _ready() -> void:
 	_closed_pos = position
 	if link_id != &"":
 		add_to_group(LINK_GROUP_PREFIX + link_id)
+	if ResourceLoader.exists(OPEN_SOUND):
+		_open_audio = AudioStreamPlayer2D.new()
+		_open_audio.stream = load(OPEN_SOUND)
+		add_child(_open_audio)
 
 # Local y above which the door is hidden: the door's closed top edge, i.e. the
 # bottom of the tile it retracts into.
@@ -62,7 +68,11 @@ func _refresh() -> void:
 
 # Called by switches; the door stays open while any linked switch is pressed.
 func set_switch_pressed(pressed: bool) -> void:
+	var was_open := _pressed_switches > 0
 	_pressed_switches = maxi(_pressed_switches + (1 if pressed else -1), 0)
+	# Sound on each change between opening and closing.
+	if was_open != (_pressed_switches > 0) and _open_audio:
+		_open_audio.play()
 
 func _physics_process(delta: float) -> void:
 	if Engine.is_editor_hint():
