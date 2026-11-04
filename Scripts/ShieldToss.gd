@@ -1,0 +1,189 @@
+extends AnimatableBody2D
+
+const WINDUP_END := 0.3
+const HOLD_END := 1.5
+const THROW_END := 3.0
+const RETURN_END := 3.5
+const START_OFFSET := Vector2(5.5, -2.5)
+const HOLD_OFFSET := Vector2 (7.0, 2.0)
+const THROW_DISTANCE := 88.0
+const JUMP_BOOST := 60.0
+
+@onready var sprite: Sprite2D = $Sprite2D
+@onready var platform_shape: CollisionShape2D = $CollisionShape2D
+@onready var hitbox: Area2D = $Hitbox
+@onready var obstacle_cast: ShapeCast2D = $ObstacleCast
+
+var elapsed := 0.0
+var start_pos := Vector2.ZERO
+var logical_pos := Vector2.ZERO
+var hold_pos := Vector2.ZERO
+var far_pos := Vector2.ZERO
+var last_anchor := Vector2.ZERO
+var travel_dir := 0.0
+var stuck := false
+var strike_pass := 0
+var struck: Array[Node] = []
+var ignored_players: Array[PhysicsBody2D] = []
+
+func _ready() -> void:
+	add_to_group("shield_platform")
+	add_to_group("shield_toss")
+	platform_shape.disabled = true
+	hitbox.monitoring = false
+
+# Call after adding to the tree. origin is the thrower's center.
+func setup(origin: Vector2, facing: int) -> void:
+	last_anchor = origin
+	start_pos = origin + Vector2(START_OFFSET.x * facing, START_OFFSET.y)
+	hold_pos = _push_out_of_walls(origin + Vector2(HOLD_OFFSET.x * facing, HOLD_OFFSET.y), facing, origin)
+	far_pos = hold_pos + Vector2(THROW_DISTANCE * facing, 0.0)
+	global_position = start_pos
+	logical_pos = start_pos
+
+# If the platform would sit inside a wall, slide it back toward the Guardian until it is clear.
+func _push_out_of_walls(pos: Vector2, facing: int, origin: Vector2) -> Vector2:
+	var max_back := absf(pos.x - origin.x) + (platform_shape.shape as RectangleShape2D).size.x
+	var back := 0.0
+	while back <= max_back:
+		var candidate := pos - Vector2(back * facing, 0.0)
+		if not _overlaps_solid(candidate):
+			return candidate
+		back += 0.5
+	return pos
+
+func _overlaps_solid(pos: Vector2) -> bool:
+	var params := PhysicsShapeQueryParameters2D.new()
+	params.shape = platform_shape.shape
+	params.transform = Transform2D(0.0, pos)
+	params.collision_mask = collision_mask
+	var excluded: Array[RID] = [get_rid()]
+	for node in get_tree().get_nodes_in_group("player"):
+		excluded.append(node.get_rid())
+	params.exclude = excluded
+	for result in get_world_2d().direct_space_state.intersect_shape(params, 8):
+		var collider = result["collider"]
+		if not (collider is Node and collider.is_in_group("enemy")):
+			return true
+	return false
+
+# Horizontal velocity added to a jumping Scout; sign follows the shield's travel.
+func get_jump_boost() -> float:
+	return JUMP_BOOST * travel_dir
+
+func _physics_process(delta: float) -> void:
+	if stuck:
+		return
+	elapsed += delta
+	if elapsed >= RETURN_END:
+		queue_free()
+		return
+
+	var previous_x := logical_pos.x
+	var pass_index := 0
+	if elapsed < WINDUP_END:
+		var w := elapsed / WINDUP_END
+		logical_pos = start_pos.lerp(hold_pos, w)
+		sprite.rotation_degrees = 90.0 * w
+	elif elapsed < HOLD_END:
+		sprite.rotation_degrees = 90.0
+		logical_pos = hold_pos
+		platform_shape.disabled = false
+	elif elapsed < THROW_END:
+		var p := (elapsed - HOLD_END) / (THROW_END - HOLD_END)
+		var target := hold_pos.lerp(far_pos, 1.0 - pow(1.0 - p, 2.0))
+		var obstacle := _find_obstacle(target)
+		if not obstacle.is_empty():
+			target = logical_pos + obstacle["travel"]
+			if obstacle["hit_enemy"]:
+				_begin_return()
+			else:
+				stuck = true
+		logical_pos = target
+		pass_index = 1
+	else:
+		var p := (elapsed - THROW_END) / (RETURN_END - THROW_END)
+		logical_pos = far_pos.lerp(_get_anchor(), smoothstep(0.0, 1.0, p))
+		pass_index = 2
+	global_position = logical_pos
+
+	var dx := logical_pos.x - previous_x
+	travel_dir = signf(dx) if absf(dx) > 0.05 and not stuck else 0.0
+
+	if stuck:
+		hitbox.monitoring = false
+		return
+
+	hitbox.monitoring = pass_index > 0
+	if pass_index != strike_pass:
+		strike_pass = pass_index
+		struck.clear()
+	if pass_index > 0:
+		_strike_overlaps()
+
+func is_stuck() -> bool:
+	return stuck
+
+# Calls a wall-stuck shield back to the Guardian.
+func recall() -> void:
+	if not stuck:
+		return
+	stuck = false
+	far_pos = logical_pos
+	elapsed = THROW_END
+
+# Sweeps with a ShapeCast2D: the platform's own shape is one-way, which would ignore side hits.
+func _find_obstacle(target: Vector2) -> Dictionary:
+	var motion := target - logical_pos
+	obstacle_cast.add_exception(self)
+	for node in get_tree().get_nodes_in_group("player"):
+		obstacle_cast.add_exception(node)
+	obstacle_cast.target_position = motion
+	obstacle_cast.force_shapecast_update()
+	if not obstacle_cast.is_colliding():
+		return {}
+	var hit_enemy := false
+	for i in obstacle_cast.get_collision_count():
+		var collider := obstacle_cast.get_collider(i)
+		if collider is Node and collider.is_in_group("enemy"):
+			hit_enemy = true
+	return {
+		"travel": motion * obstacle_cast.get_closest_collision_safe_fraction(),
+		"hit_enemy": hit_enemy,
+	}
+# Cuts the throw short: the return starts from wherever the shield currently is.
+func _begin_return() -> void:
+	if elapsed >= THROW_END:
+		return
+	far_pos = logical_pos
+	elapsed = THROW_END
+
+func _get_anchor() -> Vector2:
+	for node in get_tree().get_nodes_in_group("player"):
+		last_anchor = node.get_center()
+		_ignore_player(node)
+	return last_anchor
+
+# The returning shield passes through the player (whichever form is active) instead of bumping into it.
+func _ignore_player(player: PhysicsBody2D) -> void:
+	if ignored_players.has(player):
+		return
+	ignored_players.append(player)
+	add_collision_exception_with(player)
+	player.add_collision_exception_with(self)
+
+func _strike_overlaps() -> void:
+	var targets: Array[Node] = []
+	targets.append_array(hitbox.get_overlapping_bodies())
+	targets.append_array(hitbox.get_overlapping_areas())
+	for target in targets:
+		if struck.has(target):
+			continue
+		if target.is_in_group("enemy") and target.has_method("take_hit"):
+			target.take_hit(self)
+		elif target.is_in_group("switch") and target.has_method("activate"):
+			target.activate()
+		else:
+			continue
+		struck.append(target)
+		_begin_return()

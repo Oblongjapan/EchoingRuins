@@ -1,0 +1,53 @@
+[gd_scene format=3 uid="uid://7tfacmx76xnx"]
+
+[ext_resource type="PackedScene" path="res://Scenes/Characters/Default.tscn" id="1_default"]
+[ext_resource type="Texture2D" uid="uid://crxn53bkh46gv" path="res://Assets/Player/Shield.png" id="2_shield"]
+[ext_resource type="Script" uid="uid://bghddo6b3iqit" path="res://Scripts/ShieldCharacter.gd" id="3_script"]
+[ext_resource type="Texture2D" uid="uid://b5rt0o5kjtkie" path="res://Assets/Player/ShieldToss.png" id="4_lyk8v"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_block"]
+size = Vector2(3, 12)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_block_area"]
+size = Vector2(5, 12)
+
+[node name="Shield" unique_id=1246225368 instance=ExtResource("1_default")]
+script = ExtResource("3_script")
+can_block = true
+can_shield_toss = true
+block_raise_time = 0.08
+block_move_speed_multiplier = 0.1
+character_name = "Shield"
+walking_texture = ExtResource("2_shield")
+idle_texture = ExtResource("2_shield")
+walk_speed = 75.0
+deceleration = 200.0
+jump_velocity = -50.0
+
+[node name="Camera2D" type="Camera2D" parent="." index="0" unique_id=620526276]
+position = Vector2(52, 79)
+process_callback = 0
+position_smoothing_enabled = true
+position_smoothing_speed = 15.0
+
+[node name="HeldShield" type="Sprite2D" parent="." index="2" unique_id=1694980905]
+visible = false
+texture_filter = 1
+position = Vector2(51, 124.5)
+texture = ExtResource("4_lyk8v")
+
+[node name="BlockBody" type="AnimatableBody2D" parent="." index="3" unique_id=594324964]
+position = Vector2(51, 124.5)
+sync_to_physics = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="BlockBody" index="0" unique_id=140585302]
+shape = SubResource("RectangleShape2D_block")
+disabled = true
+
+[node name="BlockArea" type="Area2D" parent="." index="4" unique_id=1156238143]
+position = Vector2(51, 124.5)
+monitoring = false
+monitorable = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="BlockArea" index="0" unique_id=1006988981]
+shape = SubResource("RectangleShape2D_block_area")

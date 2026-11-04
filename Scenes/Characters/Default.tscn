@@ -1,0 +1,22 @@
+[gd_scene format=3 uid="uid://ctasgwl2d0v68"]
+
+[ext_resource type="Script" uid="uid://gyfk8bc378dq" path="res://Scripts/PlayerCharacter.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://1xadcyuren83" path="res://Assets/Player/Dev Player SPrite.png" id="2_walking"]
+[ext_resource type="Texture2D" uid="uid://di08op8s7h4mb" path="res://Assets/Player/Dev Player Idle.png" id="3_idle"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_player"]
+size = Vector2(8, 7)
+
+[node name="Default" type="CharacterBody2D" unique_id=858057123]
+script = ExtResource("1_script")
+walking_texture = ExtResource("2_walking")
+idle_texture = ExtResource("3_idle")
+walk_speed = 80.0
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=830255144]
+texture_filter = 3
+position = Vector2(51, 124)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1483321874]
+position = Vector2(51, 124.5)
+shape = SubResource("RectangleShape2D_player")

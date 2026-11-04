@@ -1,0 +1,28 @@
+[gd_scene format=3 uid="uid://vrxyb0yclnb8"]
+
+[ext_resource type="Script" uid="uid://csbjefjtc5sr5" path="res://Scripts/FireThrower.gd" id="1_fire"]
+[ext_resource type="AudioStream" uid="uid://b6yij5w5567oe" path="res://Audio/SFX/Fire.wav" id="2_y64nj"]
+[ext_resource type="AudioStream" uid="uid://dupyp3n128uxy" path="res://Audio/SFX/Steam.wav" id="3_jfrhx"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
+size = Vector2(8, 8)
+
+[node name="FireThrower" type="Node2D" unique_id=1488404294]
+texture_filter = 1
+script = ExtResource("1_fire")
+flame_speed = 16.5
+warning_time = 0.2
+fire_sound = ExtResource("2_y64nj")
+steam_sound = ExtResource("3_jfrhx")
+
+[node name="Body" type="StaticBody2D" parent="."]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Body"]
+shape = SubResource("RectangleShape2D_body")
+
+[node name="FlameHitbox" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 1
+monitorable = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="FlameHitbox"]

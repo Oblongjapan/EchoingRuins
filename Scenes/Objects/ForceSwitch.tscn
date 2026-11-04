@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/Switch.gd" id="1_switch"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_switch"]
+size = Vector2(8, 8)
+
+[node name="ForceSwitch" type="Area2D"]
+texture_filter = 1
+script = ExtResource("1_switch")
+hit_to_activate = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(4, 4)
+shape = SubResource("RectangleShape2D_switch")
