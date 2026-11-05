@@ -69,7 +69,8 @@ func _on_sword_area_entered(area: Area2D) -> void:
 	_hit_enemy(area)
 
 func _hit_enemy(target: Node) -> void:
-	if not target.is_in_group("enemy") or not target.has_method("take_hit") or _hit_targets.has(target):
+	var hittable := target.is_in_group("enemy") or target.is_in_group("switch")
+	if not hittable or not target.has_method("take_hit") or _hit_targets.has(target):
 		return
 	_hit_targets.append(target)
 	target.take_hit(self)

@@ -1,14 +1,14 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dnej86nyl6187"]
 
-[ext_resource type="Script" path="res://Scripts/Switch.gd" id="1_switch"]
+[ext_resource type="Script" uid="uid://1hq5up7f064u" path="res://Scripts/Switch.gd" id="1_switch"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_switch"]
-size = Vector2(8, 8)
+size = Vector2(6, 2)
 
-[node name="Switch" type="Area2D"]
+[node name="Switch" type="Area2D" unique_id=602230310]
 texture_filter = 1
 script = ExtResource("1_switch")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
-position = Vector2(4, 4)
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=364097434]
+position = Vector2(4, 7)
 shape = SubResource("RectangleShape2D_switch")

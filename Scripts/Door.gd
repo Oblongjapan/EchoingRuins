@@ -14,12 +14,15 @@ const OPEN_SOUND := "res://Audio/SFX/Door opening.wav"
 		height_tiles = value
 		_refresh()
 @export var speed := 40.0
+@export_range(0.0, 2.0, 0.05) var opening_delay := 0.25
 # Switches with the same link_id open this door.
 @export var link_id: StringName = &""
 
 var _closed_pos: Vector2
 var _offset := 0.0  # how far the door has slid up, in pixels
 var _pressed_switches := 0
+var _opening_delay_remaining := 0.0
+var _last_motion_direction := 0.0
 var _shape := RectangleShape2D.new()
 var _open_audio: AudioStreamPlayer2D
 
@@ -70,9 +73,10 @@ func _refresh() -> void:
 func set_switch_pressed(pressed: bool) -> void:
 	var was_open := _pressed_switches > 0
 	_pressed_switches = maxi(_pressed_switches + (1 if pressed else -1), 0)
-	# Sound on each change between opening and closing.
-	if was_open != (_pressed_switches > 0) and _open_audio:
-		_open_audio.play()
+	if not was_open and _pressed_switches > 0:
+		_opening_delay_remaining = opening_delay
+	elif _pressed_switches == 0:
+		_opening_delay_remaining = 0.0
 
 func _physics_process(delta: float) -> void:
 	if Engine.is_editor_hint():
@@ -80,9 +84,18 @@ func _physics_process(delta: float) -> void:
 	var target := 0.0
 	if _pressed_switches > 0:
 		target = height_tiles * TILE_SIZE
+		if _opening_delay_remaining > 0.0:
+			_opening_delay_remaining = maxf(_opening_delay_remaining - delta, 0.0)
+			if _opening_delay_remaining > 0.0:
+				return
 	var new_offset := move_toward(_offset, target, speed * delta)
 	if new_offset == _offset:
+		_last_motion_direction = 0.0
 		return
+	var motion_direction := signf(new_offset - _offset)
+	if motion_direction != _last_motion_direction and _open_audio:
+		_open_audio.play()
+	_last_motion_direction = motion_direction
 	_offset = new_offset
-	position = _closed_pos - Vector2(0, _offset)
+	position = _closed_pos + Vector2.UP.rotated(rotation) * _offset
 	_refresh()
