@@ -1,9 +1,63 @@
 [gd_scene format=3 uid="uid://7tfacmx76xnx"]
 
-[ext_resource type="PackedScene" path="res://Scenes/Characters/Default.tscn" id="1_default"]
-[ext_resource type="Texture2D" uid="uid://crxn53bkh46gv" path="res://Assets/Player/Shield.png" id="2_shield"]
+[ext_resource type="PackedScene" uid="uid://ctasgwl2d0v68" path="res://Scenes/Characters/Default.tscn" id="1_default"]
+[ext_resource type="Texture2D" uid="uid://cde4p8vadnybg" path="res://Assets/Player/Dev Guardian Idle.png" id="3_qyacm"]
 [ext_resource type="Script" uid="uid://bghddo6b3iqit" path="res://Scripts/ShieldCharacter.gd" id="3_script"]
+[ext_resource type="Texture2D" uid="uid://co251u2ebatkc" path="res://Assets/Player/Dev Guardian Walking.png" id="4_jtr8f"]
 [ext_resource type="Texture2D" uid="uid://b5rt0o5kjtkie" path="res://Assets/Player/ShieldToss.png" id="4_lyk8v"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_j6gv0"]
+atlas = ExtResource("3_qyacm")
+region = Rect2(16, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_clelo"]
+atlas = ExtResource("4_jtr8f")
+region = Rect2(16, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_np7yf"]
+atlas = ExtResource("4_jtr8f")
+region = Rect2(32, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5xu4l"]
+atlas = ExtResource("3_qyacm")
+region = Rect2(0, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5tgi5"]
+atlas = ExtResource("3_qyacm")
+region = Rect2(16, 0, 16, 16)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_shield"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_j6gv0")
+}],
+"loop": 0,
+"name": &"Block",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.2,
+"texture": SubResource("AtlasTexture_clelo")
+}, {
+"duration": 1.2,
+"texture": SubResource("AtlasTexture_np7yf")
+}],
+"loop": 1,
+"name": &"Walking",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.5,
+"texture": SubResource("AtlasTexture_5xu4l")
+}, {
+"duration": 1.6,
+"texture": SubResource("AtlasTexture_5tgi5")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 5.0
+}]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_block"]
 size = Vector2(3, 12)
@@ -15,13 +69,16 @@ size = Vector2(5, 12)
 script = ExtResource("3_script")
 can_block = true
 can_shield_toss = true
+can_shield_float = true
+slow_fall_multiplier = 0.25
 block_raise_time = 0.08
 block_move_speed_multiplier = 0.1
+block_walk_animation_speed = 0.4
 character_name = "Shield"
-walking_texture = ExtResource("2_shield")
-idle_texture = ExtResource("2_shield")
 walk_speed = 75.0
 deceleration = 200.0
+max_fall_speed = 200.0
+can_jump = false
 jump_velocity = -50.0
 
 [node name="Camera2D" type="Camera2D" parent="." index="0" unique_id=620526276]
@@ -29,6 +86,11 @@ position = Vector2(52, 79)
 process_callback = 0
 position_smoothing_enabled = true
 position_smoothing_speed = 15.0
+
+[node name="AnimatedSprite2D" parent="." index="1" unique_id=830255144]
+sprite_frames = SubResource("SpriteFrames_shield")
+autoplay = ""
+frame_progress = 0.0
 
 [node name="HeldShield" type="Sprite2D" parent="." index="2" unique_id=1694980905]
 visible = false

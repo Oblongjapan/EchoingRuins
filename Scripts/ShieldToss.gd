@@ -4,8 +4,9 @@ const WINDUP_END := 0.3
 const HOLD_END := 1.5
 const THROW_END := 3.0
 const RETURN_END := 3.5
-const START_OFFSET := Vector2(5.5, -2.5)
-const HOLD_OFFSET := Vector2 (7.0, 2.0)
+const START_OFFSET := Vector2(11.0, -5.0)
+const HOLD_OFFSET := Vector2 (0.0, -8.0)
+const OVERHEAD_OFFSET := Vector2(0.0, -14.0)
 const THROW_DISTANCE := 88.0
 const JUMP_BOOST := 60.0
 
@@ -26,6 +27,7 @@ var strike_pass := 0
 var struck: Array[Node] = []
 var ignored_players: Array[PhysicsBody2D] = []
 var thrower: Node
+var held_overhead := false
 
 func _ready() -> void:
 	add_to_group("shield_platform")
@@ -37,11 +39,28 @@ func _ready() -> void:
 func setup(origin: Vector2, facing: int, owner_player: Node = null) -> void:
 	thrower = owner_player
 	last_anchor = origin
-	start_pos = origin + Vector2(START_OFFSET.x * facing, START_OFFSET.y)
+	start_pos = get_start_position(origin, facing)
 	hold_pos = _push_out_of_walls(origin + Vector2(HOLD_OFFSET.x * facing, HOLD_OFFSET.y), facing, origin)
 	far_pos = hold_pos + Vector2(THROW_DISTANCE * facing, 0.0)
 	global_position = start_pos
 	logical_pos = start_pos
+	reset_physics_interpolation()
+
+# Set this as the position before add_child: an AnimatableBody2D follows its physics body, which is
+# created where the node enters the tree, so moving it afterwards renders at the origin for a frame or two.
+func get_start_position(origin: Vector2, facing: int) -> Vector2:
+	return origin + Vector2(START_OFFSET.x * facing, START_OFFSET.y)
+
+func setup_held_overhead(origin: Vector2, owner_player: Node) -> void:
+	thrower = owner_player
+	last_anchor = origin
+	hold_pos = origin + OVERHEAD_OFFSET
+	logical_pos = hold_pos
+	global_position = hold_pos
+	sprite.rotation_degrees = 90.0
+	platform_shape.disabled = false
+	held_overhead = true
+	reset_physics_interpolation()
 
 # If the platform would sit inside a wall, slide it back toward the Guardian until it is clear.
 func _push_out_of_walls(pos: Vector2, facing: int, origin: Vector2) -> Vector2:
@@ -74,6 +93,14 @@ func get_jump_boost() -> float:
 	return JUMP_BOOST * travel_dir
 
 func _physics_process(delta: float) -> void:
+	if held_overhead:
+		if not is_instance_valid(thrower):
+			queue_free()
+			return
+		if get_parent() != thrower:
+			logical_pos = thrower.get_center() + OVERHEAD_OFFSET
+			global_position = logical_pos
+		return
 	if stuck:
 		return
 	elapsed += delta

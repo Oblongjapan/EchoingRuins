@@ -138,7 +138,7 @@ func _clear_recording(character_id: String) -> void:
 	recordings.erase(character_id)
 
 func _make_indicator(character_id: String, center: Vector2) -> ColorRect:
-	var player_size := Vector2(8.0, 7.0)
+	var player_size := Vector2(14.0, 7.0)
 	var shape := active_player.collision_shape.shape as RectangleShape2D
 	if shape:
 		player_size = shape.size
