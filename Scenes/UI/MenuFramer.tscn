@@ -1,0 +1,74 @@
+[gd_scene format=3 uid="uid://cwrapb0v48i6a"]
+
+[node name="MenuFramer" type="Node2D" unique_id=369445238]
+
+[node name="Frame" type="Node2D" parent="." unique_id=2015752604]
+
+[node name="ColorRect" type="ColorRect" parent="Frame" unique_id=2039611090]
+offset_left = 26.0
+offset_top = 18.0
+offset_right = 134.0
+offset_bottom = 126.0
+color = Color(0.75686276, 0.5294118, 0.5529412, 1)
+
+[node name="ColorRect" type="ColorRect" parent="Frame/ColorRect" unique_id=79438323]
+custom_minimum_size = Vector2(96, 96)
+layout_mode = 0
+offset_left = 6.0
+offset_top = 6.0
+offset_right = 102.0
+offset_bottom = 102.0
+
+[node name="DeleteMeLabel" type="Label" parent="." unique_id=2120641923]
+modulate = Color(0, 0, 0, 1)
+custom_minimum_size = Vector2(96, 0)
+offset_left = 32.0
+offset_top = 24.0
+offset_right = 128.0
+offset_bottom = 120.0
+theme_override_font_sizes/font_size = 7
+text = "This Menu Framer will be used to wrap around various large 96x96 squares used by various menus. Replace ColorRects with real assets"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="TopBar" type="Node2D" parent="." unique_id=654608877]
+
+[node name="TopStrip" type="ColorRect" parent="TopBar" unique_id=577969751]
+offset_left = 26.0
+offset_right = 134.0
+offset_bottom = 18.0
+color = Color(0.18072194, 0.18072197, 0.18072197, 1)
+
+[node name="Label" type="Label" parent="TopBar/TopStrip" unique_id=1069128916]
+z_index = 1
+custom_minimum_size = Vector2(108, 0)
+layout_mode = 0
+offset_right = 108.0
+offset_bottom = 18.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_constants/line_spacing = 0
+theme_override_font_sizes/font_size = 6
+text = "Small Text to guide the player. Max 2 lines of Text before overrun occurs."
+autowrap_mode = 2
+
+[node name="BottomBar" type="Node2D" parent="." unique_id=912300878]
+
+[node name="BottomStrip" type="ColorRect" parent="BottomBar" unique_id=1888659934]
+offset_left = 26.0
+offset_top = 126.0
+offset_right = 134.0
+offset_bottom = 144.0
+color = Color(0.18072194, 0.18072197, 0.18072197, 1)
+
+[node name="Label" type="Label" parent="BottomBar/BottomStrip" unique_id=1401775696]
+z_index = 1
+custom_minimum_size = Vector2(108, 0)
+layout_mode = 0
+offset_right = 108.0
+offset_bottom = 18.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_constants/line_spacing = 0
+theme_override_font_sizes/font_size = 6
+text = "Displays 6 or 8 currencies and amounts over 2 rows of text/icons"
+autowrap_mode = 2
