@@ -2,8 +2,6 @@ extends CharacterBody2D
 class_name PlayerCharacter
 
 @export var character_name: String = "Default"
-@export var walking_texture: Texture2D
-@export var idle_texture: Texture2D
 
 @export_group("Movement")
 ## Turn off to lock horizontal movement entirely.
@@ -68,26 +66,6 @@ var input_state: Dictionary = {}
 func _ready() -> void:
 	add_to_group("player")
 	platform_on_leave = CharacterBody2D.PLATFORM_ON_LEAVE_DO_NOTHING
-	var frames := SpriteFrames.new()
-	frames.add_animation("Walking")
-	frames.set_animation_speed("Walking", 5.0)
-	frames.set_animation_loop("Walking", true)
-	for frame_x in [8, 16]:
-		frames.add_frame("Walking", _get_frame(walking_texture, frame_x))
-
-	frames.add_animation("idle")
-	frames.set_animation_speed("idle", 5.0)
-	frames.set_animation_loop("idle", true)
-	frames.add_frame("idle", _get_frame(idle_texture, 0), 3.0)
-	frames.add_frame("idle", _get_frame(idle_texture, 8))
-	animated_sprite.sprite_frames = frames
-	animated_sprite.play("idle")
-
-func _get_frame(texture: Texture2D, frame_x: int) -> AtlasTexture:
-	var frame := AtlasTexture.new()
-	frame.atlas = texture
-	frame.region = Rect2(frame_x, 0, 8, 8)
-	return frame
 
 func get_center() -> Vector2:
 	return collision_shape.global_position
@@ -221,11 +199,18 @@ func is_special_just_pressed() -> bool:
 func _before_move(_delta: float) -> void:
 	pass
 
+func _get_gravity_scale() -> float:
+	return gravity_scale
+
+func _get_max_fall_speed() -> float:
+	return max_fall_speed
+
 func _move(delta: float) -> void:
 	if not is_on_floor():
-		velocity += get_gravity() * gravity_scale * delta
-		if max_fall_speed > 0.0:
-			velocity.y = minf(velocity.y, max_fall_speed)
+		velocity += get_gravity() * _get_gravity_scale() * delta
+		var fall_speed_limit := _get_max_fall_speed()
+		if fall_speed_limit > 0.0:
+			velocity.y = minf(velocity.y, fall_speed_limit)
 	else:
 		air_boost = 0.0
 

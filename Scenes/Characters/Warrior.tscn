@@ -1,16 +1,57 @@
 [gd_scene format=3 uid="uid://bekkmlf8upp6c"]
 
 [ext_resource type="PackedScene" uid="uid://ctasgwl2d0v68" path="res://Scenes/Characters/Default.tscn" id="1_default"]
-[ext_resource type="Texture2D" uid="uid://d1by2hbjvjyhr" path="res://Assets/Player/Warrior.png" id="2_warrior"]
+[ext_resource type="Texture2D" uid="uid://i3fb4s6iw46u" path="res://Assets/Player/Dev Warrior Walking.png" id="3_7amae"]
 [ext_resource type="Script" uid="uid://dd62267ipjqub" path="res://Scripts/WarriorCharacter.gd" id="3_script"]
+[ext_resource type="Texture2D" uid="uid://da8q58aoxhi4j" path="res://Assets/Player/Dev Warrior Idle.png" id="4_heome"]
 [ext_resource type="Texture2D" uid="uid://cm1qy8tlii0on" path="res://Assets/Player/DevSword.png" id="4_u3gve"]
 
+[sub_resource type="AtlasTexture" id="AtlasTexture_0vsql"]
+atlas = ExtResource("3_7amae")
+region = Rect2(16, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vd2mr"]
+atlas = ExtResource("3_7amae")
+region = Rect2(32, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_knyma"]
+atlas = ExtResource("4_heome")
+region = Rect2(0, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_cksjw"]
+atlas = ExtResource("4_heome")
+region = Rect2(16, 0, 16, 16)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_warrior"]
+animations = [{
+"frames": [{
+"duration": 1.2,
+"texture": SubResource("AtlasTexture_0vsql")
+}, {
+"duration": 1.2,
+"texture": SubResource("AtlasTexture_vd2mr")
+}],
+"loop": 1,
+"name": &"Walking",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.5,
+"texture": SubResource("AtlasTexture_knyma")
+}, {
+"duration": 1.6,
+"texture": SubResource("AtlasTexture_cksjw")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 5.0
+}]
+
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_sword_hitbox"]
-size = Vector2(9.751541, 5)
+size = Vector2(19.503082, 10)
 
 [sub_resource type="Animation" id="Animation_attack"]
 resource_name = "Attack"
-length = 1.0
 tracks/0/type = "value"
 tracks/0/imported = false
 tracks/0/enabled = true
@@ -159,8 +200,6 @@ _data = {
 script = ExtResource("3_script")
 lunge_speed = 110.0
 character_name = "Warrior"
-walking_texture = ExtResource("2_warrior")
-idle_texture = ExtResource("2_warrior")
 can_jump = false
 
 [node name="Camera2D" type="Camera2D" parent="." index="0" unique_id=1065453190]
@@ -169,14 +208,18 @@ process_callback = 0
 position_smoothing_enabled = true
 position_smoothing_speed = 15.0
 
+[node name="AnimatedSprite2D" parent="." index="1" unique_id=830255144]
+sprite_frames = SubResource("SpriteFrames_warrior")
+frame_progress = 0.18433985
+
 [node name="SwordPivot" type="Node2D" parent="." index="2" unique_id=13114942]
 z_index = 2
-position = Vector2(52.999996, 123.99999)
+position = Vector2(54.999996, 123.99999)
 rotation = -0.24342635
 
 [node name="Sword" type="Sprite2D" parent="SwordPivot" index="0" unique_id=2144109635]
 texture_filter = 1
-position = Vector2(3.0049667, 0.98498553)
+position = Vector2(6.0099335, 1.9699711)
 texture = ExtResource("4_u3gve")
 
 [node name="SwordHitbox" type="Area2D" parent="SwordPivot" index="1" unique_id=1703240671]
@@ -184,10 +227,8 @@ position = Vector2(3.81465e-06, -1.907379e-08)
 collision_layer = 0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="SwordPivot/SwordHitbox" index="0" unique_id=1127443977]
-position = Vector2(4.0049496, 0.97998345)
+position = Vector2(8.009899, 1.9599669)
 shape = SubResource("RectangleShape2D_sword_hitbox")
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="." index="4" unique_id=1974690586]
-libraries = {
-&"": SubResource("AnimationLibrary_warrior")
-}
+libraries/ = SubResource("AnimationLibrary_warrior")
