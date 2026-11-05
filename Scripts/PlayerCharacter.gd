@@ -28,6 +28,14 @@ class_name PlayerCharacter
 @export var shield_jump_boost_enabled := false
 @export_group("")
 
+const DAMAGE_FLASH_DURATION := 0.6
+const DAMAGE_FLASH_INTERVAL := 0.08
+const DAMAGE_KNOCKBACK_SPEED := 120.0
+const DAMAGE_KNOCKBACK_LIFT := 120.0
+const DAMAGE_KNOCKBACK_DURATION := 0.2
+const DAMAGE_KNOCKBACK_DECELERATION := 600.0
+const DEATH_ANIMATION_DURATION := 0.8
+
 @onready var animated_sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var collision_shape: CollisionShape2D = $CollisionShape2D
 
@@ -41,6 +49,12 @@ var speed_multiplier := 1.0
 var air_boost := 0.0
 var horizontal_movement_override := false
 var horizontal_velocity_override := 0.0
+var damage_flash_remaining := 0.0
+var damage_flash_elapsed := 0.0
+var damage_flash_visible := false
+var damage_base_modulate := Color.WHITE
+var knockback_remaining := 0.0
+var knockback_velocity_x := 0.0
 
 # Time Shift: set recording_buffer to capture this player's inputs, or set replaying
 # with replay_frames (before adding to the tree) to play recorded inputs back instead of the keyboard.
@@ -80,6 +94,71 @@ func get_center() -> Vector2:
 
 func get_facing() -> int:
 	return -1 if animated_sprite.flip_h else 1
+
+func take_hit(_source: Node = null) -> void:
+	if replaying:
+		return
+	var game := get_tree().get_first_node_in_group("game")
+	if game == null or not game.has_method("take_player_hit"):
+		push_error("Player hit requires a Game node with take_player_hit().")
+		return
+	game.call("take_player_hit", self, _source)
+
+func apply_damage_feedback(source: Node = null) -> void:
+	damage_base_modulate = animated_sprite.modulate
+	damage_flash_remaining = DAMAGE_FLASH_DURATION
+	damage_flash_elapsed = 0.0
+	damage_flash_visible = true
+	animated_sprite.modulate = Color(1.0, 0.25, 0.25, damage_base_modulate.a)
+
+	var direction := -get_facing()
+	if source is Node2D:
+		direction = signf(global_position.x - (source as Node2D).global_position.x)
+		if direction == 0.0:
+			direction = -get_facing()
+	knockback_velocity_x = direction * DAMAGE_KNOCKBACK_SPEED
+	knockback_remaining = DAMAGE_KNOCKBACK_DURATION
+	velocity.y = minf(velocity.y, -DAMAGE_KNOCKBACK_LIFT)
+
+func begin_dying() -> void:
+	set_physics_process(false)
+	set_process(false)
+	velocity = Vector2.ZERO
+	animated_sprite.stop()
+	var death_tween := create_tween().set_parallel(true)
+	death_tween.tween_property(
+		animated_sprite,
+		"modulate",
+		Color(1.0, 0.25, 0.25, 0.0),
+		DEATH_ANIMATION_DURATION,
+	)
+	death_tween.tween_property(
+		animated_sprite,
+		"scale",
+		Vector2.ZERO,
+		DEATH_ANIMATION_DURATION,
+	)
+	death_tween.tween_property(
+		animated_sprite,
+		"rotation",
+		TAU,
+		DEATH_ANIMATION_DURATION,
+	)
+
+func _process(delta: float) -> void:
+	if damage_flash_remaining <= 0.0:
+		return
+	damage_flash_remaining = maxf(0.0, damage_flash_remaining - delta)
+	damage_flash_elapsed += delta
+	while damage_flash_elapsed >= DAMAGE_FLASH_INTERVAL:
+		damage_flash_elapsed -= DAMAGE_FLASH_INTERVAL
+		damage_flash_visible = not damage_flash_visible
+	if damage_flash_remaining == 0.0:
+		animated_sprite.modulate = damage_base_modulate
+	elif damage_flash_visible:
+		animated_sprite.modulate = Color(1.0, 0.25, 0.25, damage_base_modulate.a)
+	else:
+		animated_sprite.modulate = damage_base_modulate
 
 func set_facing(direction: int) -> void:
 	animated_sprite.flip_h = direction < 0
@@ -150,6 +229,15 @@ func _move(delta: float) -> void:
 	else:
 		air_boost = 0.0
 
+	var is_knocked_back := knockback_remaining > 0.0
+	if is_knocked_back:
+		knockback_remaining = maxf(0.0, knockback_remaining - delta)
+		knockback_velocity_x = move_toward(
+			knockback_velocity_x,
+			0.0,
+			DAMAGE_KNOCKBACK_DECELERATION * delta,
+		)
+
 	var direction := 0.0
 	if not movement_locked:
 		if can_jump and not jump_locked and is_jump_just_pressed() and is_on_floor():
@@ -158,7 +246,9 @@ func _move(delta: float) -> void:
 		if can_move:
 			direction = get_input_axis()
 
-	if horizontal_movement_override:
+	if is_knocked_back:
+		velocity.x = knockback_velocity_x
+	elif horizontal_movement_override:
 		velocity.x = horizontal_velocity_override
 	elif direction:
 		velocity.x = direction * walk_speed * speed_multiplier + air_boost

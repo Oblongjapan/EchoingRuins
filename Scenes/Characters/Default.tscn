@@ -5,7 +5,7 @@
 [ext_resource type="Texture2D" uid="uid://di08op8s7h4mb" path="res://Assets/Player/Dev Player Idle.png" id="3_idle"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_player"]
-size = Vector2(8, 7)
+size = Vector2(7, 7)
 
 [node name="Default" type="CharacterBody2D" unique_id=858057123]
 script = ExtResource("1_script")
@@ -18,5 +18,5 @@ texture_filter = 3
 position = Vector2(51, 124)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1483321874]
-position = Vector2(51, 124.5)
+position = Vector2(51.5, 124.5)
 shape = SubResource("RectangleShape2D_player")

@@ -10,7 +10,7 @@ layer = 10
 script = ExtResource("1_script")
 
 [node name="Root" type="Control" parent="." unique_id=1387212999]
-texture_filter = 3
+texture_filter = 1
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0

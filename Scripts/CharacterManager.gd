@@ -217,6 +217,17 @@ func _on_loadout_changed(characters: Array[String]) -> void:
 		current_character_index = active_index
 	debug_menu.set_active_character(loadout[current_character_index])
 
+# Restarts the active character with its body centered on a spawn point and clears any Time Shift ghosts.
+func respawn_at(spawn_center: Vector2) -> void:
+	for player in _get_players():
+		if player.replaying:
+			player.queue_free()
+	_replace_player(loadout[current_character_index], spawn_center, Vector2.ZERO)
+	# The character's origin is offset from its body, so align the body itself.
+	active_player.global_position += spawn_center - active_player.get_center()
+	camera.global_position = active_player.global_position + CAMERA_OFFSET
+	camera.reset_smoothing()
+
 func _replace_player(
 	character_id: String,
 	spawn_global_position: Vector2,
