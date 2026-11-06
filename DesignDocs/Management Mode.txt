@@ -1,0 +1,376 @@
+Management Mode:
+
+Management Mode (Management.tscn) is a game scene that will be used for the resource management minigame that occurs between chapters
+-It contains a 3x3 grid of clickable instances of "ManagementTile.tscn".
+
+- 'Management/Grid' contains Nodes named ["Y1", "Y2", "Y3"] which each contain an instantiated management tile with the names ["X1", "X2", "X3"]
+- "ManagementTile.tscn" has an AnimationPlayer that has a 2 second "Flip" animation, that needs to have its Sprite2D's 'frame' track update based on context.
+	- The 9 tiles will all have their default Frame set in the editor. These will be the starting Frame for the Flip that occurs at 0s.
+	- The ending Frame for the Flip will be determined based on the player's selection. The determined value is used for the Frame value at 1.5s in the Flip animation.
+
+- A flashing yellow transparent ColorRect sized 32 will start on the location of the middle Tile. The player can move it up or down by holding up or down. Releasing the directional input should snap the ColorRect back to the middle. The player needs to hold the direction before pressing the Z key to choose one of the 4 Tiles in the cardinal directions. (restrict diagonal tiles being accessed)
+- Instead of the control method mentioned above, the player can also just click on these clickable icons to select them.
+
+- Task 1 - 'Grid/Y1/X2' - Clicking this tile or pressing Z with the UP direction held will flip the tile grid will the follow ending Frames.
+	- Frame 9 is used on  ["Y1/X3"]
+	- Frame 10 is used on ["Y2/X1", "Y2/X2", "Y3/X1", "Y3/X2"]
+	- Frame 11 is used on the other 4 grid tiles.
+- Task 2 - 'Grid/Y2/X1' - Clicking this tile or pressing Z with the LEFT direction held will flip the tile grid will the follow ending Frames.
+	- Frame 9 is used on ["Y1/X1"]
+	- Frame 10 is used on ["Y2/X2", "Y2/X3", "Y3/X2", "Y3/X3"]
+	- Frame 11 is used on the other 4 grid tiles.
+- Task 3 - 'Grid/Y2/X3' - Clicking this tile or pressing Z with the RIGHT direction held will flip the tile grid will the follow ending Frames.
+	- Frame 9 is used on ["Y1/X3"]
+	- Frame 10 is used on ["Y2/X1", "Y2/X2", "Y3/X1", "Y3/X2"]
+	- Frame 11 is used on the other 4 grid tiles.
+- Task 4 - 'Grid/Y3/X2' - Clicking this tile or pressing Z with the DOWN direction held will flip the tile grid will the follow ending Frames.
+	- Frame 9 is used on ["Y1/X1"]
+	- Frame 10 is used on ["Y2/X2", "Y2/X3", "Y3/X2", "Y3/X3"]
+	- Frame 11 is used on the other 4 grid tiles.
+- Explore Ruins - 'Grid/Y1/X2' - Clicking this tile or pressing Z without any cardinal direction.
+	- Frame 11 is used on ["Y2/X2"]
+	- Frame 10 is used on ["Y1/X2", "Y2/X1", "Y2/X3", "Y3/X2"]
+	- Frame 9 is used on the remaining tiles.
+
+- While in any of the Task View modes above, the player can cancel and return to the previous Task Selection mode with a series of tile flips to revert the frames back to their original values. To do so they can either press X, esc, or click on any tile with Frame 9.
+
+- Any time that all of the tiles Flip, stagger the start times of each 2 second Flip animations by 0.1s, starting with the middle tile followed by a clockwise pattern around it.
+	- There should be 5 speed variables for how fast the Flip animation plays. ["FASTEST", "FAST", "MID", "SLOW", "SLOWEST"] should play the Flip at a modifier of [4x, 2x, 1x, 0.5x, 0.25x]. For now, the only speeds used will be MID when first entering one of the 5 main options listed above, but when cancelling to a previous choice or navigating forward within the submenu for a Task, use the FAST speed modifier for the flip animations. 
+		- When navigating between submenus in a Task, the Y1 row of Tiles should not Flip or have their Frames changed. Only the bottom 6 tiles get flipped when navigating submenus.
+
+- A variety of overlaid Labels are already in position, but will need to be main visible based on context of which Task is selected. There are several other Labels that will be used in the sub-menus for the Task Types.
+	- Task 1 = ["Labels/URsingle", "Labels/ULwide", "Labels/DRtall", "Labels/DLsquare"]
+	- Task 2 = ["Labels/ULsingle", "Labels/URwide", "Labels/DLtall", "Labels/DRsquare"]
+	- Task 3 = ["Labels/URsingle", "Labels/ULwide", "Labels/DRtall", "Labels/DLsquare"]
+	- Task 4 = ["Labels/ULsingle", "Labels/URwide", "Labels/DLtall", "Labels/DRsquare"]
+	- Explore Ruins = ["Labels/ULsingle", "Labels/URsingle", "Labels/DLsingle", "Labels/DRsingle", "Csingle"]
+
+Numpad Notation for uick refernces:
+The following sections will refer to specific instances of the ManagementTile at several points, so to make it easier to write out, I will use a Tile[N] notation to refer to tiles. 
+	- Within the 'Grid/Y1', numped [7, 8, 9] are present. 
+	- Within the 'Grid/Y2', numped [4, 5, 6] are present.
+	- Within the 'Grid/Y3', numped [1, 2, 3] are present.
+
+
+Task Sub Menus:
+
+Task 1 - TECH - Tile[8]
+	- Main Page uses Frame 9 on Tile[9], Frame 10 on Tiles[4, 5, 1, 2], and Frame 11 on the other 4 Tiles. Displays the following Labels["URsingle", "ULwide", "Rsingle", "DRsingle", "DLsquare"].
+		- "Labels/URsingle" string = "BACK"
+		- "Labels/ULwide" string = "TECH LAB <br> Workers X/Y - EFFORT = NNNN" (dynamically updates to display [Task Name] Level, Workforce population, and stored EFFORT value)
+		- "Labels/Rsingle" string = "DEVELOP"
+		- "Labels/DRsingle" string = "UPGRADE"
+		- "Labels/DLsquare" string = "Insert looping 2 frame anim of a worker doing this job (64x64)"
+		- Clicking Tile[6] transitions to the DEVELOP submenu.
+		- Clicking Tile[3] transitions to the UPGRADE submenu.
+		- Clicking Tile[9] transitions back to the main Management menu.
+	- DEVELOP submenu does not flip Tiles[7, 8, 9] and the remaining tiles Flip but without changing their end frame. Labels["URsingle", "ULwide"] remain visible, but the remaining labels are replaced with Labels["DRtall", "Lsingle", "DLsingle", "Dsingle", "Csingle"]
+		- "Labels/URsingle" string = "BACK"
+		- "Labels/ULwide" string = "TECH LAB <br> Workers X/Y - EFFORT = NNNN" (dynamically updates to display [Task Name] Level, Workforce population, and stored EFFORT value)
+		- "Labels/DRtall" string = "NEW <br> COMBAT <br> ACTIONS"
+		- "Labels/Lsingle" string = "GENERAL_1" (Replace with "UNLOCKED" if already unlocked)
+		- "Labels/DLsingle" string = "GENERAL_2" (Replace with "UNLOCKED" if already unlocked)
+		- "Labels/Dsingle" string = "GENERAL_3" (Replace with "UNLOCKED" if already unlocked, or "BUILD <br> TECH LAB2" if the Tech Task Type is below Level 2)
+		- "Labels/Csingle" string = "GENERAL_4" (Replace with "UNLOCKED" if already unlocked, or "BUILD <br> TECH LAB2" if the Tech Task Type is below Level 2)
+		- Clicking on Tile[4] transitions to a 'Purchase Screen' instance for purchasing the 'GENERAL_1' upgrade. (not clickable if already unlocked)
+		- Clicking on Tile[5] transitions to a 'Purchase Screen' instance for purchasing the 'GENERAL_2' upgrade. (not clickable if already unlocked)
+		- Clicking on Tile[1] transitions to a 'Purchase Screen' instance for purchasing the 'GENERAL_3' upgrade. (not clickable if already unlocked, or Tech Task level too low)
+		- Clicking on Tile[2] transitions to a 'Purchase Screen' instance for purchasing the 'GENERAL_4' upgrade. (not clickable if already unlocked, or Tech Task level too low)
+		- Clicking Tile[9] transitions back to the Main Page for the Task Type associated with this submenu.
+	- DEVELOP submenu2 does not flip Tiles[7, 8, 9] and the remaining tiles Flip but without changing their end frame. Labels["URsingle", "ULwide"] remain visible, but the remaining labels are replaced with Labels["DRtall", "DLsquare"]
+		- "Labels/URsingle" string = "BACK"
+		- "Labels/ULwide" string = "TECH LAB <br> Workers X/Y - EFFORT = NNNN" (dynamically updates to display [Task Name] Level, Workforce population, and stored EFFORT value)
+		- "Labels/DRtall" string = "ITEMS LISTED VERTICAL" (dynamic text label that changes to list the components based on which mode was selected in DEVELOP submenu1)
+			- GENERAL_1 cost = "99 EFFORT <br> 10 PARTS <br> 10 CIRCUITS <br> 10 ICHOR"
+			- GENERAL_2 cost = "99 EFFORT <br> 25 PARTS <br> 25 CIRCUITS <br> 25 ICHOR"
+			- GENERAL_3 cost = "99 EFFORT <br> 50 PARTS <br> 50 CIRCUITS <br> 50 ICHOR"
+			- GENERAL_4 cost = "99 EFFORT <br> 99 PARTS <br> 99 CIRCUITS <br> 99 ICHOR"
+		- "Labels/DLsquare" string = "PURCHASE UPGRADE" (changes to "CANNOT AFFORD" if you don't have the needed components)
+		- Clicking any of Tiles[1, 2, 4, 5] purchases the Upgrade and returns the player to the Main Page for the Task Type associated with this submenu. (Can't click without all components)
+		- Clicking Tile[9] transitions back to the DEVELOP submenu1 page.
+	- UPGRADE submenu1 does not flip Tiles[7, 8, 9] and the remaining tiles Flip but only Tiles[3, 6] change their frame to Frame 10 as their end frame. Labels["URsingle", "ULwide"] remain visible, but the remaining labels are replaced with Labels["Chorizontal", "DLsingle", "Dsingle", "DRsingle"]
+		- "Labels/URsingle" string = "BACK"
+		- "Labels/ULwide" string = "TECH LAB <br> Workers X/Y - EFFORT = NNNN" (dynamically updates to display [Task Name] Level, Workforce population, and stored EFFORT value)
+		- "Labels/Chorizontal" string = "PICK A ROBOT FORM TO UPGRADE"
+		- "Labels/DLsingle" string = "SCOUT"
+		- "Labels/Dsingle" string = "WARRIOR" (Hidden behind WARRIOR_UNLOCK progress - Display LOCKED instead)
+		- "Labels/DRsingle" string = "GUARDIAN" (Hidden behind GUARDIAN_UNLOCK progress - Display LOCKED instead)
+		- Clicking on Tile[1] transitions to a UPGRADE submenu2 with SCOUT as the selected mode.
+		- Clicking on Tile[2] transitions to a UPGRADE submenu2 with WARRIOR as the selected mode. (Can't click without WARRIOR_UNLOCK progress) 
+		- Clicking on Tile[3] transitions to a UPGRADE submenu2 with GUARDIAN as the selected mode. (Can't click without GUARDIAN_UNLOCK progress) 
+		- Clicking Tile[9] transitions back to the Main Page for the Task Type associated with this submenu.
+	- UPGRADE submenu2 does not flip Tiles[7, 8, 9] and the remaining tiles Flip but without changing their end frame. Labels["URsingle", "ULwide"] remain visible, but the remaining labels are replaced with Labels["Chorizontal", "DLsingle", "Dsingle", "DRsingle"]
+		- "Labels/URsingle" string = "BACK"
+		- "Labels/ULwide" string = "TECH LAB <br> Workers X/Y - EFFORT = NNNN" (dynamically updates to display [Task Name] Level, Workforce population, and stored EFFORT value)
+		- "Labels/Chorizontal" string = "PICK AN UPGRADE TO UNLOCK"
+		- "Labels/DLsingle" string = "[Robot Mode]_1" ([Robot Mode] should be replaced by ["SCOUT", "WARRIOR", "GUARDIAN"] based on which mode was selected in UPGRADE submenu1, or replace entire string with "UNLOCKED" if already unlocked)
+		- "Labels/Dsingle" string = "[Robot Mode]_2" (Replace with "UNLOCKED" if already unlocked, or "UPGRADE <br> TECH LAB" if the Tech Task Type is below Level 2)
+		- "Labels/DRsingle" string = "[Robot Mode]_3" (Replace with "UNLOCKED" if already unlocked, or "UPGRADE <br> TECH LAB" if the Tech Task Type is below Level 3)
+		- Clicking on Tile[1] transitions to a UPGRADE submenu2 with '[Robot Mode]_1' as the selected mode. (not clickable if already unlocked)
+		- Clicking on Tile[2] transitions to a UPGRADE submenu2 with '[Robot Mode]_2' as the selected mode. (not clickable if already unlocked, or Tech Task level too low)
+		- Clicking on Tile[3] transitions to a UPGRADE submenu2 with '[Robot Mode]_3' as the selected mode. (not clickable if already unlocked, or Tech Task level too low)
+		- Clicking Tile[9] transitions back to the UPGRADE submenu1 page
+	- UPGRADE submenu3 does not flip Tiles[7, 8, 9] and the remaining tiles Flip but without changing their end frame. Labels["URsingle", "ULwide"] remain visible, but the remaining labels are replaced with Labels["DRtall", "DLsquare"]
+		- "Labels/URsingle" string = "BACK"
+		- "Labels/ULwide" string = "TECH LAB <br> Workers X/Y - EFFORT = NNNN" (dynamically updates to display [Task Name] Level, Workforce population, and stored EFFORT value)
+		- "Labels/DRtall" string = "ITEMS LISTED VERTICAL" (dynamic text label that changes to list the components based on which modes where selected in UPGRADE submenus 1 and 2)
+			- SCOUT_1 cost = "99 EFFORT <br> 10 PARTS <br> 10 CIRCUITS"
+			- SCOUT_2 cost = "99 EFFORT <br> 25 PARTS <br> 25 CIRCUITS"
+			- SCOUT_3 cost = "99 EFFORT <br> 50 PARTS <br> 50 CIRCUITS"
+			- WARRIOR_1 cost = "99 EFFORT <br> 10 PARTS <br> 10 ICHOR"
+			- WARRIOR_2 cost = "99 EFFORT <br> 25 PARTS <br> 25 ICHOR"
+			- WARRIOR_3 cost = "99 EFFORT <br> 50 PARTS <br> 50 ICHOR"
+			- GUARDIAN_1 cost = "99 EFFORT <br> 10 CIRCUITS <br> 10 ICHOR"
+			- GUARDIAN_2 cost = "99 EFFORT <br> 25 CIRCUITS <br> 25 ICHOR"
+			- GUARDIAN_3 cost = "99 EFFORT <br> 50 CIRCUITS <br> 50 ICHOR"
+		- "Labels/DLsquare" string = "PURCHASE UPGRADE" (changes to "CANNOT AFFORD" if you don't have the needed components)
+		- Clicking any of Tiles[1, 2, 4, 5] purchases the Upgrade and returns the player to the Main Page for the Task Type associated with this submenu. (Can't click without all components)
+		- Clicking Tile[9] transitions back to the UPGRADE submenu1 page
+
+
+Task 2 - SALVAGE - Tile[4]
+	- Main Page uses Frame 9 on Tile[7], Frame 10 on Tiles[5, 6, 2, 3], and Frame 11 on the other 4 Tiles. Displays the following Labels["ULsingle", "URwide", "Lsingle", "DLsingle", "DRsquare"].
+		- "Labels/ULsingle" string = "BACK"
+		- "Labels/URwide" string = "SALVAGE SITE <br> Workers X/Y - EFFORT = NNNN" (dynamically updates to display [Task Name] Level, Workforce population, and stored EFFORT value)
+		- "Labels/Lsingle" string = "DISCOVER"
+		- "Labels/DLsingle" string = "GATHER"
+		- "Labels/DRsquare" string = "Insert looping 2 frame anim of a worker doing this job (64x64)"
+		- Clicking Tile[4] transitions to the DISCOVER submenu. 
+		- Clicking Tile[1] transitions to the GATHER submenu.
+		- Clicking Tile[7] transitions back to the main Management menu.
+	- DISCOVER submenu does not flip Tiles[7, 8, 9] and the remaining tiles Flip but without changing their end frame. Labels["ULsingle", "URwide"] remain visible, but the remaining labels are replaced with Labels["Lsingle", "DLsingle", "DRsquare"]
+		- "Labels/ULsingle" string = "BACK"
+		- "Labels/URwide" string = "SALVAGE SITE <br> Workers X/Y - EFFORT = NNNN" (dynamically updates to display Workforce population and stored EFFORT value)
+		- "Labels/Lsingle" string = "CONFIRM" (If you don't have enough Effort points, replace with "CANNOT <br> AFFORD")
+		- "Labels/DLsingle" string = "COST <br> 99 EFFORT"
+		- "Labels/DRsquare" string = "Displays text when DISCOVER is purchased." (Dynamic string that replaces with a string from the DISCOVER_EVENT)
+		- Clicking Tile[4] confirms the purchase, consuming 99 EFFORT from this specific Task Type, and firing one instance of DISCOVER_EVENT
+		- Clicking Tile[7] transitions back to the Main Page for the Task Type associated with this submenu.
+	- GATHER submenu does not flip Tiles[7, 8, 9] and the remaining tiles Flip but without changing their end frame. Labels["ULsingle", "URwide"] remain visible, but the remaining labels are replaced with Labels["Lsingle", "DLsingle", "DRsquare"]
+		- "Labels/ULsingle" string = "BACK"
+		- "Labels/URwide" string = "SALVAGE SITE <br> Workers X/Y - EFFORT = NNNN" (dynamically updates to display [Task Name] Level, Workforce population, and stored EFFORT value)
+		- "Labels/Lsingle" string = "CONFIRM" (If you don't have enough Effort points, replace with "CANNOT <br> AFFORD")
+		- "Labels/DLsingle" string = "COST <br> 99 EFFORT"
+		- "Labels/DRsquare" string = "Displays text when GATHER adds components." (Dynamic string that replaces with a string from the GATHER_EVENT)
+		- Clicking Tile[4] confirms the purchase, consuming 99 EFFORT from this specific Task Type, and firing one instance of GATHER_EVENT
+		- Clicking Tile[7] transitions back to the Main Page for the Task Type associated with this submenu.
+
+Task 3 - CONSTRUCT - Tile[6]
+	- Main Page uses Frame 9 on Tile[9], Frame 10 on Tiles[4, 5, 1, 2], and Frame 11 on the other 4 Tiles. Displays the following Labels["URsingle", "ULwide", "Rsingle", "DRsingle", "DLsquare"].
+		- "Labels/URsingle" string = "BACK"
+		- "Labels/ULwide" string = "CONSTRUCTION SITE <br> Workers X/Y - EFFORT = NNNN" (dynamically updates to display [Task Name] Level, Workforce population, and stored EFFORT value)
+		- "Labels/Rsingle" string = "BUILD"
+		- "Labels/DRsingle" string = "REBUILD"
+		- "Labels/DLsquare" string = "Insert looping 2 frame anim of a worker doing this job (64x64)"
+		- Clicking Tile[6] transitions to the BUILD submenu.
+		- Clicking Tile[3] transitions to the REBUILD submenu.
+		- Clicking Tile[9] transitions back to the main Management menu.
+	- BUILD submenu does not flip Tiles[7, 8, 9] and the remaining tiles Flip but without changing their end frame. Labels["URsingle", "ULwide"] remain visible, but the remaining labels are replaced with Labels["DRtall", "Lsingle", "DLsingle", "Dsingle", "Csingle"]
+		- "Labels/URsingle" string = "BACK"
+		- "Labels/ULwide" string = "CONSTRUCTION SITE <br> Workers X/Y - EFFORT = NNNN" (dynamically updates to display [Task Name] Level, Workforce population, and stored EFFORT value)
+		- "Labels/DRtall" string = "UPGRADE <br> WHICH <br> BUILDING?"
+		- "Labels/Lsingle" string = "UPGRADE <br> SALVAGE" (Lock if the option is already at max upgrade. Replace with "FULLY <br> UPGRADED")
+		- "Labels/DLsingle" string = "UPGRADE <br> NURSERY" (Lock if the option is already at max upgrade. Replace with "FULLY <br> UPGRADED")
+		- "Labels/Dsingle" string = "UPGRADE <br> CONSTRUCT" (Lock if the option is already at max upgrade. Replace with "FULLY <br> UPGRADED")
+		- "Labels/Csingle" string = "UPGRADE <br> TECH LAB" (Lock if the option is already at max upgrade. Replace with "FULLY <br> UPGRADED")
+		- Clicking on Tile[4]transitions to BUILD submenu2 in the mode of  'BUILD_2_A' upgrade. (Or the '_B' version if you already own the first upgrade, or disable if fully upgraded)
+		- Clicking on Tile[5] transitions to BUILD submenu2 in the mode of 'BUILD_1_A' upgrade (Or the '_B' version if you already own the first upgrade, or disable if fully upgraded)
+		- Clicking on Tile[1] transitions to BUILD submenu2 in the mode of  'BUILD_4_A' upgrade. (Or the '_B' version if you already own the first upgrade, or disable if fully upgraded)
+		- Clicking on Tile[2] transitions to BUILD submenu2 in the mode of 'BUILD_3_A' upgrade. (Or the '_B' version if you already own the first upgrade, or disable if fully upgraded)
+		- Clicking Tile[9] transitions back to the Main Page for the Task Type associated with this submenu.
+	-BUILD submenu2 does not flip Tiles[7, 8, 9] and the remaining tiles Flip but without changing their end frame. Labels["URsingle", "ULwide"] remain visible, but the remaining labels are replaced with Labels["DRtall", "DLsquare"]
+		- "Labels/URsingle" string = "BACK"
+		- "Labels/ULwide" string = "CONSTRUCTION SITE <br> Workers X/Y - EFFORT = NNNN" (dynamically updates to display [Task Name] Level, Workforce population, and stored EFFORT value)
+		- "Labels/DRtall" string = "ITEMS LISTED VERTICAL" (dynamic text label that changes to list the components based on which modes where selected in UPGRADE submenus 1 and 2)
+			- 'BUILD_1_A' cost = "99 EFFORT"
+			- 'BUILD_1_B' cost = "99 EFFORT <br> 10 PARTS"
+			- 'BUILD_2_A' cost = "99 EFFORT"
+			- 'BUILD_2_B' cost = "99 EFFORT <br> 10 PARTS"
+			- 'BUILD_3_A' cost = "99 EFFORT"
+			- 'BUILD_3_B' cost = "99 EFFORT <br> 10 PARTS"
+			- 'BUILD_4_A' cost = "99 EFFORT"
+			- 'BUILD_4_B' cost = "99 EFFORT <br> 10 PARTS"
+		- "Labels/DLsquare" string = "BUILD EXPANSION" (changes to "CANNOT AFFORD" if you don't have the needed components)
+		- Clicking any of Tiles[1, 2, 4, 5] purchases the Upgrade and returns the player to the Main Page for the Task Type associated with this submenu. (Can't click without all components)
+		- Clicking Tile[9] transitions back to the BUILD submenu1 page
+	- REBUILD submenu does not flip Tiles[7, 8, 9] and the remaining tiles Flip but without changing their end frame. Labels["URsingle", "ULwide"] remain visible, but the remaining labels are replaced with Labels["DRtall", "Lsingle", "DLsingle", "Dsingle", "Csingle"]
+		- "Labels/URsingle" string = "BACK"
+		- "Labels/ULwide" string = "CONSTRUCTION SITE <br> Workers X/Y - EFFORT = NNNN" (dynamically updates to display [Task Name] Level, Workforce population, and stored EFFORT value)
+		- "Labels/DRtall" string = "REBUILD <br> WHICH <br> RUINS <br> ROUTE?"
+		- "Labels/Lsingle" string = "RUINS_1" (Replace with "REBUILT" if already unlocked)
+		- "Labels/DLsingle" string = "RUINS_2" (Replace with "REBUILT" if already unlocked)
+		- "Labels/Dsingle" string = "RUINS_3" (Replace with "REBUILT" if already unlocked)
+		- "Labels/Csingle" string = "RUINS_4" (Replace with "REBUILT" if already unlocked)
+		- Clicking on Tile[4] transitions to REBUILD submenu2 in the mode of 'RUINS_1' upgrade. (not clickable if already unlocked)
+		- Clicking on Tile[5] transitions to REBUILD submenu2 in the mode of 'RUINS_2' upgrade. (not clickable if already unlocked)
+		- Clicking on Tile[1] transitions to REBUILD submenu2 in the mode of 'RUINS_3' upgrade. (not clickable if already unlocked)
+		- Clicking on Tile[2] transitions to REBUILD submenu2 in the mode of 'RUINS_4' upgrade. (not clickable if already unlocked)
+		- Clicking Tile[9] transitions back to the Main Page for the Task Type associated with this submenu.
+	- REBUILD submenu2 does not flip Tiles[7, 8, 9] and the remaining tiles Flip but without changing their end frame. Labels["URsingle", "ULwide"] remain visible, but the remaining labels are replaced with Labels["DRtall", "DLsquare"]
+		- "Labels/URsingle" string = "BACK"
+		- "Labels/ULwide" string = "CONSTRUCTION SITE <br> Workers X/Y - EFFORT = NNNN" (dynamically updates to display [Task Name] Level, Workforce population, and stored EFFORT value)
+		- "Labels/DRtall" string = "ITEMS LISTED VERTICAL" (dynamic text label that changes to list the components based on which modes where selected in UPGRADE submenus 1 and 2)
+			- 'RUINS_1' cost = "99 EFFORT"
+			- 'RUINS_2' cost = "99 EFFORT"
+			- 'RUINS_3' cost = "99 EFFORT <br> 10 PARTS"
+			- 'RUINS_4' cost = "99 EFFORT <br> 10 PARTS"
+
+		- "Labels/DLsquare" string = "REBUILD RUINS" (changes to "CANNOT AFFORD" if you don't have the needed components)
+		- Clicking any of Tiles[1, 2, 4, 5] purchases the Upgrade and returns the player to the Main Page for the Task Type associated with this submenu. (Can't click without all components)
+		- Clicking Tile[9] transitions back to the BUILD submenu1 page
+
+Task 4 - NURSERY - Tile[2]
+	- Main Page uses Frame 9 on Tile[7], Frame 10 on Tiles[5, 6, 2, 3], and Frame 11 on the other 4 Tiles. Displays the following Labels["ULsingle", "URwide", "Lsingle", "DLsingle", "DRsquare"].
+		- "Labels/ULsingle" string = "BACK"
+		- "Labels/URwide" string = "WISP NURSERY <br> Workers X/Y - EFFORT = NNNN" (dynamically updates to display [Task Name] Level, Workforce population, and stored EFFORT value)
+		- "Labels/Lsingle" string = "SPAWN"
+		- "Labels/DLsingle" string = "SHAPE"
+		- "Labels/DRsquare" string = "Insert looping 2 frame anim of a worker doing this job (64x64)"
+		- Clicking Tile[4] transitions to the SPAWN submenu. 
+		- Clicking Tile[1] transitions to the SHAPE submenu.
+		- Clicking Tile[7] transitions back to the main Management menu.
+	- SPAWN submenu does not flip Tiles[7, 8, 9] and the remaining tiles Flip but without changing their end frame. Labels["ULsingle", "URwide"] remain visible, but the remaining labels are replaced with Labels["Lsingle", "DLsingle", "DRsquare"]
+		- "Labels/ULsingle" string = "BACK"
+		- "Labels/URwide" string = "WISP NURSERY <br> Workers X/Y - EFFORT = NNNN" (dynamically updates to display [Task Name] Level, Workforce population, and stored EFFORT value)
+		- "Labels/Lsingle" string = "CONFIRM" (If you don't have enough Effort points, replace with "CANNOT <br> AFFORD")
+		- "Labels/DLsingle" string = "COST <br> 99 EFFORT"
+		- "Labels/DRsquare" string = "Insert looping 2 frame anim of a worker doing this job (64x64)" (Switch to "WISP has been SPAWNED" for 2 second when a SPAWN_EVENT happens)
+		- Clicking Tile[4] confirms the purchase, consuming 99 EFFORT from this specific Task Type, and firing one instance of SPAWN_EVENT.
+		- Clicking Tile[7] transitions back to the Main Page for the Task Type associated with this submenu.
+	- SHAPE submenu1 does not flip Tiles[7, 8, 9] and the remaining tiles Flip but without changing their end frame. Labels["ULsingle", "URwide"] remain visible, but the remaining labels are replaced with Labels["Chorizontal", "DLsingle", "Dsingle", "DRsingle"]
+		- "Labels/ULsingle" string = "BACK"
+		- "Labels/URwide" string = "WISP NURSERY <br> Workers X/Y - EFFORT = NNNN" (dynamically updates to display [Task Name] Level, Workforce population, and stored EFFORT value)
+		- "Labels/Chorizontal" string = "PICK A ROBOT FORM TO SHAPE"
+		- "Labels/DLsingle" string = "SCOUT"
+		- "Labels/Dsingle" string = "WARRIOR" (Hidden behind WARRIOR_UNLOCK progress - Display LOCKED instead)
+		- "Labels/DRsingle" string = "GUARDIAN" (Hidden behind GUARDIAN_UNLOCK progress - Display LOCKED instead)
+		- Clicking on Tile[1] transitions to a SHAPE submenu2 with SCOUT as the selected mode.
+		- Clicking on Tile[2] transitions to a SHAPE submenu2 with WARRIOR as the selected mode. (Can't click without WARRIOR_UNLOCK progress) 
+		- Clicking on Tile[3] transitions to a SHAPE submenu2 with GUARDIAN as the selected mode. (Can't click without GUARDIAN_UNLOCK progress) 
+		- Clicking Tile[9] transitions back to the Main Page for the Task Type associated with this submenu.
+	- SHAPE submenu2 does not flip Tiles[7, 8, 9] and the remaining tiles Flip but without changing their end frame. Labels["ULsingle", "URwide"] remain visible, but the remaining labels are replaced with Labels["DLtall", "DRsquare"]
+		- "Labels/ULsingle" string = "BACK"
+		- "Labels/URwide" string = "WISP NURSERY <br> Workers X/Y - EFFORT = NNNN" (dynamically updates to display [Task Name] Level, Workforce population, and stored EFFORT value)
+		- "Labels/DLtall" string = "FOUR ITEMS LISTED VERTICAL" (dynamic text label that changes to list the components based on which mode was selected in SHAPE submenu1)
+			- Scout cost = "99 EFFORT <br> 9 PARTS <br> 9 CIRCUITS <br> WISP&FRAME"
+			- Warrior cost = "99 EFFORT <br> 9 PARTS <br> 9 ICHOR <br> WISP&FRAME"
+			- Guardian cost = "99 EFFORT <br> 9 CIRCUITS <br> 9 ICHOR <br> WISP&FRAME"
+		- "Labels/DRsquare" string = "SHAPE this Worker Type" (changes to "CANNOT AFFORD" if you don't have the needed components)
+		- Clicking any of Tiles[2, 3, 5, 6] initiates a SHAPE_EVENT.
+		- Clicking Tile[7] transitions back to the SHAPE submenu1 page
+
+
+[EVENTS]
+Certain actions throughout the Management game will trigger events that have an associated ManagementTile flip sequences similar to the Task submenus. They should function as described below.
+- Discover Event : Triggered by the Salvage Task Type. Displays a large Label with long strings of text. Remains present until the player clicks any ManagementTile or the confirm key input (Z key). Each time the event triggers, the it displays 1 large text string, choosing from the earliest listed string that hasn't been displayed yet in a DISCOVER_EVENT
+	- Discover Event Flips all Tiles. They use Frame 11 on Tiles[7, 8, 9] and Frame 10 on the other 6 Tiles. Displays the following Labels["Uhorizontal", "CDhorizontal"].
+		- "Labels/Uhorizontal" string = "CLUES FROM THE PAST"
+		- "Labels/CDhorizontal" string = (Dynamic text string that pulls from the next locked discover string)
+			- DISCOVER_STRING_1 = "First lore drop details. 150 characters max with current font and sizing."
+			- DISCOVER_STRING_2 = "Second lore drop details. 150 characters max with current font and sizing."
+			- DISCOVER_STRING_3 = "Third lore drop details. Still 150 max"
+			- DISCOVER_STRING_4 = "Fourth placeholder you know what."
+			- DISCOVER_STRING_5 = "5 GOLDEN RINGS!"
+			- DISCOVER_STRING_6 = "6th lore dump."
+			- DISCOVER_STRING_7 = "Lucky number 7"
+			- DISCOVER_STRING_8 = "She ATE that. As in 8."
+			- DISCOVER_STRING_9 = "Eaten by 7. RIP. The product was still less than 150 characters."
+			- DISCOVER_STRING_10 = "Last part of the story needed to allow the GOOD ending."
+		- Clicking on any of the 9 ManagementTiles will dismiss the DISCOVER_EVENT, and use the necessary Flip animation sequence and Label changes to return to the Salvage Task main page.
+
+- Gather Event : Triggered by the Salvage Task Type. An initial 'random flip' event plays where all tiles flip and a random number is determined to decide which tile displays Frame 9. All other tiles use Frame 11. After the 'random flip' wait 1 second before Flipping to the information displayed below. The randomly determined number used for 'random flip' affects the outcome displayed below.
+	- Displays a large Label with long strings of text to inform the player about which resources were added to the player's inventory. Remains active for 2s before the GATHER_EVENT ends and uses the necessary Flip animation sequence and Label changes to return to the Salvage Task main page. 
+	- Gather Event Flips all Tiles. They use Frame 11 on Tiles[7, 8, 9] and Frame 10 on the other 6 Tiles. Displays the following Labels["Uhorizontal", "CDhorizontal"].
+		- "Labels/Uhorizontal" string = "TREASURES FROM THE PAST"
+		- "Labels/CDhorizontal" string = (Dynamic text string that describes the random result added by the GATHER)
+			-GATHER_RESULT_1 = "Salvage Workers gathered <br> 10x PARTS"
+			-GATHER_RESULT_2 = "Salvage Workers gathered <br> 10x CIRCUITS"
+			-GATHER_RESULT_3 = "Salvage Workers gathered <br> 25x PARTS"
+			-GATHER_RESULT_4 = "Salvage Workers gathered <br> 25x CIRCUITS"
+			-GATHER_RESULT_5 = "Salvage Workers gathered <br> 5x PARTS, 5x CIRCUITS"
+			-GATHER_RESULT_6 = "Salvage Workers gathered <br> 15x PARTS, 15x CIRCUITS"
+			-GATHER_RESULT_7 = "Salvage Workers gathered <br> 10x PARTS, 25x CIRCUITS"
+			-GATHER_RESULT_8 = "Salvage Workers gathered <br> 25x PARTS, 10x CIRCUITS"
+			-GATHER_RESULT_9 = "Salvage Workers gathered <br> 25x PARTS, 25x CIRCUITS"
+	
+
+- Spawn Event : Triggered by the Nursery Task Type. All tiles are flipped to display Frame 11. Displays only Labels/Chorizontal. Adds 1 WISP to the player's inventory. Remains active for 2 seconds before the event ends. Use the necessary Flip animation sequence and Label changes to return to the Nursery Task main page.
+	- 'Labels/Chorizontal' string = "2s animation plays for WISP being SPAWNed."
+
+
+- Shape Event  : Triggered by the Nursery Task Type. The first part of this event plays a simple display sequence, then a choice moment for assigning the worker to a Task Type.
+	- All tiles are flipped to display Frame 11. Displays only Labels/Chorizontal. Adds 1 WORKER ROBOT to the player's inventory. Remains active for 2 seconds before the event ends. Use the necessary Flip animation sequence and Label changes to return to the Nursery Task main page.
+		- 'Labels/Chorizontal' string = "2s animation plays for a Robot being Shaped."
+	- Once the Robot shaping animation phase has ended, the player will need to select a Task Type to assign the new Worker to. To display this choice moment, flip all tiles to match the base frame they use when displaying the Management Mode scene without any Task Type selected. No labels are displayed, and to progress, the player must click OR navigate and press Z to select one of the Task Types. Once a Task is chosen for the Shaped Robot, the player returns to the Nursery Task main page.
+		- A Task's effort multiplier is based on the sum of its workers' effort multipliers. Having 5 robots with no task synergy will result in a 5x EFFORT multiplier since they're each worth 1x. If a Worker's robot type has synergy with the task type its applied to, it provides a 1.5x multiplier, so 4 synergistic robots result in 6x EFFORT multiplier.
+			- This detail will not be displayed to the player through the UI. For the current prototype, worker population variable will just show the sum amount of robots of any type. In future updates, the workforce will be displayed by a series of icons, letting the player visualize their workforce by robot type.
+		- SCOUT class Worker Robots have synergy with the Salvage Task Type
+		- WARRIOR class Worker Robots have synergy with the Construct Task Type
+		- GUARDIAN class Worker Robots have synergy with the Nursery Task Type
+
+- EXPLORE_RUINS_EVENT : When the player confirms an action in the Explore Ruins mode, it initiates 2 phases. AutoManageCheck and ChapterSimulation.
+	- AutoManageCheck : This submenu can be completely skipped if the Auto Manage feature does not detect any Missed_Opportunities. If there are any, flip all tiles, setting Tiles [1, 2, 3] as Frame 10, and the rest as Frame 11. Turn on Labels["UChorizontal", "DLsingle", "Dsingle", "DRsingle",
+		- "Labels/UChorizontal" string = (dynamic string that is a composite of "Auto Manager proposes..." and up to 4 strings based on Missed_Opportunity details, separated by a line break)
+		- "Labels/DLsingle" string = "APPROVE"
+		- "Labels/Dsingle" string = "RETURN"
+		- "Labels/DRsingle" string = "IGNORE"
+		- Clicking Tile[1] automatically performs and resolves all proposed Auto Manager changes instantly without any submenu transitions to resolve EVENTS. The resulting player currency UI is adjusted, and ChapterSimulation occurs.
+		- Clicking Tile[2] cancels the EXPLOR_RUINS_EVENT flow, and plays a series of flips to return the player to the base Management mode state.
+		- Clicking Tile[3] changes "Labels/UChorizontal" to display a "Not managing the colony may block progression." for 2 seconds, then ChapterSimulation occurs.
+		- Missed Opportunities (If more than 4 are flagged, only sort by Priority to ensure High Priority proposals are always included)
+			- (High Priority) If the player has any unused ROBOT FRAMES and a surplus of Nursery EFFORT, propose SHAPEing up to 4 WORKER ROBOTS and automatically assigning them between Tasks. "NURSERY should SHAPE [N] Workers."
+			- (Mid Priority) If the player has less than 5 WISPS available and a surplus of Nursery EFFORT, propose SPAWNing up to 4 WISPS. "NURSERY should SPAWN [N] WISPS."
+			- (Mid Priority) If the player has a large surplus of Tech EFFORT (over 500), and a surplus of Components needed for UPGRADE costs, suggest purchasing any 1 of the lowest rated Upgrades available in any available Type/Level combination. "TECH LAB SHOULD [UPGRADE/DEVELOP] [Upgrade Name]."
+			- (High Priority) If the player has over 15 total Workforce Population and enough Tech EFFORT to buy an unowned tier 1 robot specific upgrade, or general upgrade 1/2, suggest buying one of those Upgrades. "TECH LAB SHOULD [UPGRADE/DEVELOP] [Upgrade Name]." 
+			- (Mid Priority) If the player has a large surplus of Construct EFFORT (over 500), suggest BUILDing upgrades for the other Task Types, starting with the least upgraded types. "CONSTRUCTION should BUILD [Task Type Name] [Upgrade Number]."
+			- (High Priority) If the player has over 20 total Workforce Population and enough Construct EFFORT to buy an unowned RUINS_1 or RUINS_2, suggest REBUILDing one of them. "CONSTRUCTION should REBUILD the Ruins."
+			- (High Priority) If the player has over 1000 Salvage EFFORT, and less than 300 Frame Parts and Circuits, suggest doing a GATHER action. "SALVAGE should GATHER COMPONENTS."
+			- (Mid Priority) If the player has over 1000 Salvage EFFORT, over 300 Frame Parts and Circuits, and has not bought all the DISCOVER upgrades, suggest that the player visits the Salvage Task, but does not actually perform any purchasing. This is a text string only. "Visit SALVAGE. DISCOVER the lore."
+	- ChapterSimulation : This submenu is a series of single text strings displayed in "Labels/Cfull". The player must click through all 3 pages before the EXPLORE_RUINS_EVENT resolves and the player is returned to the base Management Mode layout with updated currencies from the ChapterSimulation. Based on which Chapter in the Chapter Flow is being simulated, the strings below, and referenced added currencies will use different values.
+		- 'Labels/Cfull' string = (dynamic text that is pulled from a CHAPTER FLOW section below)
+		- Clicking any of the Tiles proceeds to the next ChapterSimulation submenu, or ends the event if no next submenu exists.
+
+
+
+[CHAPTER FLOW] Upon entering the 'Management.tscn' scene. Initiate Chapter 1.
+- Chapter 1: First Encounter
+	- The map grid tiles should all show Frame 11, except Tile[5] which will show its default frame, and have a functional Explore Ruins option.
+		- When this chapter is progressed by ChapterSimulation, display the following series of 3 strings, and add any currencies referenced to the player's Inventory and/or Population.
+			- "The Alien unlocked Scout Form and 4 Worker Robots, before retreating from the awoken foes.", "The Alien gathered 30 FRAME PARTS, and 30 CIRCUITS", "The Alien slew no foes, gathering 0 ICHOR."
+- Chapter 2: Warrior's Path
+	- Upon starting the Chapter, the map grid tiles should flip from their Chapter 1 display to the standard Management Mode tile/frame layout.
+		- When this chapter is progressed by ChapterSimulation, display the following series of 3 strings, and add any currencies referenced to the player's Inventory and/or Population.
+			- "The Alien unlocked Warrior Form, and defeated the first Boss.", "The Alien gathered 8 ROBOT FRAMES, 100 FRAME PARTS, and 100 CIRCUITS", "The Alien slew 15 foes, gathering 200 ICHOR."
+- Chapter 3: Guardian's Voyage
+	- Map Grid uses the standard Management Mode tile/frame layout.
+		- When this chapter is progressed by ChapterSimulation, display the following series of 3 strings, and add any currencies referenced to the player's Inventory and/or Population.
+			- "The Alien unlocked Guardian Form, and defeated the second Boss.", "The Alien gathered 8 ROBOT FRAMES, 200 FRAME PARTS, and 200 CIRCUITS", "The Alien slew 25 foes, gathering 300 ICHOR."
+- Chapter 3: Warrior's Reflections
+	- Map Grid uses the standard Management Mode tile/frame layout.
+		- When this chapter is progressed by ChapterSimulation, display the following series of 3 strings, and add any currencies referenced to the player's Inventory and/or Population.
+			- "The Alien further explores newly unlocked areas of the Warrior's Path section of the map.", "The Alien gathered 12 ROBOT FRAMES, 300 FRAME PARTS, and 300 CIRCUITS", "The Alien slew 30 foes, gathering 500 ICHOR."
+- Chapter 4: Guardian's Reparations
+	- Map Grid uses the standard Management Mode tile/frame layout.
+		- When this chapter is progressed by ChapterSimulation, display the following series of 3 strings, and add any currencies referenced to the player's Inventory and/or Population.
+			- "The Alien further explores newly unlocked areas of the Guardian's Voyage section of the map.", "The Alien gathered 5 ROBOT FRAMES, 300 FRAME PARTS, and 300 CIRCUITS", "The Alien slew 30 foes, gathering 500 ICHOR."
+- Chapter 5: Maj's Judgment
+	- Map Grid uses the standard Management Mode tile/frame layout.
+		- When this chapter is progressed by ChapterSimulation, it has one of two outcomes based on the player's Workforce Population. If they have less than 30 Workers, they get Chapter 5 failed results. If they 30+ they get Chapter 5 success results. The Chapter must be repeated on fail. On success, the game restarts at Chapter 1.
+			- Failed = "The Alien explored all corners of the Ruins to find enought Robot Frames. 30 Shaped Workers are required to Progress.", "The Alien gathered 5 ROBOT FRAMES, 300 FRAME PARTS, and 300 CIRCUITS", "The Alien slew 30 foes, gathering 500 ICHOR."
+			- Success = "The Alien confronted MAJ and ended the game with 1 of 3 alternate endings.", "Thanks For Playing", "Restarting at Chapter 1"
+
+
+[VARIABLES UI]
+- 'Management/CurrenciesDisplay' is an instance of 'CurrenciesDisplay.tscn' that displays 7 types of variables related to currencies or population through the following scene structure.
+	- 'CurrenciesDisplay/VBoxContainer/Population/Wisps/Value' shows the amount of WISPS in the player's population. [capped at 99]
+	- 'CurrenciesDisplay/VBoxContainer/Population/Workers/Value' shows the amount of WORKER ROBOTS in the player's population. (sum of the workforce population of all Task Types) [capped at 99]
+	- 'CurrenciesDisplay/VBoxContainer/Population/RobotForms/Value' shows the amount of ROBOT FORMS that the player has access to. (Currently 3 implemented) [capped at 9]
+	- 'CurrenciesDisplay/VBoxContainer/Inventory/RobotFrames/Value' shows the amount of ROBOT FRAMES in the player's inventory. [capped at 99]
+	- 'CurrenciesDisplay/VBoxContainer/Inventory/FrameParts/Value' shows the amount of WISPS in the player's inventory. [capped at 999]
+	- 'CurrenciesDisplay/VBoxContainer/Inventory/Circuits/Value' shows the amount of WISPS in the player's inventory. [capped at 999]
+	- 'CurrenciesDisplay/VBoxContainer/Inventory/Ichor/Value' shows the amount of WISPS in the player's inventory. [capped at 999]
+
+	- EFFORT has 4 separate versions associated to each Task. These are displayed only within the Task menus. These values are capped at [9999]
+
+[Chapter name displays]
+ The Management scene contains a 'MenuFramer.tscn' instance. 'MenuFramer/TopBar/TopStrip/Label' should have its visibility turned on and display the name of the current chapter. (ie: "Chapter 4: Guardian's Reparations")

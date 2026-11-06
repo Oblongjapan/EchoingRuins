@@ -41,6 +41,7 @@ offset_bottom = 18.0
 color = Color(0.18072194, 0.18072197, 0.18072197, 1)
 
 [node name="Label" type="Label" parent="TopBar/TopStrip" unique_id=1069128916]
+visible = false
 z_index = 1
 custom_minimum_size = Vector2(108, 0)
 layout_mode = 0
@@ -50,6 +51,8 @@ theme_override_colors/font_color = Color(1, 1, 1, 1)
 theme_override_constants/line_spacing = 0
 theme_override_font_sizes/font_size = 6
 text = "Small Text to guide the player. Max 2 lines of Text before overrun occurs."
+horizontal_alignment = 1
+vertical_alignment = 1
 autowrap_mode = 2
 
 [node name="BottomBar" type="Node2D" parent="." unique_id=912300878]
@@ -62,6 +65,7 @@ offset_bottom = 144.0
 color = Color(0.18072194, 0.18072197, 0.18072197, 1)
 
 [node name="Label" type="Label" parent="BottomBar/BottomStrip" unique_id=1401775696]
+visible = false
 z_index = 1
 custom_minimum_size = Vector2(108, 0)
 layout_mode = 0
