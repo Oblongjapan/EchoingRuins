@@ -2,10 +2,8 @@
 class_name Door
 extends AnimatableBody2D
 
-const TILE_SIZE := 8
-const TILESET_TEXTURE := preload("res://Assets/Tilemaps/Terrain/Dev Terrain 64x64.png")
+const TILE_SIZE := 4
 const LINK_GROUP_PREFIX := "door_link_"
-const DOOR_ATLAS_COORDS := Vector2i(3, 7)
 const OPEN_SOUND := "res://Audio/SFX/Door opening.wav"
 
 # Origin is the top-left corner so the door lines up with the tile grid.
@@ -13,6 +11,10 @@ const OPEN_SOUND := "res://Audio/SFX/Door opening.wav"
 	set(value):
 		height_tiles = value
 		_refresh()
+@export var door_sprite: Texture2D:
+	set(value):
+		door_sprite = value
+		queue_redraw()
 @export var speed := 40.0
 @export_range(0.0, 2.0, 0.05) var opening_delay := 0.25
 # Switches with the same link_id open this door.
@@ -49,6 +51,9 @@ func _clip_y() -> float:
 	return clampf(roundf(_offset), 0.0, height_tiles * TILE_SIZE)
 
 func _draw() -> void:
+	if door_sprite == null:
+		return
+	var sprite_size := door_sprite.get_size()
 	var clip := _clip_y()
 	for i in height_tiles:
 		var tile_top := i * TILE_SIZE
@@ -56,8 +61,10 @@ func _draw() -> void:
 		var h := tile_top + TILE_SIZE - top
 		if h <= 0.0:
 			continue
-		var src := Rect2(Vector2(DOOR_ATLAS_COORDS * TILE_SIZE) + Vector2(0, top - tile_top), Vector2(TILE_SIZE, h))
-		draw_texture_rect_region(TILESET_TEXTURE, Rect2(0, top, TILE_SIZE, h), src)
+		var src_y := (top - tile_top) / TILE_SIZE * sprite_size.y
+		var src_height := h / TILE_SIZE * sprite_size.y
+		var src := Rect2(0, src_y, sprite_size.x, src_height)
+		draw_texture_rect_region(door_sprite, Rect2(0, top, TILE_SIZE, h), src)
 
 func _refresh() -> void:
 	if _collision == null:

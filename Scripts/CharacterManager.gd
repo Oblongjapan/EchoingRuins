@@ -19,6 +19,13 @@ const CHARACTER_SCENES: Dictionary = {
 @onready var debug_menu = $"../DebugMenu"
 @onready var camera: Camera2D = $Camera2D
 
+@export var camera_follow_horizontal := true
+@export var camera_follow_player_center := false
+@export var camera_follow_offset := CAMERA_OFFSET
+# While airborne, the camera only moves vertically once the player is this many pixels above or below its center.
+@export var camera_dead_zone_above := 80.0
+@export var camera_dead_zone_below := 1.0
+
 var loadout: Array[String] = ["default"]
 var current_character_index := 0
 var active_player: PlayerCharacter
@@ -37,6 +44,7 @@ func _ready() -> void:
 	debug_menu.loadout_changed.connect(_on_loadout_changed)
 	_replace_player(loadout[current_character_index], Vector2.ZERO, Vector2.ZERO)
 	camera.make_current()
+	_update_camera_position(true)
 	debug_menu.set_loadout(loadout)
 	debug_menu.set_active_character(loadout[current_character_index])
 
@@ -47,8 +55,7 @@ func _physics_process(_delta: float) -> void:
 			_end_recording()
 		else:
 			recording_hud.update_progress(recording_frames.size(), max_frames)
-	if is_instance_valid(active_player):
-		camera.global_position = active_player.global_position + CAMERA_OFFSET
+	_update_camera_position()
 
 func _input(event: InputEvent) -> void:
 	if not event is InputEventKey or not event.pressed or event.echo:
@@ -225,8 +232,23 @@ func respawn_at(spawn_center: Vector2) -> void:
 	_replace_player(loadout[current_character_index], spawn_center, Vector2.ZERO)
 	# The character's origin is offset from its body, so align the body itself.
 	active_player.global_position += spawn_center - active_player.get_center()
-	camera.global_position = active_player.global_position + CAMERA_OFFSET
+	_update_camera_position(true)
 	camera.reset_smoothing()
+
+func _update_camera_position(snap_vertical := false) -> void:
+	if not is_instance_valid(active_player):
+		return
+	var target_position := active_player.global_position + camera_follow_offset
+	if camera_follow_player_center:
+		target_position.y = active_player.get_center().y + camera_follow_offset.y
+	if not camera_follow_horizontal:
+		target_position.x = camera.global_position.x
+	# Standing on the ground the camera follows Y, so it settles on new platforms.
+	# In the air it only follows once the player leaves the dead zone, so jumps don't move it but falls do.
+	if not snap_vertical and not active_player.is_on_floor():
+		var delta_y := target_position.y - camera.global_position.y
+		target_position.y = camera.global_position.y + delta_y - clampf(delta_y, -camera_dead_zone_above, camera_dead_zone_below)
+	camera.global_position = target_position
 
 func _replace_player(
 	character_id: String,

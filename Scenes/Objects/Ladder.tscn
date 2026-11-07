@@ -1,0 +1,41 @@
+[gd_scene format=3 uid="uid://bq86u2h8qwusi"]
+
+[ext_resource type="Script" uid="uid://cfofw5qau8hr8" path="res://Scripts/Ladder.gd" id="1_ladder"]
+[ext_resource type="Texture2D" uid="uid://cdp1s8ne7kmn8" path="res://Assets/Tilemaps/Terrain/Dev Terrain 64x64.png" id="2_atlas"]
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_ladder"]
+texture = ExtResource("2_atlas")
+texture_region_size = Vector2i(8, 8)
+2:5/0 = 0
+3:5/0 = 0
+2:6/0 = 0
+3:6/0 = 0
+
+[sub_resource type="TileSet" id="TileSet_ladder"]
+tile_size = Vector2i(8, 8)
+sources/0 = SubResource("TileSetAtlasSource_ladder")
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_df2p8"]
+size = Vector2(0, 16)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_vgdg5"]
+size = Vector2(14, 17)
+
+[node name="Ladder" type="Area2D" unique_id=940584332]
+script = ExtResource("1_ladder")
+
+[node name="Tiles" type="TileMapLayer" parent="." unique_id=145068181]
+texture_filter = 3
+tile_map_data = PackedByteArray(0, 0, 0, 0, 0, 0, 0, 0, 2, 0, 5, 0, 0, 0, 1, 0, 0, 0, 0, 0, 3, 0, 5, 0, 0, 0, 0, 0, 1, 0, 0, 0, 2, 0, 6, 0, 0, 0, 1, 0, 1, 0, 0, 0, 3, 0, 6, 0, 0, 0)
+tile_set = SubResource("TileSet_ladder")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=519533504]
+position = Vector2(8, 8)
+shape = SubResource("RectangleShape2D_df2p8")
+
+[node name="TopInputArea" type="Area2D" parent="." unique_id=1524776416]
+position = Vector2(0, 5)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="TopInputArea" unique_id=47573156]
+position = Vector2(8, 1.5)
+shape = SubResource("RectangleShape2D_vgdg5")

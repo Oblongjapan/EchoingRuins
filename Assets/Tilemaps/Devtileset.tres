@@ -1,6 +1,421 @@
 [gd_resource type="TileSet" format=3 uid="uid://cpmfenl8wcwtb"]
 
 [ext_resource type="Texture2D" uid="uid://cdp1s8ne7kmn8" path="res://Assets/Tilemaps/Terrain/Dev Terrain 64x64.png" id="1_camty"]
+[ext_resource type="Texture2D" uid="uid://xdwayjkga3cu" path="res://Assets/Tilemaps/Terrain/spr_virus_land-Sheet.png" id="2_71ibf"]
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_14_4"]
+tile_data = PackedInt32Array(0, 917505, 4, 1, 983041, 4, 65536, 917505, 5, 65537, 983041, 5)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_20_4"]
+tile_data = PackedInt32Array(0, 1310721, 4, 1, 1376257, 4, 65536, 1310721, 5, 65537, 1376257, 5)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_28_6"]
+tile_data = PackedInt32Array(0, 1835009, 6, 1, 1900545, 6, 65536, 1835009, 7, 65537, 1900545, 7)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_20_16"]
+tile_data = PackedInt32Array(0, 1310721, 16, 1, 1376257, 16, 65536, 1310721, 17, 65537, 1376257, 17)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_22_16"]
+tile_data = PackedInt32Array(0, 1441793, 16, 1, 1507329, 16, 65536, 1441793, 17, 65537, 1507329, 17)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_24_16"]
+tile_data = PackedInt32Array(0, 1572865, 16, 1, 1638401, 16, 65536, 1572865, 17, 65537, 1638401, 17)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_26_16"]
+tile_data = PackedInt32Array(0, 1703937, 16, 1, 1769473, 16, 65536, 1703937, 17, 65537, 1769473, 17)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_4_18"]
+tile_data = PackedInt32Array(0, 262145, 18, 1, 327681, 18, 65536, 262145, 19, 65537, 327681, 19)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_8_18"]
+tile_data = PackedInt32Array(0, 524289, 18, 1, 589825, 18, 65536, 524289, 19, 65537, 589825, 19)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_14_18"]
+tile_data = PackedInt32Array(0, 917505, 18, 1, 983041, 18, 65536, 917505, 19, 65537, 983041, 19)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_16_18"]
+tile_data = PackedInt32Array(0, 1048577, 18, 1, 1114113, 18, 65536, 1048577, 19, 65537, 1114113, 19)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_18_18"]
+tile_data = PackedInt32Array(0, 1179649, 18, 1, 1245185, 18, 65536, 1179649, 19, 65537, 1245185, 19)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_20_18"]
+tile_data = PackedInt32Array(0, 1310721, 18, 1, 1376257, 18, 65536, 1310721, 19, 65537, 1376257, 19)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_30_6"]
+tile_data = PackedInt32Array(0, 1966081, 6, 1, 2031617, 6, 65536, 1966081, 7, 65537, 2031617, 7)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_22_18"]
+tile_data = PackedInt32Array(0, 1441793, 18, 1, 1507329, 18, 65536, 1441793, 19, 65537, 1507329, 19)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_24_18"]
+tile_data = PackedInt32Array(0, 1572865, 18, 1, 1638401, 18, 65536, 1572865, 19, 65537, 1638401, 19)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_26_18"]
+tile_data = PackedInt32Array(0, 1703937, 18, 1, 1769473, 18, 65536, 1703937, 19, 65537, 1769473, 19)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_12_20"]
+tile_data = PackedInt32Array(0, 786433, 20, 1, 851969, 20, 65536, 786433, 21, 65537, 851969, 21)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_20_20"]
+tile_data = PackedInt32Array(0, 1310721, 20, 1, 1376257, 20, 65536, 1310721, 21, 65537, 1376257, 21)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_24_20"]
+tile_data = PackedInt32Array(0, 1572865, 20, 1, 1638401, 20, 65536, 1572865, 21, 65537, 1638401, 21)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_26_20"]
+tile_data = PackedInt32Array(0, 1703937, 20, 1, 1769473, 20, 65536, 1703937, 21, 65537, 1769473, 21)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_4_22"]
+tile_data = PackedInt32Array(0, 262145, 22, 1, 327681, 22, 65536, 262145, 23, 65537, 327681, 23)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_12_22"]
+tile_data = PackedInt32Array(0, 786433, 22, 1, 851969, 22, 65536, 786433, 23, 65537, 851969, 23)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_20_22"]
+tile_data = PackedInt32Array(0, 1310721, 22, 1, 1376257, 22, 65536, 1310721, 23, 65537, 1376257, 23)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_32_6"]
+tile_data = PackedInt32Array(0, 2097153, 6, 1, 2162689, 6, 65536, 2097153, 7, 65537, 2162689, 7)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_24_22"]
+tile_data = PackedInt32Array(0, 1572865, 22, 1, 1638401, 22, 65536, 1572865, 23, 65537, 1638401, 23)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_26_22"]
+tile_data = PackedInt32Array(0, 1703937, 22, 1, 1769473, 22, 65536, 1703937, 23, 65537, 1769473, 23)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_16_24"]
+tile_data = PackedInt32Array(0, 1048577, 24, 1, 1114113, 24, 65536, 1048577, 25, 65537, 1114113, 25)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_20_24"]
+tile_data = PackedInt32Array(0, 1310721, 24, 1, 1376257, 24, 65536, 1310721, 25, 65537, 1376257, 25)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_24_24"]
+tile_data = PackedInt32Array(0, 1572865, 24, 1, 1638401, 24, 65536, 1572865, 25, 65537, 1638401, 25)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_26_24"]
+tile_data = PackedInt32Array(0, 1703937, 24, 1, 1769473, 24, 65536, 1703937, 25, 65537, 1769473, 25)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_8_26"]
+tile_data = PackedInt32Array(0, 524289, 26, 1, 589825, 26, 65536, 524289, 27, 65537, 589825, 27)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_12_26"]
+tile_data = PackedInt32Array(0, 786433, 26, 1, 851969, 26, 65536, 786433, 27, 65537, 851969, 27)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_16_26"]
+tile_data = PackedInt32Array(0, 1048577, 26, 1, 1114113, 26, 65536, 1048577, 27, 65537, 1114113, 27)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_18_26"]
+tile_data = PackedInt32Array(0, 1179649, 26, 1, 1245185, 26, 65536, 1179649, 27, 65537, 1245185, 27)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_28_8"]
+tile_data = PackedInt32Array(0, 1835009, 8, 1, 1900545, 8, 65536, 1835009, 9, 65537, 1900545, 9)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_20_26"]
+tile_data = PackedInt32Array(0, 1310721, 26, 1, 1376257, 26, 65536, 1310721, 27, 65537, 1376257, 27)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_22_26"]
+tile_data = PackedInt32Array(0, 1441793, 26, 1, 1507329, 26, 65536, 1441793, 27, 65537, 1507329, 27)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_24_26"]
+tile_data = PackedInt32Array(0, 1572865, 26, 1, 1638401, 26, 65536, 1572865, 27, 65537, 1638401, 27)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_26_26"]
+tile_data = PackedInt32Array(0, 1703937, 26, 1, 1769473, 26, 65536, 1703937, 27, 65537, 1769473, 27)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_12_28"]
+tile_data = PackedInt32Array(0, 786433, 28, 1, 851969, 28, 65536, 786433, 29, 65537, 851969, 29)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_22_28"]
+tile_data = PackedInt32Array(0, 1441793, 28, 1, 1507329, 28, 65536, 1441793, 29, 65537, 1507329, 29)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_24_28"]
+tile_data = PackedInt32Array(0, 1572865, 28, 1, 1638401, 28, 65536, 1572865, 29, 65537, 1638401, 29)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_26_28"]
+tile_data = PackedInt32Array(0, 1703937, 28, 1, 1769473, 28, 65536, 1703937, 29, 65537, 1769473, 29)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_30_8"]
+tile_data = PackedInt32Array(0, 1966081, 8, 1, 2031617, 8, 65536, 1966081, 9, 65537, 2031617, 9)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_32_8"]
+tile_data = PackedInt32Array(0, 2097153, 8, 1, 2162689, 8, 65536, 2097153, 9, 65537, 2162689, 9)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_28_10"]
+tile_data = PackedInt32Array(0, 1835009, 10, 1, 1900545, 10, 65536, 1835009, 11, 65537, 1900545, 11)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_30_10"]
+tile_data = PackedInt32Array(0, 1966081, 10, 1, 2031617, 10, 65536, 1966081, 11, 65537, 2031617, 11)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_32_10"]
+tile_data = PackedInt32Array(0, 2097153, 10, 1, 2162689, 10, 65536, 2097153, 11, 65537, 2162689, 11)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_14_12"]
+tile_data = PackedInt32Array(0, 917505, 12, 1, 983041, 12, 65536, 917505, 13, 65537, 983041, 13)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_22_4"]
+tile_data = PackedInt32Array(0, 1441793, 4, 1, 1507329, 4, 65536, 1441793, 5, 65537, 1507329, 5)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_20_12"]
+tile_data = PackedInt32Array(0, 1310721, 12, 1, 1376257, 12, 65536, 1310721, 13, 65537, 1376257, 13)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_22_12"]
+tile_data = PackedInt32Array(0, 1441793, 12, 1, 1507329, 12, 65536, 1441793, 13, 65537, 1507329, 13)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_28_12"]
+tile_data = PackedInt32Array(0, 1835009, 12, 1, 1900545, 12, 65536, 1835009, 13, 65537, 1900545, 13)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_30_12"]
+tile_data = PackedInt32Array(0, 1966081, 12, 1, 2031617, 12, 65536, 1966081, 13, 65537, 2031617, 13)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_32_12"]
+tile_data = PackedInt32Array(0, 2097153, 12, 1, 2162689, 12, 65536, 2097153, 13, 65537, 2162689, 13)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_4_14"]
+tile_data = PackedInt32Array(0, 262145, 14, 1, 327681, 14, 65536, 262145, 15, 65537, 327681, 15)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_14_14"]
+tile_data = PackedInt32Array(0, 917505, 14, 1, 983041, 14, 65536, 917505, 15, 65537, 983041, 15)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_20_14"]
+tile_data = PackedInt32Array(0, 1310721, 14, 1, 1376257, 14, 65536, 1310721, 15, 65537, 1376257, 15)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_22_14"]
+tile_data = PackedInt32Array(0, 1441793, 14, 1, 1507329, 14, 65536, 1441793, 15, 65537, 1507329, 15)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_28_14"]
+tile_data = PackedInt32Array(0, 1835009, 14, 1, 1900545, 14, 65536, 1835009, 15, 65537, 1900545, 15)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_28_4"]
+tile_data = PackedInt32Array(0, 1835009, 4, 1, 1900545, 4, 65536, 1835009, 5, 65537, 1900545, 5)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_30_14"]
+tile_data = PackedInt32Array(0, 1966081, 14, 1, 2031617, 14, 65536, 1966081, 15, 65537, 2031617, 15)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_32_14"]
+tile_data = PackedInt32Array(0, 2097153, 14, 1, 2162689, 14, 65536, 2097153, 15, 65537, 2162689, 15)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_28_16"]
+tile_data = PackedInt32Array(0, 1835009, 16, 1, 1900545, 16, 65536, 1835009, 17, 65537, 1900545, 17)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_30_16"]
+tile_data = PackedInt32Array(0, 1966081, 16, 1, 2031617, 16, 65536, 1966081, 17, 65537, 2031617, 17)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_32_16"]
+tile_data = PackedInt32Array(0, 2097153, 16, 1, 2162689, 16, 65536, 2097153, 17, 65537, 2162689, 17)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_28_18"]
+tile_data = PackedInt32Array(0, 1835009, 18, 1, 1900545, 18, 65536, 1835009, 19, 65537, 1900545, 19)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_30_18"]
+tile_data = PackedInt32Array(0, 1966081, 18, 1, 2031617, 18, 65536, 1966081, 19, 65537, 2031617, 19)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_32_18"]
+tile_data = PackedInt32Array(0, 2097153, 18, 1, 2162689, 18, 65536, 2097153, 19, 65537, 2162689, 19)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_16_20"]
+tile_data = PackedInt32Array(0, 1048577, 20, 1, 1114113, 20, 65536, 1048577, 21, 65537, 1114113, 21)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_18_20"]
+tile_data = PackedInt32Array(0, 1179649, 20, 1, 1245185, 20, 65536, 1179649, 21, 65537, 1245185, 21)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_30_4"]
+tile_data = PackedInt32Array(0, 1966081, 4, 1, 2031617, 4, 65536, 1966081, 5, 65537, 2031617, 5)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_28_20"]
+tile_data = PackedInt32Array(0, 1835009, 20, 1, 1900545, 20, 65536, 1835009, 21, 65537, 1900545, 21)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_8_22"]
+tile_data = PackedInt32Array(0, 524289, 22, 1, 589825, 22, 65536, 524289, 23, 65537, 589825, 23)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_16_22"]
+tile_data = PackedInt32Array(0, 1048577, 22, 1, 1114113, 22, 65536, 1048577, 23, 65537, 1114113, 23)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_18_22"]
+tile_data = PackedInt32Array(0, 1179649, 22, 1, 1245185, 22, 65536, 1179649, 23, 65537, 1245185, 23)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_28_22"]
+tile_data = PackedInt32Array(0, 1835009, 22, 1, 1900545, 22, 65536, 1835009, 23, 65537, 1900545, 23)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_28_24"]
+tile_data = PackedInt32Array(0, 1835009, 24, 1, 1900545, 24, 65536, 1835009, 25, 65537, 1900545, 25)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_28_26"]
+tile_data = PackedInt32Array(0, 1835009, 26, 1, 1900545, 26, 65536, 1835009, 27, 65537, 1900545, 27)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_10_28"]
+tile_data = PackedInt32Array(0, 655361, 28, 1, 720897, 28, 65536, 655361, 29, 65537, 720897, 29)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_28_28"]
+tile_data = PackedInt32Array(0, 1835009, 28, 1, 1900545, 28, 65536, 1835009, 29, 65537, 1900545, 29)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_2_2"]
+tile_data = PackedInt32Array(0, 131073, 2, 1, 196609, 2, 65536, 131073, 3, 65537, 196609, 3)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_32_4"]
+tile_data = PackedInt32Array(0, 2097153, 4, 1, 2162689, 4, 65536, 2097153, 5, 65537, 2162689, 5)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_6_2"]
+tile_data = PackedInt32Array(0, 393217, 2, 1, 458753, 2, 65536, 393217, 3, 65537, 458753, 3)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_10_2"]
+tile_data = PackedInt32Array(0, 655361, 2, 1, 720897, 2, 65536, 655361, 3, 65537, 720897, 3)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_14_2"]
+tile_data = PackedInt32Array(0, 917505, 2, 1, 983041, 2, 65536, 917505, 3, 65537, 983041, 3)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_16_2"]
+tile_data = PackedInt32Array(0, 1048577, 2, 1, 1114113, 2, 65536, 1048577, 3, 65537, 1114113, 3)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_18_2"]
+tile_data = PackedInt32Array(0, 1179649, 2, 1, 1245185, 2, 65536, 1179649, 3, 65537, 1245185, 3)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_20_2"]
+tile_data = PackedInt32Array(0, 1310721, 2, 1, 1376257, 2, 65536, 1310721, 3, 65537, 1376257, 3)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_22_2"]
+tile_data = PackedInt32Array(0, 1441793, 2, 1, 1507329, 2, 65536, 1441793, 3, 65537, 1507329, 3)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_24_2"]
+tile_data = PackedInt32Array(0, 1572865, 2, 1, 1638401, 2, 65536, 1572865, 3, 65537, 1638401, 3)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_26_2"]
+tile_data = PackedInt32Array(0, 1703937, 2, 1, 1769473, 2, 65536, 1703937, 3, 65537, 1769473, 3)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_28_2"]
+tile_data = PackedInt32Array(0, 1835009, 2, 1, 1900545, 2, 65536, 1835009, 3, 65537, 1900545, 3)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_6_6"]
+tile_data = PackedInt32Array(0, 393217, 6, 1, 458753, 6, 65536, 393217, 7, 65537, 458753, 7)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_30_2"]
+tile_data = PackedInt32Array(0, 1966081, 2, 1, 2031617, 2, 65536, 1966081, 3, 65537, 2031617, 3)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_32_2"]
+tile_data = PackedInt32Array(0, 2097153, 2, 1, 2162689, 2, 65536, 2097153, 3, 65537, 2162689, 3)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_16_4"]
+tile_data = PackedInt32Array(0, 1048577, 4, 1, 1114113, 4, 65536, 1048577, 5, 65537, 1114113, 5)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_18_4"]
+tile_data = PackedInt32Array(0, 1179649, 4, 1, 1245185, 4, 65536, 1179649, 5, 65537, 1245185, 5)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_24_4"]
+tile_data = PackedInt32Array(0, 1572865, 4, 1, 1638401, 4, 65536, 1572865, 5, 65537, 1638401, 5)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_26_4"]
+tile_data = PackedInt32Array(0, 1703937, 4, 1, 1769473, 4, 65536, 1703937, 5, 65537, 1769473, 5)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_2_6"]
+tile_data = PackedInt32Array(0, 131073, 6, 1, 196609, 6, 65536, 131073, 7, 65537, 196609, 7)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_10_6"]
+tile_data = PackedInt32Array(0, 655361, 6, 1, 720897, 6, 65536, 655361, 7, 65537, 720897, 7)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_16_6"]
+tile_data = PackedInt32Array(0, 1048577, 6, 1, 1114113, 6, 65536, 1048577, 7, 65537, 1114113, 7)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_18_6"]
+tile_data = PackedInt32Array(0, 1179649, 6, 1, 1245185, 6, 65536, 1179649, 7, 65537, 1245185, 7)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_14_6"]
+tile_data = PackedInt32Array(0, 917505, 6, 1, 983041, 6, 65536, 917505, 7, 65537, 983041, 7)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_24_6"]
+tile_data = PackedInt32Array(0, 1572865, 6, 1, 1638401, 6, 65536, 1572865, 7, 65537, 1638401, 7)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_26_6"]
+tile_data = PackedInt32Array(0, 1703937, 6, 1, 1769473, 6, 65536, 1703937, 7, 65537, 1769473, 7)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_14_8"]
+tile_data = PackedInt32Array(0, 917505, 8, 1, 983041, 8, 65536, 917505, 9, 65537, 983041, 9)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_16_8"]
+tile_data = PackedInt32Array(0, 1048577, 8, 1, 1114113, 8, 65536, 1048577, 9, 65537, 1114113, 9)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_18_8"]
+tile_data = PackedInt32Array(0, 1179649, 8, 1, 1245185, 8, 65536, 1179649, 9, 65537, 1245185, 9)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_20_8"]
+tile_data = PackedInt32Array(0, 1310721, 8, 1, 1376257, 8, 65536, 1310721, 9, 65537, 1376257, 9)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_22_8"]
+tile_data = PackedInt32Array(0, 1441793, 8, 1, 1507329, 8, 65536, 1441793, 9, 65537, 1507329, 9)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_24_8"]
+tile_data = PackedInt32Array(0, 1572865, 8, 1, 1638401, 8, 65536, 1572865, 9, 65537, 1638401, 9)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_26_8"]
+tile_data = PackedInt32Array(0, 1703937, 8, 1, 1769473, 8, 65536, 1703937, 9, 65537, 1769473, 9)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_4_10"]
+tile_data = PackedInt32Array(0, 262145, 10, 1, 327681, 10, 65536, 262145, 11, 65537, 327681, 11)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_20_6"]
+tile_data = PackedInt32Array(0, 1310721, 6, 1, 1376257, 6, 65536, 1310721, 7, 65537, 1376257, 7)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_8_10"]
+tile_data = PackedInt32Array(0, 524289, 10, 1, 589825, 10, 65536, 524289, 11, 65537, 589825, 11)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_14_10"]
+tile_data = PackedInt32Array(0, 917505, 10, 1, 983041, 10, 65536, 917505, 11, 65537, 983041, 11)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_16_10"]
+tile_data = PackedInt32Array(0, 1048577, 10, 1, 1114113, 10, 65536, 1048577, 11, 65537, 1114113, 11)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_18_10"]
+tile_data = PackedInt32Array(0, 1179649, 10, 1, 1245185, 10, 65536, 1179649, 11, 65537, 1245185, 11)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_20_10"]
+tile_data = PackedInt32Array(0, 1310721, 10, 1, 1376257, 10, 65536, 1310721, 11, 65537, 1376257, 11)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_22_10"]
+tile_data = PackedInt32Array(0, 1441793, 10, 1, 1507329, 10, 65536, 1441793, 11, 65537, 1507329, 11)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_24_10"]
+tile_data = PackedInt32Array(0, 1572865, 10, 1, 1638401, 10, 65536, 1572865, 11, 65537, 1638401, 11)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_26_10"]
+tile_data = PackedInt32Array(0, 1703937, 10, 1, 1769473, 10, 65536, 1703937, 11, 65537, 1769473, 11)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_16_12"]
+tile_data = PackedInt32Array(0, 1048577, 12, 1, 1114113, 12, 65536, 1048577, 13, 65537, 1114113, 13)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_18_12"]
+tile_data = PackedInt32Array(0, 1179649, 12, 1, 1245185, 12, 65536, 1179649, 13, 65537, 1245185, 13)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_22_6"]
+tile_data = PackedInt32Array(0, 1441793, 6, 1, 1507329, 6, 65536, 1441793, 7, 65537, 1507329, 7)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_24_12"]
+tile_data = PackedInt32Array(0, 1572865, 12, 1, 1638401, 12, 65536, 1572865, 13, 65537, 1638401, 13)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_26_12"]
+tile_data = PackedInt32Array(0, 1703937, 12, 1, 1769473, 12, 65536, 1703937, 13, 65537, 1769473, 13)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_8_14"]
+tile_data = PackedInt32Array(0, 524289, 14, 1, 589825, 14, 65536, 524289, 15, 65537, 589825, 15)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_16_14"]
+tile_data = PackedInt32Array(0, 1048577, 14, 1, 1114113, 14, 65536, 1048577, 15, 65537, 1114113, 15)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_18_14"]
+tile_data = PackedInt32Array(0, 1179649, 14, 1, 1245185, 14, 65536, 1179649, 15, 65537, 1245185, 15)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_24_14"]
+tile_data = PackedInt32Array(0, 1572865, 14, 1, 1638401, 14, 65536, 1572865, 15, 65537, 1638401, 15)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_26_14"]
+tile_data = PackedInt32Array(0, 1703937, 14, 1, 1769473, 14, 65536, 1703937, 15, 65537, 1769473, 15)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_14_16"]
+tile_data = PackedInt32Array(0, 917505, 16, 1, 983041, 16, 65536, 917505, 17, 65537, 983041, 17)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_16_16"]
+tile_data = PackedInt32Array(0, 1048577, 16, 1, 1114113, 16, 65536, 1048577, 17, 65537, 1114113, 17)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_iyg6o_18_16"]
+tile_data = PackedInt32Array(0, 1179649, 16, 1, 1245185, 16, 65536, 1179649, 17, 65537, 1245185, 17)
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_xkndl"]
 texture = ExtResource("1_camty")
@@ -92,6 +507,567 @@ texture_region_size = Vector2i(8, 8)
 6:0/0/terrain_set = 0
 6:0/0/terrain = 0
 6:0/0/terrains_peering_bit/top_left_corner = 0
+4:6/0 = 0
+5:6/0 = 0
+6:6/0 = 0
+7:6/0 = 0
+0:5/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_iyg6o"]
+texture = ExtResource("2_71ibf")
+texture_region_size = Vector2i(8, 8)
+14:4/0 = 0
+15:4/0 = 0
+14:5/0 = 0
+15:5/0 = 0
+20:4/0 = 0
+21:4/0 = 0
+20:5/0 = 0
+21:5/0 = 0
+22:4/0 = 0
+23:4/0 = 0
+22:5/0 = 0
+23:5/0 = 0
+28:4/0 = 0
+29:4/0 = 0
+28:5/0 = 0
+29:5/0 = 0
+30:4/0 = 0
+31:4/0 = 0
+30:5/0 = 0
+31:5/0 = 0
+32:4/0 = 0
+33:4/0 = 0
+32:5/0 = 0
+33:5/0 = 0
+6:6/0 = 0
+7:6/0 = 0
+6:7/0 = 0
+7:7/0 = 0
+14:6/0 = 0
+15:6/0 = 0
+14:7/0 = 0
+15:7/0 = 0
+20:6/0 = 0
+21:6/0 = 0
+20:7/0 = 0
+21:7/0 = 0
+22:6/0 = 0
+23:6/0 = 0
+22:7/0 = 0
+23:7/0 = 0
+28:6/0 = 0
+29:6/0 = 0
+28:7/0 = 0
+29:7/0 = 0
+30:6/0 = 0
+31:6/0 = 0
+30:7/0 = 0
+31:7/0 = 0
+32:6/0 = 0
+33:6/0 = 0
+32:7/0 = 0
+33:7/0 = 0
+28:8/0 = 0
+29:8/0 = 0
+28:9/0 = 0
+29:9/0 = 0
+30:8/0 = 0
+31:8/0 = 0
+30:9/0 = 0
+31:9/0 = 0
+32:8/0 = 0
+33:8/0 = 0
+32:9/0 = 0
+33:9/0 = 0
+28:10/0 = 0
+29:10/0 = 0
+28:11/0 = 0
+29:11/0 = 0
+30:10/0 = 0
+31:10/0 = 0
+30:11/0 = 0
+31:11/0 = 0
+32:10/0 = 0
+33:10/0 = 0
+32:11/0 = 0
+33:11/0 = 0
+14:12/0 = 0
+15:12/0 = 0
+14:13/0 = 0
+15:13/0 = 0
+20:12/0 = 0
+21:12/0 = 0
+20:13/0 = 0
+21:13/0 = 0
+22:12/0 = 0
+23:12/0 = 0
+22:13/0 = 0
+23:13/0 = 0
+28:12/0 = 0
+29:12/0 = 0
+28:13/0 = 0
+29:13/0 = 0
+30:12/0 = 0
+31:12/0 = 0
+30:13/0 = 0
+31:13/0 = 0
+32:12/0 = 0
+33:12/0 = 0
+32:13/0 = 0
+33:13/0 = 0
+4:14/0 = 0
+5:14/0 = 0
+4:15/0 = 0
+5:15/0 = 0
+14:14/0 = 0
+15:14/0 = 0
+14:15/0 = 0
+15:15/0 = 0
+20:14/0 = 0
+21:14/0 = 0
+20:15/0 = 0
+21:15/0 = 0
+22:14/0 = 0
+23:14/0 = 0
+22:15/0 = 0
+23:15/0 = 0
+28:14/0 = 0
+29:14/0 = 0
+28:15/0 = 0
+29:15/0 = 0
+30:14/0 = 0
+31:14/0 = 0
+30:15/0 = 0
+31:15/0 = 0
+32:14/0 = 0
+33:14/0 = 0
+32:15/0 = 0
+33:15/0 = 0
+28:16/0 = 0
+29:16/0 = 0
+28:17/0 = 0
+29:17/0 = 0
+30:16/0 = 0
+31:16/0 = 0
+30:17/0 = 0
+31:17/0 = 0
+32:16/0 = 0
+33:16/0 = 0
+32:17/0 = 0
+33:17/0 = 0
+28:18/0 = 0
+29:18/0 = 0
+28:19/0 = 0
+29:19/0 = 0
+30:18/0 = 0
+31:18/0 = 0
+30:19/0 = 0
+31:19/0 = 0
+32:18/0 = 0
+33:18/0 = 0
+32:19/0 = 0
+33:19/0 = 0
+16:20/0 = 0
+17:20/0 = 0
+16:21/0 = 0
+17:21/0 = 0
+18:20/0 = 0
+19:20/0 = 0
+18:21/0 = 0
+19:21/0 = 0
+28:20/0 = 0
+29:20/0 = 0
+28:21/0 = 0
+29:21/0 = 0
+8:22/0 = 0
+9:22/0 = 0
+8:23/0 = 0
+9:23/0 = 0
+16:22/0 = 0
+17:22/0 = 0
+16:23/0 = 0
+17:23/0 = 0
+18:22/0 = 0
+19:22/0 = 0
+18:23/0 = 0
+19:23/0 = 0
+28:22/0 = 0
+29:22/0 = 0
+28:23/0 = 0
+29:23/0 = 0
+28:24/0 = 0
+29:24/0 = 0
+28:25/0 = 0
+29:25/0 = 0
+28:26/0 = 0
+29:26/0 = 0
+28:27/0 = 0
+29:27/0 = 0
+10:28/0 = 0
+11:28/0 = 0
+10:29/0 = 0
+11:29/0 = 0
+28:28/0 = 0
+29:28/0 = 0
+28:29/0 = 0
+29:29/0 = 0
+2:2/0 = 0
+3:2/0 = 0
+2:3/0 = 0
+3:3/0 = 0
+6:2/0 = 0
+7:2/0 = 0
+6:3/0 = 0
+7:3/0 = 0
+10:2/0 = 0
+11:2/0 = 0
+10:3/0 = 0
+11:3/0 = 0
+14:2/0 = 0
+15:2/0 = 0
+14:3/0 = 0
+15:3/0 = 0
+16:2/0 = 0
+17:2/0 = 0
+16:3/0 = 0
+17:3/0 = 0
+18:2/0 = 0
+19:2/0 = 0
+18:3/0 = 0
+19:3/0 = 0
+20:2/0 = 0
+21:2/0 = 0
+20:3/0 = 0
+21:3/0 = 0
+22:2/0 = 0
+23:2/0 = 0
+22:3/0 = 0
+23:3/0 = 0
+24:2/0 = 0
+25:2/0 = 0
+24:3/0 = 0
+25:3/0 = 0
+26:2/0 = 0
+27:2/0 = 0
+26:3/0 = 0
+27:3/0 = 0
+28:2/0 = 0
+29:2/0 = 0
+28:3/0 = 0
+29:3/0 = 0
+30:2/0 = 0
+31:2/0 = 0
+30:3/0 = 0
+31:3/0 = 0
+32:2/0 = 0
+33:2/0 = 0
+32:3/0 = 0
+33:3/0 = 0
+16:4/0 = 0
+17:4/0 = 0
+16:5/0 = 0
+17:5/0 = 0
+18:4/0 = 0
+19:4/0 = 0
+18:5/0 = 0
+19:5/0 = 0
+24:4/0 = 0
+25:4/0 = 0
+24:5/0 = 0
+25:5/0 = 0
+26:4/0 = 0
+27:4/0 = 0
+26:5/0 = 0
+27:5/0 = 0
+2:6/0 = 0
+3:6/0 = 0
+2:7/0 = 0
+3:7/0 = 0
+10:6/0 = 0
+11:6/0 = 0
+10:7/0 = 0
+11:7/0 = 0
+16:6/0 = 0
+17:6/0 = 0
+16:7/0 = 0
+17:7/0 = 0
+18:6/0 = 0
+19:6/0 = 0
+18:7/0 = 0
+19:7/0 = 0
+24:6/0 = 0
+25:6/0 = 0
+24:7/0 = 0
+25:7/0 = 0
+26:6/0 = 0
+27:6/0 = 0
+26:7/0 = 0
+27:7/0 = 0
+14:8/0 = 0
+15:8/0 = 0
+14:9/0 = 0
+15:9/0 = 0
+16:8/0 = 0
+17:8/0 = 0
+16:9/0 = 0
+17:9/0 = 0
+18:8/0 = 0
+19:8/0 = 0
+18:9/0 = 0
+19:9/0 = 0
+20:8/0 = 0
+21:8/0 = 0
+20:9/0 = 0
+21:9/0 = 0
+22:8/0 = 0
+23:8/0 = 0
+22:9/0 = 0
+23:9/0 = 0
+24:8/0 = 0
+25:8/0 = 0
+24:9/0 = 0
+25:9/0 = 0
+26:8/0 = 0
+27:8/0 = 0
+26:9/0 = 0
+27:9/0 = 0
+4:10/0 = 0
+5:10/0 = 0
+4:11/0 = 0
+5:11/0 = 0
+8:10/0 = 0
+9:10/0 = 0
+8:11/0 = 0
+9:11/0 = 0
+14:10/0 = 0
+15:10/0 = 0
+14:11/0 = 0
+15:11/0 = 0
+16:10/0 = 0
+17:10/0 = 0
+16:11/0 = 0
+17:11/0 = 0
+18:10/0 = 0
+19:10/0 = 0
+18:11/0 = 0
+19:11/0 = 0
+20:10/0 = 0
+21:10/0 = 0
+20:11/0 = 0
+21:11/0 = 0
+22:10/0 = 0
+23:10/0 = 0
+22:11/0 = 0
+23:11/0 = 0
+24:10/0 = 0
+25:10/0 = 0
+24:11/0 = 0
+25:11/0 = 0
+26:10/0 = 0
+27:10/0 = 0
+26:11/0 = 0
+27:11/0 = 0
+16:12/0 = 0
+17:12/0 = 0
+16:13/0 = 0
+17:13/0 = 0
+18:12/0 = 0
+19:12/0 = 0
+18:13/0 = 0
+19:13/0 = 0
+24:12/0 = 0
+25:12/0 = 0
+24:13/0 = 0
+25:13/0 = 0
+26:12/0 = 0
+27:12/0 = 0
+26:13/0 = 0
+27:13/0 = 0
+8:14/0 = 0
+9:14/0 = 0
+8:15/0 = 0
+9:15/0 = 0
+16:14/0 = 0
+17:14/0 = 0
+16:15/0 = 0
+17:15/0 = 0
+18:14/0 = 0
+19:14/0 = 0
+18:15/0 = 0
+19:15/0 = 0
+24:14/0 = 0
+25:14/0 = 0
+24:15/0 = 0
+25:15/0 = 0
+26:14/0 = 0
+27:14/0 = 0
+26:15/0 = 0
+27:15/0 = 0
+14:16/0 = 0
+15:16/0 = 0
+14:17/0 = 0
+15:17/0 = 0
+16:16/0 = 0
+17:16/0 = 0
+16:17/0 = 0
+17:17/0 = 0
+18:16/0 = 0
+19:16/0 = 0
+18:17/0 = 0
+19:17/0 = 0
+20:16/0 = 0
+21:16/0 = 0
+20:17/0 = 0
+21:17/0 = 0
+22:16/0 = 0
+23:16/0 = 0
+22:17/0 = 0
+23:17/0 = 0
+24:16/0 = 0
+25:16/0 = 0
+24:17/0 = 0
+25:17/0 = 0
+26:16/0 = 0
+27:16/0 = 0
+26:17/0 = 0
+27:17/0 = 0
+4:18/0 = 0
+5:18/0 = 0
+4:19/0 = 0
+5:19/0 = 0
+8:18/0 = 0
+9:18/0 = 0
+8:19/0 = 0
+9:19/0 = 0
+14:18/0 = 0
+15:18/0 = 0
+14:19/0 = 0
+15:19/0 = 0
+16:18/0 = 0
+17:18/0 = 0
+16:19/0 = 0
+17:19/0 = 0
+18:18/0 = 0
+19:18/0 = 0
+18:19/0 = 0
+19:19/0 = 0
+20:18/0 = 0
+21:18/0 = 0
+20:19/0 = 0
+21:19/0 = 0
+22:18/0 = 0
+23:18/0 = 0
+22:19/0 = 0
+23:19/0 = 0
+24:18/0 = 0
+25:18/0 = 0
+24:19/0 = 0
+25:19/0 = 0
+26:18/0 = 0
+27:18/0 = 0
+26:19/0 = 0
+27:19/0 = 0
+12:20/0 = 0
+13:20/0 = 0
+12:21/0 = 0
+13:21/0 = 0
+20:20/0 = 0
+21:20/0 = 0
+20:21/0 = 0
+21:21/0 = 0
+24:20/0 = 0
+25:20/0 = 0
+24:21/0 = 0
+25:21/0 = 0
+26:20/0 = 0
+27:20/0 = 0
+26:21/0 = 0
+27:21/0 = 0
+4:22/0 = 0
+5:22/0 = 0
+4:23/0 = 0
+5:23/0 = 0
+12:22/0 = 0
+13:22/0 = 0
+12:23/0 = 0
+13:23/0 = 0
+20:22/0 = 0
+21:22/0 = 0
+20:23/0 = 0
+21:23/0 = 0
+24:22/0 = 0
+25:22/0 = 0
+24:23/0 = 0
+25:23/0 = 0
+26:22/0 = 0
+27:22/0 = 0
+26:23/0 = 0
+27:23/0 = 0
+16:24/0 = 0
+17:24/0 = 0
+16:25/0 = 0
+17:25/0 = 0
+20:24/0 = 0
+21:24/0 = 0
+20:25/0 = 0
+21:25/0 = 0
+24:24/0 = 0
+25:24/0 = 0
+24:25/0 = 0
+25:25/0 = 0
+26:24/0 = 0
+27:24/0 = 0
+26:25/0 = 0
+27:25/0 = 0
+8:26/0 = 0
+9:26/0 = 0
+8:27/0 = 0
+9:27/0 = 0
+12:26/0 = 0
+13:26/0 = 0
+12:27/0 = 0
+13:27/0 = 0
+16:26/0 = 0
+17:26/0 = 0
+16:27/0 = 0
+17:27/0 = 0
+18:26/0 = 0
+19:26/0 = 0
+18:27/0 = 0
+19:27/0 = 0
+20:26/0 = 0
+21:26/0 = 0
+20:27/0 = 0
+21:27/0 = 0
+22:26/0 = 0
+23:26/0 = 0
+22:27/0 = 0
+23:27/0 = 0
+24:26/0 = 0
+25:26/0 = 0
+24:27/0 = 0
+25:27/0 = 0
+26:26/0 = 0
+27:26/0 = 0
+26:27/0 = 0
+27:27/0 = 0
+12:28/0 = 0
+13:28/0 = 0
+12:29/0 = 0
+13:29/0 = 0
+22:28/0 = 0
+23:28/0 = 0
+22:29/0 = 0
+23:29/0 = 0
+24:28/0 = 0
+25:28/0 = 0
+24:29/0 = 0
+25:29/0 = 0
+26:28/0 = 0
+27:28/0 = 0
+26:29/0 = 0
+27:29/0 = 0
 
 [resource]
 tile_size = Vector2i(8, 8)
@@ -100,3 +1076,142 @@ terrain_set_0/mode = 1
 terrain_set_0/terrain_0/name = "Ground0"
 terrain_set_0/terrain_0/color = Color(0.5, 0.34375, 0.25, 1)
 sources/0 = SubResource("TileSetAtlasSource_xkndl")
+sources/1 = SubResource("TileSetAtlasSource_iyg6o")
+pattern_0 = SubResource("TileMapPattern_iyg6o_14_4")
+pattern_1 = SubResource("TileMapPattern_iyg6o_20_4")
+pattern_2 = SubResource("TileMapPattern_iyg6o_22_4")
+pattern_3 = SubResource("TileMapPattern_iyg6o_28_4")
+pattern_4 = SubResource("TileMapPattern_iyg6o_30_4")
+pattern_5 = SubResource("TileMapPattern_iyg6o_32_4")
+pattern_6 = SubResource("TileMapPattern_iyg6o_6_6")
+pattern_7 = SubResource("TileMapPattern_iyg6o_14_6")
+pattern_8 = SubResource("TileMapPattern_iyg6o_20_6")
+pattern_9 = SubResource("TileMapPattern_iyg6o_22_6")
+pattern_10 = SubResource("TileMapPattern_iyg6o_28_6")
+pattern_11 = SubResource("TileMapPattern_iyg6o_30_6")
+pattern_12 = SubResource("TileMapPattern_iyg6o_32_6")
+pattern_13 = SubResource("TileMapPattern_iyg6o_28_8")
+pattern_14 = SubResource("TileMapPattern_iyg6o_30_8")
+pattern_15 = SubResource("TileMapPattern_iyg6o_32_8")
+pattern_16 = SubResource("TileMapPattern_iyg6o_28_10")
+pattern_17 = SubResource("TileMapPattern_iyg6o_30_10")
+pattern_18 = SubResource("TileMapPattern_iyg6o_32_10")
+pattern_19 = SubResource("TileMapPattern_iyg6o_14_12")
+pattern_20 = SubResource("TileMapPattern_iyg6o_20_12")
+pattern_21 = SubResource("TileMapPattern_iyg6o_22_12")
+pattern_22 = SubResource("TileMapPattern_iyg6o_28_12")
+pattern_23 = SubResource("TileMapPattern_iyg6o_30_12")
+pattern_24 = SubResource("TileMapPattern_iyg6o_32_12")
+pattern_25 = SubResource("TileMapPattern_iyg6o_4_14")
+pattern_26 = SubResource("TileMapPattern_iyg6o_14_14")
+pattern_27 = SubResource("TileMapPattern_iyg6o_20_14")
+pattern_28 = SubResource("TileMapPattern_iyg6o_22_14")
+pattern_29 = SubResource("TileMapPattern_iyg6o_28_14")
+pattern_30 = SubResource("TileMapPattern_iyg6o_30_14")
+pattern_31 = SubResource("TileMapPattern_iyg6o_32_14")
+pattern_32 = SubResource("TileMapPattern_iyg6o_28_16")
+pattern_33 = SubResource("TileMapPattern_iyg6o_30_16")
+pattern_34 = SubResource("TileMapPattern_iyg6o_32_16")
+pattern_35 = SubResource("TileMapPattern_iyg6o_28_18")
+pattern_36 = SubResource("TileMapPattern_iyg6o_30_18")
+pattern_37 = SubResource("TileMapPattern_iyg6o_32_18")
+pattern_38 = SubResource("TileMapPattern_iyg6o_16_20")
+pattern_39 = SubResource("TileMapPattern_iyg6o_18_20")
+pattern_40 = SubResource("TileMapPattern_iyg6o_28_20")
+pattern_41 = SubResource("TileMapPattern_iyg6o_8_22")
+pattern_42 = SubResource("TileMapPattern_iyg6o_16_22")
+pattern_43 = SubResource("TileMapPattern_iyg6o_18_22")
+pattern_44 = SubResource("TileMapPattern_iyg6o_28_22")
+pattern_45 = SubResource("TileMapPattern_iyg6o_28_24")
+pattern_46 = SubResource("TileMapPattern_iyg6o_28_26")
+pattern_47 = SubResource("TileMapPattern_iyg6o_10_28")
+pattern_48 = SubResource("TileMapPattern_iyg6o_28_28")
+pattern_49 = SubResource("TileMapPattern_iyg6o_2_2")
+pattern_50 = SubResource("TileMapPattern_iyg6o_6_2")
+pattern_51 = SubResource("TileMapPattern_iyg6o_10_2")
+pattern_52 = SubResource("TileMapPattern_iyg6o_14_2")
+pattern_53 = SubResource("TileMapPattern_iyg6o_16_2")
+pattern_54 = SubResource("TileMapPattern_iyg6o_18_2")
+pattern_55 = SubResource("TileMapPattern_iyg6o_20_2")
+pattern_56 = SubResource("TileMapPattern_iyg6o_22_2")
+pattern_57 = SubResource("TileMapPattern_iyg6o_24_2")
+pattern_58 = SubResource("TileMapPattern_iyg6o_26_2")
+pattern_59 = SubResource("TileMapPattern_iyg6o_28_2")
+pattern_60 = SubResource("TileMapPattern_iyg6o_30_2")
+pattern_61 = SubResource("TileMapPattern_iyg6o_32_2")
+pattern_62 = SubResource("TileMapPattern_iyg6o_16_4")
+pattern_63 = SubResource("TileMapPattern_iyg6o_18_4")
+pattern_64 = SubResource("TileMapPattern_iyg6o_24_4")
+pattern_65 = SubResource("TileMapPattern_iyg6o_26_4")
+pattern_66 = SubResource("TileMapPattern_iyg6o_2_6")
+pattern_67 = SubResource("TileMapPattern_iyg6o_10_6")
+pattern_68 = SubResource("TileMapPattern_iyg6o_16_6")
+pattern_69 = SubResource("TileMapPattern_iyg6o_18_6")
+pattern_70 = SubResource("TileMapPattern_iyg6o_24_6")
+pattern_71 = SubResource("TileMapPattern_iyg6o_26_6")
+pattern_72 = SubResource("TileMapPattern_iyg6o_14_8")
+pattern_73 = SubResource("TileMapPattern_iyg6o_16_8")
+pattern_74 = SubResource("TileMapPattern_iyg6o_18_8")
+pattern_75 = SubResource("TileMapPattern_iyg6o_20_8")
+pattern_76 = SubResource("TileMapPattern_iyg6o_22_8")
+pattern_77 = SubResource("TileMapPattern_iyg6o_24_8")
+pattern_78 = SubResource("TileMapPattern_iyg6o_26_8")
+pattern_79 = SubResource("TileMapPattern_iyg6o_4_10")
+pattern_80 = SubResource("TileMapPattern_iyg6o_8_10")
+pattern_81 = SubResource("TileMapPattern_iyg6o_14_10")
+pattern_82 = SubResource("TileMapPattern_iyg6o_16_10")
+pattern_83 = SubResource("TileMapPattern_iyg6o_18_10")
+pattern_84 = SubResource("TileMapPattern_iyg6o_20_10")
+pattern_85 = SubResource("TileMapPattern_iyg6o_22_10")
+pattern_86 = SubResource("TileMapPattern_iyg6o_24_10")
+pattern_87 = SubResource("TileMapPattern_iyg6o_26_10")
+pattern_88 = SubResource("TileMapPattern_iyg6o_16_12")
+pattern_89 = SubResource("TileMapPattern_iyg6o_18_12")
+pattern_90 = SubResource("TileMapPattern_iyg6o_24_12")
+pattern_91 = SubResource("TileMapPattern_iyg6o_26_12")
+pattern_92 = SubResource("TileMapPattern_iyg6o_8_14")
+pattern_93 = SubResource("TileMapPattern_iyg6o_16_14")
+pattern_94 = SubResource("TileMapPattern_iyg6o_18_14")
+pattern_95 = SubResource("TileMapPattern_iyg6o_24_14")
+pattern_96 = SubResource("TileMapPattern_iyg6o_26_14")
+pattern_97 = SubResource("TileMapPattern_iyg6o_14_16")
+pattern_98 = SubResource("TileMapPattern_iyg6o_16_16")
+pattern_99 = SubResource("TileMapPattern_iyg6o_18_16")
+pattern_100 = SubResource("TileMapPattern_iyg6o_20_16")
+pattern_101 = SubResource("TileMapPattern_iyg6o_22_16")
+pattern_102 = SubResource("TileMapPattern_iyg6o_24_16")
+pattern_103 = SubResource("TileMapPattern_iyg6o_26_16")
+pattern_104 = SubResource("TileMapPattern_iyg6o_4_18")
+pattern_105 = SubResource("TileMapPattern_iyg6o_8_18")
+pattern_106 = SubResource("TileMapPattern_iyg6o_14_18")
+pattern_107 = SubResource("TileMapPattern_iyg6o_16_18")
+pattern_108 = SubResource("TileMapPattern_iyg6o_18_18")
+pattern_109 = SubResource("TileMapPattern_iyg6o_20_18")
+pattern_110 = SubResource("TileMapPattern_iyg6o_22_18")
+pattern_111 = SubResource("TileMapPattern_iyg6o_24_18")
+pattern_112 = SubResource("TileMapPattern_iyg6o_26_18")
+pattern_113 = SubResource("TileMapPattern_iyg6o_12_20")
+pattern_114 = SubResource("TileMapPattern_iyg6o_20_20")
+pattern_115 = SubResource("TileMapPattern_iyg6o_24_20")
+pattern_116 = SubResource("TileMapPattern_iyg6o_26_20")
+pattern_117 = SubResource("TileMapPattern_iyg6o_4_22")
+pattern_118 = SubResource("TileMapPattern_iyg6o_12_22")
+pattern_119 = SubResource("TileMapPattern_iyg6o_20_22")
+pattern_120 = SubResource("TileMapPattern_iyg6o_24_22")
+pattern_121 = SubResource("TileMapPattern_iyg6o_26_22")
+pattern_122 = SubResource("TileMapPattern_iyg6o_16_24")
+pattern_123 = SubResource("TileMapPattern_iyg6o_20_24")
+pattern_124 = SubResource("TileMapPattern_iyg6o_24_24")
+pattern_125 = SubResource("TileMapPattern_iyg6o_26_24")
+pattern_126 = SubResource("TileMapPattern_iyg6o_8_26")
+pattern_127 = SubResource("TileMapPattern_iyg6o_12_26")
+pattern_128 = SubResource("TileMapPattern_iyg6o_16_26")
+pattern_129 = SubResource("TileMapPattern_iyg6o_18_26")
+pattern_130 = SubResource("TileMapPattern_iyg6o_20_26")
+pattern_131 = SubResource("TileMapPattern_iyg6o_22_26")
+pattern_132 = SubResource("TileMapPattern_iyg6o_24_26")
+pattern_133 = SubResource("TileMapPattern_iyg6o_26_26")
+pattern_134 = SubResource("TileMapPattern_iyg6o_12_28")
+pattern_135 = SubResource("TileMapPattern_iyg6o_22_28")
+pattern_136 = SubResource("TileMapPattern_iyg6o_24_28")
+pattern_137 = SubResource("TileMapPattern_iyg6o_26_28")

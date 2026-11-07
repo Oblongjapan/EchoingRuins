@@ -1,6 +1,9 @@
 extends CharacterBody2D
 class_name PlayerCharacter
 
+const TERRAIN_COLLISION_LAYER := 2
+const CLIMBING_Z_INDEX := 1
+
 @export var character_name: String = "Default"
 
 @export_group("Movement")
@@ -8,8 +11,8 @@ class_name PlayerCharacter
 @export var can_move := true
 ## Horizontal speed in pixels per second.
 @export var walk_speed := 100.0
-## How fast horizontal speed drops to zero when no direction is held (pixels per second, per frame step).
-@export var deceleration := 100.0
+## Vertical speed while climbing a ladder.
+@export var climb_speed := 50.0
 ## Multiplier on the project gravity.
 @export var gravity_scale := 1.0
 ## Terminal fall speed. 0 means uncapped.
@@ -33,6 +36,16 @@ const DAMAGE_KNOCKBACK_LIFT := 120.0
 const DAMAGE_KNOCKBACK_DURATION := 0.2
 const DAMAGE_KNOCKBACK_DECELERATION := 600.0
 const DEATH_ANIMATION_DURATION := 0.8
+const JUMP_ANIMATION := &"Jump"
+const JUMP_START_ANIMATION := &"JumpStart"
+const JUMP_RISE_ANIMATION := &"JumpRise"
+const FALL_ANIMATION := &"Fall"
+const LANDING_ANIMATION := &"Land"
+const LANDING_CONTACT_ANIMATION := &"LandContact"
+const LANDING_RAY_LENGTH := 4096.0
+const LANDING_EARLY_MARGIN := 0.03
+# Ignores the tiny downward speed gravity adds on the ground so standing doesn't trigger it.
+const JUMP_ANIMATION_MIN_SPEED := 40.0
 
 @onready var animated_sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var collision_shape: CollisionShape2D = $CollisionShape2D
@@ -45,6 +58,12 @@ var idle_animation := &"idle"
 var walk_animation_scale := 1.0
 var speed_multiplier := 1.0
 var air_boost := 0.0
+var _jump_pending := false
+var _jump_active := false
+var _jump_windup_remaining := 0.0
+var _jump_start_remaining := 0.0
+var _landing_animation_started := false
+var _landing_contact_remaining := 0.0
 var horizontal_movement_override := false
 var horizontal_velocity_override := 0.0
 var damage_flash_remaining := 0.0
@@ -53,6 +72,10 @@ var damage_flash_visible := false
 var damage_base_modulate := Color.WHITE
 var knockback_remaining := 0.0
 var knockback_velocity_x := 0.0
+var _default_z_index := 0
+var _is_ladder_climbing := false
+var _terrain_collision_ignored := false
+var _top_collision_bypass_ladder: Node2D
 
 # Time Shift: set recording_buffer to capture this player's inputs, or set replaying
 # with replay_frames (before adding to the tree) to play recorded inputs back instead of the keyboard.
@@ -66,6 +89,8 @@ var input_state: Dictionary = {}
 func _ready() -> void:
 	add_to_group("player")
 	platform_on_leave = CharacterBody2D.PLATFORM_ON_LEAVE_DO_NOTHING
+	_default_z_index = z_index
+	set_collision_mask_value(TERRAIN_COLLISION_LAYER, true)
 
 func get_center() -> Vector2:
 	return collision_shape.global_position
@@ -171,7 +196,8 @@ func _update_input() -> bool:
 
 	input_state = {
 		"axis": Input.get_axis("ui_left", "ui_right"),
-		"jump": Input.is_action_just_pressed("ui_up"),
+		"jump": Input.is_action_just_pressed("jump"),
+		"climb": Input.get_axis("ui_down", "ui_up"),
 		"action": Input.is_action_pressed("action"),
 		"action_just": Input.is_action_just_pressed("action"),
 		"special_just": Input.is_action_just_pressed("special"),
@@ -185,6 +211,9 @@ func get_input_axis() -> float:
 
 func is_jump_just_pressed() -> bool:
 	return input_state.get("jump", false)
+
+func get_climb_input() -> float:
+	return input_state.get("climb", 0.0)
 
 func is_action_held() -> bool:
 	return input_state.get("action", false)
@@ -205,8 +234,139 @@ func _get_gravity_scale() -> float:
 func _get_max_fall_speed() -> float:
 	return max_fall_speed
 
+func _get_time_to_landing() -> float:
+	if velocity.y < 0.0 or collision_shape.shape == null:
+		return INF
+
+	var gravity := get_gravity().y * _get_gravity_scale()
+	if gravity <= 0.0 and velocity.y <= 0.0:
+		return INF
+
+	var shape_bottom := collision_shape.shape.get_rect().end.y
+	var feet_position := collision_shape.to_global(Vector2(0.0, shape_bottom))
+	var query := PhysicsRayQueryParameters2D.create(
+		feet_position,
+		feet_position + Vector2.DOWN * LANDING_RAY_LENGTH,
+		collision_mask,
+	)
+	query.exclude = [get_rid()]
+	var hit := get_world_2d().direct_space_state.intersect_ray(query)
+	if hit.is_empty():
+		return INF
+
+	var hit_position: Vector2 = hit["position"]
+	var distance := maxf(feet_position.distance_to(hit_position), 0.0)
+	if distance == 0.0:
+		return 0.0
+	if gravity <= 0.0:
+		return distance / velocity.y
+
+	var max_fall_speed := _get_max_fall_speed()
+	if max_fall_speed > 0.0:
+		if velocity.y >= max_fall_speed:
+			return distance / max_fall_speed
+		var time_to_speed_cap := (max_fall_speed - velocity.y) / gravity
+		var distance_to_speed_cap := velocity.y * time_to_speed_cap + 0.5 * gravity * time_to_speed_cap * time_to_speed_cap
+		if distance > distance_to_speed_cap:
+			return time_to_speed_cap + (distance - distance_to_speed_cap) / max_fall_speed
+
+	var discriminant := velocity.y * velocity.y + 2.0 * gravity * distance
+	return 2.0 * distance / (velocity.y + sqrt(discriminant))
+
+func _get_animation_duration(animation_name: StringName) -> float:
+	var sprite_frames := animated_sprite.sprite_frames
+	var animation_speed := sprite_frames.get_animation_speed(animation_name)
+	if animation_speed <= 0.0:
+		return 0.0
+
+	var duration := 0.0
+	for frame_index in sprite_frames.get_frame_count(animation_name):
+		duration += sprite_frames.get_frame_duration(animation_name, frame_index)
+	return duration / animation_speed
+
+func _play_air_animation(animation_name: StringName) -> void:
+	if animated_sprite.sprite_frames.has_animation(animation_name) and animated_sprite.animation != animation_name:
+		animated_sprite.speed_scale = 1.0
+		animated_sprite.play(animation_name)
+
+func _launch_jump() -> void:
+	air_boost = _get_shield_jump_boost()
+	velocity.y = jump_velocity
+	_jump_active = true
+	_jump_start_remaining = 0.0
+	if animated_sprite.sprite_frames.has_animation(JUMP_START_ANIMATION):
+		_jump_start_remaining = _get_animation_duration(JUMP_START_ANIMATION)
+		_play_air_animation(JUMP_START_ANIMATION)
+	else:
+		_play_air_animation(JUMP_RISE_ANIMATION)
+
+func _begin_jump() -> bool:
+	_landing_contact_remaining = 0.0
+	if animated_sprite.sprite_frames.has_animation(JUMP_ANIMATION):
+		_jump_windup_remaining = _get_animation_duration(JUMP_ANIMATION)
+		if _jump_windup_remaining > 0.0:
+			_jump_pending = true
+			velocity.y = 0.0
+			animated_sprite.speed_scale = 1.0
+			animated_sprite.play(JUMP_ANIMATION)
+			return false
+	_launch_jump()
+	return true
+
+func _update_air_animation(delta: float, just_launched: bool) -> void:
+	if animated_sprite.animation == LANDING_ANIMATION or animated_sprite.animation == LANDING_CONTACT_ANIMATION:
+		return
+	if not _jump_active and absf(velocity.y) <= JUMP_ANIMATION_MIN_SPEED:
+		return
+
+	if velocity.y < 0.0:
+		if animated_sprite.animation == JUMP_START_ANIMATION:
+			if not just_launched:
+				_jump_start_remaining = maxf(0.0, _jump_start_remaining - delta)
+			if _jump_start_remaining > 0.0:
+				return
+		_play_air_animation(JUMP_RISE_ANIMATION)
+		return
+
+	var frames := animated_sprite.sprite_frames
+	if frames.has_animation(LANDING_ANIMATION):
+		var landing_duration := _get_animation_duration(LANDING_ANIMATION)
+		var time_to_landing := _get_time_to_landing()
+		if landing_duration > 0.0 and time_to_landing <= landing_duration + LANDING_EARLY_MARGIN:
+			animated_sprite.speed_scale = landing_duration / maxf(time_to_landing, delta)
+			_landing_animation_started = true
+			animated_sprite.play(LANDING_ANIMATION)
+			return
+	_play_air_animation(FALL_ANIMATION)
+
 func _move(delta: float) -> void:
-	if not is_on_floor():
+	var climb_input := get_climb_input()
+	var side_input := get_input_axis() if can_move and not movement_locked else 0.0
+	var ladder := _get_overlapping_ladder(climb_input)
+	if (
+		ladder != null
+		and not movement_locked
+		and climb_input != 0.0
+		and side_input == 0.0
+		and bool(ladder.call("is_player_in_top_input_area", self))
+	):
+		_top_collision_bypass_ladder = ladder
+	var ignore_terrain := _is_bypassing_top_collision()
+	var climbing := ladder != null and not movement_locked and climb_input != 0.0 and side_input == 0.0
+	if _is_ladder_climbing and side_input != 0.0:
+		velocity.y = 0.0
+	_set_ladder_state(climbing, ignore_terrain)
+	if is_on_floor() and not _jump_pending:
+		if _landing_animation_started or _jump_active:
+			_landing_animation_started = false
+			if animated_sprite.sprite_frames.has_animation(LANDING_CONTACT_ANIMATION):
+				_landing_contact_remaining = _get_animation_duration(LANDING_CONTACT_ANIMATION)
+				_play_air_animation(LANDING_CONTACT_ANIMATION)
+		_jump_active = false
+		_jump_start_remaining = 0.0
+	if _jump_pending:
+		velocity.y = 0.0
+	elif not is_on_floor() and (ladder == null or side_input != 0.0):
 		velocity += get_gravity() * _get_gravity_scale() * delta
 		var fall_speed_limit := _get_max_fall_speed()
 		if fall_speed_limit > 0.0:
@@ -224,12 +384,27 @@ func _move(delta: float) -> void:
 		)
 
 	var direction := 0.0
-	if not movement_locked:
-		if can_jump and not jump_locked and is_jump_just_pressed() and is_on_floor():
-			air_boost = _get_shield_jump_boost()
-			velocity.y = jump_velocity
-		if can_move:
-			direction = get_input_axis()
+	var did_jump := false
+	if _jump_pending:
+		if movement_locked or not is_on_floor():
+			_jump_pending = false
+			_jump_windup_remaining = 0.0
+		else:
+			_jump_windup_remaining = maxf(0.0, _jump_windup_remaining - delta)
+			if _jump_windup_remaining == 0.0:
+				_jump_pending = false
+				_launch_jump()
+				did_jump = true
+	elif not movement_locked and can_jump and not jump_locked and is_jump_just_pressed() and is_on_floor():
+		if _begin_jump():
+			did_jump = true
+	if not movement_locked and can_move:
+		direction = get_input_axis()
+
+	if climbing:
+		velocity.y = -climb_input * climb_speed
+	elif ladder != null and not did_jump and side_input == 0.0:
+		velocity.y = 0.0
 
 	if is_knocked_back:
 		velocity.x = knockback_velocity_x
@@ -240,14 +415,58 @@ func _move(delta: float) -> void:
 		if not facing_locked:
 			set_facing(-1 if direction < 0 else 1)
 	else:
-		velocity.x = move_toward(velocity.x - air_boost, 0, deceleration) + air_boost
+		velocity.x = air_boost
 
-	if is_on_floor() and not movement_locked:
-		if velocity.x != 0:
-			animated_sprite.speed_scale = walk_animation_scale
-			animated_sprite.play("Walking")
-		else:
+	if climbing:
+		var ladder_center_x := ladder.to_global(Vector2(8.0, 0.0)).x
+		global_position.x += ladder_center_x - collision_shape.global_position.x
+		velocity.x = 0.0
+
+	if not movement_locked:
+		var airborne := not is_on_floor() and not climbing
+		if _jump_pending:
+			if animated_sprite.animation != JUMP_ANIMATION:
+				animated_sprite.speed_scale = 1.0
+				animated_sprite.play(JUMP_ANIMATION)
+		elif did_jump:
+			pass
+		elif airborne:
+			_update_air_animation(delta, false)
+		elif _landing_contact_remaining > 0.0:
+			_landing_contact_remaining = maxf(0.0, _landing_contact_remaining - delta)
+			if animated_sprite.animation != LANDING_CONTACT_ANIMATION:
+				_play_air_animation(LANDING_CONTACT_ANIMATION)
+		elif direction != 0.0 or (horizontal_movement_override and velocity.x != 0.0):
+			if is_on_floor():
+				animated_sprite.speed_scale = walk_animation_scale
+				animated_sprite.play("Walking")
+		elif is_on_floor() or animated_sprite.animation == &"Walking":
+			# Hard stop: no input means idle immediately, even if the floor check flickers.
 			animated_sprite.speed_scale = 1.0
 			animated_sprite.play(idle_animation)
 
 	move_and_slide()
+
+func _get_overlapping_ladder(climb_input: float) -> Node2D:
+	for node in get_tree().get_nodes_in_group("ladders"):
+		if node is Node2D and node.has_method("can_player_climb"):
+			if node.call("can_player_climb", self, climb_input):
+				return node
+	return null
+
+func _is_bypassing_top_collision() -> bool:
+	if not is_instance_valid(_top_collision_bypass_ladder):
+		_top_collision_bypass_ladder = null
+		return false
+	if bool(_top_collision_bypass_ladder.call("is_player_in_top_input_area", self)):
+		return true
+	_top_collision_bypass_ladder = null
+	return false
+
+func _set_ladder_state(climbing: bool, ignore_terrain: bool) -> void:
+	if _is_ladder_climbing != climbing:
+		_is_ladder_climbing = climbing
+		z_index = CLIMBING_Z_INDEX if climbing else _default_z_index
+	if _terrain_collision_ignored != ignore_terrain:
+		_terrain_collision_ignored = ignore_terrain
+		set_collision_mask_value(TERRAIN_COLLISION_LAYER, not ignore_terrain)

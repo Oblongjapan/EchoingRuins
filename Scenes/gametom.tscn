@@ -1,0 +1,162 @@
+[gd_scene format=4 uid="uid://bjkc4vlnpktvl"]
+
+[ext_resource type="Script" uid="uid://fue3wwmf8e8t" path="res://Scripts/Game.gd" id="1_oft2m"]
+[ext_resource type="Texture2D" uid="uid://cdp1s8ne7kmn8" path="res://Assets/Tilemaps/Terrain/Dev Terrain 64x64.png" id="2_sv4v2"]
+[ext_resource type="Script" uid="uid://csyjvoy15ytsh" path="res://Scripts/Chapter.gd" id="3_bqlat"]
+[ext_resource type="PackedScene" uid="uid://bq86u2h8qwusi" path="res://Scenes/Objects/Ladder.tscn" id="4_707vn"]
+[ext_resource type="PackedScene" path="res://Scenes/Objects/Checkpoint.tscn" id="5_vyv7s"]
+[ext_resource type="Script" uid="uid://b3uosmt13jihx" path="res://Scripts/HiddenRoomThreshold.gd" id="6_mhdqs"]
+[ext_resource type="PackedScene" uid="uid://cxq4gp6378c0j" path="res://Scenes/UI/DebugMenu.tscn" id="7_ho7jc"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/PauseMenu.tscn" id="8_mjip3"]
+[ext_resource type="Script" uid="uid://bg74g215vdtrs" path="res://Scripts/CharacterManager.gd" id="9_jitx3"]
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_xkndl"]
+texture = ExtResource("2_sv4v2")
+texture_region_size = Vector2i(8, 8)
+3:7/0 = 0
+2:7/0 = 0
+1:7/0 = 0
+1:7/0/terrain_set = 0
+1:7/0/physics_layer_0/polygon_0/points = PackedVector2Array(-4, -4, 4, -4, 4, 4, -4, 4)
+0:7/0 = 0
+0:7/0/terrain_set = 0
+0:7/0/physics_layer_0/polygon_0/points = PackedVector2Array(-4, -4, -4, 4, 4, 4, 4, -4)
+4:7/0 = 0
+4:7/0/z_index = -1
+5:7/0 = 0
+6:7/0 = 0
+6:7/0/physics_layer_0/polygon_0/points = PackedVector2Array(-4, -4, 4, -4, 4, 4, -4, 4)
+7:7/0 = 0
+0:6/0 = 0
+1:6/0 = 0
+2:5/0 = 0
+2:6/0 = 0
+3:6/0 = 0
+3:5/0 = 0
+
+[sub_resource type="TileSet" id="TileSet_y8xgx"]
+tile_size = Vector2i(8, 8)
+physics_layer_0/collision_layer = 2
+terrain_set_0/mode = 0
+terrain_set_0/terrain_0/name = "Terrain 0"
+terrain_set_0/terrain_0/color = Color(0.5, 0.34375, 0.25, 1)
+sources/0 = SubResource("TileSetAtlasSource_xkndl")
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_y8xgx"]
+size = Vector2(8, 24)
+
+[node name="Game" type="Node2D" unique_id=1967796344]
+texture_filter = 3
+script = ExtResource("1_oft2m")
+
+[node name="Background" type="TileMapLayer" parent="." unique_id=1520903376]
+
+[node name="Terrain" type="TileMapLayer" parent="." unique_id=420968234]
+texture_filter = 3
+tile_map_data = PackedByteArray("AAD5/xEAAAAAAAcAAAD6/xEAAAAAAAcAAAD7/xEAAAAAAAcAAAD8/xEAAAAAAAcAAAD9/xEAAAAAAAcAAAD+/xEAAAAAAAcAAAD//xEAAAAAAAcAAAAAABEAAAAAAAcAAAABABEAAAAAAAcAAAACABEAAAAAAAcAAAADABEAAAAAAAcAAAAEABEAAAAAAAcAAAAFABEAAAAAAAcAAAAGABEAAAAAAAcAAAAHABEAAAAAAAcAAAAIABEAAAAAAAcAAAAJABEAAAAAAAcAAAAKABEAAAAAAAcAAAALABEAAAAAAAcAAAAMABEAAAAAAAcAAAANABEAAAAAAAcAAAAOABEAAAAAAAcAAAAPABEAAAAAAAcAAAAQABEAAAAAAAcAAAARABEAAAAAAAcAAAASABEAAAAAAAcAAAATABEAAAAAAAcAAAAUABEAAAAAAAcAAAAVABEAAAAAAAcAAAAWABEAAAAAAAcAAAAXABEAAAAAAAcAAAAYABEAAAAAAAcAAAAZABEAAAAAAAcAAAAaABEAAAAAAAcAAAAbABEAAAAAAAcAAAAcABEAAAAAAAcAAAAdABEAAAAAAAcAAAAeABEAAAAAAAcAAAAfABEAAAAAAAcAAAAgABEAAAAAAAcAAAAhABEAAAAAAAcAAAAPAAsAAAABAAcAAAAOAAsAAAABAAcAAAANAAsAAAABAAcAAAAMAAsAAAABAAcAAAALAAsAAAABAAcAAAAKAAsAAAABAAcAAAAJAAsAAAABAAcAAAAIAAsAAAABAAcAAAAHAAsAAAABAAcAAAAGAAsAAAABAAcAAAAFAAsAAAABAAcAAAAEAAsAAAABAAcAAAADAAsAAAABAAcAAAACAAsAAAABAAcAAAABAAsAAAABAAcAAAAAAAsAAAABAAcAAAA=")
+tile_set = SubResource("TileSet_y8xgx")
+
+[node name="Terrain" type="TileMapLayer" parent="Terrain" unique_id=1674375707]
+texture_filter = 3
+tile_set = SubResource("TileSet_y8xgx")
+
+[node name="Start" type="Node2D" parent="." unique_id=991565061]
+script = ExtResource("3_bqlat")
+chapter_title = "Start"
+
+[node name="Ladder" parent="Start" unique_id=940584332 instance=ExtResource("4_707vn")]
+position = Vector2(87, 88)
+sections = 3
+
+[node name="SpawnPoint" type="Marker2D" parent="Start" unique_id=1350836455]
+position = Vector2(51, 122)
+
+[node name="Tutorial" type="Node2D" parent="." unique_id=1568794660]
+script = ExtResource("3_bqlat")
+chapter_title = "Tutorial"
+
+[node name="Checkpoint" parent="Tutorial" unique_id=818152108 instance=ExtResource("5_vyv7s")]
+position = Vector2(64, 116)
+
+[node name="SpawnPoint" type="Marker2D" parent="Tutorial" unique_id=60173858]
+position = Vector2(64, 120)
+
+[node name="Hidden Rooms" type="TileMapLayer" parent="Tutorial" unique_id=1420836318]
+z_index = 1
+texture_filter = 3
+tile_set = SubResource("TileSet_y8xgx")
+
+[node name="HiddenRoomThreshold" type="Area2D" parent="Tutorial" unique_id=163016913 node_paths=PackedStringArray("hidden_rooms")]
+script = ExtResource("6_mhdqs")
+hidden_rooms = NodePath("../Hidden Rooms")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Tutorial/HiddenRoomThreshold" unique_id=440079369]
+position = Vector2(212, 108)
+shape = SubResource("RectangleShape2D_y8xgx")
+
+[node name="Chapter1" type="Node2D" parent="." unique_id=1955630134]
+position = Vector2(-132, 64)
+script = ExtResource("3_bqlat")
+chapter_title = "Chapter 1"
+
+[node name="Checkpoint" parent="Chapter1" unique_id=15237720 instance=ExtResource("5_vyv7s")]
+position = Vector2(800, 100)
+
+[node name="SpawnPoint" type="Marker2D" parent="Chapter1" unique_id=1354522417]
+position = Vector2(800, 90)
+
+[node name="Chapter2" type="Node2D" parent="." unique_id=1357953761]
+script = ExtResource("3_bqlat")
+chapter_title = "Chapter 2"
+
+[node name="Checkpoint" parent="Chapter2" unique_id=1405518706 instance=ExtResource("5_vyv7s")]
+position = Vector2(1000, 100)
+
+[node name="SpawnPoint" type="Marker2D" parent="Chapter2" unique_id=717695069]
+position = Vector2(1000, 90)
+
+[node name="Chapter3" type="Node2D" parent="." unique_id=1337271583]
+script = ExtResource("3_bqlat")
+chapter_title = "Chapter 3"
+
+[node name="Checkpoint" parent="Chapter3" unique_id=1146648480 instance=ExtResource("5_vyv7s")]
+position = Vector2(1200, 100)
+
+[node name="SpawnPoint" type="Marker2D" parent="Chapter3" unique_id=1916662664]
+position = Vector2(1200, 90)
+
+[node name="Chapter4" type="Node2D" parent="." unique_id=755723437]
+script = ExtResource("3_bqlat")
+chapter_title = "Chapter 4"
+
+[node name="Checkpoint" parent="Chapter4" unique_id=242214574 instance=ExtResource("5_vyv7s")]
+position = Vector2(1400, 100)
+
+[node name="SpawnPoint" type="Marker2D" parent="Chapter4" unique_id=1423927107]
+position = Vector2(1400, 90)
+
+[node name="Chapter5" type="Node2D" parent="." unique_id=1454859764]
+script = ExtResource("3_bqlat")
+chapter_title = "Chapter 5"
+
+[node name="Checkpoint" parent="Chapter5" unique_id=381472325 instance=ExtResource("5_vyv7s")]
+position = Vector2(1600, 100)
+
+[node name="SpawnPoint" type="Marker2D" parent="Chapter5" unique_id=299599522]
+position = Vector2(1600, 90)
+
+[node name="DebugMenu" parent="." unique_id=1018621155 instance=ExtResource("7_ho7jc")]
+
+[node name="PauseMenu" parent="." unique_id=1419063430 instance=ExtResource("8_mjip3")]
+visible = false
+
+[node name="CharacterManager" type="Node2D" parent="." unique_id=912083855]
+script = ExtResource("9_jitx3")
+
+[node name="PlayerContainer" type="Node2D" parent="CharacterManager" unique_id=610933554]
+
+[node name="Camera2D" type="Camera2D" parent="CharacterManager" unique_id=5032717]
+position = Vector2(52, 79)
+process_callback = 0
+position_smoothing_enabled = true
+position_smoothing_speed = 15.0

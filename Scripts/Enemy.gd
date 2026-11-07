@@ -9,6 +9,7 @@ var repel_direction := 0.0
 
 func _ready() -> void:
 	add_to_group("enemy")
+	set_collision_mask_value(2, true)
 	var notifier := VisibleOnScreenNotifier2D.new()
 	add_child(notifier)
 	notifier.screen_exited.connect(_on_screen_exited)

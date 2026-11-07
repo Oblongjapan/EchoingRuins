@@ -80,6 +80,7 @@ var _hitbox_shape := RectangleShape2D.new()  # per instance, so each thrower's h
 func _ready() -> void:
 	_cast_shape.size = Vector2(FLAME_WIDTH, 0.5)
 	_cast.shape = _cast_shape
+	_cast.collision_mask = 3
 	_hitbox_collision.shape = _hitbox_shape
 	# In the editor the hitbox previews the full flame length.
 	_update_hitbox(0.0 if not Engine.is_editor_hint() else flame_length_tiles * TILE_SIZE)

@@ -6,13 +6,16 @@ const JUMP_VELOCITY = -200.0
 # Get a reference to the AnimatedSprite2D node
 @onready var animated_sprite: AnimatedSprite2D = $AnimatedSprite2D
 
+func _ready() -> void:
+	set_collision_mask_value(2, true)
+
 func _physics_process(delta: float) -> void:
 	# 1. Apply Gravity (makes the character fall back to the ground)
 	if not is_on_floor():
 		velocity += get_gravity() * delta
 
-	# 2. Handle Jump input using the UP arrow key
-	if Input.is_action_just_pressed("ui_up") and is_on_floor():
+	# 2. Handle Jump input using Z
+	if Input.is_action_just_pressed("jump") and is_on_floor():
 		velocity.y = JUMP_VELOCITY
 
 	# 3. Get horizontal movement input (Left / Right)

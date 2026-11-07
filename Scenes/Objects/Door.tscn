@@ -1,13 +1,19 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://Scripts/Door.gd" id="1_door"]
+[ext_resource type="Texture2D" path="res://Assets/Tilemaps/Terrain/Dev Terrain 64x64.png" id="2_tileset"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_door"]
 size = Vector2(8, 24)
 
+[sub_resource type="AtlasTexture" id="AtlasTexture_door"]
+atlas = ExtResource("2_tileset")
+region = Rect2(24, 56, 9, 9)
+
 [node name="Door" type="AnimatableBody2D"]
 texture_filter = 1
 script = ExtResource("1_door")
+door_sprite = SubResource("AtlasTexture_door")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 position = Vector2(4, 12)

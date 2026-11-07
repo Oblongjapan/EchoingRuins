@@ -32,6 +32,8 @@ var held_overhead := false
 func _ready() -> void:
 	add_to_group("shield_platform")
 	add_to_group("shield_toss")
+	set_collision_mask_value(2, true)
+	obstacle_cast.collision_mask = collision_mask
 	platform_shape.disabled = true
 	hitbox.monitoring = false
 

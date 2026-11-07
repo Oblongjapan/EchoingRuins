@@ -2,10 +2,6 @@
 class_name Switch
 extends Area2D
 
-const TILE_SIZE := 8
-const TILESET_TEXTURE := preload("res://Assets/Tilemaps/Terrain/Dev Terrain 64x64.png")
-const SWITCH_ATLAS_COORDS := Vector2i(5, 7)
-const FORCE_SWITCH_ATLAS_COORDS := Vector2i(1, 6)
 const FORCE_SWITCH_ACTIVE_DURATION := 2.0
 const DOOR_LINK_GROUP_PREFIX := "door_link_"
 const TRIGGER_SOUND := "res://Audio/SFX/Switch trigger.wav"
@@ -13,13 +9,21 @@ const TRIGGER_SOUND := "res://Audio/SFX/Switch trigger.wav"
 # Opens every linked Door while this switch is pressed.
 @export var link_id: StringName = &""
 @export var hit_to_activate := false
+@export var switch_sprite: Texture2D:
+	set(value):
+		switch_sprite = value
+		if is_node_ready():
+			_sprite.texture = value
 
 var _bodies := 0
 var _pressed := false
 var _trigger_audio: AudioStreamPlayer2D
 var _active_timer: Timer
 
+@onready var _sprite: Sprite2D = $Sprite2D
+
 func _ready() -> void:
+	_sprite.texture = switch_sprite
 	if Engine.is_editor_hint():
 		return
 	if ResourceLoader.exists(TRIGGER_SOUND):
@@ -35,13 +39,6 @@ func _ready() -> void:
 		return
 	body_entered.connect(_on_body_entered)
 	body_exited.connect(_on_body_exited)
-
-func _draw() -> void:
-	var atlas_coords := FORCE_SWITCH_ATLAS_COORDS if hit_to_activate else SWITCH_ATLAS_COORDS
-	var src := Rect2(atlas_coords * TILE_SIZE, Vector2(TILE_SIZE, TILE_SIZE))
-	if hit_to_activate and _pressed:
-		draw_set_transform(Vector2(TILE_SIZE, 0), 0.0, Vector2(-1, 1))
-	draw_texture_rect_region(TILESET_TEXTURE, Rect2(0, 0, TILE_SIZE, TILE_SIZE), src)
 
 func _is_trigger(body: Node) -> bool:
 	return body.is_in_group("player") or body.is_in_group("shield_toss")
@@ -74,7 +71,7 @@ func _set_pressed(pressed: bool) -> void:
 	if _pressed == pressed:
 		return
 	_pressed = pressed
-	queue_redraw()
+	_sprite.flip_h = hit_to_activate and _pressed
 	if pressed and _trigger_audio:
 		_trigger_audio.play()
 	if link_id == &"":
