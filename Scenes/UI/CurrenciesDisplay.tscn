@@ -1,0 +1,184 @@
+[gd_scene format=3 uid="uid://c3512q2fviawo"]
+
+[node name="CurrenciesDisplay" type="Control" unique_id=221681181]
+z_index = 2
+layout_mode = 3
+anchors_preset = 0
+offset_left = 26.0
+offset_top = 126.0
+offset_right = 134.0
+offset_bottom = 144.0
+
+[node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=788450848]
+custom_maximum_size = Vector2(108, 18)
+layout_mode = 0
+offset_right = 108.0
+offset_bottom = 18.0
+theme_override_constants/separation = 0
+
+[node name="Population" type="HBoxContainer" parent="VBoxContainer" unique_id=1809516037]
+layout_mode = 2
+
+[node name="Spacer" type="Control" parent="VBoxContainer/Population" unique_id=642508914]
+layout_mode = 2
+
+[node name="Wisps" type="HBoxContainer" parent="VBoxContainer/Population" unique_id=1028008913]
+custom_minimum_size = Vector2(32, 0)
+custom_maximum_size = Vector2(32, -1)
+layout_mode = 2
+theme_override_constants/separation = 2
+alignment = 1
+
+[node name="Name" type="Label" parent="VBoxContainer/Population/Wisps" unique_id=751351901]
+layout_mode = 2
+theme_override_font_sizes/font_size = 6
+text = "WISP:"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Value" type="Label" parent="VBoxContainer/Population/Wisps" unique_id=431590215]
+layout_mode = 2
+theme_override_font_sizes/font_size = 6
+text = "99"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Workers" type="HBoxContainer" parent="VBoxContainer/Population" unique_id=1936404416]
+custom_minimum_size = Vector2(32, 0)
+custom_maximum_size = Vector2(32, -1)
+layout_mode = 2
+theme_override_constants/separation = 2
+alignment = 1
+
+[node name="Name" type="Label" parent="VBoxContainer/Population/Workers" unique_id=1657242795]
+layout_mode = 2
+theme_override_font_sizes/font_size = 6
+text = "ROBOTS:"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Value" type="Label" parent="VBoxContainer/Population/Workers" unique_id=628727348]
+layout_mode = 2
+theme_override_font_sizes/font_size = 6
+text = "99"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="RobotForms" type="HBoxContainer" parent="VBoxContainer/Population" unique_id=1577316049]
+custom_minimum_size = Vector2(32, 0)
+custom_maximum_size = Vector2(32, -1)
+layout_mode = 2
+theme_override_constants/separation = 2
+alignment = 1
+
+[node name="Name" type="Label" parent="VBoxContainer/Population/RobotForms" unique_id=785193178]
+layout_mode = 2
+theme_override_font_sizes/font_size = 6
+text = "TYPE:"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Value" type="Label" parent="VBoxContainer/Population/RobotForms" unique_id=1697535026]
+layout_mode = 2
+theme_override_font_sizes/font_size = 6
+text = "9"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Spacer2" type="Control" parent="VBoxContainer/Population" unique_id=461933369]
+layout_mode = 2
+
+[node name="Inventory" type="HBoxContainer" parent="VBoxContainer" unique_id=927175309]
+custom_maximum_size = Vector2(108, -1)
+layout_mode = 2
+theme_override_constants/separation = 1
+
+[node name="Spacer" type="Control" parent="VBoxContainer/Inventory" unique_id=1577071480]
+layout_mode = 2
+
+[node name="RobotFrames" type="HBoxContainer" parent="VBoxContainer/Inventory" unique_id=1833691842]
+custom_minimum_size = Vector2(32, 0)
+custom_maximum_size = Vector2(26, -1)
+layout_mode = 2
+theme_override_constants/separation = 2
+alignment = 1
+
+[node name="Name" type="Label" parent="VBoxContainer/Inventory/RobotFrames" unique_id=948653837]
+layout_mode = 2
+theme_override_font_sizes/font_size = 6
+text = "RF"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Value" type="Label" parent="VBoxContainer/Inventory/RobotFrames" unique_id=1950687815]
+layout_mode = 2
+theme_override_font_sizes/font_size = 4
+text = "99"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="FrameParts" type="HBoxContainer" parent="VBoxContainer/Inventory" unique_id=2070580989]
+custom_minimum_size = Vector2(32, 0)
+custom_maximum_size = Vector2(26, -1)
+layout_mode = 2
+theme_override_constants/separation = 2
+alignment = 1
+
+[node name="Name" type="Label" parent="VBoxContainer/Inventory/FrameParts" unique_id=1614510550]
+layout_mode = 2
+theme_override_font_sizes/font_size = 6
+text = "FP"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Value" type="Label" parent="VBoxContainer/Inventory/FrameParts" unique_id=386240963]
+layout_mode = 2
+theme_override_font_sizes/font_size = 4
+text = "999"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Circuits" type="HBoxContainer" parent="VBoxContainer/Inventory" unique_id=418439139]
+custom_minimum_size = Vector2(32, 0)
+custom_maximum_size = Vector2(26, -1)
+layout_mode = 2
+theme_override_constants/separation = 2
+alignment = 1
+
+[node name="Name" type="Label" parent="VBoxContainer/Inventory/Circuits" unique_id=28706045]
+layout_mode = 2
+theme_override_font_sizes/font_size = 6
+text = "CI"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Value" type="Label" parent="VBoxContainer/Inventory/Circuits" unique_id=1080287357]
+layout_mode = 2
+theme_override_font_sizes/font_size = 4
+text = "999"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Ichor" type="HBoxContainer" parent="VBoxContainer/Inventory" unique_id=734784843]
+custom_minimum_size = Vector2(32, 0)
+custom_maximum_size = Vector2(26, -1)
+layout_mode = 2
+theme_override_constants/separation = 2
+alignment = 1
+
+[node name="Name" type="Label" parent="VBoxContainer/Inventory/Ichor" unique_id=1366825449]
+layout_mode = 2
+theme_override_font_sizes/font_size = 6
+text = "IC"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Value" type="Label" parent="VBoxContainer/Inventory/Ichor" unique_id=327430099]
+layout_mode = 2
+theme_override_font_sizes/font_size = 4
+text = "999"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Spacer2" type="Control" parent="VBoxContainer/Inventory" unique_id=2095745186]
+layout_mode = 2

@@ -1,0 +1,60 @@
+Management Mode Design Overview:
+
+----------
+Task Types
+----------
+Tech:
+- DEVELOP new gameplay abilities to be used by any ROBOT FORM.
+- UPGRADE your playable ROBOT FORMS that you've unlocked to gain new abilities, or variations of their abilities.
+
+Salvage:
+- DISCOVER relics of the long gone civilization that fill out backstory to how they went extinct.
+- GATHER various types of COMPONENTS over time. Used for UPGRADING or SHAPING robots.
+
+Nursery:
+- SPAWN a new WISP that can be assigned to a WORKER ROBOT.
+- SHAPE a WISP into a WORKER ROBOT by paying the required COMPONENTS.
+
+Construct:
+- BUILD upgrades to a specific Task Type that allow more WORKERS within the WORKFORCE.
+- REBUILD sections of platforms in the Ruins to allow the player to gain access to more areas during standard gameplay.
+
+-------------
+Task Upgrades
+-------------
+Each of the above Task Types will have a Level based on how much its been BUILT up by the Construction Task Type.
+- In Level 1, the Task has a max WORKFORCE of 5 WORKER ROBOTS, and some Options within the Task are unavailable.
+- In Level 2, the Task has a max WORKFORCE of 7 WORKER ROBOTS, and most the previously unavailable tasks are added.
+- In Level 3, the Task has a max WORKFORCE of 10 WORKER ROBOTS, will have reduced COMPONENT or EFFORT costs for their Options, and access to all of the Task's options.
+
+-------------
+EFFORT System
+-------------
+- Each individual Task Type will earn its own EFFORT points individually through normal gameplay or by waiting in the Management Mode. It is multiplied by the amount of WORKER ROBOTS in that specific Task Type.
+- In the standard game mode, EFFORT POINTS are slowly gather just by moving left/right, by jumping / attacking / blocking, or by defeating enemies or clearing Unlock Worker minigames.
+- EFFORT points are spent by performing Options associated with Task Types. EFFORT is spent in addition to any COMPONENTS required, if applicable.
+
+-----------
+Auto Manage
+-----------
+If the player tries to exit Management Mode to quickly return to gameplay, an Auto-Manage feature will ask the player if they would like to spend any Effort/Currency in a recommended purchase order to theoretically prevent them from ever getting their progression hindered by poor Management.
+
+-------------------------
+Variables and Terminology
+-------------------------
+
+Terms:
+- WORKFORCE : The amount of WORKER ROBOTS that can are assigned to a specific Task Type. Maximum can be increased by the Construction Task Type's BUILD feature.
+- EFFORT : A form of EXP that is earned for all Task Types and multiplied by the worker population in that Workforce. Used to perform Options within that Task Type.
+- COMPONENTS : A class of collectible that is gathered in large amounts during standard gameplay, or it small amounts through Salvage task type.
+
+Population:
+- WISPS: Living electricity based beings. The offspring of the Alien protagonist's race.
+- WORKER ROBOT: Alien-created clone inspired by old world robot models. Assigned to 1 of 4 Task Types to allow their functions to complete faster.
+- ROBOT FORMS: Playable forms that the player shifts between during standard gameplay.
+
+Components:
+- ROBOT FRAMES : Used to Shape a Wisp into a Worker Robot. Found only during gameplay, not through Gather feature.
+- FRAME PARTS : Durable parts for crafting robot frames. Used in various 'recipes' to build workers or upgrade playable robots.
+- CIRCUITS : Advanced technology for powering robots. Used in various 'recipes' to build workers or upgrade playable robots.
+- ICHOR : Anomalous residue from malignant code, dropped by enemies found in standard gameplay. Used in various 'recipes' to build workers or upgrade playable robots.
