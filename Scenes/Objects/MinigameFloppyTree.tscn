@@ -1,0 +1,255 @@
+[gd_scene format=3 uid="uid://5i8nne48651w"]
+
+[ext_resource type="Texture2D" uid="uid://crtvpwgws1xei" path="res://Assets/Objects/Dev FloppyTree.png" id="1_5iykb"]
+[ext_resource type="Script" uid="uid://dllx3fu72jlb2" path="res://Scripts/Minigame/MinigameFloppyTree.gd" id="2_treesc"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_5scpi"]
+size = Vector2(4, 4)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_b3jnh"]
+size = Vector2(12, 4)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_cs4xi"]
+size = Vector2(20, 4)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_bo74h"]
+size = Vector2(28, 4)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_k3bow"]
+size = Vector2(4, 4)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_a4skh"]
+size = Vector2(12, 4)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_uy6i4"]
+size = Vector2(20, 4)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_4nmjh"]
+size = Vector2(28, 4)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_3qksa"]
+size = Vector2(4, 4)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_hf15c"]
+size = Vector2(12, 4)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_1qg6v"]
+size = Vector2(20, 4)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_37v38"]
+size = Vector2(28, 4)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_mikop"]
+size = Vector2(8, 24)
+
+[sub_resource type="Animation" id="Animation_ye8t3"]
+resource_name = "BlueClose"
+length = 0.6
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Blue:frame")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.2, 0.4, 0.6),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 1,
+"values": [11, 10, 9, 8]
+}
+
+[sub_resource type="Animation" id="Animation_kb0tx"]
+resource_name = "BlueOpen"
+length = 0.6
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Blue:frame")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.2, 0.4, 0.6),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 1,
+"values": [8, 9, 10, 11]
+}
+
+[sub_resource type="Animation" id="Animation_5iykb"]
+resource_name = "GreenClose"
+length = 0.6
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Green:frame")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.2, 0.4, 0.6),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 1,
+"values": [3, 2, 1, 0]
+}
+
+[sub_resource type="Animation" id="Animation_m0qvw"]
+resource_name = "GreenOpen"
+length = 0.6
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Green:frame")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.2, 0.4, 0.6),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 1,
+"values": [0, 1, 2, 3]
+}
+
+[sub_resource type="Animation" id="Animation_bd26q"]
+length = 0.001
+
+[sub_resource type="Animation" id="Animation_up6nb"]
+resource_name = "RedClose"
+length = 0.6
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Red:frame")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.2, 0.4, 0.6),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 1,
+"values": [7, 6, 5, 4]
+}
+
+[sub_resource type="Animation" id="Animation_crr6e"]
+resource_name = "RedOpen"
+length = 0.6
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Red:frame")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.2, 0.4, 0.6),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 1,
+"values": [4, 5, 6, 7]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_up6nb"]
+_data = {
+&"BlueClose": SubResource("Animation_ye8t3"),
+&"BlueOpen": SubResource("Animation_kb0tx"),
+&"GreenClose": SubResource("Animation_5iykb"),
+&"GreenOpen": SubResource("Animation_m0qvw"),
+&"RESET": SubResource("Animation_bd26q"),
+&"RedClose": SubResource("Animation_up6nb"),
+&"RedOpen": SubResource("Animation_crr6e")
+}
+
+[node name="MinigameFloppyTree" type="Node2D" unique_id=2091883102]
+script = ExtResource("2_treesc")
+
+[node name="Green" type="Sprite2D" parent="." unique_id=1317591298]
+texture_filter = 3
+position = Vector2(16, 4)
+texture = ExtResource("1_5iykb")
+hframes = 4
+vframes = 3
+
+[node name="Area2D" type="Area2D" parent="Green" unique_id=756091768]
+
+[node name="Collision1" type="CollisionShape2D" parent="Green/Area2D" unique_id=518439770]
+visible = false
+position = Vector2(-10, 1)
+shape = SubResource("RectangleShape2D_5scpi")
+
+[node name="Collision2" type="CollisionShape2D" parent="Green/Area2D" unique_id=807660563]
+visible = false
+position = Vector2(-6, 1)
+shape = SubResource("RectangleShape2D_b3jnh")
+
+[node name="Collision3" type="CollisionShape2D" parent="Green/Area2D" unique_id=1385093385]
+visible = false
+position = Vector2(-2, 1)
+shape = SubResource("RectangleShape2D_cs4xi")
+
+[node name="Collision4" type="CollisionShape2D" parent="Green/Area2D" unique_id=1714672834]
+visible = false
+position = Vector2(2, 1)
+shape = SubResource("RectangleShape2D_bo74h")
+
+[node name="Red" type="Sprite2D" parent="." unique_id=1152894828]
+texture_filter = 3
+position = Vector2(16, 12)
+texture = ExtResource("1_5iykb")
+hframes = 4
+vframes = 3
+frame = 4
+
+[node name="Area2D" type="Area2D" parent="Red" unique_id=1552341712]
+
+[node name="Collision1" type="CollisionShape2D" parent="Red/Area2D" unique_id=378064277]
+visible = false
+position = Vector2(-10, 0)
+shape = SubResource("RectangleShape2D_k3bow")
+
+[node name="Collision2" type="CollisionShape2D" parent="Red/Area2D" unique_id=1647631987]
+visible = false
+position = Vector2(-6, 0)
+shape = SubResource("RectangleShape2D_a4skh")
+
+[node name="Collision3" type="CollisionShape2D" parent="Red/Area2D" unique_id=1361983694]
+visible = false
+position = Vector2(-2, 0)
+shape = SubResource("RectangleShape2D_uy6i4")
+
+[node name="Collision4" type="CollisionShape2D" parent="Red/Area2D" unique_id=1091621489]
+visible = false
+position = Vector2(2, 0)
+shape = SubResource("RectangleShape2D_4nmjh")
+
+[node name="Blue" type="Sprite2D" parent="." unique_id=1279525764]
+texture_filter = 3
+position = Vector2(16, 20)
+texture = ExtResource("1_5iykb")
+hframes = 4
+vframes = 3
+frame = 8
+
+[node name="Area2D" type="Area2D" parent="Blue" unique_id=1429229433]
+
+[node name="Collision1" type="CollisionShape2D" parent="Blue/Area2D" unique_id=479003610]
+visible = false
+position = Vector2(-10, -1)
+shape = SubResource("RectangleShape2D_3qksa")
+
+[node name="Collision2" type="CollisionShape2D" parent="Blue/Area2D" unique_id=1677230357]
+visible = false
+position = Vector2(-6, -1)
+shape = SubResource("RectangleShape2D_hf15c")
+
+[node name="Collision3" type="CollisionShape2D" parent="Blue/Area2D" unique_id=341231637]
+visible = false
+position = Vector2(-2, -1)
+shape = SubResource("RectangleShape2D_1qg6v")
+
+[node name="Collision4" type="CollisionShape2D" parent="Blue/Area2D" unique_id=668704445]
+visible = false
+position = Vector2(2, -1)
+shape = SubResource("RectangleShape2D_37v38")
+
+[node name="Area2D" type="Area2D" parent="." unique_id=747481151]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D" unique_id=1282453148]
+visible = false
+position = Vector2(4, 12)
+shape = SubResource("RectangleShape2D_mikop")
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=138322525]
+libraries/ = SubResource("AnimationLibrary_up6nb")
