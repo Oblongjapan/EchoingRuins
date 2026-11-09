@@ -6,13 +6,13 @@ const SCOUT_ID := "default"
 const TIME_SHIFT_SECONDS := 5.0
 const TIME_SHIFT_COLORS: Dictionary = {
 	"warrior": Color(1.0, 0.0, 0.0, 0.5),
-	"shield": Color(0.0, 0.3, 1.0, 0.5),
+	"guardian": Color(0.0, 0.3, 1.0, 0.5),
 }
 const RECORDING_HUD_SCRIPT := preload("res://Scripts/RecordingHud.gd")
 const CHARACTER_SCENES: Dictionary = {
 	"default": preload("res://Scenes/Characters/Default.tscn"),
 	"warrior": preload("res://Scenes/Characters/Warrior.tscn"),
-	"shield": preload("res://Scenes/Characters/Shield.tscn"),
+	"guardian": preload("res://Scenes/Characters/Guardian.tscn"),
 }
 
 @onready var player_container: Node2D = $PlayerContainer

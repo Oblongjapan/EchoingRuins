@@ -5,7 +5,6 @@
 [ext_resource type="PackedScene" uid="uid://bq86u2h8qwusi" path="res://Scenes/Objects/Ladder.tscn" id="5_3cx6b"]
 [ext_resource type="Script" uid="uid://bg74g215vdtrs" path="res://Scripts/CharacterManager.gd" id="5_manager"]
 [ext_resource type="Texture2D" uid="uid://d2mvxcfkrhswv" path="res://Assets/Tilemaps/Terrain/Virus Room Floor, Walls and Platforms.png" id="6_acvyw"]
-[ext_resource type="Texture2D" uid="uid://cfi8wrmxgbvqe" path="res://Assets/Tilemaps/Objects/Switches/Force Switch.png" id="6_alh3a"]
 [ext_resource type="PackedScene" uid="uid://cxq4gp6378c0j" path="res://Scenes/UI/DebugMenu.tscn" id="6_debug_menu"]
 [ext_resource type="PackedScene" path="res://Scenes/Objects/Door.tscn" id="7_dahhg"]
 [ext_resource type="Texture2D" uid="uid://c0xk0fh1q5d2x" path="res://Assets/Tilemaps/Objects/Doors/Virus door.png" id="8_3so38"]
@@ -14,7 +13,6 @@
 [ext_resource type="PackedScene" uid="uid://dnej86nyl6187" path="res://Scenes/Objects/Switch.tscn" id="9_3cx6b"]
 [ext_resource type="Script" uid="uid://csyjvoy15ytsh" path="res://Scripts/Chapter.gd" id="9_chapter"]
 [ext_resource type="PackedScene" path="res://Scenes/Objects/Checkpoint.tscn" id="10_checkpoint"]
-[ext_resource type="Texture2D" uid="uid://cmf7ciw1tft6m" path="res://Assets/Tilemaps/Objects/Switches/Basic Switch.png" id="10_wxwew"]
 [ext_resource type="PackedScene" path="res://Scenes/UI/PauseMenu.tscn" id="11_pause_menu"]
 
 [sub_resource type="TileMapPattern" id="TileMapPattern_alh3a"]
@@ -826,7 +824,6 @@ position = Vector2(334.5658, 435.0743)
 position = Vector2(123, 193)
 link_id = &"1"
 hit_to_activate = true
-switch_sprite = ExtResource("6_alh3a")
 
 [node name="Door" parent="Tutorial/Switch" unique_id=1651620395 instance=ExtResource("7_dahhg")]
 position = Vector2(-75, 15)
@@ -884,7 +881,6 @@ link_id = &"1"
 [node name="Switch1" parent="Chapter1" unique_id=1506772600 instance=ExtResource("9_3cx6b")]
 position = Vector2(-409.82397, -11.346313)
 link_id = &"1"
-switch_sprite = ExtResource("10_wxwew")
 
 [node name="Checkpoint" parent="Chapter1" unique_id=15237720 instance=ExtResource("10_checkpoint")]
 position = Vector2(-1.312561, 3.343628)

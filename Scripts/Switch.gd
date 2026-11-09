@@ -8,22 +8,24 @@ const TRIGGER_SOUND := "res://Audio/SFX/Switch trigger.wav"
 
 # Opens every linked Door while this switch is pressed.
 @export var link_id: StringName = &""
-@export var hit_to_activate := false
-@export var switch_sprite: Texture2D:
+@export var hit_to_activate := false:
 	set(value):
-		switch_sprite = value
+		hit_to_activate = value
 		if is_node_ready():
-			_sprite.texture = value
+			_update_variant()
 
 var _bodies := 0
 var _pressed := false
 var _trigger_audio: AudioStreamPlayer2D
 var _active_timer: Timer
 
-@onready var _sprite: Sprite2D = $Sprite2D
+@onready var _basic_sprite: Sprite2D = $BasicSprite
+@onready var _force_sprite: Sprite2D = $ForceSprite
+@onready var _basic_shape: CollisionShape2D = $BasicCollisionShape
+@onready var _force_shape: CollisionShape2D = $ForceCollisionShape
 
 func _ready() -> void:
-	_sprite.texture = switch_sprite
+	_update_variant()
 	if Engine.is_editor_hint():
 		return
 	if ResourceLoader.exists(TRIGGER_SOUND):
@@ -39,6 +41,19 @@ func _ready() -> void:
 		return
 	body_entered.connect(_on_body_entered)
 	body_exited.connect(_on_body_exited)
+
+# Shows only the active switch type, except when editing Switch.tscn itself so both can be aligned.
+func _update_variant() -> void:
+	var show_both := Engine.is_editor_hint() and owner == null
+	var show_force := hit_to_activate or show_both
+	var show_basic := not hit_to_activate or show_both
+	_force_sprite.visible = show_force
+	_force_shape.visible = show_force
+	_basic_sprite.visible = show_basic
+	_basic_shape.visible = show_basic
+	if not Engine.is_editor_hint():
+		_force_shape.set_deferred("disabled", not show_force)
+		_basic_shape.set_deferred("disabled", not show_basic)
 
 func _is_trigger(body: Node) -> bool:
 	return body.is_in_group("player") or body.is_in_group("shield_toss")
@@ -71,7 +86,7 @@ func _set_pressed(pressed: bool) -> void:
 	if _pressed == pressed:
 		return
 	_pressed = pressed
-	_sprite.flip_h = hit_to_activate and _pressed
+	_force_sprite.flip_h = hit_to_activate and _pressed
 	if pressed and _trigger_audio:
 		_trigger_audio.play()
 	if link_id == &"":

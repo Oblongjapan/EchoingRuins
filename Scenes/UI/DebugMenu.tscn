@@ -61,9 +61,9 @@ text = "[x] Default"
 layout_mode = 2
 text = "[ ] Warrior"
 
-[node name="ShieldButton" type="Button" parent="Root/CenterContainer/Panel/Margin/VBox" unique_id=1706286995]
+[node name="GuardianButton" type="Button" parent="Root/CenterContainer/Panel/Margin/VBox" unique_id=1706286995]
 layout_mode = 2
-text = "[ ] Shield"
+text = "[ ] Guardian"
 
 [node name="StatusLabel" type="Label" parent="Root/CenterContainer/Panel/Margin/VBox" unique_id=1113200718]
 layout_mode = 2

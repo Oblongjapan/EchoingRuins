@@ -1,20 +1,16 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://p5qdcxkjhxyr"]
 
-[ext_resource type="Script" path="res://Scripts/Door.gd" id="1_door"]
-[ext_resource type="Texture2D" path="res://Assets/Tilemaps/Terrain/Dev Terrain 64x64.png" id="2_tileset"]
+[ext_resource type="Script" uid="uid://bmprvv1ppxrg3" path="res://Scripts/Door.gd" id="1_door"]
+[ext_resource type="Texture2D" uid="uid://c0xk0fh1q5d2x" path="res://Assets/Tilemaps/Objects/Doors/Virus door.png" id="2_eaxfl"]
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_door"]
-size = Vector2(8, 24)
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_o57tb"]
+size = Vector2(4, 12)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_door"]
-atlas = ExtResource("2_tileset")
-region = Rect2(24, 56, 9, 9)
-
-[node name="Door" type="AnimatableBody2D"]
+[node name="Door" type="AnimatableBody2D" unique_id=71259409]
 texture_filter = 1
 script = ExtResource("1_door")
-door_sprite = SubResource("AtlasTexture_door")
+door_sprite = ExtResource("2_eaxfl")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
-position = Vector2(4, 12)
-shape = SubResource("RectangleShape2D_door")
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1225958107]
+position = Vector2(2, 6)
+shape = SubResource("RectangleShape2D_o57tb")

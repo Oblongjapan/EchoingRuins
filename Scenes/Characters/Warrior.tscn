@@ -209,6 +209,7 @@ position_smoothing_enabled = true
 position_smoothing_speed = 15.0
 
 [node name="AnimatedSprite2D" parent="." index="1" unique_id=830255144]
+position = Vector2(51, 130)
 sprite_frames = SubResource("SpriteFrames_warrior")
 frame_progress = 0.18433985
 

@@ -7,13 +7,13 @@ const MAX_LOADOUT_SIZE := 3
 const CHARACTER_NAMES := {
 	"default": "Default",
 	"warrior": "Warrior",
-	"shield": "Shield",
+	"guardian": "Guardian",
 }
 
 @onready var panel: PanelContainer = $Root/CenterContainer/Panel
 @onready var default_button: Button = $Root/CenterContainer/Panel/Margin/VBox/DefaultButton
 @onready var warrior_button: Button = $Root/CenterContainer/Panel/Margin/VBox/WarriorButton
-@onready var shield_button: Button = $Root/CenterContainer/Panel/Margin/VBox/ShieldButton
+@onready var guardian_button: Button = $Root/CenterContainer/Panel/Margin/VBox/GuardianButton
 @onready var status_label: Label = $Root/CenterContainer/Panel/Margin/VBox/StatusLabel
 
 var selected_characters: Array[String] = ["default"]
@@ -22,7 +22,7 @@ var active_character := "default"
 func _ready() -> void:
 	default_button.pressed.connect(_on_character_toggled.bind("default"))
 	warrior_button.pressed.connect(_on_character_toggled.bind("warrior"))
-	shield_button.pressed.connect(_on_character_toggled.bind("shield"))
+	guardian_button.pressed.connect(_on_character_toggled.bind("guardian"))
 	_update_menu()
 
 func set_loadout(characters: Array[String]) -> void:
@@ -54,7 +54,7 @@ func _update_menu() -> void:
 
 	_update_button(default_button, "default")
 	_update_button(warrior_button, "warrior")
-	_update_button(shield_button, "shield")
+	_update_button(guardian_button, "guardian")
 	status_label.text = "%d/3 | %s active" % [
 		selected_characters.size(),
 		CHARACTER_NAMES.get(active_character, active_character),
