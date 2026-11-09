@@ -29,6 +29,21 @@ const CLIMBING_Z_INDEX := 1
 @export var shield_jump_boost_enabled := false
 @export_group("")
 
+@export_group("Projectile")
+@export var projectile_scene: PackedScene
+@export_range(0.0, 1000.0, 1.0) var projectile_speed := 220.0
+@export_range(1, 100, 1) var projectile_damage := 1
+@export_range(0.0, 10.0, 0.05) var projectile_cooldown := 0.35
+@export_range(0.1, 30.0, 0.1) var projectile_lifetime := 3.0
+@export var projectile_spawn_offset := Vector2(12.0, 3.0)
+@export_flags_2d_physics var projectile_collision_mask := 3
+@export var projectile_hits_enemies := true
+@export var projectile_hits_switches := true
+@export var projectile_animation: StringName = &"fly"
+@export var shoot_animation: StringName = &"Shoot"
+@export_range(0, 100, 1) var projectile_fire_frame := 2
+@export_group("")
+
 const DAMAGE_FLASH_DURATION := 0.6
 const DAMAGE_FLASH_INTERVAL := 0.08
 const DAMAGE_KNOCKBACK_SPEED := 120.0
@@ -72,9 +87,14 @@ var damage_flash_visible := false
 var damage_base_modulate := Color.WHITE
 var knockback_remaining := 0.0
 var knockback_velocity_x := 0.0
+var _projectile_cooldown_remaining := 0.0
+var _shoot_animation_active := false
+var _shoot_projectile_spawned := false
+var _shoot_facing := 1
 var _default_z_index := 0
 var _is_ladder_climbing := false
 var _terrain_collision_ignored := false
+var _climbing_ladder: Node2D
 var _top_collision_bypass_ladder: Node2D
 
 # Time Shift: set recording_buffer to capture this player's inputs, or set replaying
@@ -91,12 +111,18 @@ func _ready() -> void:
 	platform_on_leave = CharacterBody2D.PLATFORM_ON_LEAVE_DO_NOTHING
 	_default_z_index = z_index
 	set_collision_mask_value(TERRAIN_COLLISION_LAYER, true)
+	animated_sprite.frame_changed.connect(_on_animated_sprite_frame_changed)
+	animated_sprite.animation_finished.connect(_on_animated_sprite_animation_finished)
+	animated_sprite.animation_looped.connect(_on_animated_sprite_animation_looped)
 
 func get_center() -> Vector2:
 	return collision_shape.global_position
 
 func get_facing() -> int:
 	return -1 if animated_sprite.flip_h else 1
+
+func is_shoot_animation_active() -> bool:
+	return _shoot_animation_active
 
 func take_hit(_source: Node = null) -> void:
 	if replaying:
@@ -225,8 +251,100 @@ func is_special_just_pressed() -> bool:
 	return input_state.get("special_just", false)
 
 # Hook for form abilities; runs after inputs are latched and before movement.
-func _before_move(_delta: float) -> void:
-	pass
+func _before_move(delta: float) -> void:
+	_projectile_cooldown_remaining = maxf(_projectile_cooldown_remaining - delta, 0.0)
+	if (
+		is_special_just_pressed()
+		and not movement_locked
+		and not _shoot_animation_active
+		and _projectile_cooldown_remaining == 0.0
+	):
+		_start_shoot_animation()
+
+func _start_shoot_animation() -> void:
+	var sprite_frames := animated_sprite.sprite_frames
+	if not sprite_frames.has_animation(shoot_animation):
+		push_error("%s has no shoot animation named '%s'." % [name, shoot_animation])
+		return
+	if sprite_frames.get_frame_count(shoot_animation) <= projectile_fire_frame:
+		push_error(
+			"%s shoot animation '%s' does not contain frame %d."
+			% [name, shoot_animation, projectile_fire_frame + 1]
+		)
+		return
+	if sprite_frames.get_animation_speed(shoot_animation) <= 0.0:
+		push_error("%s shoot animation '%s' has no playback speed." % [name, shoot_animation])
+		return
+
+	_shoot_animation_active = true
+	_shoot_projectile_spawned = false
+	_shoot_facing = get_facing()
+	var input_direction := get_input_axis()
+	if can_move and not facing_locked and input_direction != 0.0:
+		_shoot_facing = -1 if input_direction < 0.0 else 1
+		set_facing(_shoot_facing)
+	animated_sprite.speed_scale = 1.0
+	animated_sprite.stop()
+	animated_sprite.play(shoot_animation)
+	_on_animated_sprite_frame_changed()
+
+func _on_animated_sprite_frame_changed() -> void:
+	if (
+		not _shoot_animation_active
+		or _shoot_projectile_spawned
+		or animated_sprite.animation != shoot_animation
+		or animated_sprite.frame != projectile_fire_frame
+	):
+		return
+	_shoot_projectile_spawned = true
+	_fire_projectile(_shoot_facing)
+
+func _on_animated_sprite_animation_finished() -> void:
+	if _shoot_animation_active and animated_sprite.animation == shoot_animation:
+		_shoot_animation_active = false
+
+func _on_animated_sprite_animation_looped() -> void:
+	if _shoot_animation_active and animated_sprite.animation == shoot_animation:
+		_shoot_animation_active = false
+		animated_sprite.stop()
+
+func _fire_projectile(facing: int) -> void:
+	if projectile_scene == null:
+		push_error("%s has no projectile scene assigned." % name)
+		return
+
+	var projectile_node := projectile_scene.instantiate()
+	if not projectile_node is Area2D or not projectile_node.has_method("setup"):
+		push_error("%s projectile scene must have an Area2D root with a setup method." % name)
+		projectile_node.free()
+		return
+	var projectile_parent := get_tree().current_scene as Node2D
+	if projectile_parent == null:
+		projectile_parent = get_parent() as Node2D
+	if projectile_parent == null:
+		push_error("%s needs a Node2D parent to fire a projectile." % name)
+		projectile_node.free()
+		return
+
+	var projectile := projectile_node as Area2D
+	projectile.call(
+		"setup",
+		self,
+		facing,
+		projectile_speed,
+		projectile_damage,
+		projectile_lifetime,
+		projectile_collision_mask,
+		projectile_hits_enemies,
+		projectile_hits_switches,
+		projectile_animation,
+	)
+	projectile.position = projectile_parent.to_local(
+		animated_sprite.global_position
+		+ Vector2(projectile_spawn_offset.x * facing, projectile_spawn_offset.y)
+	)
+	projectile_parent.add_child(projectile)
+	_projectile_cooldown_remaining = projectile_cooldown
 
 func _get_gravity_scale() -> float:
 	return gravity_scale
@@ -289,6 +407,16 @@ func _play_air_animation(animation_name: StringName) -> void:
 		animated_sprite.speed_scale = 1.0
 		animated_sprite.play(animation_name)
 
+func _is_landing_animation_active() -> bool:
+	if _landing_animation_started or _landing_contact_remaining > 0.0:
+		return true
+	if not animated_sprite.is_playing():
+		return false
+	return (
+		animated_sprite.animation == LANDING_ANIMATION
+		or animated_sprite.animation == LANDING_CONTACT_ANIMATION
+	)
+
 func _launch_jump() -> void:
 	air_boost = _get_shield_jump_boost()
 	velocity.y = jump_velocity
@@ -340,20 +468,53 @@ func _update_air_animation(delta: float, just_launched: bool) -> void:
 	_play_air_animation(FALL_ANIMATION)
 
 func _move(delta: float) -> void:
-	var climb_input := get_climb_input()
-	var side_input := get_input_axis() if can_move and not movement_locked else 0.0
-	var ladder := _get_overlapping_ladder(climb_input)
+	var input_locked := movement_locked or _shoot_animation_active
+	var climb_input := get_climb_input() if not input_locked else 0.0
+	var side_input := get_input_axis() if can_move and not input_locked else 0.0
+	var candidate_ladder := _get_overlapping_ladder(climb_input)
+	var jumping := _jump_pending or _jump_active or (not input_locked and is_jump_just_pressed())
+	var landing_animation_active := _is_landing_animation_active()
+	if jumping:
+		_climbing_ladder = null
+		_top_collision_bypass_ladder = null
+	elif is_instance_valid(_climbing_ladder):
+		if not bool(_climbing_ladder.call("is_player_in_climbable_area", self)):
+			_climbing_ladder = null
+	else:
+		_climbing_ladder = null
+	if (
+		_climbing_ladder == null
+		and candidate_ladder != null
+		and not input_locked
+		and not jumping
+		and not landing_animation_active
+		and climb_input != 0.0
+		and side_input == 0.0
+	):
+		_climbing_ladder = candidate_ladder
+	var ladder := candidate_ladder
+	if is_instance_valid(_climbing_ladder):
+		ladder = _climbing_ladder
 	if (
 		ladder != null
-		and not movement_locked
+		and not input_locked
+		and not jumping
 		and climb_input != 0.0
 		and side_input == 0.0
 		and bool(ladder.call("is_player_in_top_input_area", self))
 	):
 		_top_collision_bypass_ladder = ladder
-	var ignore_terrain := _is_bypassing_top_collision()
-	var climbing := ladder != null and not movement_locked and climb_input != 0.0 and side_input == 0.0
-	if _is_ladder_climbing and side_input != 0.0:
+	var climbing := is_instance_valid(_climbing_ladder)
+	var climb_moving := climbing and not input_locked and not jumping and climb_input != 0.0 and side_input == 0.0
+	var keep_bottom_collision := false
+	if climbing:
+		var player_feet := collision_shape.to_global(Vector2(
+			0.0,
+			collision_shape.shape.get_rect().end.y,
+		))
+		keep_bottom_collision = bool(ladder.call("is_point_in_bottom_half", player_feet))
+	var ignore_terrain := (climbing or _is_bypassing_top_collision()) and not keep_bottom_collision
+	if _is_ladder_climbing and not climbing:
 		velocity.y = 0.0
 	_set_ladder_state(climbing, ignore_terrain)
 	if is_on_floor() and not _jump_pending:
@@ -361,12 +522,13 @@ func _move(delta: float) -> void:
 			_landing_animation_started = false
 			if animated_sprite.sprite_frames.has_animation(LANDING_CONTACT_ANIMATION):
 				_landing_contact_remaining = _get_animation_duration(LANDING_CONTACT_ANIMATION)
-				_play_air_animation(LANDING_CONTACT_ANIMATION)
+				if not _shoot_animation_active:
+					_play_air_animation(LANDING_CONTACT_ANIMATION)
 		_jump_active = false
 		_jump_start_remaining = 0.0
 	if _jump_pending:
 		velocity.y = 0.0
-	elif not is_on_floor() and (ladder == null or side_input != 0.0):
+	elif not is_on_floor() and not climbing:
 		velocity += get_gravity() * _get_gravity_scale() * delta
 		var fall_speed_limit := _get_max_fall_speed()
 		if fall_speed_limit > 0.0:
@@ -386,7 +548,7 @@ func _move(delta: float) -> void:
 	var direction := 0.0
 	var did_jump := false
 	if _jump_pending:
-		if movement_locked or not is_on_floor():
+		if input_locked or not is_on_floor():
 			_jump_pending = false
 			_jump_windup_remaining = 0.0
 		else:
@@ -395,36 +557,43 @@ func _move(delta: float) -> void:
 				_jump_pending = false
 				_launch_jump()
 				did_jump = true
-	elif not movement_locked and can_jump and not jump_locked and is_jump_just_pressed() and is_on_floor():
+	elif not input_locked and can_jump and not jump_locked and is_jump_just_pressed() and is_on_floor():
 		if _begin_jump():
 			did_jump = true
-	if not movement_locked and can_move:
+	if not input_locked and can_move:
 		direction = get_input_axis()
 
-	if climbing:
+	if climb_moving:
 		velocity.y = -climb_input * climb_speed
-	elif ladder != null and not did_jump and side_input == 0.0:
+	elif climbing:
 		velocity.y = 0.0
 
-	if is_knocked_back:
+	if _shoot_animation_active:
+		velocity.x = 0.0
+	elif is_knocked_back:
 		velocity.x = knockback_velocity_x
 	elif horizontal_movement_override:
 		velocity.x = horizontal_velocity_override
 	elif direction:
 		velocity.x = direction * walk_speed * speed_multiplier + air_boost
-		if not facing_locked:
+		if not facing_locked and not _shoot_animation_active:
 			set_facing(-1 if direction < 0 else 1)
 	else:
 		velocity.x = air_boost
 
-	if climbing:
+	if climbing and side_input == 0.0:
 		var ladder_center_x := ladder.to_global(Vector2(8.0, 0.0)).x
 		global_position.x += ladder_center_x - collision_shape.global_position.x
 		velocity.x = 0.0
 
+	if _shoot_animation_active and animated_sprite.animation != shoot_animation:
+		_shoot_animation_active = false
+
 	if not movement_locked:
 		var airborne := not is_on_floor() and not climbing
-		if _jump_pending:
+		if _shoot_animation_active:
+			pass
+		elif _jump_pending:
 			if animated_sprite.animation != JUMP_ANIMATION:
 				animated_sprite.speed_scale = 1.0
 				animated_sprite.play(JUMP_ANIMATION)

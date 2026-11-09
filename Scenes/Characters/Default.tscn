@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://gyfk8bc378dq" path="res://Scripts/PlayerCharacter.gd" id="1_script"]
 [ext_resource type="Texture2D" uid="uid://dvxqmhbhrvtrl" path="res://Assets/Player/spr_green_sprite_animation-Sheet.png" id="2_k76b2"]
+[ext_resource type="PackedScene" uid="uid://deqsvux7t81w8" path="res://Scenes/Objects/Projectile.tscn" id="3_projectile"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_tmpps"]
 atlas = ExtResource("2_k76b2")
@@ -26,6 +27,26 @@ region = Rect2(320, 0, 32, 28)
 [sub_resource type="AtlasTexture" id="AtlasTexture_wsyoi"]
 atlas = ExtResource("2_k76b2")
 region = Rect2(352, 0, 32, 28)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_fb3lc"]
+atlas = ExtResource("2_k76b2")
+region = Rect2(384, 0, 32, 28)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_tqmsh"]
+atlas = ExtResource("2_k76b2")
+region = Rect2(416, 0, 32, 28)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_nyat3"]
+atlas = ExtResource("2_k76b2")
+region = Rect2(448, 0, 32, 28)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_kku3x"]
+atlas = ExtResource("2_k76b2")
+region = Rect2(480, 0, 32, 28)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_q1oxf"]
+atlas = ExtResource("2_k76b2")
+region = Rect2(512, 0, 32, 28)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_ei6ft"]
 atlas = ExtResource("2_k76b2")
@@ -102,21 +123,41 @@ animations = [{
 "speed": 10.0
 }, {
 "frames": [{
-"duration": 0.5,
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_fb3lc")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_tqmsh")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_nyat3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_kku3x")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_q1oxf")
+}],
+"loop": 1,
+"name": &"Shoot",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.2,
 "texture": SubResource("AtlasTexture_ei6ft")
 }, {
-"duration": 0.3,
+"duration": 0.9,
 "texture": SubResource("AtlasTexture_wm74i")
 }, {
-"duration": 0.51,
+"duration": 1.21,
 "texture": SubResource("AtlasTexture_nqely")
 }, {
-"duration": 0.4,
+"duration": 0.91,
 "texture": SubResource("AtlasTexture_stjir")
 }],
 "loop": 1,
 "name": &"Walking",
-"speed": 4.0
+"speed": 7.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -130,23 +171,30 @@ animations = [{
 "speed": 3.0
 }]
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_player"]
-size = Vector2(14, 7)
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_k76b2"]
+radius = 3.0
+height = 10.0
 
 [node name="Default" type="CharacterBody2D" unique_id=858057123]
 script = ExtResource("1_script")
 walk_speed = 80.0
 gravity_scale = 0.9
-jump_velocity = -240.0
+jump_velocity = -230.0
+projectile_scene = ExtResource("3_projectile")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=830255144]
+z_index = 2
 texture_filter = 3
 position = Vector2(51, 124)
 sprite_frames = SubResource("SpriteFrames_default")
-animation = &"idle"
+animation = &"Walking"
 autoplay = "idle"
-frame_progress = 0.7758956
+frame_progress = 0.7964263
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1483321874]
 position = Vector2(51, 133)
-shape = SubResource("RectangleShape2D_player")
+shape = SubResource("CapsuleShape2D_k76b2")
+
+[node name="Projectile" parent="." unique_id=1716521885 instance=ExtResource("3_projectile")]
+visible = false
+position = Vector2(64, 130)

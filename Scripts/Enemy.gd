@@ -3,6 +3,8 @@ extends CharacterBody2D
 const WALK_SPEED := 20.0
 const REPEL_SPEED := 90.0
 
+@export_range(1, 100, 1) var health := 1
+
 var walk_direction := -1.0
 var repelled := false
 var repel_direction := 0.0
@@ -26,7 +28,12 @@ func repel(direction_x: float) -> void:
 	repel_direction = direction_x
 
 func take_hit(_source: Node = null) -> void:
-	queue_free()
+	take_damage(1, _source)
+
+func take_damage(amount: int, _source: Node = null) -> void:
+	health -= maxi(amount, 0)
+	if health <= 0:
+		queue_free()
 
 func _on_screen_exited() -> void:
 	if repelled:

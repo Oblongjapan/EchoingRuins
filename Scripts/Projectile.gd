@@ -1,0 +1,84 @@
+extends Area2D
+
+@export_range(0.0, 1000.0, 1.0) var speed := 220.0
+@export_range(1, 100, 1) var damage := 1
+@export_range(0.1, 30.0, 0.1) var lifetime := 3.0
+@export var hits_enemies := true
+@export var hits_switches := true
+@export var animation_name: StringName = &"fly"
+
+@onready var _animated_sprite: AnimatedSprite2D = $AnimatedSprite2D
+
+var _source: Node
+var _direction := 1.0
+var _remaining_lifetime := 0.0
+
+func setup(
+	source: Node,
+	facing: int,
+	launch_speed: float,
+	hit_damage: int,
+	max_lifetime: float,
+	target_mask: int,
+	target_enemies: bool,
+	target_switches: bool,
+	animation: StringName,
+) -> void:
+	_source = source
+	_direction = -1.0 if facing < 0 else 1.0
+	speed = launch_speed
+	damage = hit_damage
+	lifetime = max_lifetime
+	collision_mask = target_mask
+	hits_enemies = target_enemies
+	hits_switches = target_switches
+	animation_name = animation
+
+func _ready() -> void:
+	add_to_group("projectile")
+	body_entered.connect(_on_body_entered)
+	area_entered.connect(_on_area_entered)
+	_remaining_lifetime = lifetime
+	if (
+		_animated_sprite.sprite_frames != null
+		and _animated_sprite.sprite_frames.has_animation(animation_name)
+		and _animated_sprite.sprite_frames.get_frame_count(animation_name) > 0
+	):
+		_animated_sprite.flip_h = _direction < 0.0
+		_animated_sprite.play(animation_name)
+
+func _physics_process(delta: float) -> void:
+	_remaining_lifetime -= delta
+	if _remaining_lifetime <= 0.0:
+		queue_free()
+		return
+	global_position.x += _direction * speed * delta
+
+func _on_body_entered(body: Node2D) -> void:
+	_hit_target(body)
+
+func _on_area_entered(area: Area2D) -> void:
+	if _is_ladder_area(area):
+		return
+	_hit_target(area)
+
+func _is_ladder_area(area: Area2D) -> bool:
+	if area.is_in_group("ladders"):
+		return true
+	var parent := area.get_parent()
+	return parent != null and parent.is_in_group("ladders")
+
+func _hit_target(target: Node) -> void:
+	if is_queued_for_deletion() or target == _source:
+		return
+	if target.is_in_group("player") or target.is_in_group("projectile"):
+		return
+
+	if target.is_in_group("enemy") and hits_enemies:
+		if target.has_method("take_damage"):
+			target.call("take_damage", damage, self)
+		elif target.has_method("take_hit"):
+			target.call("take_hit", self)
+	elif target.is_in_group("switch") and hits_switches and target.has_method("take_hit"):
+		target.call("take_hit", self)
+	queue_free()

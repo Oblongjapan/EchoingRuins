@@ -7,22 +7,27 @@
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
 size = Vector2(8, 8)
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_jfrhx"]
+size = Vector2(6, 40)
+
 [node name="FireThrower" type="Node2D" unique_id=1488404294]
 texture_filter = 1
 script = ExtResource("1_fire")
+flame_length_tiles = 5
 flame_speed = 16.5
 warning_time = 0.2
 fire_sound = ExtResource("2_y64nj")
 steam_sound = ExtResource("3_jfrhx")
 
-[node name="Body" type="StaticBody2D" parent="."]
+[node name="Body" type="StaticBody2D" parent="." unique_id=1308943288]
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Body"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Body" unique_id=2114533613]
 shape = SubResource("RectangleShape2D_body")
 
-[node name="FlameHitbox" type="Area2D" parent="."]
+[node name="FlameHitbox" type="Area2D" parent="." unique_id=1715600260]
 collision_layer = 0
-collision_mask = 1
 monitorable = false
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="FlameHitbox"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="FlameHitbox" unique_id=234205173]
+position = Vector2(0, -24)
+shape = SubResource("RectangleShape2D_jfrhx")

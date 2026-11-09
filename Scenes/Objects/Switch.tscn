@@ -2,14 +2,13 @@
 
 [ext_resource type="Script" uid="uid://1hq5up7f064u" path="res://Scripts/Switch.gd" id="1_switch"]
 [ext_resource type="Texture2D" uid="uid://cdp1s8ne7kmn8" path="res://Assets/Tilemaps/Terrain/Dev Terrain 64x64.png" id="2_tileset"]
-[ext_resource type="Texture2D" uid="uid://cmf7ciw1tft6m" path="res://Assets/Tilemaps/Objects/Switches/Basic Switch.png" id="3_aaxwr"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_switch"]
 atlas = ExtResource("2_tileset")
 region = Rect2(40, 56, 8, 8)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_switch"]
-size = Vector2(12, 4)
+size = Vector2(12, 14)
 
 [node name="Switch" type="Area2D" unique_id=602230310]
 texture_filter = 1
@@ -17,9 +16,9 @@ script = ExtResource("1_switch")
 switch_sprite = SubResource("AtlasTexture_switch")
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=1020310102]
-texture = ExtResource("3_aaxwr")
+texture = SubResource("AtlasTexture_switch")
 centered = false
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=364097434]
-position = Vector2(8, 13)
+position = Vector2(8, 8)
 shape = SubResource("RectangleShape2D_switch")

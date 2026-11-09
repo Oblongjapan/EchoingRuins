@@ -91,7 +91,7 @@ func _get_players() -> Array[PlayerCharacter]:
 	return players
 
 func _time_shift() -> void:
-	if not is_instance_valid(active_player):
+	if not is_instance_valid(active_player) or active_player.is_shoot_animation_active():
 		return
 	var character_id := loadout[current_character_index]
 	if character_id == SCOUT_ID:
@@ -191,7 +191,7 @@ func _ignore_ghost_collisions() -> void:
 				a.add_collision_exception_with(b)
 
 func _shift_character() -> void:
-	if loadout.size() < 2:
+	if not is_instance_valid(active_player) or active_player.is_shoot_animation_active() or loadout.size() < 2:
 		return
 
 	current_character_index = (current_character_index + 1) % loadout.size()
