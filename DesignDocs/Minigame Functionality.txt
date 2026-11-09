@@ -1,0 +1,59 @@
+Minigame Functionality: (Minigame.tscn)
+
+Goal: Control the Wisp Minigame character. Use its abilities climb upward and stand on top of the 'Minigame/Collision/TopFloor/CollisionShape2D'.
+
+Wisp: (MinigameWisp.tscn)
+- Walk:
+	- The player can press [Left] or [Right] keys to have the character move in that direction. The character's model faces right by default. Flip it horizontally when moving or facing the left. Play the looping 'Walk' animation while moving.
+- Hop/Launch:
+	- If the player taps the [Z] key and releases it quickly, the Wisp will Hop. This does not go very high (over 8 pixels, but less than 16 pixels) but will cover a decent distance horizontally.
+	- If the player holds the [Z] key for 2 seconds, the Wisp will perform a full Launch. It goes very high (over 24 pixels, but less than 32 pixels), but covers much less horizontal distance.
+	- If the player holds the [Z] key for atleast 0.3 seconds, but release before the full 2 second charge time, a partial Launch is performed with less height, but more horizontal distance. 
+	- A 'TrajectoryMarker' is included in the MinigameWisp scene.. It will appear and rotate as the player charges, showing their launch angle.
+	- Regardless of the Hop/Launch's angle, it will be a bit floaty, and take a while to land. They will also be unable to guide their jump while they're in the air. The angle they Hop/Launch at will be kept until they land or collide with a Collision. This will encourage the player to Gearshift platforms under themselves.
+	- When doing a Hop or a Launch that was changed less than 1 second, play the 'Hop' animation when the Wisp leaves the ground, and only reset the animation when it lands.
+	- If the Launch was charged atleast 1 second, play the 'Launch' animation instead of 'Hop'
+
+- Color Shift:
+	- Pressing the [Right Shift] key will cycle through the Wisp's Color Modes in the standard order. (Green > Red > Blue > Green).
+	- Pressing the [Left Shift] key will cycle through the Wisp's Color Modes in the reverse order.
+	- The player starts with Green as their active Color Shift Mode.
+	- Color Mode allows the player to influence the functionality of Objects in various ways, either passively, or through Gear Shift movements.
+	- 'ColorModeDisplay' ColorRect is included in the Wisp's character model. This partially transparent square indicates what Color Shift Mode the player currently has active. 
+		- Green = '00ff0060'
+		- Red = 'ff030060'
+		- Blue = '0003ff60'
+
+- Gear Shift:
+	- Some Objects will automatically adjust their shape in response to which Color Shift mode the Wisp is in, but others must manually be shifted around.
+	- While holding the [X] key, the direction keys no longer influence the Wisp, but instead allow the player to interact with specific types of Objects if the Color Mode of the Object matches the Wisp's Color Shift mode. If multiple Gearshiftable Objects of the same color are in the level, the player controls them all simultaneously.
+
+---------------
+- Object Types:
+	- Floppy Tree ('MinigameFloppyTree.tscn'): This has retractable platforms for all 3 colors. Only the platform matching the Wisp's color will be extended.
+		-  All of the Sprite2D in this Object [Green, Red, Blue] contain an Area2D will 4 different collisions. These collisions reflect the various lengths that the platforms can be extended. They change dynamically while the platforms Open and Close, so the 'Collision[N]' that is used to determine the collision that should be used for that platform should be based on which animation Frame that the Color Sprite2D is currently displaying.
+		- 6 Animations exist for the Platforms opening and closing. '[Color]Open' animates the [Color] platform opening over 0.6 seconds. Every 0.2 seconds, the Color's Collision is updated from 1 to 4. '[Color]Close' do the opposite, reducing the Collision from 4 to 1.
+		- Any time the player uses Color Shift, play '[Color]Open' for the newly cycled color. Play '[Color]Close' for the color that the player swapped away from.
+		- If the player Color Shifts while the Open and Close animations for the previous Color Shift are still happening, skip the animation and ensure the end frame and Collision  for the swapped colors use the correct values that would have been applied had their animation finished.
+	- H Slider Platform:
+		- H Slider Platforms ('MinigameHSlider.tscn'): This horizontally moveable Platform will have a Color associated with it. This color is represented by the Frame of the Sprite2D. Green = Frame 3, Red = Frame 4, Blue = Frame 5
+		- It has a Collision that can be used by the Wisp regardless of the Wisp's color shift mode. The Color or the H Slider only determines which color shift mode the player must be in to be able to Gear Shift this Object.
+		- Any H Slider Platforms that are the same color as the Wisp's color can be moved with the Left and Right keys, but they cannot move beyond the LeftClamp and RightClamp location markers. These markers can vary based on instance and will be set by the level designer. 
+	-V Slider Platform:
+	- V Slider Platforms ('MinigameVSlider.tscn'): This vertically moveable Platform will have a Color associated with it. This color is represented by the Frame of the Sprite2D. Green = Frame 0, Red = Frame 1, Blue = Frame 2
+	- It has a Collision that can be used by the Wisp regardless of the Wisp's color shift mode. The Color or the V Slider only determines which color shift mode the player must be in to be able to Gear Shift this Object.
+	- Any V Slider Platforms that are the same color as the Wisp's color can be moved with the Up and Down keys, but they cannot move beyond the UpClamp and DownClamp location markers. These markers can vary based on instance and will be set by the level designer. 
+	- Cog Platform:
+		- Cog Platforms ('MinigameCog.tscn'): This rotatable object has 6 separate Collisions to individually handle each cog tooth's platform physics. 3 of these platform collisions are tagged as 'All[N]'. These platforms will have their collision regardless of Color Mode. The other 3 platforms are named for their associated Color. These Collisions should only be turned on if the player's Color matches them.
+		- The player will be able to control these with Gear Shift regardless of their Color Mode. Pressing Up or Down keys while holding the [X] key will rotate the Cog plus or minus 60 degrees. This Cog should have a base rotation of 30, so the values it can have are [..., -90, -30, 30, 90, 150, ...]. Apply this rotation to the entire cog scene, so the collisions are rotated with the cog visuals.
+			- The rotation on these cogs will result some slightly slanted platforms on the left and right, and some harsh angles on the other 4 oriented cog teeth. The player should be able to land cleanly and move left and right along the mostly flat platforms, but landing on the harsh angles along the top oriented cog teeth should cause the player to slide off the left or right side of the cog. From this slide off, they can land on the left or right side of the cog if it has collision based on their color mode. Colliding with the bottom oriented cog teeth during a jump should block the player's forward horizontal movement and cause them to fall downward.
+
+Implement the new Intro Cinematic for the Minigame. - 'MinigameCinematicDisplayer.tscn' is a new scene that is instantiated in the Minigame. It is a full screen background with a Button. It includes an animation player with a 'Play' animation. Clicking the button should fire this 6 second play animation. Exactly as the animation ends, the Minigame character that the player controls during gameplay should be made visible at the SpawnPoint. The last frame of the Play animation moves a 'IntroWisp' Sprite2D to a specific point on the viewport before disappearing right at the end. This end location should alsign with the StartPoint so there is no jarring pop when the IntroWisp is replaced by the actual playable Wisp.
+
+- After the Play animation ends, do not RESET the CinematicIntro. The LeftHand and RightHand nodes will be used during gameplay.
+	- When the player switches Color Modes, a quick 3 frame VFX will play. If the player used the [Right Shift] key to cycle, play the VFX on the RightHand (CinematicIntroRightHand/VFX). If they used the [Left Shift] key to cycle, play the VFX on the LeftHand (CinematicIntroLeftHand/VFX).
+		- When switching to Green, play the sequence of frames [0, 3, 6] once.
+		- When switching to Red, play the sequence of frames [1, 4, 7] once.
+		- When switching to Blue, play the sequence of frames [2, 5, 8] once.
+	- When the player is holding the [X] key to activate Gear Shift, any directional movement will cause both the LefHand and RightHand nodes to move within a small range. They should travel no further than 5 pixels in any direction being held. When a direction is released of the [X] key is released. Shift the Hands back to their standard position (while in gameplay. Not the off screen location at the start of the cinematic).
+		- While Gearshift is active and a direction is being held, play a looping VFX on both hands for the Color Mode that the player is currently in. Use the Color & Frame Order associations described above, but loop them for as long as the Gearshift is active. 

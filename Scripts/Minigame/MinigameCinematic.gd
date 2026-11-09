@@ -1,0 +1,101 @@
+extends Node2D
+## Minigame intro cinematic. Plays when the PLAY button is pressed, then stays in the scene so the
+## LeftHand/RightHand nodes can react to the Wisp's Color Shift and Gear Shift during gameplay.
+
+signal intro_finished
+
+const MinigameColor = preload("res://Scripts/Minigame/MinigameColor.gd")
+
+enum Hand { LEFT, RIGHT }
+
+## VFX sprite-sheet frames for each Color Mode (indexed by MinigameColor.Mode).
+const VFX_SEQUENCES := [[0, 3, 6], [1, 4, 7], [2, 5, 8]]
+const VFX_FRAME_TIME := 0.1
+const GEAR_RANGE := 5.0
+const GEAR_SPEED := 40.0
+
+var _wisp: Node
+var _active := false
+var _base_positions: Array[Vector2] = [Vector2.ZERO, Vector2.ZERO]
+var _hands: Array[Node2D] = []
+var _vfx: Array[Sprite2D] = []
+var _gear_offset := Vector2.ZERO
+var _gear_loop_time := 0.0
+var _shot_time: Array[float] = [-1.0, -1.0]
+var _shot_mode: Array[int] = [0, 0]
+
+@onready var _player: AnimationPlayer = $AnimationPlayer
+@onready var _button: Button = $Button
+
+
+func _ready() -> void:
+	_hands = [$LeftHand, $RightHand]
+	_vfx = [$LeftHand/VFX, $RightHand/VFX]
+	_button.pressed.connect(_on_button_pressed)
+	_player.animation_finished.connect(_on_animation_finished)
+
+
+func bind_wisp(wisp: Node) -> void:
+	_wisp = wisp
+	_wisp.color_changed.connect(_on_color_changed)
+
+
+func _on_button_pressed() -> void:
+	_button.disabled = true
+	_player.play(&"Play")
+
+
+func _on_animation_finished(animation_name: StringName) -> void:
+	if animation_name != &"Play":
+		return
+	# The hands stay where the animation left them; that is their standard gameplay position.
+	for hand in Hand.values():
+		_base_positions[hand] = _hands[hand].position
+	_active = true
+	intro_finished.emit()
+
+
+func _process(delta: float) -> void:
+	if not _active:
+		return
+	var direction := _read_gear_direction()
+	var gear_active := direction != Vector2.ZERO
+	_gear_offset = _gear_offset.move_toward(direction.normalized() * GEAR_RANGE, GEAR_SPEED * delta)
+	_gear_loop_time = _gear_loop_time + delta if gear_active else 0.0
+	for hand in Hand.values():
+		_hands[hand].position = _base_positions[hand] + _gear_offset.round()
+		_update_vfx(hand, delta, gear_active)
+
+
+func _update_vfx(hand: int, delta: float, gear_active: bool) -> void:
+	var sprite := _vfx[hand]
+	if _shot_time[hand] >= 0.0:
+		_shot_time[hand] += delta
+		var index := int(_shot_time[hand] / VFX_FRAME_TIME)
+		if index < VFX_SEQUENCES[_shot_mode[hand]].size():
+			sprite.visible = true
+			sprite.frame = VFX_SEQUENCES[_shot_mode[hand]][index]
+			return
+		_shot_time[hand] = -1.0
+	if gear_active:
+		var sequence: Array = VFX_SEQUENCES[_wisp.color_mode]
+		sprite.visible = true
+		sprite.frame = sequence[int(_gear_loop_time / VFX_FRAME_TIME) % sequence.size()]
+	else:
+		sprite.visible = false
+
+
+func _on_color_changed(_old_mode: int, new_mode: int) -> void:
+	if not _active:
+		return
+	var hand: int = Hand.RIGHT if _wisp.last_shift_forward else Hand.LEFT
+	_shot_time[hand] = 0.0
+	_shot_mode[hand] = new_mode
+
+
+func _read_gear_direction() -> Vector2:
+	if not Input.is_physical_key_pressed(KEY_X):
+		return Vector2.ZERO
+	return Vector2(
+		float(Input.is_physical_key_pressed(KEY_RIGHT)) - float(Input.is_physical_key_pressed(KEY_LEFT)),
+		float(Input.is_physical_key_pressed(KEY_DOWN)) - float(Input.is_physical_key_pressed(KEY_UP)))

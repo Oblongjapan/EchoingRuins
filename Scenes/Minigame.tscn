@@ -1,19 +1,18 @@
 [gd_scene format=4 uid="uid://b1xgquw4hme2l"]
 
-[ext_resource type="Script" uid="uid://fue3wwmf8e8t" path="res://Scripts/Game.gd" id="1_hmyxj"]
 [ext_resource type="Texture2D" uid="uid://cdp1s8ne7kmn8" path="res://Assets/Tilemaps/Terrain/Dev Terrain 64x64.png" id="2_h0sd6"]
-[ext_resource type="Script" uid="uid://csyjvoy15ytsh" path="res://Scripts/Chapter.gd" id="3_ru8m8"]
-[ext_resource type="PackedScene" uid="uid://cxq4gp6378c0j" path="res://Scenes/UI/DebugMenu.tscn" id="10_3on07"]
-[ext_resource type="PackedScene" path="res://Scenes/UI/PauseMenu.tscn" id="11_bcvlo"]
-[ext_resource type="Script" uid="uid://bg74g215vdtrs" path="res://Scripts/CharacterManager.gd" id="12_jj6kh"]
+[ext_resource type="PackedScene" uid="uid://5i8nne48651w" path="res://Scenes/Objects/MinigameFloppyTree.tscn" id="2_syu83"]
+[ext_resource type="PackedScene" uid="uid://dqaksy1sh8s2f" path="res://Scenes/Objects/MinigameHSlider.tscn" id="3_1ay32"]
+[ext_resource type="PackedScene" uid="uid://d3fs4uxim3h6d" path="res://Scenes/Objects/MinigameVSlider.tscn" id="4_tfcxo"]
+[ext_resource type="PackedScene" uid="uid://bm8w8nwm3xlll" path="res://Scenes/Objects/MinigameCog.tscn" id="5_x5ba2"]
+[ext_resource type="Script" uid="uid://dbmqucetfcun4" path="res://Scripts/Minigame/Minigame.gd" id="6_mgsc"]
+[ext_resource type="PackedScene" uid="uid://b06nwxpl1ydy6" path="res://Scenes/Objects/MinigameCinematicDisplayer.tscn" id="7_pgsao"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_x5ba2"]
 texture = ExtResource("2_h0sd6")
 texture_region_size = Vector2i(8, 8)
 0:7/0 = 0
-0:7/0/physics_layer_0/polygon_0/points = PackedVector2Array(-4, -4, 4, -4, 4, 4, -4, 4)
 1:7/0 = 0
-1:7/0/physics_layer_0/polygon_0/points = PackedVector2Array(-4, -4, 4, -4, 4, 4, -4, 4)
 2:7/0 = 0
 3:7/0 = 0
 4:7/0 = 0
@@ -29,51 +28,271 @@ physics_layer_0/collision_layer = 1
 terrain_set_0/mode = 0
 sources/0 = SubResource("TileSetAtlasSource_x5ba2")
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_5scpi"]
+size = Vector2(80, 8)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_mikop"]
+size = Vector2(32, 8)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_3oi2h"]
+size = Vector2(16, 8)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_xpud7"]
+size = Vector2(8, 144)
+
 [node name="Minigame" type="Node2D" unique_id=1967796344]
 texture_filter = 3
-script = ExtResource("1_hmyxj")
+script = ExtResource("6_mgsc")
 
-[node name="ColorRect" type="ColorRect" parent="." unique_id=716673604]
-offset_left = -110.0
-offset_top = 1.0
-offset_right = -2.0
-offset_bottom = 145.0
+[node name="SpawnPoint" type="Marker2D" parent="." unique_id=1350836455]
+position = Vector2(80, 127)
 
 [node name="Background" type="TileMapLayer" parent="." unique_id=77894060]
+z_index = -10
 texture_filter = 3
-position = Vector2(-6, 0)
 tile_map_data = PackedByteArray("AAAFAAAAAAACAAcAAAAFAAEAAAACAAcAAAAFAAIAAAACAAcAAAAFAAMAAAACAAcAAAAFAAQAAAACAAcAAAAFAAUAAAACAAcAAAAFAAYAAAACAAcAAAAFAAcAAAACAAcAAAAFAAgAAAACAAcAAAAFAAkAAAACAAcAAAAFAAoAAAACAAcAAAAFAAsAAAACAAcAAAAFAAwAAAACAAcAAAAFAA0AAAACAAcAAAAFAA4AAAACAAcAAAAFAA8AAAACAAcAAAAFABAAAAACAAcAAAAFABEAAAACAAcAAAAGAAAAAAACAAcAAAAGAAEAAAACAAcAAAAGAAIAAAACAAcAAAAGAAMAAAACAAcAAAAGAAQAAAACAAcAAAAGAAUAAAACAAcAAAAGAAYAAAACAAcAAAAGAAcAAAACAAcAAAAGAAgAAAACAAcAAAAGAAkAAAACAAcAAAAGAAoAAAACAAcAAAAGAAsAAAACAAcAAAAGAAwAAAACAAcAAAAGAA0AAAACAAcAAAAGAA4AAAACAAcAAAAGAA8AAAACAAcAAAAGABAAAAACAAcAAAAGABEAAAACAAcAAAAHAAAAAAACAAcAAAAHAAEAAAACAAcAAAAHAAIAAAACAAcAAAAHAAMAAAACAAcAAAAHAAQAAAACAAcAAAAHAAUAAAACAAcAAAAHAAYAAAACAAcAAAAHAAcAAAACAAcAAAAHAAgAAAACAAcAAAAHAAkAAAACAAcAAAAHAAoAAAACAAcAAAAHAAsAAAACAAcAAAAHAAwAAAACAAcAAAAHAA0AAAACAAcAAAAHAA4AAAACAAcAAAAHAA8AAAACAAcAAAAHABAAAAACAAcAAAAHABEAAAACAAcAAAAIAAAAAAACAAcAAAAIAAEAAAACAAcAAAAIAAIAAAACAAcAAAAIAAMAAAACAAcAAAAIAAQAAAACAAcAAAAIAAUAAAACAAcAAAAIAAYAAAACAAcAAAAIAAcAAAACAAcAAAAIAAgAAAACAAcAAAAIAAkAAAACAAcAAAAIAAoAAAACAAcAAAAIAAsAAAACAAcAAAAIAAwAAAACAAcAAAAIAA0AAAACAAcAAAAIAA4AAAACAAcAAAAIAA8AAAACAAcAAAAIABAAAAACAAcAAAAIABEAAAACAAcAAAAJAAAAAAACAAcAAAAJAAEAAAACAAcAAAAJAAIAAAACAAcAAAAJAAMAAAACAAcAAAAJAAQAAAACAAcAAAAJAAUAAAACAAcAAAAJAAYAAAACAAcAAAAJAAcAAAACAAcAAAAJAAgAAAACAAcAAAAJAAkAAAACAAcAAAAJAAoAAAACAAcAAAAJAAsAAAACAAcAAAAJAAwAAAACAAcAAAAJAA0AAAACAAcAAAAJAA4AAAACAAcAAAAJAA8AAAACAAcAAAAJABAAAAACAAcAAAAJABEAAAACAAcAAAAKAAAAAAACAAcAAAAKAAEAAAACAAcAAAAKAAIAAAACAAcAAAAKAAMAAAACAAcAAAAKAAQAAAACAAcAAAAKAAUAAAACAAcAAAAKAAYAAAACAAcAAAAKAAcAAAACAAcAAAAKAAgAAAACAAcAAAAKAAkAAAACAAcAAAAKAAoAAAACAAcAAAAKAAsAAAACAAcAAAAKAAwAAAACAAcAAAAKAA0AAAACAAcAAAAKAA4AAAACAAcAAAAKAA8AAAACAAcAAAAKABAAAAACAAcAAAAKABEAAAACAAcAAAALAAAAAAACAAcAAAALAAEAAAACAAcAAAALAAIAAAACAAcAAAALAAMAAAACAAcAAAALAAQAAAACAAcAAAALAAUAAAACAAcAAAALAAYAAAACAAcAAAALAAcAAAACAAcAAAALAAgAAAACAAcAAAALAAkAAAACAAcAAAALAAoAAAACAAcAAAALAAsAAAACAAcAAAALAAwAAAACAAcAAAALAA0AAAACAAcAAAALAA4AAAACAAcAAAALAA8AAAACAAcAAAALABAAAAACAAcAAAALABEAAAACAAcAAAAMAAAAAAACAAcAAAAMAAEAAAACAAcAAAAMAAIAAAACAAcAAAAMAAMAAAACAAcAAAAMAAQAAAACAAcAAAAMAAUAAAACAAcAAAAMAAYAAAACAAcAAAAMAAcAAAACAAcAAAAMAAgAAAACAAcAAAAMAAkAAAACAAcAAAAMAAoAAAACAAcAAAAMAAsAAAACAAcAAAAMAAwAAAACAAcAAAAMAA0AAAACAAcAAAAMAA4AAAACAAcAAAAMAA8AAAACAAcAAAAMABAAAAACAAcAAAAMABEAAAACAAcAAAANAAAAAAACAAcAAAANAAEAAAACAAcAAAANAAIAAAACAAcAAAANAAMAAAACAAcAAAANAAQAAAACAAcAAAANAAUAAAACAAcAAAANAAYAAAACAAcAAAANAAcAAAACAAcAAAANAAgAAAACAAcAAAANAAkAAAACAAcAAAANAAoAAAACAAcAAAANAAsAAAACAAcAAAANAAwAAAACAAcAAAANAA0AAAACAAcAAAANAA4AAAACAAcAAAANAA8AAAACAAcAAAANABAAAAACAAcAAAANABEAAAACAAcAAAAOAAAAAAACAAcAAAAOAAEAAAACAAcAAAAOAAIAAAACAAcAAAAOAAMAAAACAAcAAAAOAAQAAAACAAcAAAAOAAUAAAACAAcAAAAOAAYAAAACAAcAAAAOAAcAAAACAAcAAAAOAAgAAAACAAcAAAAOAAkAAAACAAcAAAAOAAoAAAACAAcAAAAOAAsAAAACAAcAAAAOAAwAAAACAAcAAAAOAA0AAAACAAcAAAAOAA4AAAACAAcAAAAOAA8AAAACAAcAAAAOABAAAAACAAcAAAAOABEAAAACAAcAAAAPAAAAAAACAAcAAAAPAAEAAAACAAcAAAAPAAIAAAACAAcAAAAPAAMAAAACAAcAAAAPAAQAAAACAAcAAAAPAAUAAAACAAcAAAAPAAYAAAACAAcAAAAPAAcAAAACAAcAAAAPAAgAAAACAAcAAAAPAAkAAAACAAcAAAAPAAoAAAACAAcAAAAPAAsAAAACAAcAAAAPAAwAAAACAAcAAAAPAA0AAAACAAcAAAAPAA4AAAACAAcAAAAPAA8AAAACAAcAAAAPABAAAAACAAcAAAAPABEAAAACAAcAAAA=")
 tile_set = SubResource("TileSet_5scpi")
 
 [node name="Terrain" type="TileMapLayer" parent="." unique_id=1215332002]
 texture_filter = 3
-position = Vector2(2, 0)
-tile_map_data = PackedByteArray("AAAPABEAAAABAAcAAAAOABEAAAAAAAcAAAANABEAAAAAAAcAAAAMABEAAAAAAAcAAAALABEAAAAAAAcAAAAKABEAAAAAAAcAAAAJABEAAAAAAAcAAAAIABEAAAAAAAcAAAAHABEAAAAAAAcAAAAGABEAAAAAAAcAAAAFABEAAAAAAAcAAAAEABEAAAABAAcAAAAEAAIAAAABAAcAAAAFAAIAAAAAAAcAAAAGAAIAAAAAAAcAAAAHAAIAAAAAAAcAAAAIAAIAAAAAAAcAAAAPAAIAAAABAAcAAAAOAAIAAAAAAAcAAAANAAIAAAAAAAcAAAAPABAAAAABAAcAAAAPAA8AAAABAAcAAAAPAA4AAAABAAcAAAAPAA0AAAABAAcAAAAPAAwAAAABAAcAAAAPAAsAAAABAAcAAAAPAAoAAAABAAcAAAAPAAkAAAABAAcAAAAPAAgAAAABAAcAAAAPAAcAAAABAAcAAAAPAAYAAAABAAcAAAAPAAUAAAABAAcAAAAPAAQAAAABAAcAAAAPAAMAAAABAAcAAAAPAAEAAAABAAcAAAAPAAAAAAABAAcAAAAEABAAAAABAAcAAAAEAA8AAAABAAcAAAAEAA4AAAABAAcAAAAEAA0AAAABAAcAAAAEAAwAAAABAAcAAAAEAAsAAAABAAcAAAAEAAoAAAABAAcAAAAEAAkAAAABAAcAAAAEAAgAAAABAAcAAAAEAAcAAAABAAcAAAAEAAYAAAABAAcAAAAEAAUAAAABAAcAAAAEAAQAAAABAAcAAAAEAAMAAAABAAcAAAAEAAEAAAABAAcAAAAEAAAAAAABAAcAAAA=")
+tile_map_data = PackedByteArray("AAAPABEAAAABAAcAAAAOABEAAAAAAAcAAAANABEAAAAAAAcAAAAMABEAAAAAAAcAAAALABEAAAAAAAcAAAAKABEAAAAAAAcAAAAJABEAAAAAAAcAAAAIABEAAAAAAAcAAAAHABEAAAAAAAcAAAAGABEAAAAAAAcAAAAFABEAAAAAAAcAAAAEABEAAAABAAcAAAAEAAIAAAABAAcAAAAPAAIAAAABAAcAAAAPABAAAAABAAcAAAAPAA8AAAABAAcAAAAPAA4AAAABAAcAAAAPAA0AAAABAAcAAAAPAAwAAAABAAcAAAAPAAsAAAABAAcAAAAPAAoAAAABAAcAAAAPAAkAAAABAAcAAAAPAAgAAAABAAcAAAAPAAcAAAABAAcAAAAPAAYAAAABAAcAAAAPAAUAAAABAAcAAAAPAAQAAAABAAcAAAAPAAMAAAABAAcAAAAPAAEAAAABAAcAAAAPAAAAAAABAAcAAAAEABAAAAABAAcAAAAEAA8AAAABAAcAAAAEAA4AAAABAAcAAAAEAA0AAAABAAcAAAAEAAwAAAABAAcAAAAEAAsAAAABAAcAAAAEAAoAAAABAAcAAAAEAAkAAAABAAcAAAAEAAgAAAABAAcAAAAEAAcAAAABAAcAAAAEAAYAAAABAAcAAAAEAAUAAAABAAcAAAAEAAQAAAABAAcAAAAEAAMAAAABAAcAAAAEAAEAAAABAAcAAAAEAAAAAAABAAcAAAAIAAIAAAAAAAcAAAAJAAIAAAAAAAcAAAAKAAIAAAAAAAcAAAALAAIAAAAAAAcAAAAGAAkAAAAAAAcAAAAFAAkAAAAAAAcAAAAOAAkAAAAAAAcAAAANAAkAAAAAAAcAAAAJAAwAAAAAAAcAAAAKAAwAAAAAAAcAAAA=")
 tile_set = SubResource("TileSet_5scpi")
 
-[node name="Start" type="Node2D" parent="." unique_id=991565061]
-script = ExtResource("3_ru8m8")
-chapter_title = "Start"
+[node name="MinigameCharacterManager" type="Node2D" parent="." unique_id=912083855]
 
-[node name="SpawnPoint" type="Marker2D" parent="Start" unique_id=1350836455]
-position = Vector2(79, 103)
+[node name="MinigamePlayerContainer" type="Node2D" parent="MinigameCharacterManager" unique_id=610933554]
 
-[node name="DebugMenu" parent="." unique_id=1018621155 instance=ExtResource("10_3on07")]
-visible = false
-
-[node name="PauseMenu" parent="." unique_id=198966282 instance=ExtResource("11_bcvlo")]
-visible = false
-
-[node name="CharacterManager" type="Node2D" parent="." unique_id=912083855]
-script = ExtResource("12_jj6kh")
-camera_follow_horizontal = false
-camera_follow_player_center = true
-camera_follow_offset = Vector2(0, 0)
-
-[node name="PlayerContainer" type="Node2D" parent="CharacterManager" unique_id=610933554]
-
-[node name="Camera2D" type="Camera2D" parent="CharacterManager" unique_id=5032717]
-position = Vector2(80, 73)
+[node name="Camera2D" type="Camera2D" parent="MinigameCharacterManager" unique_id=5032717]
+position = Vector2(80, 72)
 process_callback = 0
 position_smoothing_enabled = true
 position_smoothing_speed = 15.0
+
+[node name="Start2" type="Marker2D" parent="." unique_id=1073775548]
+position = Vector2(85, 123)
+
+[node name="Collision" type="Node2D" parent="." unique_id=1167856574]
+position = Vector2(-2, 0)
+
+[node name="BottomFloor" type="Area2D" parent="Collision" unique_id=1421707904]
+position = Vector2(82, 141)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Collision/BottomFloor" unique_id=2076510256]
+position = Vector2(0, -1)
+shape = SubResource("RectangleShape2D_5scpi")
+
+[node name="TopFloor" type="Area2D" parent="Collision" unique_id=469109435]
+position = Vector2(83, 20)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Collision/TopFloor" unique_id=1024714840]
+position = Vector2(-1, 0)
+shape = SubResource("RectangleShape2D_mikop")
+
+[node name="MidPlatform1" type="Area2D" parent="Collision" unique_id=1000690224]
+position = Vector2(50, 76)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Collision/MidPlatform1" unique_id=2115249269]
+shape = SubResource("RectangleShape2D_3oi2h")
+
+[node name="MidPlatform2" type="Area2D" parent="Collision" unique_id=2132646306]
+position = Vector2(114, 76)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Collision/MidPlatform2" unique_id=1687213230]
+shape = SubResource("RectangleShape2D_3oi2h")
+
+[node name="MidPlatform3" type="Area2D" parent="Collision" unique_id=15115523]
+position = Vector2(82, 100)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Collision/MidPlatform3" unique_id=533622384]
+shape = SubResource("RectangleShape2D_3oi2h")
+
+[node name="LeftWall" type="Area2D" parent="Collision" unique_id=959162136]
+position = Vector2(38, 73)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Collision/LeftWall" unique_id=1259115086]
+position = Vector2(0, -1)
+shape = SubResource("RectangleShape2D_xpud7")
+
+[node name="RightWall" type="Area2D" parent="Collision" unique_id=1961479681]
+position = Vector2(126, 73)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Collision/RightWall" unique_id=241164944]
+position = Vector2(0, -1)
+shape = SubResource("RectangleShape2D_xpud7")
+
+[node name="PlaceholderUI" type="Control" parent="." unique_id=233315033]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="HBoxContainer" type="HBoxContainer" parent="PlaceholderUI" unique_id=1271553292]
+custom_minimum_size = Vector2(160, 48)
+custom_maximum_size = Vector2(160, 48)
+layout_mode = 0
+offset_right = 160.0
+offset_bottom = 40.0
+theme_override_constants/separation = 0
+
+[node name="LeftHUD" type="VBoxContainer" parent="PlaceholderUI/HBoxContainer" unique_id=1798571158]
+custom_minimum_size = Vector2(34, 48)
+custom_maximum_size = Vector2(34, 48)
+layout_mode = 2
+theme_override_constants/separation = 1
+alignment = 1
+
+[node name="Walk" type="VBoxContainer" parent="PlaceholderUI/HBoxContainer/LeftHUD" unique_id=306179545]
+layout_mode = 2
+theme_override_constants/separation = -2
+
+[node name="Input" type="Label" parent="PlaceholderUI/HBoxContainer/LeftHUD/Walk" unique_id=1923279196]
+layout_mode = 2
+theme_override_font_sizes/font_size = 4
+text = "[Left]/[Right]"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Action" type="Label" parent="PlaceholderUI/HBoxContainer/LeftHUD/Walk" unique_id=2009147935]
+layout_mode = 2
+theme_override_font_sizes/font_size = 6
+text = "Walk"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Hop" type="VBoxContainer" parent="PlaceholderUI/HBoxContainer/LeftHUD" unique_id=674510400]
+layout_mode = 2
+theme_override_constants/separation = -2
+
+[node name="Input" type="Label" parent="PlaceholderUI/HBoxContainer/LeftHUD/Hop" unique_id=283300878]
+layout_mode = 2
+theme_override_font_sizes/font_size = 4
+text = "Tap [Z]"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Action" type="Label" parent="PlaceholderUI/HBoxContainer/LeftHUD/Hop" unique_id=2145188109]
+layout_mode = 2
+theme_override_font_sizes/font_size = 6
+text = "Hop"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Launch" type="VBoxContainer" parent="PlaceholderUI/HBoxContainer/LeftHUD" unique_id=489671933]
+layout_mode = 2
+theme_override_constants/separation = -2
+
+[node name="Input" type="Label" parent="PlaceholderUI/HBoxContainer/LeftHUD/Launch" unique_id=1489580476]
+layout_mode = 2
+theme_override_font_sizes/font_size = 4
+text = "Hold [Z]"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Action" type="Label" parent="PlaceholderUI/HBoxContainer/LeftHUD/Launch" unique_id=1167744249]
+layout_mode = 2
+theme_override_font_sizes/font_size = 6
+text = "Launch"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Control" type="Control" parent="PlaceholderUI/HBoxContainer" unique_id=2134541921]
+custom_minimum_size = Vector2(96, 0)
+layout_mode = 2
+
+[node name="RightHUD" type="VBoxContainer" parent="PlaceholderUI/HBoxContainer" unique_id=183332002]
+custom_minimum_size = Vector2(34, 48)
+custom_maximum_size = Vector2(34, 48)
+layout_mode = 2
+theme_override_constants/separation = 2
+alignment = 1
+
+[node name="ColorShift" type="VBoxContainer" parent="PlaceholderUI/HBoxContainer/RightHUD" unique_id=343304293]
+layout_mode = 2
+theme_override_constants/separation = -2
+
+[node name="Input" type="Label" parent="PlaceholderUI/HBoxContainer/RightHUD/ColorShift" unique_id=1408877295]
+layout_mode = 2
+theme_override_font_sizes/font_size = 5
+text = "[Shift]"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Action" type="Label" parent="PlaceholderUI/HBoxContainer/RightHUD/ColorShift" unique_id=776641941]
+layout_mode = 2
+theme_override_font_sizes/font_size = 5
+text = "Color Shift"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="GearShift" type="VBoxContainer" parent="PlaceholderUI/HBoxContainer/RightHUD" unique_id=942110196]
+layout_mode = 2
+theme_override_constants/separation = -2
+
+[node name="Input" type="Label" parent="PlaceholderUI/HBoxContainer/RightHUD/GearShift" unique_id=1314836087]
+layout_mode = 2
+theme_override_font_sizes/font_size = 4
+text = "[X] + [Direction]"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Action" type="Label" parent="PlaceholderUI/HBoxContainer/RightHUD/GearShift" unique_id=634266323]
+layout_mode = 2
+theme_override_font_sizes/font_size = 5
+text = "Gear Shift"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Objects" type="Node2D" parent="." unique_id=210736588]
+
+[node name="MinigameFloppyTree" parent="Objects" unique_id=2091883102 instance=ExtResource("2_syu83")]
+position = Vector2(40, 112)
+
+[node name="MinigameFloppyTree2" parent="Objects" unique_id=1495858776 instance=ExtResource("2_syu83")]
+position = Vector2(120, 72)
+rotation = 3.1415927
+
+[node name="MinigameHSlider" parent="Objects" unique_id=1531366331 instance=ExtResource("3_1ay32")]
+position = Vector2(60, 77)
+
+[node name="LeftClamp" parent="Objects/MinigameHSlider" index="1" unique_id=176338099]
+position = Vector2(-4, 0)
+
+[node name="RightClamp" parent="Objects/MinigameHSlider" index="2" unique_id=14514339]
+position = Vector2(44, 0)
+
+[node name="MinigameHSlider2" parent="Objects" unique_id=265921079 instance=ExtResource("3_1ay32")]
+position = Vector2(116, 40)
+
+[node name="Sprite2D" parent="Objects/MinigameHSlider2" index="0" unique_id=728613854]
+frame = 4
+
+[node name="LeftClamp" parent="Objects/MinigameHSlider2" index="1" unique_id=176338099]
+position = Vector2(-52, 0)
+
+[node name="RightClamp" parent="Objects/MinigameHSlider2" index="2" unique_id=14514339]
+position = Vector2(4, 0)
+
+[node name="MinigameVSlider" parent="Objects" unique_id=1057658865 instance=ExtResource("4_tfcxo")]
+position = Vector2(72, 28)
+
+[node name="Sprite2D" parent="Objects/MinigameVSlider" index="0" unique_id=728613854]
+frame = 2
+
+[node name="UpClamp" parent="Objects/MinigameVSlider" index="1" unique_id=176338099]
+position = Vector2(0, -4)
+
+[node name="DownClamp" parent="Objects/MinigameVSlider" index="2" unique_id=14514339]
+position = Vector2(0, 23)
+
+[node name="MinigameCog" parent="Objects" unique_id=756826818 instance=ExtResource("5_x5ba2")]
+position = Vector2(51.999996, 34.999996)
+
+[node name="MinigameCog2" parent="Objects" unique_id=452755308 instance=ExtResource("5_x5ba2")]
+position = Vector2(106.99999, 121)
+
+[node name="CinematicIntro" parent="." unique_id=60956813 instance=ExtResource("7_pgsao")]
+z_index = 10
+
+[editable path="Objects/MinigameHSlider"]
+[editable path="Objects/MinigameHSlider2"]
+[editable path="Objects/MinigameVSlider"]
