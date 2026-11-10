@@ -1,6 +1,6 @@
 Minigame Functionality: (Minigame.tscn)
 
-Goal: Control the Wisp Minigame character. Use its abilities climb upward and stand on top of the 'Minigame/Collision/TopFloor/CollisionShape2D'.
+Goal: Control the Wisp Minigame character. Use its abilities climb upward and stand on top of the selected Puzzle's 'Collision/TopFloor/CollisionShape2D'.
 
 Wisp: (MinigameWisp.tscn)
 - Walk:
@@ -49,6 +49,9 @@ Wisp: (MinigameWisp.tscn)
 			- The rotation on these cogs will result some slightly slanted platforms on the left and right, and some harsh angles on the other 4 oriented cog teeth. The player should be able to land cleanly and move left and right along the mostly flat platforms, but landing on the harsh angles along the top oriented cog teeth should cause the player to slide off the left or right side of the cog. From this slide off, they can land on the left or right side of the cog if it has collision based on their color mode. Colliding with the bottom oriented cog teeth during a jump should block the player's forward horizontal movement and cause them to fall downward.
 
 Implement the new Intro Cinematic for the Minigame. - 'MinigameCinematicDisplayer.tscn' is a new scene that is instantiated in the Minigame. It is a full screen background with a Button. It includes an animation player with a 'Play' animation. Clicking the button should fire this 6 second play animation. Exactly as the animation ends, the Minigame character that the player controls during gameplay should be made visible at the SpawnPoint. The last frame of the Play animation moves a 'IntroWisp' Sprite2D to a specific point on the viewport before disappearing right at the end. This end location should alsign with the StartPoint so there is no jarring pop when the IntroWisp is replaced by the actual playable Wisp.
+
+- Minigame levels are direct children of 'Minigame.tscn' whose names start with 'Puzzle'. The DebugStarter dropdown lists these levels, and pressing its button runs the cinematic and hands off to the selected level's StartPoint (or SpawnPoint).
+- Landing on the selected Puzzle's top-floor goal shows 'YOU WIN' for 3 seconds, then reloads the scene so the cinematic and puzzle selector are ready for another run.
 
 - After the Play animation ends, do not RESET the CinematicIntro. The LeftHand and RightHand nodes will be used during gameplay.
 	- When the player switches Color Modes, a quick 3 frame VFX will play. If the player used the [Right Shift] key to cycle, play the VFX on the RightHand (CinematicIntroRightHand/VFX). If they used the [Left Shift] key to cycle, play the VFX on the LeftHand (CinematicIntroLeftHand/VFX).
