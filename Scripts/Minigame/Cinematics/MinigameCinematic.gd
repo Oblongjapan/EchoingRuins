@@ -3,6 +3,7 @@ extends Node2D
 ## LeftHand/RightHand nodes can react to the Wisp's Color Shift and Gear Shift during gameplay.
 
 signal intro_finished
+signal play_requested(puzzle_name: String)
 
 const MinigameColor = preload("res://Scripts/Minigame/MinigameColor.gd")
 
@@ -25,7 +26,8 @@ var _shot_time: Array[float] = [-1.0, -1.0]
 var _shot_mode: Array[int] = [0, 0]
 
 @onready var _player: AnimationPlayer = $AnimationPlayer
-@onready var _button: Button = $Button
+@onready var _button: Button = $DebugStarter/Button
+@onready var _puzzle_selector: OptionButton = $DebugStarter/OptionButton
 
 
 func _ready() -> void:
@@ -35,6 +37,21 @@ func _ready() -> void:
 	_player.animation_finished.connect(_on_animation_finished)
 
 
+func configure_puzzles(puzzle_names: Array[String]) -> void:
+	_puzzle_selector.clear()
+	for puzzle_name in puzzle_names:
+		_puzzle_selector.add_item(puzzle_name)
+	if not puzzle_names.is_empty():
+		_puzzle_selector.select(0)
+
+
+func get_selected_puzzle() -> String:
+	var selected := _puzzle_selector.selected
+	if selected < 0:
+		return ""
+	return _puzzle_selector.get_item_text(selected)
+
+
 func bind_wisp(wisp: Node) -> void:
 	_wisp = wisp
 	_wisp.color_changed.connect(_on_color_changed)
@@ -42,7 +59,29 @@ func bind_wisp(wisp: Node) -> void:
 
 func _on_button_pressed() -> void:
 	_button.disabled = true
+	_puzzle_selector.visible = false
+	play_requested.emit(get_selected_puzzle())
 	_player.play(&"Play")
+
+
+func set_handoff_position(global_position: Vector2) -> void:
+	var animation := _player.get_animation(&"Play")
+	if animation == null:
+		push_error("Minigame cinematic has no 'Play' animation.")
+		return
+
+	var position_track := animation.find_track(NodePath("IntroWisp:position"), Animation.TYPE_VALUE)
+	if position_track < 0:
+		push_error("Minigame cinematic 'Play' animation has no IntroWisp position track.")
+		return
+
+	var local_position := to_local(global_position)
+	for key_data in [[5.466667, local_position - Vector2(0, 24)], [6.0, local_position]]:
+		var key_index := animation.track_find_key(position_track, key_data[0])
+		if key_index < 0:
+			push_error("Minigame cinematic 'Play' animation is missing a handoff position key.")
+			return
+		animation.track_set_key_value(position_track, key_index, key_data[1])
 
 
 func _on_animation_finished(animation_name: StringName) -> void:
