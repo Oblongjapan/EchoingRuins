@@ -1,0 +1,29 @@
+[gd_scene format=3 uid="uid://dqaksy1sh8s2f"]
+
+[ext_resource type="Texture2D" uid="uid://byj40ad151h2t" path="res://Assets/Objects/Dev Sliders.png" id="1_j6tii"]
+[ext_resource type="Script" uid="uid://c1tkfaqd3l7ra" path="res://Scripts/Minigame/Objects/MinigameHSlider.gd" id="2_hslide"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_5scpi"]
+size = Vector2(6, 3)
+
+[node name="MinigameHSlider" type="Node2D" unique_id=1531366331]
+script = ExtResource("2_hslide")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=728613854]
+texture_filter = 3
+texture = ExtResource("1_j6tii")
+hframes = 3
+vframes = 2
+frame = 3
+
+[node name="Area2D" type="Area2D" parent="Sprite2D" unique_id=1566241821]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Sprite2D/Area2D" unique_id=2037871948]
+position = Vector2(0, 1.5)
+shape = SubResource("RectangleShape2D_5scpi")
+
+[node name="LeftClamp" type="Marker2D" parent="." unique_id=176338099]
+position = Vector2(-8, 0)
+
+[node name="RightClamp" type="Marker2D" parent="." unique_id=14514339]
+position = Vector2(8, 0)

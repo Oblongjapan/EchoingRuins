@@ -11,9 +11,9 @@ extends Node2D
 ##   any      : (optional) Callable run when any tile is activated, replaces actions.
 ##   diagonals: (optional) false stops the cursor from reaching diagonal tiles.
 
-const Data = preload("res://Scripts/Management/ManagementData.gd")
-const TileView = preload("res://Scripts/Management/ManagementTileView.gd")
-const Flow = preload("res://Scripts/Management/ManagementFlow.gd")
+const Data = preload("res://Scripts/Management/Data/ManagementData.gd")
+const TileView = preload("res://Scripts/Management/UI/ManagementTileView.gd")
+const Flow = preload("res://Scripts/Management/Systems/ManagementFlow.gd")
 
 const BACK_FRAME := 9
 const STAGGER := 0.1
@@ -40,6 +40,7 @@ var currency_labels := {}
 
 func _ready() -> void:
 	data = Data.new()
+	data.link_economy(Economy)
 	_setup_tiles()
 	_setup_labels()
 	_setup_framer()

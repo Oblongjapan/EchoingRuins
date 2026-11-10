@@ -1,0 +1,28 @@
+[gd_scene format=3 uid="uid://bq86u2h8qwusi"]
+
+[ext_resource type="Script" uid="uid://cfofw5qau8hr8" path="res://Scripts/BaseGame/Objects/Interactables/Ladder.gd" id="1_ladder"]
+[ext_resource type="Texture2D" uid="uid://b76ry080xgs8" path="res://Assets/Tilemaps/Objects/Ladders/Metal Ladder.png" id="2_ladder_sprite"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_df2p8"]
+size = Vector2(1, 12)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_vgdg5"]
+size = Vector2(3, 11.5)
+
+[node name="Ladder" type="Area2D" unique_id=940584332]
+texture_filter = 3
+script = ExtResource("1_ladder")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=2076584511]
+texture = ExtResource("2_ladder_sprite")
+centered = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=519533504]
+position = Vector2(7.5, 10)
+shape = SubResource("RectangleShape2D_df2p8")
+
+[node name="TopInputArea" type="Area2D" parent="." unique_id=1524776416]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="TopInputArea" unique_id=47573156]
+position = Vector2(7.5, 4.75)
+shape = SubResource("RectangleShape2D_vgdg5")

@@ -1,0 +1,15 @@
+[gd_scene format=3 uid="uid://ccpbfg74fqwou"]
+
+[ext_resource type="Script" uid="uid://1hq5up7f064u" path="res://Scripts/BaseGame/Objects/Interactables/Switch.gd" id="1_switch"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_switch"]
+size = Vector2(6, 6)
+
+[node name="ForceSwitch" type="Area2D" unique_id=1448056463]
+texture_filter = 1
+script = ExtResource("1_switch")
+hit_to_activate = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1690941960]
+position = Vector2(4, 5)
+shape = SubResource("RectangleShape2D_switch")

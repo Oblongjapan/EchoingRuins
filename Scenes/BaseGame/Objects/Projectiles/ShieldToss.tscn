@@ -1,0 +1,37 @@
+[gd_scene format=3 uid="uid://uc0d0iovmxc1"]
+
+[ext_resource type="Script" uid="uid://dh8jpee13wya5" path="res://Scripts/BaseGame/Objects/Projectiles/ShieldToss.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://b5rt0o5kjtkie" path="res://Assets/Player/ShieldToss.png" id="2_shorr"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_platform"]
+size = Vector2(12, 3)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_hitbox"]
+size = Vector2(14, 6)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_cast"]
+size = Vector2(12, 2)
+
+[node name="ShieldToss" type="AnimatableBody2D" unique_id=2000610333]
+script = ExtResource("1_script")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=964926602]
+texture_filter = 1
+texture = ExtResource("2_shorr")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=340956581]
+shape = SubResource("RectangleShape2D_platform")
+disabled = true
+one_way_collision = true
+one_way_collision_margin = 2.0
+
+[node name="Hitbox" type="Area2D" parent="." unique_id=2105134164]
+monitoring = false
+monitorable = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Hitbox" unique_id=1104022587]
+shape = SubResource("RectangleShape2D_hitbox")
+
+[node name="ObstacleCast" type="ShapeCast2D" parent="."]
+enabled = false
+shape = SubResource("RectangleShape2D_cast")

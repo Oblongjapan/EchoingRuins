@@ -3,7 +3,7 @@ extends Node2D
 
 signal completed
 
-const WISP_SCENE := preload("res://Scenes/Characters/MinigameWisp.tscn")
+const WISP_SCENE := preload("res://Scenes/Minigame/Characters/MinigameWisp.tscn")
 
 @onready var _player_container: Node2D = $MinigameCharacterManager/MinigamePlayerContainer
 @onready var _cinematic: Node2D = $CinematicIntro

@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/BaseGame/Objects/Currencies/Currency.gd" id="1_collectible"]
+
+[sub_resource type="Gradient" id="Gradient_placeholder"]
+colors = PackedColorArray(1, 0.6, 0.2, 1, 1, 0.6, 0.2, 1)
+
+[sub_resource type="GradientTexture2D" id="GradientTexture2D_placeholder"]
+gradient = SubResource("Gradient_placeholder")
+width = 8
+height = 8
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_pickup"]
+size = Vector2(10, 10)
+
+[node name="FrameParts" type="Area2D"]
+collision_layer = 0
+collision_mask = 1
+script = ExtResource("1_collectible")
+kind = 1
+amount_min = 5
+amount_max = 15
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = SubResource("GradientTexture2D_placeholder")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_pickup")
