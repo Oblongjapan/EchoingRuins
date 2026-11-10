@@ -15,7 +15,7 @@
 [ext_resource type="Script" uid="uid://csyjvoy15ytsh" path="res://Scripts/BaseGame/Chapter.gd" id="9_chapter"]
 [ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Interactables/Checkpoint.tscn" id="10_checkpoint"]
 [ext_resource type="PackedScene" path="res://Scenes/BaseGame/UI/PauseMenu.tscn" id="11_pause_menu"]
-[ext_resource type="PackedScene" path="res://Scenes/BaseGame/UI/GameHud.tscn" id="12_game_hud"]
+[ext_resource type="PackedScene" uid="uid://dvvydjm00ckcb" path="res://Scenes/BaseGame/UI/GameHud.tscn" id="12_game_hud"]
 
 [sub_resource type="TileMapPattern" id="TileMapPattern_alh3a"]
 tile_data = PackedInt32Array(0, 65536, 1, 65536, 65536, 1, 131072, 65536, 1, 196608, 65536, 1, 262144, 65536, 1, 327680, 65536, 1, 393216, 65536, 1, 458752, 65536, 1, 524288, 65536, 1, 1, 65536, 1, 65537, 65536, 1, 131073, 65536, 1, 196609, 65536, 1, 262145, 65536, 1, 327681, 65536, 1, 393217, 65536, 1, 458753, 65536, 1, 524289, 65536, 1, 2, 65536, 1, 65538, 65536, 1, 131074, 65536, 1, 196610, 65536, 1, 262146, 65536, 1, 327682, 65536, 1, 393218, 65536, 1, 458754, 65536, 1, 524290, 65536, 1, 3, 65536, 1, 65539, 65536, 1, 131075, 65536, 1, 196611, 65536, 1, 262147, 65536, 1, 327683, 65536, 1, 393219, 65536, 1, 458755, 65536, 1, 524291, 65536, 1, 4, 65536, 1, 65540, 65536, 1, 131076, 65536, 1, 196612, 65536, 1, 262148, 65536, 1, 327684, 65536, 1, 393220, 65536, 1, 458756, 65536, 1, 524292, 65536, 1, 5, 65536, 1, 65541, 65536, 1, 131077, 65536, 1, 196613, 65536, 1, 262149, 65536, 1, 327685, 65536, 1, 393221, 65536, 1, 458757, 65536, 1, 524293, 65536, 1, 6, 65536, 1, 65542, 65536, 1, 131078, 65536, 1, 196614, 65536, 1, 262150, 65536, 1, 327686, 65536, 1, 393222, 65536, 1, 458758, 65536, 1, 524294, 65536, 1, 7, 65536, 1, 65543, 65536, 1, 131079, 65536, 1, 196615, 65536, 1, 262151, 65536, 1, 327687, 65536, 1, 393223, 65536, 1, 458759, 65536, 1, 524295, 65536, 1, 8, 65536, 1, 65544, 65536, 1, 131080, 65536, 1, 196616, 65536, 1, 262152, 65536, 1, 327688, 65536, 1, 393224, 65536, 1, 458760, 65536, 1, 524296, 65536, 1, 9, 65536, 1, 65545, 65536, 1, 131081, 65536, 1, 196617, 65536, 1, 262153, 65536, 1, 327689, 65536, 1, 393225, 65536, 1, 458761, 65536, 1, 524297, 65536, 1)
@@ -814,6 +814,8 @@ position = Vector2(34.016907, 116.88135)
 [node name="Collectible" parent="Start" unique_id=112191286 instance=ExtResource("4_sej2x")]
 position = Vector2(218, 186.44104)
 sprite_texture = ExtResource("5_o0mq0")
+robot_frames = 5
+frame_parts = 5
 
 [node name="Tutorial" type="Node2D" parent="." unique_id=1568794660]
 position = Vector2(192, 144)
@@ -945,7 +947,7 @@ position = Vector2(1600, 100)
 [node name="SpawnPoint" type="Marker2D" parent="Chapter5" unique_id=299599522]
 position = Vector2(1600, 90)
 
-[node name="GameHud" parent="." instance=ExtResource("12_game_hud")]
+[node name="GameHud" parent="." unique_id=1895118562 instance=ExtResource("12_game_hud")]
 
 [node name="DebugMenu" parent="." unique_id=1018621155 instance=ExtResource("6_debug_menu")]
 
