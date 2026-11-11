@@ -19,6 +19,7 @@ texture = ExtResource("2_otymm")
 centered = false
 
 [node name="ForceSprite" type="Sprite2D" parent="." unique_id=1020310103]
+texture_filter = 3
 texture = ExtResource("3_0oxb8")
 centered = false
 

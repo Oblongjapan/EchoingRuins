@@ -13,6 +13,7 @@
 [ext_resource type="Script" uid="uid://csyjvoy15ytsh" path="res://Scripts/BaseGame/Chapter.gd" id="9_chapter"]
 [ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Interactables/Checkpoint.tscn" id="10_checkpoint"]
 [ext_resource type="PackedScene" path="res://Scenes/BaseGame/UI/PauseMenu.tscn" id="11_pause_menu"]
+[ext_resource type="PackedScene" uid="uid://dllphd6sb3wmq" path="res://Scenes/BaseGame/Maps/MapSection.tscn" id="11_sej2x"]
 [ext_resource type="PackedScene" uid="uid://dvvydjm00ckcb" path="res://Scenes/BaseGame/UI/GameHud.tscn" id="12_game_hud"]
 
 [sub_resource type="TileMapPattern" id="TileMapPattern_alh3a"]
@@ -808,7 +809,7 @@ script = ExtResource("9_chapter")
 chapter_title = "Start"
 
 [node name="SpawnPoint" type="Marker2D" parent="Start" unique_id=1350836455]
-position = Vector2(253, 175.44104)
+position = Vector2(718, 562.44104)
 
 [node name="Collectible" parent="Start" unique_id=112191286 instance=ExtResource("4_sej2x")]
 position = Vector2(218, 186.44104)
@@ -913,6 +914,9 @@ position = Vector2(-1.9689331, 1.784668)
 
 [node name="SpawnPoint" type="Marker2D" parent="Chapter3" unique_id=1916662664]
 position = Vector2(-1.9688721, 1.1384888)
+
+[node name="MapSection" parent="Chapter3" unique_id=1430627421 instance=ExtResource("11_sej2x")]
+position = Vector2(394.5027, -153.1742)
 
 [node name="Chapter4" type="Node2D" parent="." unique_id=755723437]
 script = ExtResource("9_chapter")

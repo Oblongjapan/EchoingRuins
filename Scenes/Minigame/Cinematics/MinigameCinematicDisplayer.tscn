@@ -457,6 +457,7 @@ _data = {
 }
 
 [node name="CinematicIntro" type="Node2D" unique_id=60956813]
+texture_filter = 3
 script = ExtResource("6_cine")
 
 [node name="Background" type="Sprite2D" parent="." unique_id=1844831212]
