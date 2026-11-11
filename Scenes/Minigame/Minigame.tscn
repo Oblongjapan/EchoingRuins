@@ -177,7 +177,6 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="CinematicIntro" parent="." unique_id=60956813 instance=ExtResource("7_pgsao")]
-visible = false
 z_index = 10
 
 [node name="PuzzleTemplate" type="Node2D" parent="." unique_id=875123727]
@@ -295,6 +294,7 @@ position = Vector2(51.999996, 34.999996)
 position = Vector2(106.99999, 121)
 
 [node name="Puzzle1" type="Node2D" parent="." unique_id=1116202012]
+visible = false
 
 [node name="SpawnPoint" type="Marker2D" parent="Puzzle1" unique_id=1208725964]
 position = Vector2(80, 127)
