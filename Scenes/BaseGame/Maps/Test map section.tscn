@@ -257,7 +257,7 @@ position = Vector2(17, 129)
 link_id = &"1"
 
 [node name="FireThrower" parent="." unique_id=1488404294 instance=ExtResource("7_b2dra")]
-position = Vector2(120, 52)
+position = Vector2(102, 52)
 rotation = -3.1415927
 
 [node name="FireThrower2" parent="." unique_id=406126129 instance=ExtResource("7_b2dra")]
