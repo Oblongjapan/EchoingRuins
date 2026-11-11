@@ -2,6 +2,7 @@ extends "res://Scripts/BaseGame/Characters/PlayerCharacter.gd"
 
 const SHIELD_TOSS_SCENE := preload("res://Scenes/BaseGame/Objects/Projectiles/ShieldToss.tscn")
 const BLOCK_OFFSET := Vector2(11.0, -5.0)
+const BLOCK_OVERHEAD_OFFSET := Vector2(0.0, -14.0)
 
 @export_group("Abilities")
 @export var can_block := true
@@ -53,6 +54,8 @@ func _before_move(_delta: float) -> void:
 	var want_block := can_block and is_action_held() and not want_overhead_shield and not toss_active
 	if want_block != blocking:
 		_set_blocking(want_block)
+	if blocking:
+		_update_block_position()
 	if is_special_just_pressed() and not want_overhead_shield:
 		if toss_active:
 			_recall_shield()
@@ -117,20 +120,38 @@ func _set_blocking(active: bool) -> void:
 		raise_tween.kill()
 
 	if not active:
+		held_shield.rotation = 0.0
+		block_body.rotation = 0.0
+		block_area.rotation = 0.0
 		return
 
 	block_facing = get_facing()
-	var block_position := collision_shape.position + Vector2(BLOCK_OFFSET.x * block_facing, BLOCK_OFFSET.y)
-	held_shield.position = block_position
-	block_body.position = block_position
-	block_area.position = block_position
+	_update_block_position()
 	held_shield.reset_physics_interpolation()
 	block_body.reset_physics_interpolation()
 	animated_sprite.play("Block")
-
 	held_shield.scale = Vector2(1.0, 0.3)
 	raise_tween = create_tween()
 	raise_tween.tween_property(held_shield, "scale", Vector2.ONE, block_raise_time)
+
+func _update_block_position() -> void:
+	var overhead := get_climb_input() > 0.0
+	if overhead:
+		var block_position := collision_shape.position + BLOCK_OVERHEAD_OFFSET
+		held_shield.position = block_position
+		block_body.position = block_position
+		block_area.position = block_position
+		held_shield.rotation_degrees = 90.0
+		block_body.rotation_degrees = 90.0
+		block_area.rotation_degrees = 90.0
+	else:
+		var block_position := collision_shape.position + Vector2(BLOCK_OFFSET.x * block_facing, BLOCK_OFFSET.y)
+		held_shield.position = block_position
+		block_body.position = block_position
+		block_area.position = block_position
+		held_shield.rotation = 0.0
+		block_body.rotation = 0.0
+		block_area.rotation = 0.0
 
 func _on_block_contact(target: Node2D) -> void:
 	if target.is_in_group("projectile"):
