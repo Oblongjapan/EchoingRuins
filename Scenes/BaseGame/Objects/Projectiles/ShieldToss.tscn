@@ -32,6 +32,6 @@ monitorable = false
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Hitbox" unique_id=1104022587]
 shape = SubResource("RectangleShape2D_hitbox")
 
-[node name="ObstacleCast" type="ShapeCast2D" parent="."]
+[node name="ObstacleCast" type="ShapeCast2D" parent="." unique_id=836014715]
 enabled = false
 shape = SubResource("RectangleShape2D_cast")

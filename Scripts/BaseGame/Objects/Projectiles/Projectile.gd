@@ -35,6 +35,12 @@ func setup(
 	animation_name = animation
 
 func _ready() -> void:
+	# A Projectile placed inside a character scene is only an editor preview of the spawn point.
+	# Left live it flies off and triggers any force switch the character spawns next to.
+	if get_parent() is PlayerCharacter:
+		set_deferred("monitoring", false)
+		queue_free()
+		return
 	add_to_group("projectile")
 	body_entered.connect(_on_body_entered)
 	area_entered.connect(_on_area_entered)

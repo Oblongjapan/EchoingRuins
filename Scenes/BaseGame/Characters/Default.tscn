@@ -189,7 +189,8 @@ position = Vector2(51, 124)
 sprite_frames = SubResource("SpriteFrames_default")
 animation = &"Walking"
 autoplay = "idle"
-frame_progress = 0.7964263
+frame = 3
+frame_progress = 0.83493817
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1483321874]
 position = Vector2(51, 133)
