@@ -111,6 +111,7 @@ chapter_title = "Start"
 position = Vector2(32, 0)
 
 [node name="Tutorial" type="Node2D" parent="." unique_id=1568794660]
+visible = false
 position = Vector2(192, 144)
 script = ExtResource("9_chapter")
 chapter_title = "Tutorial"
@@ -130,7 +131,7 @@ chapter_title = "Chapter 1"
 position = Vector2(206.30908, -738.43634)
 
 [node name="Checkpoint2" parent="Chapter1" unique_id=1419275751 instance=ExtResource("10_checkpoint")]
-position = Vector2(254.30908, -280.43634)
+position = Vector2(187.30908, -276.43634)
 
 [node name="SpawnPoint" type="Marker2D" parent="Chapter1" unique_id=1354522417]
 position = Vector2(3.309082, -746.43634)
@@ -159,25 +160,25 @@ position = Vector2(-286.02563, -323.23566)
 position = Vector2(-1.435852, 0.6102295)
 
 [node name="Room1" parent="Chapter2" unique_id=1469084012 instance=ExtResource("8_o0mq0")]
-position = Vector2(6.974365, -130.23566)
+position = Vector2(0.97436523, -130.23578)
 
 [node name="Room2" parent="Chapter2" unique_id=264117823 instance=ExtResource("9_ory45")]
-position = Vector2(-377.02563, -290.23566)
+position = Vector2(-383.02563, -290.23578)
 
 [node name="Room3" parent="Chapter2" unique_id=33401995 instance=ExtResource("10_4a385")]
-position = Vector2(-377.02563, -626.23566)
+position = Vector2(-383.02563, -626.2358)
 
 [node name="Room4" parent="Chapter2" unique_id=1774206875 instance=ExtResource("12_3cid3")]
-position = Vector2(-377.02563, -786.23566)
+position = Vector2(-383.02563, -786.2358)
 
 [node name="Room5" parent="Chapter2" unique_id=214109225 instance=ExtResource("11_hpwua")]
-position = Vector2(-377.02563, -1138.2356)
+position = Vector2(-383.02563, -1138.2356)
 
 [node name="Room6" parent="Chapter2" unique_id=2030193248 instance=ExtResource("13_ory45")]
-position = Vector2(-569.02563, -786.23566)
+position = Vector2(-575.02563, -786.2358)
 
 [node name="Room7" parent="Chapter2" unique_id=1511949644 instance=ExtResource("14_h6o63")]
-position = Vector2(6.974365, -754.23566)
+position = Vector2(0.97436523, -754.2358)
 
 [node name="Checkpoint3" parent="Chapter2" unique_id=278148549 instance=ExtResource("10_checkpoint")]
 position = Vector2(-209.02563, -666.23566)
@@ -241,19 +242,19 @@ position = Vector2(448, 526)
 position = Vector2(32, 177)
 
 [node name="Room1" parent="Chapter4" unique_id=1258568209 instance=ExtResource("23_wg3kc")]
-position = Vector2(-280, 49)
+position = Vector2(-286, 49)
 
 [node name="Room2" parent="Chapter4" unique_id=1694341859 instance=ExtResource("24_btbnv")]
-position = Vector2(-280, 225)
+position = Vector2(-286, 225)
 
 [node name="Room3" parent="Chapter4" unique_id=321902586 instance=ExtResource("25_qxsiu")]
-position = Vector2(-264, 577)
+position = Vector2(-270, 577)
 
 [node name="Room4" parent="Chapter4" unique_id=1598401858 instance=ExtResource("26_agw7x")]
-position = Vector2(120, 577)
+position = Vector2(114, 577)
 
 [node name="Room5" parent="Chapter4" unique_id=707598631 instance=ExtResource("27_8oahn")]
-position = Vector2(200, 241)
+position = Vector2(194, 241)
 
 [node name="Chapter5" type="Node2D" parent="." unique_id=1454859764]
 position = Vector2(785, 221)
@@ -290,7 +291,7 @@ script = ExtResource("9_chapter")
 chapter_title = "Chapter 5"
 
 [node name="Checkpoint" parent="Chapter6" unique_id=1124620047 instance=ExtResource("10_checkpoint")]
-position = Vector2(119, -10)
+position = Vector2(88, -21)
 
 [node name="SpawnPoint" type="Marker2D" parent="Chapter6" unique_id=758315609]
 position = Vector2(36, 76)
@@ -302,10 +303,13 @@ position = Vector2(-38, -326)
 position = Vector2(-214, 10)
 
 [node name="GameHud" parent="." unique_id=1895118562 instance=ExtResource("12_game_hud")]
+visible = false
 
 [node name="DebugMenu" parent="." unique_id=1018621155 instance=ExtResource("6_debug_menu")]
+visible = false
 
 [node name="PauseMenu" parent="." unique_id=1419063430 instance=ExtResource("11_pause_menu")]
+visible = false
 
 [node name="CharacterManager" type="Node2D" parent="." unique_id=912083855]
 script = ExtResource("5_manager")

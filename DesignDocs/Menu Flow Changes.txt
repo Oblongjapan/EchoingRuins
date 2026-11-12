@@ -1,0 +1,60 @@
+Menu Flow Changes:
+
+
+Implement New Pause Menu: 'GamePauseMenu.tscn'
+
+The current 'PauseMenu.tscn' in game should be replaced with the new 'GamePauseMenu.tscn'
+
+- Resume : Close the pause menu to resume gameplay.
+- Ruins Map : Opens the Minimap scene with the player's current location stored.
+- Restart Checkpoint : Restart the game with the player initiated at the most recently passed Checkpoint. 
+- Return to Surface : Return the player to the initial SpawnPoint at the start of the Game scene. (Start/SpawnPoint)
+- Exit Game : Closes the game.
+
+
+Implement Ruins Map: 'RuinsMap.tscn'
+- 'RuinsMap/BackButton' allows the player to close the RuinsMap and return to the pause menu. Pressing [Esc] or [X] keys should also close the RuinsMap.
+- The Ruins Map scene includes a TileMap that summarizes the entire Game scene, as well as a yellow highlight (Frame/Background/Highlight) that will be plotted onto the grid.
+- The grid refers to the TileMapLayer coordinates for 'RuinsMap/Frame/Background/TileMapLayer', which uses various sprite tiles to inform the player which wall has an exit to another room. In order to identify where on the map that the player is, their current room will be identified, then if the room represents more than 1 tile on the map, the player's X and Y coordinates within the room will be used to determine which tile on the map should be highlighted to inform the player where they are located on the map.
+
+Chapter1: 
+- (Chapter1/Room1) is a 2x1 tile room located at [(6,1), and (7,1)]
+- (Chapter1/Room2) is a 1x2 tile room located at [(7,2), and (7,3)]
+- (Chapter1/Room3) is a 3x3 tile room located at [(6,4), (7,4), (8,4), (6,5), (7,5), (8,5), (6,6), (7,6), (8,6)]
+
+Chapter2: 
+- (Chapter2/Room1) is a 2x1 tile room located at [(5,6), and (4,6)]
+- (Chapter2/Room2) is a 2x2 tile room located at [(3,6), (2,6), (3,5), and (2,5)]
+- (Chapter2/Room3) is a 1x2 tile room located at [(2,4), and (2,3)]
+- (Chapter2/Room4) is a 2x1 tile room located at [(2,2), and (3,2)]
+- (Chapter2/Room5) is a 1x2 tile room located at [(2,1), and (2,0)]
+- (Chapter2/Room6) is a 1x1 tile room located at (1,2)
+- (Chapter2/Room7) is a 1x2 tile room located at [(4,2), and (4,3)]
+
+Chapter3:
+- (Chapter3/Room1) is a 1x1 tile room located at (9,6)
+- (Chapter3/Room2) is a 2x2 tile room located at [(10,6), (11,6), (10,5), and (11,5)]
+- (Chapter3/Room3) is a 1x2 tile room located at [(11,7), and (11,8)]
+- (Chapter3/Room4) is a 1x2 tile room located at [(10,8), and (10,9)]
+- (Chapter3/Room5) is a 1x2 tile room located at [(12,8), and (12,9)]
+- (Chapter3/Room6) is a 1x1 tile room located at (10,10)
+- (Chapter3/Room7) is a 1x1 tile room located at (12,10)
+- (Chapter3/Room8) is a 1x1 tile room located at (11,10)
+
+Chapter4: 
+- (Chapter4/Room1) is a 2x1 tile room located at [(2,7), and (1,7)]
+- (Chapter4/Room2) is a 1x2 tile room located at [(1,8), and (1,9)]
+- (Chapter4/Room3) is a 2x1 tile room located at [(1,10), and (2,10)]
+- (Chapter4/Room4) is a 2x1 tile room located at [(3,10), and (4,10)]
+- (Chapter4/Room5) is a 2x2 tile room located at [(4,9), (5,9), (4,8), and (5,8)]
+
+Chapter5: 
+- (Chapter5/Room1) is a 1x2 tile room located at [(10,4), and (10,3)]
+- (Chapter5/Room2) is a 2x1 tile room located at [(10,2), and (11,2)]
+- (Chapter5/Room3) is a 1x2 tile room located at [(10,1), and (10,0)]
+- (Chapter5/Room4) is a 1x2 tile room located at [(12,1), and (12,1)]
+- (Chapter5/Room5) is a 2x1 tile room located at [(11,0), and (12,0)]
+
+Chapter6:
+- (Chapter6/Room1) is a 1x2 tile room located at [(7,7), and (7,8)]
+- (Chapter6/Room2) is a 3x2 tile room located at [(6,9), (7,9), (8,9), (6,10), (7,10), (8,10)]
