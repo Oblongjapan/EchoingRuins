@@ -1,0 +1,90 @@
+extends Node2D
+class_name GamePauseMenu
+
+signal restart_checkpoint_requested
+signal return_to_surface_requested
+
+const RUINS_MAP_SCENE: PackedScene = preload("res://Scenes/Management/RuinsMap.tscn")
+
+@onready var resume_button: Button = $Root/CenterContainer/Panel/Margin/VBoxContainer/Resume
+@onready var map_button: Button = $Root/CenterContainer/Panel/Margin/VBoxContainer/Map
+@onready var restart_button: Button = $Root/CenterContainer/Panel/Margin/VBoxContainer/Restart
+@onready var surface_button: Button = $Root/CenterContainer/Panel/Margin/VBoxContainer/Surface
+@onready var exit_button: Button = $Root/CenterContainer/Panel/Margin/VBoxContainer/Exit
+
+var _menu_items: Array[CanvasItem] = []
+var _ruins_map: RuinsMap
+var _is_open := false
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	visible = true
+	for child in get_children():
+		if child is CanvasItem:
+			_menu_items.append(child)
+	# Running this scene on its own (F6) previews the menu instead of starting closed.
+	_is_open = get_tree().current_scene == self
+	_set_menu_visible(_is_open)
+
+	resume_button.pressed.connect(close)
+	map_button.pressed.connect(_open_ruins_map)
+	restart_button.pressed.connect(_on_restart_checkpoint_pressed)
+	surface_button.pressed.connect(_on_return_to_surface_pressed)
+	exit_button.pressed.connect(_on_exit_pressed)
+
+func _unhandled_input(event: InputEvent) -> void:
+	if _ruins_map != null or not event.is_action_pressed("pause") or event.is_echo():
+		return
+	if _is_open:
+		close()
+	else:
+		open()
+	get_viewport().set_input_as_handled()
+
+func is_open() -> bool:
+	return _is_open
+
+func open() -> void:
+	_is_open = true
+	get_tree().paused = true
+	_set_menu_visible(true)
+	resume_button.grab_focus()
+
+func close() -> void:
+	_is_open = false
+	_set_menu_visible(false)
+	get_tree().paused = false
+
+func _set_menu_visible(show_menu: bool) -> void:
+	for item in _menu_items:
+		item.visible = show_menu
+
+func _open_ruins_map() -> void:
+	_set_menu_visible(false)
+	_ruins_map = RUINS_MAP_SCENE.instantiate() as RuinsMap
+	add_child(_ruins_map)
+	_ruins_map.closed.connect(_on_ruins_map_closed)
+
+	var game := get_tree().get_first_node_in_group("game") as Game
+	if game == null or game.get_active_player() == null:
+		_ruins_map.clear_location()
+		return
+	_ruins_map.set_location(game.chapters, game.get_active_player())
+
+func _on_ruins_map_closed() -> void:
+	if is_instance_valid(_ruins_map):
+		_ruins_map.queue_free()
+	_ruins_map = null
+	_set_menu_visible(true)
+	resume_button.grab_focus()
+
+func _on_restart_checkpoint_pressed() -> void:
+	close()
+	restart_checkpoint_requested.emit()
+
+func _on_return_to_surface_pressed() -> void:
+	close()
+	return_to_surface_requested.emit()
+
+func _on_exit_pressed() -> void:
+	get_tree().quit()

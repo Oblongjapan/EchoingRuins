@@ -13,7 +13,7 @@
 [ext_resource type="PackedScene" uid="uid://jdcy70wwwffy" path="res://Scenes/BaseGame/Maps/Chapter2/Ch2Room3.tscn" id="10_4a385"]
 [ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Interactables/Checkpoint.tscn" id="10_checkpoint"]
 [ext_resource type="PackedScene" uid="uid://bku4dr78s0lnp" path="res://Scenes/BaseGame/Maps/Chapter2/Ch2Room5.tscn" id="11_hpwua"]
-[ext_resource type="PackedScene" path="res://Scenes/BaseGame/UI/PauseMenu.tscn" id="11_pause_menu"]
+[ext_resource type="PackedScene" uid="uid://bvqpb861xky7l" path="res://Scenes/Management/GamePauseMenu.tscn" id="11_pause_menu"]
 [ext_resource type="PackedScene" uid="uid://7s2y41i68inl" path="res://Scenes/BaseGame/Maps/Chapter2/Ch2Room4.tscn" id="12_3cid3"]
 [ext_resource type="PackedScene" uid="uid://dvvydjm00ckcb" path="res://Scenes/BaseGame/UI/GameHud.tscn" id="12_game_hud"]
 [ext_resource type="PackedScene" uid="uid://bl04jkpab2aio" path="res://Scenes/BaseGame/Maps/Chapter2/Ch2Room6.tscn" id="13_ory45"]
@@ -111,6 +111,7 @@ chapter_title = "Start"
 position = Vector2(32, 0)
 
 [node name="Tutorial" type="Node2D" parent="." unique_id=1568794660]
+visible = false
 position = Vector2(192, 144)
 script = ExtResource("9_chapter")
 chapter_title = "Tutorial"
@@ -130,7 +131,7 @@ chapter_title = "Chapter 1"
 position = Vector2(206.30908, -738.43634)
 
 [node name="Checkpoint2" parent="Chapter1" unique_id=1419275751 instance=ExtResource("10_checkpoint")]
-position = Vector2(254.30908, -280.43634)
+position = Vector2(187.30908, -276.43634)
 
 [node name="SpawnPoint" type="Marker2D" parent="Chapter1" unique_id=1354522417]
 position = Vector2(3.309082, -746.43634)
@@ -153,31 +154,31 @@ chapter_title = "Chapter 2"
 position = Vector2(253.97437, 0.76434326)
 
 [node name="Checkpoint2" parent="Chapter2" unique_id=930107107 instance=ExtResource("10_checkpoint")]
-position = Vector2(-286.02563, -323.23566)
+position = Vector2(-375.02563, -318.23566)
 
 [node name="SpawnPoint" type="Marker2D" parent="Chapter2" unique_id=717695069]
 position = Vector2(-1.435852, 0.6102295)
 
 [node name="Room1" parent="Chapter2" unique_id=1469084012 instance=ExtResource("8_o0mq0")]
-position = Vector2(6.974365, -130.23566)
+position = Vector2(0.97436523, -130.23578)
 
 [node name="Room2" parent="Chapter2" unique_id=264117823 instance=ExtResource("9_ory45")]
-position = Vector2(-377.02563, -290.23566)
+position = Vector2(-383.02563, -290.23578)
 
 [node name="Room3" parent="Chapter2" unique_id=33401995 instance=ExtResource("10_4a385")]
-position = Vector2(-377.02563, -626.23566)
+position = Vector2(-383.02563, -626.2358)
 
 [node name="Room4" parent="Chapter2" unique_id=1774206875 instance=ExtResource("12_3cid3")]
-position = Vector2(-377.02563, -786.23566)
+position = Vector2(-383.02563, -786.2358)
 
 [node name="Room5" parent="Chapter2" unique_id=214109225 instance=ExtResource("11_hpwua")]
-position = Vector2(-377.02563, -1138.2356)
+position = Vector2(-383.02563, -1138.2356)
 
 [node name="Room6" parent="Chapter2" unique_id=2030193248 instance=ExtResource("13_ory45")]
-position = Vector2(-569.02563, -786.23566)
+position = Vector2(-575.02563, -786.2358)
 
 [node name="Room7" parent="Chapter2" unique_id=1511949644 instance=ExtResource("14_h6o63")]
-position = Vector2(6.974365, -754.23566)
+position = Vector2(0.97436523, -754.2358)
 
 [node name="Checkpoint3" parent="Chapter2" unique_id=278148549 instance=ExtResource("10_checkpoint")]
 position = Vector2(-209.02563, -666.23566)
@@ -241,19 +242,19 @@ position = Vector2(448, 526)
 position = Vector2(32, 177)
 
 [node name="Room1" parent="Chapter4" unique_id=1258568209 instance=ExtResource("23_wg3kc")]
-position = Vector2(-280, 49)
+position = Vector2(-286, 49)
 
 [node name="Room2" parent="Chapter4" unique_id=1694341859 instance=ExtResource("24_btbnv")]
-position = Vector2(-280, 225)
+position = Vector2(-286, 225)
 
 [node name="Room3" parent="Chapter4" unique_id=321902586 instance=ExtResource("25_qxsiu")]
-position = Vector2(-264, 577)
+position = Vector2(-270, 577)
 
 [node name="Room4" parent="Chapter4" unique_id=1598401858 instance=ExtResource("26_agw7x")]
-position = Vector2(120, 577)
+position = Vector2(114, 577)
 
 [node name="Room5" parent="Chapter4" unique_id=707598631 instance=ExtResource("27_8oahn")]
-position = Vector2(200, 241)
+position = Vector2(194, 241)
 
 [node name="Chapter5" type="Node2D" parent="." unique_id=1454859764]
 position = Vector2(785, 221)
@@ -290,7 +291,7 @@ script = ExtResource("9_chapter")
 chapter_title = "Chapter 5"
 
 [node name="Checkpoint" parent="Chapter6" unique_id=1124620047 instance=ExtResource("10_checkpoint")]
-position = Vector2(119, -10)
+position = Vector2(88, -21)
 
 [node name="SpawnPoint" type="Marker2D" parent="Chapter6" unique_id=758315609]
 position = Vector2(36, 76)
@@ -302,10 +303,15 @@ position = Vector2(-38, -326)
 position = Vector2(-214, 10)
 
 [node name="GameHud" parent="." unique_id=1895118562 instance=ExtResource("12_game_hud")]
+visible = false
 
 [node name="DebugMenu" parent="." unique_id=1018621155 instance=ExtResource("6_debug_menu")]
 
-[node name="PauseMenu" parent="." unique_id=1419063430 instance=ExtResource("11_pause_menu")]
+[node name="PauseLayer" type="CanvasLayer" parent="." unique_id=1419063431]
+process_mode = 3
+layer = 20
+
+[node name="GamePauseMenu" parent="PauseLayer" unique_id=1419063430 instance=ExtResource("11_pause_menu")]
 
 [node name="CharacterManager" type="Node2D" parent="." unique_id=912083855]
 script = ExtResource("5_manager")
@@ -314,7 +320,7 @@ script = ExtResource("5_manager")
 
 [node name="Camera2D" type="Camera2D" parent="CharacterManager" unique_id=5032717]
 position = Vector2(91, 66)
-offset = Vector2(-15, 0)
+offset = Vector2(0, 28)
 process_callback = 0
 limit_left = -10000164
 limit_top = 0
@@ -325,9 +331,7 @@ position_smoothing_speed = 15.0
 drag_horizontal_enabled = true
 drag_vertical_enabled = true
 drag_horizontal_offset = -0.28
-drag_left_margin = 0.51
-drag_top_margin = 0.51
-drag_right_margin = 0.5
-drag_bottom_margin = 0.0
+drag_top_margin = 0.3
+drag_bottom_margin = 0.3
 editor_draw_limits = true
 editor_draw_drag_margin = true

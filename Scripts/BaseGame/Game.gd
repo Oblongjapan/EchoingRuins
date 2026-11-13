@@ -1,4 +1,5 @@
 extends Node2D
+class_name Game
 
 const MAX_HEALTH := 2
 const DAMAGE_COOLDOWN := 2.0
@@ -9,7 +10,7 @@ const DYING_SOUND: AudioStream = preload("res://Audio/SFX/Dying.mp3")
 signal chapter_changed(chapter: Chapter)
 
 @onready var character_manager: Node = $CharacterManager
-@onready var pause_menu: PauseMenu = $PauseMenu
+@onready var pause_menu: GamePauseMenu = $PauseLayer/GamePauseMenu
 @onready var hud: CanvasLayer = $GameHud
 
 var chapters: Array[Chapter] = []
@@ -33,6 +34,7 @@ func _ready() -> void:
 	character_manager.character_changed.connect(hud.set_characters)
 	hud.set_characters(character_manager.loadout, character_manager.loadout[character_manager.current_character_index])
 	pause_menu.restart_checkpoint_requested.connect(respawn)
+	pause_menu.return_to_surface_requested.connect(return_to_surface)
 	for child in get_children():
 		if child is Chapter:
 			chapters.append(child)
@@ -61,6 +63,15 @@ func respawn() -> void:
 	health = MAX_HEALTH
 	hud.set_health(health, MAX_HEALTH)
 	damage_cooldown = 0.0
+
+func return_to_surface() -> void:
+	if chapters.is_empty():
+		return
+	_set_chapter(chapters[0])
+	respawn()
+
+func get_active_player() -> PlayerCharacter:
+	return character_manager.get("active_player") as PlayerCharacter
 
 func take_player_hit(player: PlayerCharacter, source: Node = null) -> void:
 	if is_dying or player != character_manager.active_player or damage_cooldown > 0.0:
