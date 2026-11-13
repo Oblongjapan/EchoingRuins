@@ -7,15 +7,16 @@ extends Node2D
 ##   frames   : Array of 10 ints. Index 1-9 uses numpad notation (7 8 9 / 4 5 6 / 1 2 3), -1 keeps the tile's frame.
 ##   labels   : {label name: String or Callable returning a String}. Only these labels are visible.
 ##   actions  : {tile number: Callable} run when that tile is clicked, or confirmed with Z.
-##   back     : (optional) Callable run by X / Esc, or by activating any tile showing frame 9.
+##   back     : (optional) Callable run by X / Esc, or by activating any tile showing the Back frame.
 ##   any      : (optional) Callable run when any tile is activated, replaces actions.
 ##   diagonals: (optional) false stops the cursor from reaching diagonal tiles.
 
 const Data = preload("res://Scripts/Management/Data/ManagementData.gd")
 const TileView = preload("res://Scripts/Management/UI/ManagementTileView.gd")
 const Flow = preload("res://Scripts/Management/Systems/ManagementFlow.gd")
+const Frames = preload("res://Scripts/Management/UI/ManagementFrames.gd")
 
-const BACK_FRAME := 9
+const BACK_FRAME := Frames.BACK
 const STAGGER := 0.1
 ## Middle tile first, then clockwise starting from the top.
 const RING_ORDER := [5, 8, 9, 6, 3, 2, 1, 4, 7]
@@ -28,7 +29,7 @@ var data: Data
 var flow: Flow
 var page := {}
 var busy := false
-## Frames each tile has in the editor. This is the standard Management Mode layout.
+## The standard Management Mode layout: the 9 Map tiles.
 var base_frames: Array = []
 
 var tiles: Array = [null]
@@ -56,6 +57,7 @@ func _setup_tiles() -> void:
 		var row := 3 - floori((n - 1) / 3.0)
 		var column := (n - 1) % 3 + 1
 		var sprite := get_node("Grid/Y%d/X%d" % [row, column]) as Sprite2D
+		sprite.frame = Frames.map_frame(n)
 		tiles.append(TileView.new(sprite))
 		base_frames.append(sprite.frame)
 
@@ -136,6 +138,17 @@ func go_to(new_page: Dictionary, speed: int = TileView.FlipSpeed.FAST, flip_top:
 		tiles[n].finish()
 	page = new_page
 	_show_labels()
+	busy = false
+
+
+## Flips only the given tiles ({tile number: frame}) at once, leaving labels and the rest of the grid alone.
+func flip_tiles(changes: Dictionary, speed: int = TileView.FlipSpeed.FAST) -> void:
+	busy = true
+	for n: int in changes:
+		tiles[n].flip(changes[n], speed)
+	await get_tree().create_timer(TileView.duration(speed) + 0.05).timeout
+	for n: int in changes:
+		tiles[n].finish()
 	busy = false
 
 

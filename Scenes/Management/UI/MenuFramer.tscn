@@ -61,6 +61,7 @@ offset_bottom = 120.0
 color = Color(0.5227242, 0.5227243, 0.5227242, 1)
 
 [node name="SideBar" type="TextureRect" parent="Frame" unique_id=1015659016]
+texture_filter = 3
 offset_left = 26.0
 offset_top = 18.0
 offset_right = 32.0
@@ -68,6 +69,7 @@ offset_bottom = 126.0
 texture = ExtResource("2_ln30b")
 
 [node name="SideBar2" type="TextureRect" parent="Frame" unique_id=808838964]
+texture_filter = 3
 offset_left = 128.0
 offset_top = 18.0
 offset_right = 134.0
@@ -75,6 +77,7 @@ offset_bottom = 126.0
 texture = ExtResource("2_ln30b")
 
 [node name="SideBar3" type="TextureRect" parent="Frame" unique_id=1085841987]
+texture_filter = 3
 offset_left = 26.0
 offset_top = 24.0
 offset_right = 32.0
@@ -83,6 +86,7 @@ rotation = -1.5707964
 texture = ExtResource("2_ln30b")
 
 [node name="SideBar4" type="TextureRect" parent="Frame" unique_id=1590146733]
+texture_filter = 3
 offset_left = 26.0
 offset_top = 126.0
 offset_right = 32.0

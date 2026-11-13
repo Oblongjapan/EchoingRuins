@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://bvqgk5802084k"]
 
-[ext_resource type="Texture2D" uid="uid://botgakckt4vuo" path="res://Assets/Tilemaps/Terrain/Dev ManagementTileset.png" id="1_iauu3"]
+[ext_resource type="Texture2D" uid="uid://424jnkecrffd" path="res://Assets/Tilemaps/Terrain/new management tileset.png" id="1_csi61"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_5scpi"]
 size = Vector2(30, 30)
@@ -30,7 +30,7 @@ tracks/1/keys = {
 "times": PackedFloat32Array(0, 0.5, 1.5000001),
 "transitions": PackedFloat32Array(1, 1, 1),
 "update": 1,
-"values": [0, 9, 11]
+"values": [0, 0, 11]
 }
 
 [sub_resource type="Animation" id="Animation_a2cdm"]
@@ -56,10 +56,9 @@ _data = {
 
 [node name="ManagementTile" type="Sprite2D" unique_id=945890500]
 texture_filter = 3
-texture = ExtResource("1_iauu3")
+texture = ExtResource("1_csi61")
 hframes = 3
-vframes = 4
-frame = 11
+vframes = 9
 
 [node name="Area2D" type="Area2D" parent="." unique_id=965674392]
 

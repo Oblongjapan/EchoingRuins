@@ -8,15 +8,36 @@ signal advanced
 const Data = preload("res://Scripts/Management/Data/ManagementData.gd")
 const TileView = preload("res://Scripts/Management/UI/ManagementTileView.gd")
 const AutoManager = preload("res://Scripts/Management/Systems/ManagementAutoManager.gd")
+const Frames = preload("res://Scripts/Management/UI/ManagementFrames.gd")
 
 const FAST := TileView.FlipSpeed.FAST
 const MID := TileView.FlipSpeed.MID
+const FASTEST := TileView.FlipSpeed.FASTEST
 const KEEP := -1
 
 const EVENT_SECONDS := 2.0
 const GATHER_PAUSE_SECONDS := 1.0
 const IGNORE_WARNING_SECONDS := 2.0
+const INTRO_TEXT_SECONDS := 5.0
+## Clicks are ignored this long after intro text appears, so dialogue is not skipped by accident.
+const INTRO_SKIP_LOCKOUT_SECONDS := 1.0
 const WORKER_ANIM_FRAMES := ["[ WORKER\nANIM 1 ]", "[ WORKER\nANIM 2 ]"]
+
+const INTRO_FIRST_TEXT := "Intro Placeholder 1"
+## Spoken by the Alien between the Space Travel moments.
+const INTRO_ALIEN_TEXTS := [
+	"Second Intro Placeholder",
+	"Third Placeholder",
+	"I must locate and investigate the detected technology.",
+]
+## Frames for tiles 4, 5 and 6 of each Space Travel moment. Earth has no occupied version.
+const SPACE_TRAVEL_PATHS := [[7, 6, 6], [6, 8, 6], [6, 6, Frames.EARTH]]
+## Scatter fill for tiles 7, 8, 9, 1, 2, 3 of each Space Travel moment, with a Star Path sprinkled in.
+const SPACE_TRAVEL_SCATTER := [
+	{7: 4, 8: 5, 9: 4, 1: 5, 2: 6, 3: 4},
+	{7: 5, 8: 4, 9: 7, 1: 4, 2: 5, 3: 5},
+	{7: 4, 8: 8, 9: 5, 1: 5, 2: 4, 3: 4},
+]
 
 ## Tile that opens each Task from the base layout.
 const BASE_TASK_TILES := {8: Data.TECH, 4: Data.SALVAGE, 6: Data.CONSTRUCT, 2: Data.NURSERY}
@@ -39,6 +60,7 @@ const SHAPE_PURCHASE_TILES := [2, 3, 5, 6]
 var controller
 var data: Data
 var auto_manager := AutoManager.new()
+var _skip_ready_at := 0
 
 
 func _init(controller_node, game_data: Data) -> void:
@@ -48,7 +70,62 @@ func _init(controller_node, game_data: Data) -> void:
 
 func start() -> void:
 	controller.set_chapter_title(data.chapter_title())
-	controller.set_page_instant(base_page())
+	await _run_intro()
+
+
+# --- Intro ---
+
+## Text, then three Space Travel moments each followed by the Alien speaking, then the base layout.
+func _run_intro() -> void:
+	controller.set_page_instant(_page(_frames(Frames.BACKGROUND), {"Cfull": INTRO_FIRST_TEXT}, {}, Callable(), _skip_intro))
+	await _wait_or_skip(INTRO_TEXT_SECONDS)
+	for i in SPACE_TRAVEL_PATHS.size():
+		await _space_travel(i)
+		await controller.go_to(_alien_page(INTRO_ALIEN_TEXTS[i]), FASTEST if i == 2 else FAST)
+		await _wait_or_skip(INTRO_TEXT_SECONDS)
+	await open_base(MID)
+
+
+func _alien_page(text: String) -> Dictionary:
+	var frames := _frames(Frames.BACKGROUND)
+	frames[7] = Frames.SPEAKER_ALIEN
+	frames[8] = Frames.H_EDGE
+	frames[9] = Frames.H_EDGE
+	return _page(frames, {"CDhorizontal": text}, {}, Callable(), _skip_intro)
+
+
+func _skip_intro() -> void:
+	if Time.get_ticks_msec() >= _skip_ready_at:
+		advanced.emit()
+
+
+## Waits for the timer, or for a skip click once the lockout has passed.
+func _wait_or_skip(seconds: float) -> void:
+	_skip_ready_at = Time.get_ticks_msec() + int(INTRO_SKIP_LOCKOUT_SECONDS * 1000.0)
+	var timer: SceneTreeTimer = controller.get_tree().create_timer(seconds)
+	timer.timeout.connect(_on_advance)
+	await advanced
+	timer.timeout.disconnect(_on_advance)
+
+
+## Flips to Space Travel `index`, then moves the occupant along the middle row. The next page flips in after it.
+## The last moment ends on Earth in tile 6, which stays where it is.
+func _space_travel(index: int) -> void:
+	var path: Array = SPACE_TRAVEL_PATHS[index]
+	var frames := _frames()
+	var scatter: Dictionary = SPACE_TRAVEL_SCATTER[index]
+	for tile: int in scatter:
+		frames[tile] = scatter[tile]
+	for i in 3:
+		frames[4 + i] = path[i]
+	await controller.go_to(_page(frames, {}), FAST)
+	await controller.flip_tiles({4: Frames.occupied(path[0])}, FAST)
+	await controller.flip_tiles({4: path[0], 5: Frames.occupied(path[1])}, FAST)
+	if path[2] == Frames.EARTH:
+		await controller.flip_tiles({5: path[1]}, FAST)
+	else:
+		await controller.flip_tiles({5: path[1], 6: Frames.occupied(path[2])}, FAST)
+		await controller.flip_tiles({6: path[2]}, FAST)
 
 
 # --- Page helpers ---
@@ -70,14 +147,22 @@ func _frames(fill: int = KEEP) -> Array:
 	return frames
 
 
-func _layout(nine: Array, ten: Array, eleven: Array) -> Array:
+## Full screen of Background with a Horizontal Edge across the middle row, for one line of text.
+func _text_row_frames() -> Array:
+	return _layout([], [4, 5, 6], [], [7, 8, 9, 1, 2, 3])
+
+
+## Frames for tiles grouped by kind. Tiles in no group keep their frame.
+func _layout(back: Array, h_edge: Array, v_edge: Array, background: Array) -> Array:
 	var frames := _frames()
-	for tile: int in nine:
-		frames[tile] = 9
-	for tile: int in ten:
-		frames[tile] = 10
-	for tile: int in eleven:
-		frames[tile] = 11
+	for tile: int in back:
+		frames[tile] = Frames.BACK
+	for tile: int in h_edge:
+		frames[tile] = Frames.H_EDGE
+	for tile: int in v_edge:
+		frames[tile] = Frames.V_EDGE
+	for tile: int in background:
+		frames[tile] = Frames.BACKGROUND
 	return frames
 
 
@@ -99,9 +184,10 @@ func _confirm_text(affordable: bool) -> String:
 	return "CONFIRM" if affordable else "CANNOT\nAFFORD"
 
 
-## Page inside a Task. The top row (back button and header) is kept, only frames in `overrides` change.
+## Page inside a Task. The top row (back button and header) is kept. The rest follows the Task's layout, with
+## `overrides` ({tile: frame}) changing individual tiles.
 func _sub_page(task: int, overrides: Dictionary, labels: Dictionary, actions: Dictionary, back: Callable) -> Dictionary:
-	var frames := _frames()
+	var frames := _task_body_frames(task)
 	for tile: int in overrides:
 		frames[tile] = overrides[tile]
 	var all_labels := {}
@@ -113,6 +199,20 @@ func _sub_page(task: int, overrides: Dictionary, labels: Dictionary, actions: Di
 		all_labels["URwide"] = _header.bind(task)
 	all_labels.merge(labels)
 	return _page(frames, all_labels, actions, back)
+
+
+## Tiles under the top row of a Task: a Vertical Edge on the option side with a 2x2 Background next to it.
+func _task_body_frames(task: int) -> Array:
+	if task in RIGHT_SIDE_TASKS:
+		return _layout([], [], [6, 3], [4, 5, 1, 2])
+	return _layout([], [], [4, 1], [5, 6, 2, 3])
+
+
+## Tiles of a Task submenu that asks to pick something: a Horizontal Edge prompt over a row of buttons.
+const PICK_FORM_FRAMES := {
+	4: Frames.H_EDGE, 5: Frames.H_EDGE, 6: Frames.H_EDGE,
+	1: Frames.BACKGROUND, 2: Frames.BACKGROUND, 3: Frames.BACKGROUND,
+}
 
 
 func _go_sub(page: Dictionary) -> void:
@@ -144,7 +244,7 @@ func base_page() -> Dictionary:
 	if data.chapter_index == 0:
 		for tile in range(1, 10):
 			if tile != 5:
-				frames[tile] = 11
+				frames[tile] = Frames.BACKGROUND
 		return _page(frames, {"Csingle": "EXPLORE\nRUINS"}, {5: open_explore.bind(MID)}, Callable(), Callable(), false)
 	var labels := {
 		"Usingle": Data.TASK_SHORT_NAMES[Data.TECH],
@@ -173,12 +273,12 @@ func task_page(task: int) -> Dictionary:
 			"URsingle": "BACK", "ULwide": _header.bind(task),
 			"Rsingle": names[0], "DRsingle": names[1], "DLsquare": _worker_anim,
 		}
-		return _page(_layout([9], [4, 5, 1, 2], [7, 8, 6, 3]), labels, {6: option_a, 3: option_b}, back)
+		return _page(_layout([9], [7, 8], [6, 3], [4, 5, 1, 2]), labels, {6: option_a, 3: option_b}, back)
 	var left_labels := {
 		"ULsingle": "BACK", "URwide": _header.bind(task),
 		"Lsingle": names[0], "DLsingle": names[1], "DRsquare": _worker_anim,
 	}
-	return _page(_layout([7], [5, 6, 2, 3], [8, 9, 4, 1]), left_labels, {4: option_a, 1: option_b}, back)
+	return _page(_layout([7], [8, 9], [4, 1], [5, 6, 2, 3]), left_labels, {4: option_a, 1: option_b}, back)
 
 
 func _task_option(task: int, index: int) -> Callable:
@@ -222,7 +322,7 @@ func open_upgrade_forms() -> void:
 		labels[FORM_LABELS[tile]] = form if unlocked else "LOCKED"
 		if unlocked:
 			actions[tile] = open_upgrade_tiers.bind(form)
-	await _go_sub(_sub_page(Data.TECH, {3: 10, 6: 10}, labels, actions, open_task.bind(Data.TECH, FAST, false)))
+	await _go_sub(_sub_page(Data.TECH, PICK_FORM_FRAMES, labels, actions, open_task.bind(Data.TECH, FAST, false)))
 
 
 func open_upgrade_tiers(form: String) -> void:
@@ -233,7 +333,7 @@ func open_upgrade_tiers(form: String) -> void:
 		labels[FORM_LABELS[tile]] = _upgrade_label(id, "UPGRADE\nTECH LAB") if data.upgrade_status(id) != Data.AVAILABLE else id
 		if data.upgrade_status(id) == Data.AVAILABLE:
 			actions[tile] = open_upgrade_cost.bind(id)
-	await _go_sub(_sub_page(Data.TECH, {}, labels, actions, open_upgrade_forms))
+	await _go_sub(_sub_page(Data.TECH, PICK_FORM_FRAMES, labels, actions, open_upgrade_forms))
 
 
 func open_upgrade_cost(id: String) -> void:
@@ -304,8 +404,8 @@ func _confirm_gather() -> void:
 		return
 	var roll := randi_range(1, Data.GATHER_RESULTS.size())
 	var result_text := data.gather(roll)
-	var random_frames := _frames(11)
-	random_frames[roll] = 9
+	var random_frames := _frames(Frames.BACKGROUND)
+	random_frames[roll] = Frames.BACK
 	await controller.go_to(_page(random_frames, {}), FAST)
 	await _wait(GATHER_PAUSE_SECONDS)
 	await controller.go_to(_text_event_page("TREASURES FROM THE PAST", result_text, Callable()), FAST)
@@ -315,7 +415,7 @@ func _confirm_gather() -> void:
 
 ## Large text screen used by DISCOVER and GATHER. `any` is what happens when a tile is activated.
 func _text_event_page(title: String, text: String, any: Callable) -> Dictionary:
-	return _page(_layout([], [1, 2, 3, 4, 5, 6], [7, 8, 9]), {"Uhorizontal": title, "CDhorizontal": text}, {}, Callable(), any)
+	return _page(_layout([], [7, 8, 9], [], [1, 2, 3, 4, 5, 6]), {"Uhorizontal": title, "CDhorizontal": text}, {}, Callable(), any)
 
 
 # --- Construct ---
@@ -381,7 +481,7 @@ func open_spawn() -> void:
 func _confirm_spawn() -> void:
 	if not data.spawn():
 		return
-	await controller.go_to(_page(_frames(11), {"Chorizontal": "2s animation plays for WISP being SPAWNed."}), FAST)
+	await controller.go_to(_page(_text_row_frames(), {"Chorizontal": "2s animation plays for WISP being SPAWNed."}), FAST)
 	await _wait(EVENT_SECONDS)
 	await open_task(Data.NURSERY, FAST, true)
 
@@ -395,7 +495,7 @@ func open_shape_forms() -> void:
 		labels[FORM_LABELS[tile]] = form if unlocked else "LOCKED"
 		if unlocked:
 			actions[tile] = open_shape_cost.bind(form)
-	await _go_sub(_sub_page(Data.NURSERY, {}, labels, actions, open_task.bind(Data.NURSERY, FAST, false)))
+	await _go_sub(_sub_page(Data.NURSERY, PICK_FORM_FRAMES, labels, actions, open_task.bind(Data.NURSERY, FAST, false)))
 
 
 func open_shape_cost(form: String) -> void:
@@ -416,7 +516,7 @@ func open_shape_cost(form: String) -> void:
 func _confirm_shape(form: String) -> void:
 	if not data.pay_shape(form):
 		return
-	await controller.go_to(_page(_frames(11), {"Chorizontal": "2s animation plays for a Robot being Shaped."}), FAST)
+	await controller.go_to(_page(_text_row_frames(), {"Chorizontal": "2s animation plays for a Robot being Shaped."}), FAST)
 	await _wait(EVENT_SECONDS)
 	if not data.any_free_slot():
 		data.add_to_reserve(form)
@@ -431,8 +531,8 @@ func _confirm_shape(form: String) -> void:
 			actions[tile] = _assign_worker.bind(task, form)
 	var frames: Array = controller.base_frames.duplicate()
 	for tile in [7, 9, 1, 3]:
-		frames[tile] = 9
-	frames[5] = 10
+		frames[tile] = Frames.BACKGROUND
+	frames[5] = Frames.BACKGROUND
 	await controller.go_to(_page(frames, {
 		"Lsingle": "SALVAGE",
 		"Usingle": "TECH LAB",
@@ -454,7 +554,7 @@ func open_explore(speed: int = MID) -> void:
 		"ULsingle": "BACK", "URsingle": "BACK", "DLsingle": "BACK", "DRsingle": "BACK",
 		"Csingle": "ENTER\nRUINS",
 	}
-	var page := _page(_layout([7, 9, 1, 3], [8, 4, 6, 2], [5]), labels, {5: _confirm_explore}, open_base.bind(FAST), Callable(), false)
+	var page := _page(_layout([7, 9, 1, 3], [], [], [8, 4, 6, 2, 5]), labels, {5: _confirm_explore}, open_base.bind(FAST), Callable(), false)
 	await controller.go_to(page, speed)
 
 
@@ -479,7 +579,7 @@ func _open_auto_manage(proposals: Array) -> void:
 		2: open_base.bind(FAST),
 		3: _ignore_auto_manage,
 	}
-	await controller.go_to(_page(_layout([], [1, 2, 3], [4, 5, 6, 7, 8, 9]), labels, actions, open_base.bind(FAST)), FAST)
+	await controller.go_to(_page(_layout([], [], [], [1, 2, 3, 4, 5, 6, 7, 8, 9]), labels, actions, open_base.bind(FAST)), FAST)
 
 
 func _approve_auto_manage(proposals: Array) -> void:
@@ -503,7 +603,7 @@ func _on_advance() -> void:
 func _run_chapter_simulation() -> void:
 	var strings := data.chapter_strings()
 	for text: String in strings:
-		await controller.go_to(_page(_frames(11), {"Cfull": text}, {}, Callable(), _on_advance), FAST)
+		await controller.go_to(_page(_frames(Frames.BACKGROUND), {"Cfull": text}, {}, Callable(), _on_advance), FAST)
 		await advanced
 	data.complete_chapter()
 	controller.set_chapter_title(data.chapter_title())
