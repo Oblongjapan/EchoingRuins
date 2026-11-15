@@ -61,6 +61,14 @@ func _physics_process(_delta: float) -> void:
 	_update_camera_position()
 
 func _input(event: InputEvent) -> void:
+	if event.is_action_pressed("shift_left") or event.is_action_pressed("shift_right"):
+		if not debug_menu.panel.visible:
+			if event.is_action_pressed("shift_left"):
+				_time_shift()
+			else:
+				_shift_character()
+			get_viewport().set_input_as_handled()
+		return
 	if not event is InputEventKey or not event.pressed or event.echo:
 		return
 
