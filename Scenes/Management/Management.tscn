@@ -18,43 +18,43 @@ script = ExtResource("2_mgmtc")
 
 [node name="X1" parent="Grid/Y1" unique_id=945890500 instance=ExtResource("1_n0c3c")]
 position = Vector2(48, 40)
-frame = 0
+frame = 12
 
 [node name="X2" parent="Grid/Y1" unique_id=1850022002 instance=ExtResource("1_n0c3c")]
 position = Vector2(80, 40)
-frame = 1
+frame = 13
 
 [node name="X3" parent="Grid/Y1" unique_id=1859907543 instance=ExtResource("1_n0c3c")]
 position = Vector2(112, 40)
-frame = 2
+frame = 14
 
 [node name="Y2" type="Node2D" parent="Grid" unique_id=534339891]
 
 [node name="X1" parent="Grid/Y2" unique_id=1772496282 instance=ExtResource("1_n0c3c")]
 position = Vector2(48, 72)
-frame = 3
+frame = 15
 
 [node name="X2" parent="Grid/Y2" unique_id=1926480260 instance=ExtResource("1_n0c3c")]
 position = Vector2(80, 72)
-frame = 4
+frame = 16
 
 [node name="X3" parent="Grid/Y2" unique_id=1297679665 instance=ExtResource("1_n0c3c")]
 position = Vector2(112, 72)
-frame = 5
+frame = 17
 
 [node name="Y3" type="Node2D" parent="Grid" unique_id=1491177623]
 
 [node name="X1" parent="Grid/Y3" unique_id=690075109 instance=ExtResource("1_n0c3c")]
 position = Vector2(48, 104)
-frame = 6
+frame = 18
 
 [node name="X2" parent="Grid/Y3" unique_id=721702461 instance=ExtResource("1_n0c3c")]
 position = Vector2(80, 104)
-frame = 7
+frame = 19
 
 [node name="X3" parent="Grid/Y3" unique_id=240772521 instance=ExtResource("1_n0c3c")]
 position = Vector2(112, 104)
-frame = 8
+frame = 20
 
 [node name="Labels" type="Node2D" parent="." unique_id=707626883]
 

@@ -3,6 +3,9 @@ extends RefCounted
 ##
 ## The scene's Flip animation is shared between all tile instances, so each wrapper builds a private
 ## copy and rewrites its Sprite2D 'frame' keys (start frame at 0s, end frame at 1.5s) before playing.
+## The key between them (the face shown after the first half turn) is the Tile Back, frame 0.
+
+const Frames = preload("res://Scripts/Management/UI/ManagementFrames.gd")
 
 enum FlipSpeed { FASTEST, FAST, MID, SLOW, SLOWEST }
 
@@ -11,6 +14,7 @@ const FLIP_ANIMATION := &"Flip"
 const RESET_ANIMATION := &"RESET"
 const FLIP_LENGTH := 2.0
 const START_KEY := 0
+const MID_KEY := 1
 const END_KEY := 2
 
 var sprite: Sprite2D
@@ -44,6 +48,7 @@ static func duration(speed: int) -> float:
 func flip(end_frame: int, speed: int, delay: float = 0.0) -> void:
 	target_frame = end_frame
 	_flip.track_set_key_value(_frame_track, START_KEY, sprite.frame)
+	_flip.track_set_key_value(_frame_track, MID_KEY, Frames.BACK)
 	_flip.track_set_key_value(_frame_track, END_KEY, end_frame)
 	if delay > 0.0:
 		await sprite.get_tree().create_timer(delay).timeout
