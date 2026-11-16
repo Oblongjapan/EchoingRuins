@@ -133,8 +133,8 @@ func _on_color_changed(_old_mode: int, new_mode: int) -> void:
 
 
 func _read_gear_direction() -> Vector2:
-	if not Input.is_physical_key_pressed(KEY_X):
+	if not Input.is_action_pressed("special"):
 		return Vector2.ZERO
 	return Vector2(
-		float(Input.is_physical_key_pressed(KEY_RIGHT)) - float(Input.is_physical_key_pressed(KEY_LEFT)),
-		float(Input.is_physical_key_pressed(KEY_DOWN)) - float(Input.is_physical_key_pressed(KEY_UP)))
+		float(Input.is_action_pressed("ui_right")) - float(Input.is_action_pressed("ui_left")),
+		float(Input.is_action_pressed("ui_down")) - float(Input.is_action_pressed("ui_up")))

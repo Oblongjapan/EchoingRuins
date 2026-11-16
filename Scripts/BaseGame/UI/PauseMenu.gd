@@ -24,7 +24,9 @@ func _ready() -> void:
 	exit_button.pressed.connect(_on_exit_pressed)
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("pause") and not event.is_echo():
+	var toggle := event.is_action_pressed("pause") and not event.is_echo()
+	var back := is_open() and event.is_action_pressed("ui_cancel") and not event.is_echo()
+	if toggle or back:
 		if is_open():
 			close()
 		else:

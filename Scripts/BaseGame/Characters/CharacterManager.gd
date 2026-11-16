@@ -20,7 +20,9 @@ const CHARACTER_SCENES: Dictionary = {
 
 @onready var player_container: Node2D = $PlayerContainer
 @onready var debug_menu = $"../DebugMenu"
-@onready var camera: Camera2D = $Camera2D
+@onready var camera: BoundedFollowCamera = $Camera2D
+# Where the camera wants to look; the camera follows it and keeps the view inside the camera bounds.
+@onready var camera_target: Node2D = $CameraTarget
 
 @export var camera_follow_horizontal := true
 @export var camera_follow_player_center := false
@@ -48,6 +50,7 @@ func _ready() -> void:
 	_replace_player(loadout[current_character_index], Vector2.ZERO, Vector2.ZERO)
 	camera.make_current()
 	_update_camera_position(true)
+	camera.snap_to_target()
 	debug_menu.set_loadout(loadout)
 	debug_menu.set_active_character(loadout[current_character_index])
 
@@ -61,6 +64,14 @@ func _physics_process(_delta: float) -> void:
 	_update_camera_position()
 
 func _input(event: InputEvent) -> void:
+	if event.is_action_pressed("shift_left") or event.is_action_pressed("shift_right"):
+		if not debug_menu.panel.visible:
+			if event.is_action_pressed("shift_left"):
+				_time_shift()
+			else:
+				_shift_character()
+			get_viewport().set_input_as_handled()
+		return
 	if not event is InputEventKey or not event.pressed or event.echo:
 		return
 
@@ -241,7 +252,7 @@ func respawn_at(spawn_center: Vector2) -> void:
 	# The character's origin is offset from its body, so align the body itself.
 	active_player.global_position += spawn_center - active_player.get_center()
 	_update_camera_position(true)
-	camera.reset_smoothing()
+	camera.snap_to_target()
 
 func _update_camera_position(snap_vertical := false) -> void:
 	if not is_instance_valid(active_player):
@@ -250,13 +261,13 @@ func _update_camera_position(snap_vertical := false) -> void:
 	if camera_follow_player_center:
 		target_position.y = active_player.get_center().y + camera_follow_offset.y
 	if not camera_follow_horizontal:
-		target_position.x = camera.global_position.x
+		target_position.x = camera_target.global_position.x
 	# Standing on the ground the camera follows Y, so it settles on new platforms.
 	# In the air it only follows once the player leaves the dead zone, so jumps don't move it but falls do.
 	if not snap_vertical and not active_player.is_on_floor():
-		var delta_y := target_position.y - camera.global_position.y
-		target_position.y = camera.global_position.y + delta_y - clampf(delta_y, -camera_dead_zone_above, camera_dead_zone_below)
-	camera.global_position = target_position
+		var delta_y := target_position.y - camera_target.global_position.y
+		target_position.y = camera_target.global_position.y + delta_y - clampf(delta_y, -camera_dead_zone_above, camera_dead_zone_below)
+	camera_target.global_position = target_position
 
 func _replace_player(
 	character_id: String,

@@ -114,6 +114,17 @@ func _collect_solids(node: Node) -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if event.is_action_pressed("action") and not event.is_echo() and not event is InputEventKey:
+		_z_pressed_pending = true
+		return
+	if event.is_action_pressed("shift_left") or event.is_action_pressed("shift_right"):
+		shift_color(event.is_action_pressed("shift_right"))
+		return
+	if event is InputEventJoypadButton and event.pressed and Input.is_action_pressed("special"):
+		var dpad_direction := _joy_button_to_direction(event.button_index)
+		if dpad_direction != Vector2i.ZERO:
+			gear_pressed.emit(dpad_direction)
+		return
 	var key := event as InputEventKey
 	if key == null or key.echo:
 		return
@@ -129,7 +140,7 @@ func _input(event: InputEvent) -> void:
 			elif key.location == KEY_LOCATION_LEFT:
 				shift_color(false)
 		KEY_LEFT, KEY_RIGHT, KEY_UP, KEY_DOWN:
-			if Input.is_physical_key_pressed(KEY_X):
+			if Input.is_action_pressed("special"):
 				gear_pressed.emit(_key_to_direction(code))
 
 
@@ -153,7 +164,7 @@ func get_launch_velocity(time: float) -> Vector2:
 func _physics_process(delta: float) -> void:
 	var was_grounded := grounded
 	var direction := _read_direction()
-	var gear_mode := Input.is_physical_key_pressed(KEY_X)
+	var gear_mode := Input.is_action_pressed("special")
 	_launched_this_frame = false
 
 	if gear_mode and direction != Vector2.ZERO:
@@ -205,14 +216,14 @@ func _update_charge(delta: float, direction: Vector2) -> void:
 	if not grounded:
 		_cancel_charge()
 		return
-	if not Input.is_physical_key_pressed(KEY_Z):
+	if not Input.is_action_pressed("action"):
 		_launch()
 		return
 	charge_time = minf(charge_time + delta, FULL_CHARGE_TIME)
 	if charge_time >= FULL_CHARGE_TIME:
 		_launch()
 		return
-	if direction.x != 0.0 and not Input.is_physical_key_pressed(KEY_X):
+	if direction.x != 0.0 and not Input.is_action_pressed("special"):
 		_set_facing(int(signf(direction.x)))
 	_update_trajectory_marker()
 
@@ -437,17 +448,22 @@ func _overlap(solid: CollisionShape2D, center: Vector2) -> Vector4:
 
 
 func _read_direction() -> Vector2:
-	var x := 0.0
-	var y := 0.0
-	if Input.is_physical_key_pressed(KEY_LEFT):
-		x -= 1.0
-	if Input.is_physical_key_pressed(KEY_RIGHT):
-		x += 1.0
-	if Input.is_physical_key_pressed(KEY_UP):
-		y -= 1.0
-	if Input.is_physical_key_pressed(KEY_DOWN):
-		y += 1.0
-	return Vector2(x, y)
+	return Vector2(
+		float(Input.is_action_pressed("ui_right")) - float(Input.is_action_pressed("ui_left")),
+		float(Input.is_action_pressed("ui_down")) - float(Input.is_action_pressed("ui_up")))
+
+
+func _joy_button_to_direction(button: int) -> Vector2i:
+	match button:
+		JOY_BUTTON_DPAD_LEFT:
+			return Vector2i.LEFT
+		JOY_BUTTON_DPAD_RIGHT:
+			return Vector2i.RIGHT
+		JOY_BUTTON_DPAD_UP:
+			return Vector2i.UP
+		JOY_BUTTON_DPAD_DOWN:
+			return Vector2i.DOWN
+	return Vector2i.ZERO
 
 
 func _key_to_direction(code: int) -> Vector2i:

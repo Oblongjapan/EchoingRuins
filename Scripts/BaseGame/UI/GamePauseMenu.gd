@@ -33,7 +33,11 @@ func _ready() -> void:
 	exit_button.pressed.connect(_on_exit_pressed)
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _ruins_map != null or not event.is_action_pressed("pause") or event.is_echo():
+	if _ruins_map != null or event.is_echo():
+		return
+	var toggle := event.is_action_pressed("pause")
+	var back := _is_open and event.is_action_pressed("ui_cancel")
+	if not toggle and not back:
 		return
 	if _is_open:
 		close()
