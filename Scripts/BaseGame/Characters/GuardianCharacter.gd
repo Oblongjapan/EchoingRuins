@@ -34,6 +34,18 @@ func set_facing(direction: int) -> void:
 	if is_node_ready():
 		held_shield.flip_h = direction < 0
 
+# The raised shield stops enemy attacks coming from the side it faces. An overhead shield doesn't.
+func take_hit(source: Node = null) -> void:
+	if _is_blocking_enemy_attack(source):
+		return
+	super.take_hit(source)
+
+func _is_blocking_enemy_attack(source: Node) -> bool:
+	var attacker := source as Node2D
+	if not blocking or attacker == null or not attacker.is_in_group("enemy") or get_climb_input() > 0.0:
+		return false
+	return (attacker.global_position.x - get_center().x) * block_facing >= 0.0
+
 func _ready() -> void:
 	super._ready()
 	add_collision_exception_with(block_body)

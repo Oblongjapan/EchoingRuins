@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/BaseGame/Objects/Bosses/BossFightTrigger.gd" id="1_trigger"]
+[ext_resource type="PackedScene" path="res://Scenes/BaseGame/Characters/Bosses/Warrior1Boss.tscn" id="2_boss"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_trigger"]
+resource_local_to_scene = true
+size = Vector2(16, 64)
+
+[node name="BossFightTrigger" type="Area2D"]
+collision_layer = 0
+collision_mask = 1
+script = ExtResource("1_trigger")
+boss_scene = ExtResource("2_boss")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_trigger")
+
+[node name="BossSpawnPoint" type="Marker2D" parent="."]
+position = Vector2(64, 0)

@@ -22,6 +22,9 @@ func set_facing(direction: int) -> void:
 	if is_node_ready():
 		_update_sword_facing(direction)
 
+func is_attacking() -> bool:
+	return animation_player.is_playing()
+
 func _ready() -> void:
 	super._ready()
 	_sword_pivot_right_position = sword_pivot.position

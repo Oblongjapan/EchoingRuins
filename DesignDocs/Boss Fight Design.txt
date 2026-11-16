@@ -1,0 +1,26 @@
+Boss Fight Design: 
+
+----------
+Warrior 1:
+----------
+- This hammer form of the Warrior class robot uses an explosive hammer to 'rocket jump' to launch itself through the air at the player.
+- Like most boss enemies, they will always have an active hitbox that damages the player if they make contact. The only except is during the warrior's attack. If is using an Attack or Attack lunge, their collision will damage the enemy before the enemy damages the player. 
+- The rocket jump launch has 3 versions, which can travel up to 4 tiles above the launch position, which is twice as high as the player can jump, and can go twice as far horizontally as the player jump. The version that goes twice as high as the player jump will only go the same horizontal distance as the player jump. The version that goes twice as far will use the same max height as the player jump. The 3rd version is 1.5x the height and distance. 
+- When the enemy tries to rocket jump, they will choose between 1 of 3 versions based on the following rules.
+	- If the Boss is close to a wall and the player is even closer along that wall, only the high rocket jump will be selected.
+	- If the player and Boss are on opposite sides of the room, the Boss will use either far rocket jump or mid rocket jump. 
+	- If the Boss is near the middle of the room, any of the 3 rocket jump types can be selected.
+- In addition to the rocket jump, the Boss can also do a forward lunging melee attack with a slow startup, or can do a 'menacing walk' that slowly walks forward to a position that is a bit behind where the player was before the menacing walk started. 
+- Once the boss fight has started, it should always being doing one of its main behaviour patterns. [Rocket Jump, Menacing Walk, Lunging Melee]
+- This Boss should have 10 health, and should take 1 damage from a standard attack (warrior attack or attack lunch, guardian shield toss). The default character's projectile should apply a slowdown effect for 3 seconds and should cause standard attacks to deal 2 damage instead of the standard 1. Unlike vs the normal enemies, the boss enemies don't get completely frozen by the projectile, it just cuts their movement time in half (lunging and rocket jumping). They still have their standard active hitbox when slowed by the projectile, so the player must still time their Warrior attack against a slowed boss lunging attack. When the boss is doing the rocket jump attack, it will not be interrupted if hit, and will continue until it lands. This will often lead to trading blows between the player warrior and this boss if the player does not focus on avoiding the rocket jump. When not rocket jumping, the boss can be hit into a knockback state.
+- When the boss is defeated, instead of disappear it stops moving (after it lands if its airborne or lunging) and can no longer attack the player.
+
+
+-----
+Boss Fight Triggers
+-----
+
+Each boss fight will need an Object that can be placed in the map to trigger it. I would like to create a scene that can be instantiated into a level that can choose which boss enemy to appear at the boss spawn point, and an Area2D that the Level Designer can manipulate the size of to force the player to pass through it when entering the room where the boss is. This trigger will fire a dialogue sequence, then start the combat.
+	- The dialogue sequence stop the player or boss from acting, and displays an instance of the Management.tscn scene there Tiles[1-6] display a Background frame and 'Labels/CDhorizontal'. Tiles[7,8,9] display either a Horizontal Edge frame, or a Speaker tile for the relevant character. Show Frame 22 in Tile7 when the Alien is speaking, and 1 of Frames[23-26] in Tile9 when the Boss foe is speaking. For this placeholder implementation, have the Alien speaker display the text "Boss Intro Text 1" and the Warrior speaker display the foe text of "Boss Intro Text 2". Each text display lasts until the player clicks anywhere on screen or presses Z, X, C, or Enter. Once the second text display is disabled start the combat part of the boss fight with the player regaining control and the enemy behaviour starting as the Text display Management scene disappears.
+		- Refer to 'Management Mode Updates.txt' for more details on how the scene works with Tiles, Frames, and Labels.
+

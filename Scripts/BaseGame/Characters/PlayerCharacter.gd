@@ -2,6 +2,7 @@ extends CharacterBody2D
 class_name PlayerCharacter
 
 const TERRAIN_COLLISION_LAYER := 2
+const ENEMY_PLATFORM_COLLISION_LAYER := 4
 const CLIMBING_Z_INDEX := 1
 
 @export var character_name: String = "Default"
@@ -111,6 +112,7 @@ func _ready() -> void:
 	platform_on_leave = CharacterBody2D.PLATFORM_ON_LEAVE_DO_NOTHING
 	_default_z_index = z_index
 	set_collision_mask_value(TERRAIN_COLLISION_LAYER, true)
+	set_collision_mask_value(ENEMY_PLATFORM_COLLISION_LAYER, true)
 	animated_sprite.frame_changed.connect(_on_animated_sprite_frame_changed)
 	animated_sprite.animation_finished.connect(_on_animated_sprite_animation_finished)
 	animated_sprite.animation_looped.connect(_on_animated_sprite_animation_looped)
@@ -123,6 +125,10 @@ func get_facing() -> int:
 
 func is_shoot_animation_active() -> bool:
 	return _shoot_animation_active
+
+## True while the character is in the middle of a melee attack (bosses defer to it on contact).
+func is_attacking() -> bool:
+	return false
 
 func take_hit(_source: Node = null) -> void:
 	if replaying:

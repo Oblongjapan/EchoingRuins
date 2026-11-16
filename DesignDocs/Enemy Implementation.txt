@@ -1,0 +1,34 @@
+Enemy Implementation:
+
+I would like to create basic enemies that can do the following
+
+1. Walk slowly in a straight line until the player gets close.
+2. Play a quick 'alert animation' when the player gets within 4 tiles of the enemy.
+3. Walk faster in a 'locked-in' direction that prevents them from turning unless they bump into a wall. 
+4. Play an 'attack animation' when the player is within 1.5 tiles in front of the enemy.
+5. React to damage from the player's actions. Getting hit by the player's projectile causes them to freeze in place for 3 seconds without taking damage. Being hit by the player's Warrior Attack causes them to take 1 damage and be knocked back 4 tiles, then resume running toward the player. After taking 2 damage, or when being hit when frozen by a projectile, the enemy will die and perform a loot drop. (not implemented yet)
+
+Extra Gameplay Details:
+- Don't change direction because the player jumps over the enemy, they must keep going in the same direction until the hit a wall and change direction, or if they leave the Room that the player is in. 
+- If the enemy is no longer in the same room as the player, it gets culled if it is far enough away from the player to not be seen being culled. Ensure that enemies culled in this way to not provide currency drops. (this will be implemented later, but ensure that the cull flow does not provide loot drops)
+
+
+Animation Details:
+- When creating the enemy scene that will be instantiated during gameplay, create it from a copy of the Default player character, but use modulation on its color to make it be red instead of the player's green color.
+- Include a slightly transparent small colorrect behind the enemy character to display various colors to indicate gameplay functionality while some animations are still not implemented. It should be off by default but flash various colors to indicate what unimplemented animation would be triggered.
+
+- For the slow patrol walk and the faster chase walk, use the player's Walking animation. 
+- When performing an attack on the player, use the 'Shoot' animation.
+- When performing an Alert animation when spotting the player, have the ColorRect flash yellow a few times over 1 second.
+- When being frozen by the player projectile, stop the enemy's animation on whatever frame it was currently on for 3 seconds, and have the ColorRect display blue for those 3 seconds.
+- When surviving damage, flash the ColorRect orange for ~0.25s.
+- When dying from damage, flash the ColorRect red for 1 second.
+
+
+Enemy Spawners:
+- I would like to create an Enemy Spawner object that can be used by Level Designers to place areas where enemies would spawn from, if the location of the Enemy Spawner is off-screen while the player is in the same room as it. The intent is that larger rooms will have spawners at the start or end of the room, so when the player first enters the room, the spawner close to them does not spawn enemies since the player is too close to it, but the spawner near the end WILL trigger since they are in the same room and the spawner is far enough away so the player's camera does not allow them to see the enemy spawn.
+- These objects will not be visible to the player or able for them to interact with. They just function from off screen.
+- These Objects should be able to have the following attributes tweaked once they are instantiated within Rooms throughout the game.
+	- Maximum amount of enemies that can be present at once.
+	- Delay before spawning an enemy. (If the maximum amount of enemies are on screen, then one dies, restart the delay timer before replacing that enemies)
+	- Distance from the spawner before enemies can spawn.

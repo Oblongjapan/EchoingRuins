@@ -1,0 +1,36 @@
+Management Mode Upates:
+
+Management mode needs to be upgraded to incorporate a larger spritesheet and new details for frames used during the Tile Flip mechanic that the Management mode was built on. 
+- These frame details on ManagementTiles along the grid will be referred to by their NumPad location, rather than their 'Grid/Y1/X1' scene location. 7 will refer to 'Grid/Y1/X1', and 3 will refer to 'Grid/Y3/X3'.
+- The frames that will be applied to these Numpad locations will be referred to with the following descriptions.
+	- Frame 0 = "Back Tile" : This is used along the top right or top left of Task menus.
+	- Frame 1 = "Horizontal Edge" : This is used as UI background for text that is displayed along a 2x1 or 3x1 section of the grid. In Task menus they appear along the top row in whichever Tile is not used as the Back Tile among the [7,8,9] Tiles.
+	- Frame 2 = "Vertical Edge" : This is used as UI background for text that is displayed along a 1x2 or 1x3 section of the grid.
+	- Frame 3 = "Background" : This is used as a general UI background for areas of the grid that are displaying text, but aren't displaying the Back Tile of Horizontal or Vertical Edges.
+	- Frames 4 & 5 = "Star Scatter Fill" : These will be used in cinematic sections of the Management mode.
+	- Frames 6-8 = "Star Path" : These will be used in the middle row (4,5,6) during some cinematic sections, as well as sprinkled in with the Star Scatter Fill.
+	- Frames 9-11 = "Star Path Occupied" : These will be used to replace up to one Star Path tile at a tile to show the occupant moving through the middle row. Frames 9,10,11 are associated with Frames 6,7,8. These pairings show the occupied and unoccupied versions of the star path.
+	- Frames 12-20 = "Map Tiles" : These are the 9 Map tiles that represent the general gameplay area in this management mode. They refer to Explore Ruins, Task Types, and 4 extra tiles showing various map terrain. They are used to display the map in this order [Tile7, Tile8, Tile9, Tile4, Tile5, Tile6, Tile1, Tile2, Tile3]
+	- Frame 21 = "Earth Tile" : The tile used to represent earth in the Space Travel display.
+	- Frames 22-26 = "Speaker Tiles" : Used during types of dialogue screens that display a speaker. 22 = Alien, 23 = Scout, 24 = Warrior, 25 = Guardian, 26 = MAJ.
+
+- Various moments or menus that will be used in the main flow of the Management Mode.
+
+Space Travel:
+- The intro for the game will show a series of Travel moments where the 9 tiles are set up to display 'Star Path' or 'Star Scatter Fill'. 
+- The intro uses 3 SpaceTravel[N] parts. 'Star Scatter Fill' frames will occupy Tiles [7,8,9,1,2,3]. The middle Tile[4,5,6] will display a pattern of.
+	- SpaceTravel1 = 7,6,6
+	- SpaceTravel2 = 6,8,6
+	- SpaceTravel3 = 6,6,21
+- During these travel sequences, Flip animations will play on the middle row only. First, Tile4 flips to its occupied associated frame. Then Tiles[4,5] flip to show Tile4 become unoccupied and Tile5 becomes occupied. Then Tiles[5,6] flip to show Tile5 become unoccupied and Tile6 becomes occupied. Lastly, Tile 6 will flip to become unoccupied, before all tiles play a flip to display the next part of the flow.
+	- For SpaceTravel3, do not flip Tile 6. When Tile 5 becomes unoccupied, leave Tile6 at Frame21 and quickly flip all tiles to display what comes next in the flow.
+
+Text Displays:
+- Before SpaceTravel1, we start on grid with all Tiles set to Background frame. "Labels/Cfull" displays a text string "Intro Placeholder 1" that will be filled by a designer later. It displays for 5 seconds before auto-transitioning, but clicking on any of the map tiles can skip the 5 second wait time. Although the skip feature is disabled in the first second of Text Display, to prevent the player from accidentally skipping through dialogue.
+- Before SpaceTravel2 flip all Tiles to display the Alien's speaker image in Tile7, horizontal edge frames in Tiles [8,9], and Background tiles for the rest of the grid. 'Labels/CDhorizontal' displays "Second Intro Placeholder" for the same 5 second delay with skip functionality as described above.
+- Before SpaceTravel3 flip all Tiles to display the Alien's speaker image in Tile7, horizontal edge frames in Tiles [8,9], and Background tiles for the rest of the grid. 'Labels/CDhorizontal' displays "Third Placeholder" for the same 5 second delay with skip functionality as described above.
+- After SpaceTravel3 flip all Tiles to display the Alien's speaker image in Tile7, horizontal edge frames in Tiles [8,9], and Background tiles for the rest of the grid. 'Labels/CDhorizontal' displays "I must locate and investigate the detected technology." for the same 5 second delay with skip functionality as described above.
+
+
+Task Menu Updates:
+- The new frame numbers should be applied to the submenus for the Task Types as well. Ensure that a Back Tile frame displays on either Tile 7 or 9 based on Task. The other 2 Tiles of 7,8,9 should display the Horizontal Edge where the Task type name and population are displayed. The bottom part of the submenu should be broken up with either full Background or a Vertical Edge and a 2x2 grid of Background. Exact details vary based on the functionality of the Task Type's submenu and how it functions. (which tiles have clickable buttons, which tiles display text about Options)

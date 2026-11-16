@@ -8,6 +8,8 @@ const TAKE_DAMAGE_SOUND: AudioStream = preload("res://Audio/SFX/TakeDamage.mp3")
 const DYING_SOUND: AudioStream = preload("res://Audio/SFX/Dying.mp3")
 
 signal chapter_changed(chapter: Chapter)
+## Emitted whenever the player is put back at the current chapter's spawn point.
+signal player_respawned
 
 @onready var character_manager: Node = $CharacterManager
 @onready var pause_menu: GamePauseMenu = $PauseLayer/GamePauseMenu
@@ -63,6 +65,7 @@ func respawn() -> void:
 	health = MAX_HEALTH
 	hud.set_health(health, MAX_HEALTH)
 	damage_cooldown = 0.0
+	player_respawned.emit()
 
 func return_to_surface() -> void:
 	if chapters.is_empty():
