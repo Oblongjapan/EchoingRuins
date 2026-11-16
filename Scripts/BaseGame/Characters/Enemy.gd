@@ -1,40 +1,335 @@
+class_name Enemy
 extends CharacterBody2D
+## Basic enemy: patrols slowly, alerts when the player gets close, then chases in a locked-in direction.
+## Hit by a projectile it freezes; hit by a melee attack it takes damage and is knocked back.
 
-const WALK_SPEED := 20.0
+signal defeated(enemy: Enemy)
+
+enum State { PATROL, ALERT, CHASE, ATTACK, FROZEN, KNOCKBACK, REPELLED, DYING }
+enum Direction { LEFT = -1, RIGHT = 1 }
+
+const TILE_SIZE := 16.0
+const TERRAIN_COLLISION_LAYER := 2
+const ATTACK_VERTICAL_REACH := 16.0
+const PLATFORM_STAND_TOLERANCE := 4.0
+const ALERT_FLASHES := 4
+const HURT_FLASH_DURATION := 0.25
+const DEATH_DURATION := 1.0
 const REPEL_SPEED := 90.0
+const INDICATOR_YELLOW := Color(1.0, 0.9, 0.1, 0.7)
+const INDICATOR_BLUE := Color(0.2, 0.4, 1.0, 0.7)
+const INDICATOR_ORANGE := Color(1.0, 0.5, 0.0, 0.7)
+const INDICATOR_RED := Color(1.0, 0.0, 0.0, 0.7)
+const WALK_ANIMATION := &"Walking"
+const IDLE_ANIMATION := &"idle"
+const ATTACK_ANIMATION := &"Shoot"
+# The Shoot frame where the attack lands; the player must still be in front of the enemy then.
+const ATTACK_HIT_FRAME := 2
 
-@export_range(1, 100, 1) var health := 1
+@export_group("Movement")
+@export var initial_direction := Direction.LEFT
+@export var patrol_speed := 20.0
+@export var chase_speed := 50.0
+@export var gravity_scale := 0.9
+@export_range(0.1, 3.0, 0.05) var patrol_animation_speed := 0.5
+@export_range(0.1, 3.0, 0.05) var chase_animation_speed := 1.0
 
-var walk_direction := -1.0
-var repelled := false
-var repel_direction := 0.0
+@export_group("Awareness")
+## The enemy alerts when the player is within this many tiles.
+@export var alert_range_tiles := 4.0
+@export var alert_duration := 1.0
+## The enemy attacks when the player is within this many tiles in front of it.
+@export var attack_range_tiles := 1.5
+@export var attack_cooldown := 1.0
+
+@export_group("Damage")
+@export_range(1, 100, 1) var max_health := 2
+@export var freeze_duration := 3.0
+## Melee damage is multiplied by this while the enemy is frozen.
+@export_range(1, 10, 1) var frozen_damage_multiplier := 2
+@export var knockback_tiles := 4.0
+@export var knockback_speed := 200.0
+@export_group("")
+
+@onready var animated_sprite: AnimatedSprite2D = $AnimatedSprite2D
+@onready var indicator: ColorRect = $StateIndicator
+@onready var platform_shape: CollisionShape2D = $FreezePlatform/CollisionShape2D
+
+var health := 0
+var direction := 1.0
+var state := State.PATROL
+var _state_time := 0.0
+var _chase_locked := false
+var _attack_cooldown_remaining := 0.0
+var _knockback_direction := 1.0
+var _knockback_origin_x := 0.0
+var _repel_direction := 0.0
+var _indicator_tween: Tween
+var _ignored_players: Array[Node] = []
 
 func _ready() -> void:
 	add_to_group("enemy")
-	set_collision_mask_value(2, true)
+	set_collision_mask_value(TERRAIN_COLLISION_LAYER, true)
+	health = max_health
+	animated_sprite.animation_finished.connect(_on_animation_finished)
+	animated_sprite.frame_changed.connect(_on_frame_changed)
 	var notifier := VisibleOnScreenNotifier2D.new()
 	add_child(notifier)
 	notifier.screen_exited.connect(_on_screen_exited)
+	_set_direction(float(initial_direction))
+	_enter_patrol()
 
 func _physics_process(delta: float) -> void:
+	_ignore_players()
+	_attack_cooldown_remaining = maxf(0.0, _attack_cooldown_remaining - delta)
+	_state_time += delta
 	if not is_on_floor():
-		velocity += get_gravity() * delta
-	velocity.x = repel_direction * REPEL_SPEED if repelled else walk_direction * WALK_SPEED
+		velocity += get_gravity() * gravity_scale * delta
+	velocity.x = 0.0
+
+	match state:
+		State.PATROL:
+			velocity.x = direction * patrol_speed
+			if _is_player_within(alert_range_tiles):
+				_enter_alert()
+		State.ALERT:
+			if _state_time >= alert_duration:
+				_enter_chase(false)
+		State.CHASE:
+			velocity.x = direction * chase_speed
+			if _attack_cooldown_remaining <= 0.0 and _can_attack():
+				_enter_attack()
+		State.FROZEN:
+			if _state_time >= freeze_duration:
+				_end_freeze()
+		State.KNOCKBACK:
+			velocity.x = _knockback_direction * knockback_speed
+		State.REPELLED:
+			velocity.x = _repel_direction * REPEL_SPEED
+		State.DYING:
+			if _state_time >= DEATH_DURATION:
+				queue_free()
+				return
 	move_and_slide()
 
-# Called by the Guardian's shield: run away from the shield until off screen.
+	match state:
+		State.PATROL, State.CHASE:
+			# Walls are the only thing that turns a walking enemy around.
+			if is_on_wall():
+				var normal_x := get_wall_normal().x
+				if normal_x != 0.0:
+					_set_direction(signf(normal_x))
+		State.KNOCKBACK:
+			var traveled := absf(global_position.x - _knockback_origin_x)
+			if traveled >= knockback_tiles * TILE_SIZE or is_on_wall():
+				_enter_chase(true)
+
+func is_alive() -> bool:
+	return state != State.DYING
+
+## Called by the Guardian's shield: run away from the shield until off screen.
 func repel(direction_x: float) -> void:
-	repelled = true
-	repel_direction = direction_x
+	if state == State.DYING or state == State.FROZEN:
+		return
+	_repel_direction = direction_x
+	_enter_state(State.REPELLED)
+	_stop_indicator()
 
-func take_hit(_source: Node = null) -> void:
-	take_damage(1, _source)
+## Melee and other direct hits (Warrior attack, shield toss, fire): damage plus knockback.
+func take_hit(source: Node = null) -> void:
+	_take_melee_damage(1, source)
 
-func take_damage(amount: int, _source: Node = null) -> void:
-	health -= maxi(amount, 0)
+## Projectile hits freeze the enemy instead of damaging it. Anything else is treated as a melee hit.
+func take_damage(amount: int, source: Node = null) -> void:
+	if source != null and source.is_in_group("projectile"):
+		_take_projectile_hit()
+	else:
+		_take_melee_damage(amount, source)
+
+## Removes the enemy without a loot drop (used when it is far from the player's room).
+func cull() -> void:
+	queue_free()
+
+# Placeholder for the loot drop. Only a defeat calls this; cull() never does.
+func _drop_loot() -> void:
+	pass
+
+func _take_projectile_hit() -> void:
+	if state == State.DYING:
+		return
+	if state == State.FROZEN:
+		# Projectiles never hurt; hitting a frozen enemy again just restarts the freeze.
+		_state_time = 0.0
+		return
+	_enter_state(State.FROZEN)
+	animated_sprite.pause()
+	_show_indicator(INDICATOR_BLUE)
+
+func _take_melee_damage(amount: int, source: Node) -> void:
+	# Hits during knockback or the death sequence are ignored so one swing can't chain.
+	if state == State.DYING or state == State.KNOCKBACK:
+		return
+	var multiplier := frozen_damage_multiplier if state == State.FROZEN else 1
+	health -= maxi(amount, 0) * multiplier
 	if health <= 0:
-		queue_free()
+		_die()
+		return
+	_knockback_direction = _get_knockback_direction(source)
+	_knockback_origin_x = global_position.x
+	_enter_state(State.KNOCKBACK)
+	animated_sprite.play()
+	_pulse_indicator(INDICATOR_ORANGE, HURT_FLASH_DURATION)
+
+func _get_knockback_direction(source: Node) -> float:
+	var source_2d := source as Node2D
+	if source_2d != null:
+		# Characters' origin isn't their body center, so prefer get_center() when available.
+		var source_x := source_2d.global_position.x
+		if source_2d.has_method("get_center"):
+			source_x = source_2d.call("get_center").x
+		var away := signf(global_position.x - source_x)
+		if away != 0.0:
+			return away
+	return -direction
+
+func _die() -> void:
+	_enter_state(State.DYING)
+	remove_from_group("enemy")
+	set_deferred("collision_layer", 0)
+	animated_sprite.pause()
+	_show_indicator(INDICATOR_RED)
+	_drop_loot()
+	defeated.emit(self)
+
+func _enter_state(new_state: State) -> void:
+	state = new_state
+	_state_time = 0.0
+	# A frozen enemy is a one-way platform the player can stand on.
+	platform_shape.set_deferred("disabled", new_state != State.FROZEN)
+
+func _enter_patrol() -> void:
+	_enter_state(State.PATROL)
+	_play(WALK_ANIMATION, patrol_animation_speed)
+
+func _enter_alert() -> void:
+	_enter_state(State.ALERT)
+	var target := RoomUtil.get_active_player(get_tree())
+	if target != null:
+		_face_toward(target)
+	_play(IDLE_ANIMATION, 1.0)
+	_flash_indicator(INDICATOR_YELLOW, ALERT_FLASHES, alert_duration)
+
+# The chase direction is picked when the chase starts, then only changes when hitting a wall.
+func _enter_chase(relock_direction: bool) -> void:
+	_enter_state(State.CHASE)
+	if relock_direction or not _chase_locked:
+		var target := RoomUtil.get_active_player(get_tree())
+		if target != null:
+			_face_toward(target)
+		_chase_locked = true
+	_play(WALK_ANIMATION, chase_animation_speed)
+
+func _enter_attack() -> void:
+	_enter_state(State.ATTACK)
+	animated_sprite.speed_scale = 1.0
+	animated_sprite.play(ATTACK_ANIMATION)
+	animated_sprite.set_frame_and_progress(0, 0.0)
+
+func _end_freeze() -> void:
+	var target := RoomUtil.get_active_player(get_tree())
+	if target != null and _is_standing_on_platform(target):
+		target.take_hit(self)
+	_stop_indicator()
+	animated_sprite.play()
+	if _chase_locked:
+		_enter_chase(false)
+	else:
+		_enter_patrol()
+
+func _is_standing_on_platform(target: PlayerCharacter) -> bool:
+	var rect := (platform_shape.shape as RectangleShape2D).size
+	var platform_top := platform_shape.global_position.y - rect.y * 0.5
+	var feet_y := target.collision_shape.global_position.y + target.collision_shape.shape.get_rect().end.y
+	var half_width := rect.x * 0.5 + target.collision_shape.shape.get_rect().size.x * 0.5
+	return absf(feet_y - platform_top) <= PLATFORM_STAND_TOLERANCE and absf(target.get_center().x - platform_shape.global_position.x) <= half_width
+
+func _can_attack() -> bool:
+	var target := RoomUtil.get_active_player(get_tree())
+	if target == null:
+		return false
+	var offset := target.get_center() - global_position
+	var forward := offset.x * direction
+	return forward >= 0.0 and forward <= attack_range_tiles * TILE_SIZE and absf(offset.y) <= ATTACK_VERTICAL_REACH
+
+func _is_player_within(tiles: float) -> bool:
+	var target := RoomUtil.get_active_player(get_tree())
+	return target != null and global_position.distance_to(target.get_center()) <= tiles * TILE_SIZE
+
+func _face_toward(target: PlayerCharacter) -> void:
+	var offset_x := target.get_center().x - global_position.x
+	if offset_x != 0.0:
+		_set_direction(signf(offset_x))
+
+func _set_direction(new_direction: float) -> void:
+	direction = new_direction
+	animated_sprite.flip_h = direction < 0.0
+
+func _play(animation: StringName, speed_scale: float) -> void:
+	animated_sprite.speed_scale = speed_scale
+	if animated_sprite.animation != animation or not animated_sprite.is_playing():
+		animated_sprite.play(animation)
+
+func _on_frame_changed() -> void:
+	if state != State.ATTACK or animated_sprite.animation != ATTACK_ANIMATION or animated_sprite.frame != ATTACK_HIT_FRAME:
+		return
+	var target := RoomUtil.get_active_player(get_tree())
+	if target != null and _can_attack():
+		target.take_hit(self)
+
+func _on_animation_finished() -> void:
+	if state == State.ATTACK and animated_sprite.animation == ATTACK_ANIMATION:
+		_attack_cooldown_remaining = attack_cooldown
+		_enter_chase(false)
 
 func _on_screen_exited() -> void:
-	if repelled:
-		queue_free()
+	if state == State.REPELLED:
+		cull()
+
+# Enemies walk through players (and replayed recordings) instead of being blocked by them,
+# while their body still counts as a hit target for weapons.
+func _ignore_players() -> void:
+	for node in get_tree().get_nodes_in_group("player"):
+		var player := node as PhysicsBody2D
+		if player == null or _ignored_players.has(player):
+			continue
+		_ignored_players.append(player)
+		add_collision_exception_with(player)
+		player.add_collision_exception_with(self)
+
+func _show_indicator(color: Color) -> void:
+	_stop_indicator()
+	indicator.color = color
+	indicator.visible = true
+
+func _stop_indicator() -> void:
+	if _indicator_tween != null:
+		_indicator_tween.kill()
+		_indicator_tween = null
+	indicator.visible = false
+
+func _pulse_indicator(color: Color, duration: float) -> void:
+	_show_indicator(color)
+	_indicator_tween = create_tween()
+	_indicator_tween.tween_interval(duration)
+	_indicator_tween.tween_callback(indicator.hide)
+
+func _flash_indicator(color: Color, flashes: int, duration: float) -> void:
+	_stop_indicator()
+	indicator.color = color
+	_indicator_tween = create_tween()
+	var half_period := duration / (flashes * 2.0)
+	for _i in flashes:
+		_indicator_tween.tween_callback(indicator.show)
+		_indicator_tween.tween_interval(half_period)
+		_indicator_tween.tween_callback(indicator.hide)
+		_indicator_tween.tween_interval(half_period)
