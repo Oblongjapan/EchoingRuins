@@ -1,7 +1,10 @@
 extends Node2D
 ## Minigame level: spawns the Wisp and reports when it stands on top of the TopFloor.
+## With `hack_moment` set before it enters the tree it only plays the CinematicIntro's 'Play_2' animation
+## and then dismisses itself without the Minigame ever being played (see BossEnemy.gd).
 
 signal completed
+signal hack_moment_finished
 
 const WISP_SCENE := preload("res://Scenes/Minigame/Characters/MinigameWisp.tscn")
 const WIN_MESSAGE_DURATION := 3.0
@@ -11,6 +14,8 @@ const WIN_MESSAGE_DURATION := 3.0
 
 var wisp: Node2D
 var is_completed := false
+## Set before adding the Minigame to the tree.
+var hack_moment := false
 var _puzzle_names: Array[String] = []
 var _active_puzzle: Node2D
 var _spawn_point: Marker2D
@@ -19,6 +24,9 @@ var _win_message: Label
 
 
 func _ready() -> void:
+	if hack_moment:
+		_run_hack_moment()
+		return
 	_create_win_message()
 	completed.connect(_on_completed)
 
@@ -45,6 +53,26 @@ func _ready() -> void:
 	wisp.process_mode = Node.PROCESS_MODE_DISABLED
 	_cinematic.bind_wisp(wisp)
 	_cinematic.intro_finished.connect(_on_intro_finished)
+
+
+func _run_hack_moment() -> void:
+	for child in get_children():
+		if child.name.begins_with("Puzzle"):
+			child.visible = false
+			child.process_mode = Node.PROCESS_MODE_DISABLED
+	$PlaceholderUI.visible = false
+	# The game's own camera stays in charge; the cinematic is drawn in screen space.
+	($MinigameCharacterManager/Camera2D as Camera2D).enabled = false
+	_cinematic.play_hack_moment()
+	await _cinematic.hack_moment_finished
+	hack_moment_finished.emit()
+	queue_free()
+
+
+# Nothing else (pause menu, character swaps) reacts while the Hack Moment plays.
+func _input(_event: InputEvent) -> void:
+	if hack_moment:
+		get_viewport().set_input_as_handled()
 
 
 func _create_win_message() -> void:

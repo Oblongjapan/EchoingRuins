@@ -290,6 +290,7 @@ func _enter(new_state: State) -> void:
 		animated_sprite.play(WALK_ANIMATION)
 	elif new_state == State.DEFEATED:
 		animated_sprite.pause()
+		_enable_hack_interaction()
 	else:
 		animated_sprite.play(IDLE_ANIMATION)
 

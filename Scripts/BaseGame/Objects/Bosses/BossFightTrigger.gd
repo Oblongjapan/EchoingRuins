@@ -10,9 +10,15 @@ extends Area2D
 signal boss_defeated
 
 const DIALOGUE_SCRIPT := preload("res://Scripts/BaseGame/UI/BossDialogue.gd")
+const Frames = preload("res://Scripts/Management/UI/ManagementFrames.gd")
+## Physics layer 4: the player collides with it, enemies don't.
+const PLAYER_BLOCK_LAYER := 8
 
 ## Which boss appears. Any scene whose script extends BossEnemy.gd works.
 @export var boss_scene: PackedScene
+## Seals every doorway of the Room with invisible collision while the fight lasts, and keeps the camera
+## inside the Room so it doesn't pan over the rooms beside it. Both end when the boss is defeated or the player respawns.
+@export var seal_room := false
 @export_group("Intro Dialogue")
 @export_multiline var alien_text := "Boss Intro Text 1"
 @export_multiline var boss_text := "Boss Intro Text 2"
@@ -21,6 +27,7 @@ const DIALOGUE_SCRIPT := preload("res://Scripts/BaseGame/UI/BossDialogue.gd")
 var _fight_started := false
 var _is_boss_defeated := false
 var _boss: Node
+var _seal: StaticBody2D
 
 func _ready() -> void:
 	if Engine.is_editor_hint():
@@ -54,10 +61,16 @@ func _start_fight() -> void:
 	if game != null and game.has_signal("player_respawned") and not game.is_connected("player_respawned", _on_player_respawned):
 		game.connect("player_respawned", _on_player_respawned)
 
+	if seal_room:
+		_seal_room()
+
 	var dialogue := DIALOGUE_SCRIPT.new()
 	add_child(dialogue)
 	get_tree().paused = true
-	await dialogue.play([alien_text, boss_text])
+	await dialogue.play([
+		{"text": alien_text, "speaker": Frames.SPEAKER_ALIEN},
+		{"text": boss_text, "speaker": int(boss.get("speaker_frame"))},
+	])
 	dialogue.queue_free()
 	get_tree().paused = false
 	if is_instance_valid(boss):
@@ -65,6 +78,7 @@ func _start_fight() -> void:
 
 func _on_boss_defeated(_defeated_boss: Node) -> void:
 	_is_boss_defeated = true
+	_release_room()
 	boss_defeated.emit()
 
 # If the player dies mid-fight the boss is removed and the trigger is armed again.
@@ -74,7 +88,38 @@ func _on_player_respawned() -> void:
 	if is_instance_valid(_boss):
 		_boss.queue_free()
 	_boss = null
+	_release_room()
 	_fight_started = false
+
+func _seal_room() -> void:
+	var room := RoomUtil.get_room(self)
+	if room == null or _seal != null:
+		return
+	_seal = StaticBody2D.new()
+	_seal.name = "BossRoomSeal"
+	_seal.collision_layer = PLAYER_BLOCK_LAYER
+	_seal.collision_mask = 0
+	room.add_child(_seal)
+	for doorway in RoomUtil.get_open_edge_tiles(room):
+		var shape := CollisionShape2D.new()
+		var rectangle := RectangleShape2D.new()
+		rectangle.size = doorway.size
+		shape.shape = rectangle
+		_seal.add_child(shape)
+		shape.global_position = doorway.get_center()
+	var game := get_tree().get_first_node_in_group("game")
+	if game != null and game.has_method("lock_camera_to"):
+		game.call("lock_camera_to", RoomUtil.get_room_bounds(room))
+
+func _release_room() -> void:
+	if _seal != null:
+		_seal.queue_free()
+		_seal = null
+	if not seal_room:
+		return
+	var game := get_tree().get_first_node_in_group("game")
+	if game != null and game.has_method("unlock_camera"):
+		game.call("unlock_camera")
 
 # Editor-only marker for the boss spawn point.
 func _draw() -> void:

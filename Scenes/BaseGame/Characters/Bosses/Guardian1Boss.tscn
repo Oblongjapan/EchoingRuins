@@ -1,0 +1,116 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/BaseGame/Characters/Bosses/Guardian1Boss.gd" id="1_boss"]
+[ext_resource type="Texture2D" path="res://Assets/Player/Dev Guardian Idle.png" id="2_idle"]
+[ext_resource type="Texture2D" path="res://Assets/Player/Dev Guardian Walking.png" id="3_walking"]
+[ext_resource type="Texture2D" path="res://Assets/Player/ShieldToss.png" id="4_shield"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_idle1"]
+atlas = ExtResource("2_idle")
+region = Rect2(0, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_idle2"]
+atlas = ExtResource("2_idle")
+region = Rect2(16, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_walk1"]
+atlas = ExtResource("3_walking")
+region = Rect2(16, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_walk2"]
+atlas = ExtResource("3_walking")
+region = Rect2(32, 0, 16, 16)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_boss"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_idle2")
+}],
+"loop": false,
+"name": &"Block",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.2,
+"texture": SubResource("AtlasTexture_walk1")
+}, {
+"duration": 1.2,
+"texture": SubResource("AtlasTexture_walk2")
+}],
+"loop": true,
+"name": &"Walking",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.5,
+"texture": SubResource("AtlasTexture_idle1")
+}, {
+"duration": 1.6,
+"texture": SubResource("AtlasTexture_idle2")
+}],
+"loop": true,
+"name": &"idle",
+"speed": 5.0
+}]
+
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_boss"]
+radius = 3.0
+height = 10.0
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_contact"]
+size = Vector2(12, 14)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_block"]
+size = Vector2(4, 16)
+
+[node name="Guardian1Boss" type="CharacterBody2D"]
+collision_mask = 2
+script = ExtResource("1_boss")
+max_health = 7
+speaker_frame = 25
+contact_damage = false
+
+[node name="StateIndicator" type="ColorRect" parent="."]
+visible = false
+z_index = 1
+offset_left = -8.0
+offset_top = -12.0
+offset_right = 8.0
+offset_bottom = 5.0
+mouse_filter = 2
+color = Color(1, 1, 1, 0.7)
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+z_index = 2
+texture_filter = 1
+position = Vector2(0, -3)
+sprite_frames = SubResource("SpriteFrames_boss")
+animation = &"idle"
+autoplay = "idle"
+
+[node name="ShieldSprite" type="Sprite2D" parent="."]
+z_index = 3
+texture_filter = 1
+position = Vector2(9, -2)
+texture = ExtResource("4_shield")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("CapsuleShape2D_boss")
+
+[node name="ContactHitbox" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 1
+monitoring = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ContactHitbox"]
+shape = SubResource("RectangleShape2D_contact")
+
+[node name="BlockBody" type="StaticBody2D" parent="."]
+position = Vector2(10, -2)
+collision_layer = 8
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="BlockBody"]
+shape = SubResource("RectangleShape2D_block")
+disabled = true

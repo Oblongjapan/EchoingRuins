@@ -4,9 +4,18 @@ extends CharacterBody2D
 ##
 ## Bosses move with `logical_velocity`. While slowed, everything the boss does (timers and movement,
 ## including jump arcs) runs at `time_scale`, so a slowed boss plays out the same moves in slow motion.
+##
+## A defeated boss is no longer an enemy. Once its script calls _enable_hack_interaction() (when the boss
+## has come to rest) the player can interact with it to play the Hack Moment.
 
 signal defeated(boss: CharacterBody2D)
 
+const Frames = preload("res://Scripts/Management/UI/ManagementFrames.gd")
+const MINIGAME_SCENE_PATH := "res://Scenes/Minigame/Minigame.tscn"
+const INTERACT_PROMPT_SCENE := preload("res://Scenes/BaseGame/UI/InteractPrompt.tscn")
+const HACK_INTERACT_ACTION := &"interact"
+const HACK_LAYER := 25
+const HACK_AREA_SIZE := Vector2(32.0, 28.0)
 const TILE_SIZE := 16.0
 const TERRAIN_COLLISION_LAYER := 2
 const HURT_FLASH_DURATION := 0.25
@@ -22,6 +31,10 @@ const SLOWED_MODULATE := Color(0.6, 0.8, 1.0)
 ## Speed multiplier while slowed.
 @export_range(0.1, 1.0, 0.05) var slow_time_scale := 0.5
 @export_range(1, 10, 1) var slowed_damage_multiplier := 2
+## Management tileset Speaker tile shown while this boss talks in the intro dialogue.
+@export_range(22, 26, 1) var speaker_frame: int = Frames.SPEAKER_WARRIOR
+## Whether touching the boss hurts the player.
+@export var contact_damage := true
 @export_group("")
 
 @onready var animated_sprite: AnimatedSprite2D = $AnimatedSprite2D
@@ -38,6 +51,12 @@ var gravity_multiplier := 1.0
 var _slow_remaining := 0.0
 var _indicator_tween: Tween
 var _ignored_players: Array[Node] = []
+var _hack_area: Area2D
+var _hack_enabled := false
+var _hack_prompt: Label
+var _hack_players: Array[Node2D] = []
+var _hack_running := false
+var _hack_done := false
 
 func _ready() -> void:
 	add_to_group("enemy")
@@ -80,7 +99,7 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	logical_velocity = velocity / time_scale
 	animated_sprite.speed_scale = time_scale
-	if in_combat and not is_defeated:
+	if in_combat and not is_defeated and contact_damage:
 		_apply_contact_damage()
 
 func _tick_slow(delta: float) -> void:
@@ -153,6 +172,72 @@ func _pulse_indicator(color: Color, duration: float) -> void:
 	_indicator_tween = create_tween()
 	_indicator_tween.tween_interval(duration)
 	_indicator_tween.tween_callback(indicator.hide)
+
+# --- Hack Moment ---
+
+## Call once a defeated boss has come to rest. The player can then interact with it to play the Hack Moment.
+func _enable_hack_interaction() -> void:
+	if _hack_enabled or _hack_done:
+		return
+	_hack_enabled = true
+	# Defeat can happen inside a physics callback, where new collision objects can't be added yet.
+	_create_hack_area.call_deferred()
+
+func _create_hack_area() -> void:
+	_hack_area = Area2D.new()
+	_hack_area.collision_layer = 0
+	_hack_area.collision_mask = 1
+	var shape := CollisionShape2D.new()
+	var rectangle := RectangleShape2D.new()
+	rectangle.size = HACK_AREA_SIZE
+	shape.shape = rectangle
+	_hack_area.add_child(shape)
+	_hack_prompt = INTERACT_PROMPT_SCENE.instantiate() as Label
+	_hack_area.add_child(_hack_prompt)
+	add_child(_hack_area)
+	_hack_area.body_entered.connect(_on_hack_body_entered)
+	_hack_area.body_exited.connect(_on_hack_body_exited)
+
+func _process(_delta: float) -> void:
+	if _hack_area != null and not _hack_running and not _hack_players.is_empty() \
+			and Input.is_action_just_pressed(HACK_INTERACT_ACTION):
+		_start_hack_moment()
+
+func _on_hack_body_entered(body: Node2D) -> void:
+	var player := body as PlayerCharacter
+	if player != null and not player.replaying and not _hack_players.has(player):
+		_hack_players.append(player)
+		_update_hack_prompt()
+
+func _on_hack_body_exited(body: Node2D) -> void:
+	_hack_players.erase(body)
+	_update_hack_prompt()
+
+func _update_hack_prompt() -> void:
+	if _hack_prompt != null:
+		_hack_prompt.visible = not _hack_running and not _hack_players.is_empty()
+
+# Instantiates the Minigame scene only to play its Hack Moment cinematic; it never becomes playable.
+func _start_hack_moment() -> void:
+	_hack_running = true
+	_update_hack_prompt()
+	var layer := CanvasLayer.new()
+	layer.layer = HACK_LAYER
+	layer.process_mode = Node.PROCESS_MODE_ALWAYS
+	var minigame := (load(MINIGAME_SCENE_PATH) as PackedScene).instantiate()
+	minigame.set("hack_moment", true)
+	layer.add_child(minigame)
+	get_tree().current_scene.add_child(layer)
+	get_tree().paused = true
+	await Signal(minigame, "hack_moment_finished")
+	layer.queue_free()
+	get_tree().paused = false
+	_hack_done = true
+	_hack_running = false
+	_hack_players.clear()
+	_hack_area.queue_free()
+	_hack_area = null
+	_hack_prompt = null
 
 # --- Hooks for the boss script ---
 
