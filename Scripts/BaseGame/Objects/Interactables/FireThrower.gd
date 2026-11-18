@@ -47,6 +47,8 @@ enum State { IDLE, WARNING, EXTENDING, HOLDING, RETRACTING, COOLDOWN }
 @export_range(0.0, 30.0, 0.1, "suffix:s") var cooldown_time := 1.0
 ## When on, the thrower ignores the player entirely and only fires when a script calls ignite() (boss rooms). The flame length then only comes from ignite().
 @export var manual_trigger := false
+## When on, the flames always reach their full length instead of being stopped by walls and platforms (boss rooms).
+@export var pierce_terrain := false
 ## One rendered clip with three sections: the start, a middle that loops while the fire burns, and a release that plays when the flames retract.
 @export var fire_sound: AudioStream
 ## Played when overheating forces the flames to retract. Defaults to res://Audio/SFX/Steam.wav when left empty.
@@ -216,6 +218,8 @@ func _character_exclusions() -> Array[RID]:
 # How far (in pixels) the flame can travel before a wall or the Guardian's shield stops it.
 func _open_length(space: PhysicsDirectSpaceState2D) -> float:
 	var max_length := float(flame_length_tiles * TILE_SIZE)
+	if pierce_terrain:
+		return max_length
 	_cast.exclude = _character_exclusions()
 	_cast.transform = Transform2D(global_rotation, _flame_point(-_cast_shape.size.y / 2.0))
 	_cast.motion = Vector2.UP.rotated(global_rotation) * max_length

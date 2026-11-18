@@ -196,7 +196,7 @@ position = Vector2(-2, 222)
 position = Vector2(429, 577)
 
 [node name="Checkpoint3" parent="Chapter3" unique_id=861797738 instance=ExtResource("10_checkpoint")]
-position = Vector2(429, 981)
+position = Vector2(302, 979)
 
 [node name="SpawnPoint" type="Marker2D" parent="Chapter3" unique_id=1916662664]
 position = Vector2(-23, 223)

@@ -2,7 +2,8 @@ class_name BossFireRoom
 extends Node2D
 ## Script for the root of a Room where a boss controls the FireThrowers (Guardian 1's Ch3Room8).
 ## Every FireThrower in the Room stops reacting to the player and stays off with a flame length of
-## 0 tiles until the boss calls ignite() on it. The Room also holds an 'AnchorPoints' Node2D of
+## 0 tiles until the boss calls ignite() on it. Their flames pass through platforms and walls and always
+## reach their full length. The Room also holds an 'AnchorPoints' Node2D of
 ## Marker2D positions the boss moves between.
 
 func _ready() -> void:
@@ -10,6 +11,7 @@ func _ready() -> void:
 	_collect_throwers(self, throwers)
 	for thrower in throwers:
 		thrower.manual_trigger = true
+		thrower.pierce_terrain = true
 		thrower.flame_length_tiles = 0
 
 ## The FireThrowers under the node at `path` (for example "BottomWall/LeftSection"), ordered from left

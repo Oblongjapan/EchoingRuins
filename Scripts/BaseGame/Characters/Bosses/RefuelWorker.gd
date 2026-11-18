@@ -19,6 +19,8 @@ const SLOWED_SPEED := 0.5
 
 var _phase := Phase.ARRIVING
 var _target_x := 0.0
+var _exit_x := 0.0
+var _leaving := false
 var _progress := 0.0
 var _slowed := false
 
@@ -26,6 +28,7 @@ var _slowed := false
 ## ignoring gravity until it gets there.
 func setup(target_x: float) -> void:
 	_target_x = target_x
+	_exit_x = global_position.x
 	_set_direction(signf(target_x - global_position.x))
 	_play(WALK_ANIMATION, chase_animation_speed)
 
@@ -40,6 +43,9 @@ func _physics_process(delta: float) -> void:
 				_begin_work()
 			else:
 				global_position.x += signf(offset) * step
+		Phase.DONE:
+			if _leaving:
+				_walk_away(delta)
 		Phase.WORKING:
 			velocity.x = 0.0
 			if not is_on_floor():
@@ -97,7 +103,23 @@ func _finish(refueled: bool) -> void:
 	_phase = Phase.DONE
 	finished.emit(self, refueled)
 	if refueled:
-		queue_free()
+		_start_leaving()
 		return
 	await get_tree().create_timer(DEATH_DURATION, false).timeout
 	queue_free()
+
+# A worker that finished its job walks back the way it came and is removed once it is there.
+func _start_leaving() -> void:
+	_leaving = true
+	remove_from_group("enemy")
+	indicator.visible = false
+	_set_direction(signf(_exit_x - global_position.x))
+	_play(WALK_ANIMATION, chase_animation_speed)
+
+func _walk_away(delta: float) -> void:
+	var offset := _exit_x - global_position.x
+	var step := arrival_speed * delta
+	if absf(offset) <= step:
+		queue_free()
+		return
+	global_position.x += signf(offset) * step

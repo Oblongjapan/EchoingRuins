@@ -3,8 +3,8 @@
 [ext_resource type="Script" path="res://Scripts/BaseGame/Objects/Bosses/BossShieldToss.gd" id="1_toss"]
 [ext_resource type="Texture2D" path="res://Assets/Player/ShieldToss.png" id="2_shield"]
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_toss"]
-size = Vector2(6, 14)
+[sub_resource type="CircleShape2D" id="CircleShape2D_toss"]
+radius = 10.0
 
 [node name="BossShieldToss" type="Area2D"]
 collision_layer = 1
@@ -17,4 +17,4 @@ texture_filter = 1
 texture = ExtResource("2_shield")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
-shape = SubResource("RectangleShape2D_toss")
+shape = SubResource("CircleShape2D_toss")

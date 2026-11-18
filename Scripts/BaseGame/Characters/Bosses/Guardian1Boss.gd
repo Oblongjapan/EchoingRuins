@@ -32,11 +32,16 @@ const INDICATOR_YELLOW := Color(1.0, 0.9, 0.1, 0.7)
 const INDICATOR_PURPLE := Color(0.6, 0.2, 0.8, 0.7)
 const AIR_CURRENT_COLOR := Color(0.55, 0.85, 1.0, 0.35)
 const SHIELD_FRONT_OFFSET := Vector2(9.0, -2.0)
-const SHIELD_UP_OFFSET := Vector2(0.0, -11.0)
+const SHIELD_UP_OFFSET := Vector2(0.0, -14.0)
 const BLOCK_OFFSET := Vector2(10.0, -2.0)
 const SHIELD_FLASH := Color(2.0, 2.0, 2.0)
 const SHIELD_FLASH_TIME := 0.15
+## The Fan anchors sit about a player's height above the floor; the toss aims at a standing player's body.
+const TOSS_AIM_DROP := 5.0
 const ARRIVE_DISTANCE := 2.0
+const NO_ACTION := -1
+## Margin between the boss's center and the side walls of its room.
+const WALL_MARGIN := 4.0
 const WALK_TIMEOUT := 10.0
 const EDGE_PROBE_X := 5.0
 const EDGE_PROBE_DEPTH := 14.0
@@ -52,6 +57,8 @@ const FIRE_TAIL := 0.6
 @export var walk_speed := 45.0
 ## Speed of the glide from the top of an air current down to a top platform.
 @export var glide_speed := 26.0
+## Seconds after arriving on a platform before the boss turns toward the player.
+@export var face_player_delay := 0.4
 ## Seconds an air current takes to carry the boss up to the Updraft marker.
 @export var lift_time := 1.0
 @export_group("Fire")
@@ -65,6 +72,12 @@ const FIRE_TAIL := 0.6
 ## The Top Middle burner that blocks off the Cplatform.
 @export var top_middle_tiles := 12
 @export var fire_interval := 0.07
+## Seconds the boss announces a Fire Attack Pattern (orange fill, no shield) before the flames start.
+@export var fire_windup := 0.8
+## Extra pause after a Fire Attack before the boss picks its next action.
+@export var fire_recovery_time := 2.0
+## Number of actions after a Fire Attack that can't be another one (movement and Shield Tosses instead).
+@export_range(0, 5, 1) var quiet_actions_after_fire := 2
 @export var fire_burn_time := 1.1
 @export_group("Fuel")
 @export_range(1, 10, 1) var max_fuel := 3
@@ -75,14 +88,20 @@ const FIRE_TAIL := 0.6
 ## Seconds the boss stays defenseless while refueling. It lasts longer while a worker is still working.
 @export var refuel_vulnerable_time := 3.0
 @export_group("Fan")
-@export var fan_windup := 0.5
+@export var fan_windup := 0.8
 @export var air_current_duration := 3.0
+## When the boss is within this many pixels of a Fan anchor it usually picks that Fan instead of the far one.
+@export var near_fan_distance := 56.0
+@export_range(0.0, 1.0, 0.05) var near_fan_chance := 0.85
 @export_group("Block and Toss")
 @export var block_hold_time := 2.5
-@export var toss_windup := 0.5
+@export var toss_windup := 0.7
 @export_group("Knockback")
-@export var knockback_tiles := 1.0
+## A hit barely moves the boss so it can't be pushed out of the room.
+@export var knockback_tiles := 0.25
 @export var knockback_speed := 90.0
+## Seconds the boss faces the player with its shield up after being hit.
+@export var hit_guard_time := 1.0
 @export_group("")
 
 @onready var shield_sprite: Sprite2D = $ShieldSprite
@@ -97,6 +116,15 @@ var _motion := Motion.STAND
 var _walk_x := 0.0
 var _walk_dir := 1.0
 var _shield := Shield.FRONT
+## Bumped when a hit interrupts the boss; waits and walks that started earlier stop (return false).
+var _serial := 0
+var _hit_pending := false
+var _quiet_actions := 0
+var _action := NO_ACTION
+var _min_x := -INF
+var _max_x := INF
+## Number of TopWall sweeps burning right now; the boss holds its shield overhead for all of them.
+var _roof_fire := 0
 var _shove_time := 0.0
 var _shove_dir := 1.0
 var _pattern_count := 0
@@ -126,9 +154,15 @@ func _on_combat_started() -> void:
 	for anchor_name in ANCHOR_NAMES:
 		_anchors[anchor_name] = room.get_anchor(anchor_name)
 	_center_x = (_anchor("Fan1").x + _anchor("Fan2").x) * 0.5
+	var bounds := RoomUtil.get_room_bounds(room)
+	if bounds.size.x > 0.0:
+		_min_x = bounds.position.x + TILE_SIZE + WALL_MARGIN
+		_max_x = bounds.end.x - TILE_SIZE - WALL_MARGIN
 	_fight_loop()
 
 func _behave(dt: float) -> void:
+	# The side walls have doorways the boss could otherwise be pushed through.
+	global_position.x = clampf(global_position.x, _min_x, _max_x)
 	_update_motion(dt)
 	if is_defeated and not _settled and is_on_floor():
 		_settled = true
@@ -161,7 +195,7 @@ func _blocks(source: Node) -> bool:
 	var point := attacker.global_position
 	if attacker.has_method("get_center"):
 		point = attacker.call("get_center")
-	match _shield:
+	match _pose_shield():
 		Shield.FRONT:
 			return (point.x - global_position.x) * facing >= 0.0
 		Shield.UP:
@@ -175,18 +209,29 @@ func _flash_shield() -> void:
 	_shield_tween = create_tween()
 	_shield_tween.tween_property(shield_sprite, "modulate", Color.WHITE, SHIELD_FLASH_TIME)
 
-# Unlike the airborne moves, a grounded boss gets shoved back by a hit.
+# Unlike the airborne moves, a grounded boss gets shoved back by a hit. A hit also interrupts what the boss
+# is doing so it turns to the player and guards for a moment (see _react_to_hit).
 func _on_hurt(source: Node) -> void:
+	if _can_interrupt():
+		_serial += 1
+		_hit_pending = true
+		_pending_block = false
 	if _motion == Motion.SCRIPTED or not is_on_floor():
 		return
 	_shove_dir = _get_knockback_direction(source, -facing)
 	_shove_time = knockback_tiles * TILE_SIZE / knockback_speed
+
+# Refueling and the shield toss are the moments the boss is meant to be open, and the air current ride
+# can't be stopped midway.
+func _can_interrupt() -> bool:
+	return _motion != Motion.SCRIPTED and _action != Action.REFUEL and _action != Action.SHIELD_TOSS
 
 # The boss stops where it is (falling first if it is airborne) and can no longer be fought.
 func _on_defeated() -> void:
 	_end_scripted()
 	_motion = Motion.STAND
 	_shove_time = 0.0
+	_hit_pending = false
 	_set_block(false)
 	_set_shield(Shield.NONE)
 	_stop_indicator()
@@ -195,10 +240,13 @@ func _on_defeated() -> void:
 # --- Fight loop and decisions ---
 
 func _fight_loop() -> void:
-	if not await _wait(0.6):
-		return
+	await _wait(0.6)
 	while not is_defeated:
-		match _choose_action():
+		if _hit_pending:
+			await _react_to_hit()
+			continue
+		_action = _choose_action()
+		match _action:
 			Action.REFUEL:
 				await _refuel()
 			Action.FIRE:
@@ -209,24 +257,58 @@ func _fight_loop() -> void:
 				await _shield_toss()
 			_:
 				await _fan_movement()
-		if not await _wait(0.4):
+		# After a burner the block comes first; the long pause follows the end of the whole combination.
+		var recovering := (_action == Action.FIRE and not _pending_block) or _action == Action.RELOCATE_BLOCK
+		var gap := fire_recovery_time if recovering else 0.4
+		_action = NO_ACTION
+		if not _hit_pending:
+			await _wait(gap)
+
+# After a hit the boss drops whatever it was doing and keeps facing the player with its shield up, so the
+# player can't chain hits. Hits during the guard restart it.
+func _react_to_hit() -> void:
+	_hit_pending = false
+	_motion = Motion.STAND
+	_set_block(false)
+	_stop_indicator()
+	_set_shield(Shield.FRONT)
+	var guarded := 0.0
+	while guarded < hit_guard_time:
+		var player := RoomUtil.get_active_player(get_tree())
+		if player != null:
+			_set_facing(signf(player.get_center().x - global_position.x))
+		var dt: float = await _ticked
+		if is_defeated:
 			return
+		guarded = 0.0 if _hit_pending else guarded + dt
+		_hit_pending = false
 
 func _choose_action() -> int:
 	var tier := _tier()
 	if _pending_block:
 		_pending_block = false
-		if tier == Tier.TOP:
+		if tier != Tier.FLOOR:
 			return Action.RELOCATE_BLOCK
 	if _refuel_due() and tier != Tier.TOP:
 		return Action.REFUEL
+	var action := _pick_action(tier, _quiet_actions <= 0)
+	if action != Action.FIRE:
+		_quiet_actions = maxi(_quiet_actions - 1, 0)
+	return action
+
+# `fire_allowed` is false for a few actions after a Fire Attack, which makes the boss move around or toss
+# its shield in between.
+func _pick_action(tier: int, fire_allowed: bool) -> int:
 	match tier:
 		Tier.TOP:
-			return Action.FIRE
+			return Action.FIRE if fire_allowed else Action.FAN_MOVEMENT
 		Tier.MIDDLE, Tier.LOW:
 			var player := RoomUtil.get_active_player(get_tree())
-			if player != null and player.get_center().y > global_position.y + 12.0 and randf() < 0.5:
+			var toss_chance := 0.5 if fire_allowed else 0.65
+			if player != null and player.get_center().y > global_position.y + 12.0 and randf() < toss_chance:
 				return Action.SHIELD_TOSS
+			if not fire_allowed:
+				return Action.FAN_MOVEMENT
 			return Action.FAN_MOVEMENT if randf() < 0.65 else Action.FIRE
 	return Action.FAN_MOVEMENT
 
@@ -247,25 +329,37 @@ func _fire_attack() -> void:
 	var player := RoomUtil.get_active_player(get_tree())
 	var tier := _tier()
 	var burner := _choose_burner(player, tier)
+	var serial := _serial
+	_quiet_actions = quiet_actions_after_fire
+	# The startup leaves the boss open, with no shield up in any direction., with no shield up in any direction.
+	_set_shield(Shield.NONE)
+	if not await _fill_indicator(INDICATOR_ORANGE, fire_windup):
+		return
 	var enhanced := _use_fuel()
+	player = RoomUtil.get_active_player(get_tree())
 	var start_left := _far_side_is_left(player)
+	if burner == Burner.ROOF:
+		# Held overhead for as long as the flames burn.
+		await _roof_burner(start_left, enhanced)
+		if serial != _serial:
+			return
+		_force_ground = tier == Tier.TOP
+		_set_shield(Shield.FRONT)
+		return
+	# The flames keep burning while the boss walks over to block the player's way (Relocate and Block).
 	match burner:
-		Burner.ROOF:
-			await _roof_burner(start_left, enhanced)
 		Burner.LEFT:
-			await _side_burner(true, enhanced)
+			_side_burner(true, enhanced)
 		Burner.RIGHT:
-			await _side_burner(false, enhanced)
+			_side_burner(false, enhanced)
 		_:
-			await _ground_burner(start_left, enhanced)
-	if tier == Tier.TOP:
-		_force_ground = burner != Burner.GROUND
-		_pending_block = burner == Burner.GROUND
-	_set_shield(Shield.FRONT)
+			_ground_burner(start_left, enhanced)
+	_force_ground = false
+	_pending_block = true
 
 # A burner is picked to push the player off where they stand: up from the floor, down from the top
-# platforms, away from the side they are on. After a top-platform burner that isn't the ground one,
-# the next must be the ground burner so the boss can move down.
+# platforms, away from the side they are on. After a top-platform roof burner the next one is the ground
+# burner, so the boss doesn't stay up top using only the roof.
 func _choose_burner(player: PlayerCharacter, tier: int) -> int:
 	if player == null or (tier == Tier.TOP and _force_ground):
 		return Burner.GROUND
@@ -290,10 +384,10 @@ func _ground_flames(start_left: bool, enhanced: bool) -> bool:
 func _roof_burner(start_left: bool, enhanced: bool) -> void:
 	_set_shield(Shield.UP)
 	var throwers := _room.get_throwers("TopWall")
-	if not await _sweep(throwers, roof_burner_tiles, start_left):
+	if not await _sweep_roof(throwers, roof_burner_tiles, start_left):
 		return
 	if enhanced:
-		await _sweep(throwers, roof_burner_tiles, not start_left)
+		await _sweep_roof(throwers, roof_burner_tiles, not start_left)
 
 func _side_burner(left: bool, enhanced: bool) -> void:
 	_face_side(left)
@@ -320,6 +414,14 @@ func _sweep(throwers: Array[FireThrower], tiles: int, from_start: bool) -> bool:
 			return false
 	return await _wait(fire_burn_time + FIRE_TAIL)
 
+func _sweep_roof(throwers: Array[FireThrower], tiles: int, from_start: bool) -> bool:
+	_roof_fire += 1
+	_place_shield()
+	var finished := await _sweep(throwers, tiles, from_start)
+	_roof_fire -= 1
+	_place_shield()
+	return finished
+
 # --- Fan Movement Pattern ---
 
 func _fan_movement() -> void:
@@ -343,15 +445,14 @@ func _fan_movement() -> void:
 	if not await _move_scripted_to(Vector2(fan.x, updraft.y), lift_speed):
 		return
 
-	var land_left := _landing_is_left(player, fan_left)
+	var land_left := _landing_is_left(RoomUtil.get_active_player(get_tree()), fan_left)
 	_fan_fire(fan_left, land_left, enhanced)
 	if not await _move_scripted_to(_anchor("ULplatform" if land_left else "URplatform"), glide_speed):
 		return
 	_end_scripted()
 	_set_shield(Shield.FRONT)
-	if not await _wait_for_floor():
-		return
-	_pending_block = true
+	if await _wait_for_floor():
+		await _face_player_soon()
 
 # The ground burner starts on the side of the air current. With Fuel there is a second pattern: the Top
 # Middle burner when the boss lands on the same side, otherwise the burner of the side it is leaving.
@@ -359,7 +460,7 @@ func _fan_fire(fan_left: bool, land_left: bool, enhanced: bool) -> void:
 	if not await _ground_flames(fan_left, enhanced) or not enhanced:
 		return
 	if land_left == fan_left:
-		await _sweep(_room.get_throwers("TopWall/MiddleSection"), top_middle_tiles, true)
+		await _sweep_roof(_room.get_throwers("TopWall/MiddleSection"), top_middle_tiles, true)
 	else:
 		await _side_flames(fan_left, true)
 
@@ -376,7 +477,10 @@ func _spawn_air_current(fan: Vector2, updraft: Vector2) -> void:
 	_expire_air_current(zone)
 
 func _expire_air_current(zone: ColorRect) -> void:
-	await _wait(air_current_duration)
+	# Not tied to the interrupt counter: the current ends on time even if a hit interrupts the boss.
+	var remaining := air_current_duration
+	while remaining > 0.0 and not is_defeated:
+		remaining -= await _ticked
 	if is_instance_valid(zone):
 		zone.queue_free()
 
@@ -391,7 +495,21 @@ func _travel_to_fan(fan_x: float) -> bool:
 			return false
 	return not is_defeated
 
+# A boss that has just arrived somewhere (not for a block) turns to the player after a moment, so the
+# player has to jump over it to attack from behind.
+func _face_player_soon() -> bool:
+	if not await _wait(face_player_delay):
+		return false
+	var player := RoomUtil.get_active_player(get_tree())
+	if player != null and _motion == Motion.STAND:
+		_set_facing(signf(player.get_center().x - global_position.x))
+	return true
+
 func _fan_is_left(player: PlayerCharacter) -> bool:
+	var near_fan_left := global_position.x < _center_x
+	var nearest := absf(global_position.x - _anchor("Fan1" if near_fan_left else "Fan2").x)
+	if nearest <= near_fan_distance and randf() < near_fan_chance:
+		return near_fan_left
 	if player == null:
 		return randf() < 0.5
 	var away_from_player := player.get_center().x >= _center_x
@@ -404,19 +522,25 @@ func _landing_is_left(player: PlayerCharacter, fan_left: bool) -> bool:
 
 # --- Relocate and Block, Shield Toss ---
 
-# Right after a ground burner from a top platform: drop to the platform below, walk to the edge
-# facing the player and hold the shield there as a wall the player can't pass.
+# Right after a ground, left or right burner starts: from a top platform the boss drops to the platform
+# below; from any other platform it stays put. Then it walks to the edge facing the player and holds the
+# shield there as a wall the player can't pass.
 func _relocate_and_block() -> void:
-	if _tier() != Tier.TOP:
+	var tier := _tier()
+	if tier == Tier.FLOOR:
 		return
 	var player := RoomUtil.get_active_player(get_tree())
 	var inward := signf(_center_x - global_position.x)
 	_set_shield(Shield.FRONT)
-	if not await _walk_off_edge(inward if inward != 0.0 else -facing):
-		return
-	if _tier() != Tier.MIDDLE:
-		return
-	var toward := signf(player.get_center().x - global_position.x) if player != null else inward
+	if tier == Tier.TOP:
+		if not await _walk_off_edge(inward if inward != 0.0 else -facing):
+			return
+		if _tier() != Tier.MIDDLE:
+			return
+	var toward := inward
+	player = RoomUtil.get_active_player(get_tree())
+	if player != null:
+		toward = signf(player.get_center().x - global_position.x)
 	if toward == 0.0:
 		toward = inward
 	if not await _walk_to_edge(toward):
@@ -437,14 +561,12 @@ func _shield_toss() -> void:
 	var target := _anchor("Fan1" if direction < 0.0 else "Fan2")
 	_set_facing(direction)
 	_set_shield(Shield.FRONT)
-	_show_indicator(INDICATOR_YELLOW)
-	if not await _wait(toss_windup):
+	if not await _fill_indicator(INDICATOR_YELLOW, toss_windup):
 		return
-	_stop_indicator()
 	var toss := TOSS_SCENE.instantiate() as Node2D
 	_room.add_child(toss)
 	toss.global_position = global_position + Vector2(SHIELD_FRONT_OFFSET.x * facing, SHIELD_FRONT_OFFSET.y)
-	toss.call("launch", self, target - toss.global_position)
+	toss.call("launch", self, target + Vector2(0.0, TOSS_AIM_DROP) - toss.global_position)
 	_toss = toss
 	_set_shield(Shield.NONE)
 	await Signal(toss, "tree_exited")
@@ -452,7 +574,21 @@ func _shield_toss() -> void:
 	if not is_defeated:
 		_set_shield(Shield.FRONT)
 
-# --- Refuel ---
+# Fills the indicator rectangle behind the boss from the bottom up over `seconds`, then hides it.
+func _fill_indicator(color: Color, seconds: float) -> bool:
+	var serial := _serial
+	var full_top := indicator.offset_top
+	_show_indicator(color)
+	var elapsed := 0.0
+	while elapsed < seconds:
+		indicator.offset_top = lerpf(indicator.offset_bottom, full_top, elapsed / seconds)
+		var dt: float = await _ticked
+		if is_defeated or serial != _serial:
+			break
+		elapsed += dt
+	indicator.offset_top = full_top
+	_stop_indicator()
+	return not is_defeated and serial == _serial
 
 # The boss drops its shield for a long animation. Workers arrive from off screen after a moment
 # and each adds a Fuel Stack if it lives to the end of its work. The boss always gets one stack.
@@ -506,20 +642,22 @@ func _on_worker_finished(worker: RefuelWorker, refueled: bool) -> void:
 # --- Movement primitives ---
 
 func _wait(seconds: float) -> bool:
+	var serial := _serial
 	var remaining := seconds
 	while remaining > 0.0:
 		var dt: float = await _ticked
-		if is_defeated:
+		if is_defeated or serial != _serial:
 			return false
 		remaining -= dt
 	return not is_defeated
 
 func _wait_for_floor() -> bool:
+	var serial := _serial
 	for _frame in 600:
 		if is_on_floor():
 			return true
 		await _ticked
-		if is_defeated:
+		if is_defeated or serial != _serial:
 			return false
 	return true
 
@@ -544,12 +682,13 @@ func _update_motion(dt: float) -> void:
 	_update_animation(velocity_x != 0.0)
 
 func _walk_to_x(target_x: float) -> bool:
+	var serial := _serial
 	_walk_x = target_x
 	_motion = Motion.WALK_TO
 	var elapsed := 0.0
 	while elapsed < WALK_TIMEOUT:
 		var dt: float = await _ticked
-		if is_defeated:
+		if is_defeated or serial != _serial:
 			return false
 		elapsed += dt
 		if absf(target_x - global_position.x) <= ARRIVE_DISTANCE:
@@ -559,6 +698,7 @@ func _walk_to_x(target_x: float) -> bool:
 
 # Walks until the boss has stepped off a platform and landed again.
 func _walk_off_edge(direction: float) -> bool:
+	var serial := _serial
 	_set_facing(direction)
 	_walk_dir = direction
 	_motion = Motion.WALK_DIR
@@ -567,7 +707,7 @@ func _walk_off_edge(direction: float) -> bool:
 	var elapsed := 0.0
 	while elapsed < WALK_TIMEOUT:
 		var dt: float = await _ticked
-		if is_defeated:
+		if is_defeated or serial != _serial:
 			return false
 		elapsed += dt
 		if is_on_floor():
@@ -580,13 +720,14 @@ func _walk_off_edge(direction: float) -> bool:
 	return true
 
 func _walk_to_edge(direction: float) -> bool:
+	var serial := _serial
 	_set_facing(direction)
 	_walk_dir = direction
 	_motion = Motion.WALK_DIR
 	var elapsed := 0.0
 	while elapsed < WALK_TIMEOUT and not _edge_ahead(direction) and not is_on_wall():
 		var dt: float = await _ticked
-		if is_defeated:
+		if is_defeated or serial != _serial:
 			return false
 		elapsed += dt
 	_motion = Motion.STAND
@@ -678,9 +819,16 @@ func _set_shield(mode: Shield) -> void:
 	_shield = mode
 	_place_shield()
 
+# The shield that is actually shown: overhead while TopWall flames burn, unless the shield is gone.
+func _pose_shield() -> Shield:
+	if _roof_fire > 0 and _shield != Shield.NONE:
+		return Shield.UP
+	return _shield
+
 func _place_shield() -> void:
-	shield_sprite.visible = _shield != Shield.NONE and not is_defeated
-	if _shield == Shield.UP:
+	var pose := _pose_shield()
+	shield_sprite.visible = pose != Shield.NONE and not is_defeated
+	if pose == Shield.UP:
 		shield_sprite.position = SHIELD_UP_OFFSET
 		shield_sprite.rotation_degrees = 90.0
 	else:

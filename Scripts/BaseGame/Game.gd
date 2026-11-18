@@ -97,6 +97,10 @@ func lock_camera_to(bounds: Rect2) -> void:
 	camera.boundary_polygon = _camera_lock_polygon
 	camera.refresh_bounds()
 
+## Glides the camera until `point` (global) is centered in the view, then returns. Following the player resumes afterwards.
+func pan_camera_to(point: Vector2, duration: float) -> void:
+	await character_manager.camera.pan_to(point, duration)
+
 func unlock_camera() -> void:
 	if _camera_lock_polygon == null:
 		return

@@ -13,6 +13,8 @@ const DIALOGUE_SCRIPT := preload("res://Scripts/BaseGame/UI/BossDialogue.gd")
 const Frames = preload("res://Scripts/Management/UI/ManagementFrames.gd")
 ## Physics layer 4: the player collides with it, enemies don't.
 const PLAYER_BLOCK_LAYER := 8
+## Seconds the camera takes to pan to the middle of the room before the intro dialogue.
+const CAMERA_PAN_TIME := 1.0
 
 ## Which boss appears. Any scene whose script extends BossEnemy.gd works.
 @export var boss_scene: PackedScene
@@ -64,9 +66,14 @@ func _start_fight() -> void:
 	if seal_room:
 		_seal_room()
 
+	get_tree().paused = true
+	if game is Game:
+		var room := RoomUtil.get_room(self)
+		var focus := RoomUtil.get_room_bounds(room).get_center() if room != null else (boss as Node2D).global_position
+		await (game as Game).pan_camera_to(focus, CAMERA_PAN_TIME)
+
 	var dialogue := DIALOGUE_SCRIPT.new()
 	add_child(dialogue)
-	get_tree().paused = true
 	await dialogue.play([
 		{"text": alien_text, "speaker": Frames.SPEAKER_ALIEN},
 		{"text": boss_text, "speaker": int(boss.get("speaker_frame"))},
