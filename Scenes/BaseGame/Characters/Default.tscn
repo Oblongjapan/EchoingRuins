@@ -177,6 +177,7 @@ height = 10.0
 
 [node name="Default" type="CharacterBody2D" unique_id=858057123]
 script = ExtResource("1_preu4")
+can_carry = true
 walk_speed = 80.0
 gravity_scale = 0.9
 jump_velocity = -230.0

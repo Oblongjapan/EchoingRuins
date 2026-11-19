@@ -200,6 +200,7 @@ _data = {
 script = ExtResource("2_5tcid")
 lunge_speed = 110.0
 character_name = "Warrior"
+can_carry = false
 can_jump = false
 
 [node name="Camera2D" type="Camera2D" parent="." index="0" unique_id=1065453190]

@@ -1,0 +1,10 @@
+[gd_resource type="LabelSettings" format=3 uid="uid://b3j6qqdna33mm"]
+
+[ext_resource type="FontFile" uid="uid://cgk1ldmjdaskk" path="res://Assets/Fonts/Pixeboy-z8XGD.ttf" id="1_yph7c"]
+
+[resource]
+font = ExtResource("1_yph7c")
+font_color = Color(0.21176471, 0.5254902, 0.56078434, 1)
+outline_size = 2
+outline_color = Color(0.14044744, 0.14044744, 0.14044744, 1)
+shadow_color = Color(1, 1, 1, 0.3647059)

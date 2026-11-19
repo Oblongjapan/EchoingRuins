@@ -304,6 +304,7 @@ func _replace_player(
 	var facing := 1
 	if is_instance_valid(active_player):
 		facing = active_player.get_facing()
+		active_player.drop_carried()
 		player_container.remove_child(active_player)
 		active_player.queue_free()
 	active_player = new_player

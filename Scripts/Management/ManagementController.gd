@@ -37,22 +37,9 @@ var labels := {}
 var cursor: ColorRect
 var chapter_label: Label
 var currency_labels := {}
-## Set before the scene enters the tree to use it only as a text screen (see BossDialogue.gd):
-## just the tile grid, frame and labels run, not the Management simulation or its cursor.
-var dialogue_mode := false
 
 
 func _ready() -> void:
-	if dialogue_mode:
-		_setup_tiles()
-		_setup_labels()
-		_setup_framer()
-		if chapter_label:
-			chapter_label.text = ""
-		var currencies := get_node_or_null("CurrenciesDisplay") as CanvasItem
-		if currencies:
-			currencies.visible = false
-		return
 	data = Data.new()
 	data.link_economy(Economy)
 	_setup_tiles()
@@ -197,8 +184,6 @@ func _show_labels() -> void:
 
 
 func _process(delta: float) -> void:
-	if dialogue_mode:
-		return
 	data.tick(delta)
 	_refresh_currencies()
 	if busy or page.is_empty():

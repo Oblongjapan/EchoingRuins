@@ -1,0 +1,53 @@
+[gd_scene format=3 uid="uid://dc7m00jaxjbp3"]
+
+[ext_resource type="Script" uid="uid://c3ht5i8o1lwed" path="res://Scripts/BaseGame/Objects/Carryables/Carryable.gd" id="1_carryable"]
+[ext_resource type="Resource" path="res://Scenes/BaseGame/Objects/Carryables/Items/Key.tres" id="2_key"]
+[ext_resource type="PackedScene" uid="uid://b6w61ei7ikvdm" path="res://Scenes/BaseGame/UI/InteractPrompt.tscn" id="3_prompt"]
+[ext_resource type="Texture2D" uid="uid://bic7wd0bjtutn" path="res://Assets/Tilemaps/Objects/Key.png" id="4_key"]
+[ext_resource type="LabelSettings" uid="uid://b3j6qqdna33mm" path="res://Assets/Tilemaps/UI/Interact prompts.tres" id="5_wmtvx"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_l47gw"]
+size = Vector2(8, 10)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_18nqr"]
+
+[node name="Carryable" type="CharacterBody2D" unique_id=1612209503]
+texture_filter = 1
+rotation = 1.5707964
+collision_layer = 0
+collision_mask = 3
+script = ExtResource("1_carryable")
+item = ExtResource("2_key")
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=120223189]
+texture = ExtResource("4_key")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=213219922]
+position = Vector2(0, 1.5)
+shape = SubResource("RectangleShape2D_l47gw")
+
+[node name="InteractArea" type="Area2D" parent="." unique_id=1137016884]
+collision_layer = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="InteractArea" unique_id=434334396]
+shape = SubResource("RectangleShape2D_18nqr")
+
+[node name="Overlay" type="Node2D" parent="." unique_id=1450002001]
+rotation = -1.5707964
+
+[node name="InteractPrompt" parent="Overlay" unique_id=1905424913 instance=ExtResource("3_prompt")]
+
+[node name="HandsFullLabel" type="Label" parent="Overlay" unique_id=737671865]
+visible = false
+z_index = 10
+offset_left = -60.0
+offset_top = -34.0
+offset_right = 60.0
+offset_bottom = -22.0
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 8
+text = "My hands are full.."
+label_settings = ExtResource("5_wmtvx")
+horizontal_alignment = 1
+vertical_alignment = 1

@@ -75,6 +75,7 @@ block_raise_time = 0.08
 block_move_speed_multiplier = 0.1
 block_walk_animation_speed = 0.4
 character_name = "Guardian"
+can_carry = false
 walk_speed = 75.0
 max_fall_speed = 200.0
 can_jump = false

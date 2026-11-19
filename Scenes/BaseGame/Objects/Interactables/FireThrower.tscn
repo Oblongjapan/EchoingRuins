@@ -3,12 +3,27 @@
 [ext_resource type="Script" uid="uid://csbjefjtc5sr5" path="res://Scripts/BaseGame/Objects/Interactables/FireThrower.gd" id="1_fire"]
 [ext_resource type="AudioStream" uid="uid://b6yij5w5567oe" path="res://Audio/SFX/Fire.wav" id="2_y64nj"]
 [ext_resource type="AudioStream" uid="uid://dupyp3n128uxy" path="res://Audio/SFX/Steam.wav" id="3_jfrhx"]
+[ext_resource type="Texture2D" uid="uid://b770c7tlt168c" path="res://Assets/Tilemaps/Objects/Firethrower2.png" id="4_5ptoy"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
 size = Vector2(8, 8)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_jfrhx"]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_66hr8"]
 size = Vector2(6, 40)
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_vnsyg"]
+texture = ExtResource("4_5ptoy")
+texture_region_size = Vector2i(8, 8)
+2:0/0 = 0
+0:1/0 = 0
+1:1/0 = 0
+2:1/0 = 0
+3:1/0 = 0
+0:0/0 = 0
+1:0/0 = 0
+
+[sub_resource type="TileSet" id="TileSet_y8xgx"]
+sources/0 = SubResource("TileSetAtlasSource_vnsyg")
 
 [node name="FireThrower" type="Node2D" unique_id=1488404294]
 texture_filter = 1
@@ -30,4 +45,7 @@ monitorable = false
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="FlameHitbox" unique_id=234205173]
 position = Vector2(0, -24)
-shape = SubResource("RectangleShape2D_jfrhx")
+shape = SubResource("RectangleShape2D_66hr8")
+
+[node name="TileMapLayer" type="TileMapLayer" parent="." unique_id=221785205]
+tile_set = SubResource("TileSet_y8xgx")

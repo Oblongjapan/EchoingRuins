@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="CarryableItem" format=3]
+
+[ext_resource type="Script" path="res://Scripts/BaseGame/Objects/Carryables/CarryableItem.gd" id="1_item"]
+[ext_resource type="Texture2D" uid="uid://bic7wd0bjtutn" path="res://Assets/Tilemaps/Objects/Key.png" id="2_key"]
+
+[resource]
+script = ExtResource("1_item")
+display_name = "Key"
+texture = ExtResource("2_key")
+hitbox_size = Vector2(8, 10)
+interact_size = Vector2(20, 20)

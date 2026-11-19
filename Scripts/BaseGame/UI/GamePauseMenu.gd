@@ -6,11 +6,11 @@ signal return_to_surface_requested
 
 const RUINS_MAP_SCENE: PackedScene = preload("res://Scenes/Management/RuinsMap.tscn")
 
-@onready var resume_button: Button = $Root/CenterContainer/Panel/Margin/VBoxContainer/Resume
-@onready var map_button: Button = $Root/CenterContainer/Panel/Margin/VBoxContainer/Map
-@onready var restart_button: Button = $Root/CenterContainer/Panel/Margin/VBoxContainer/Restart
-@onready var surface_button: Button = $Root/CenterContainer/Panel/Margin/VBoxContainer/Surface
-@onready var exit_button: Button = $Root/CenterContainer/Panel/Margin/VBoxContainer/Exit
+@onready var resume_button: Button = $Root/VBoxContainer/Resume
+@onready var map_button: Button = $Root/VBoxContainer/Map
+@onready var restart_button: Button = $Root/VBoxContainer/Restart
+@onready var surface_button: Button = $Root/VBoxContainer/Surface
+@onready var exit_button: Button = $Root/VBoxContainer/Exit
 
 var _menu_items: Array[CanvasItem] = []
 var _ruins_map: RuinsMap
@@ -35,8 +35,14 @@ func _ready() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if _ruins_map != null or event.is_echo():
 		return
+	if _is_open and event.is_action_pressed("action"):
+		var focus_owner := get_viewport().gui_get_focus_owner()
+		if focus_owner is Button and is_ancestor_of(focus_owner):
+			(focus_owner as Button).emit_signal("pressed")
+			get_viewport().set_input_as_handled()
+			return
 	var toggle := event.is_action_pressed("pause")
-	var back := _is_open and event.is_action_pressed("ui_cancel")
+	var back := _is_open and (event.is_action_pressed("special") or event.is_action_pressed("ui_cancel"))
 	if not toggle and not back:
 		return
 	if _is_open:

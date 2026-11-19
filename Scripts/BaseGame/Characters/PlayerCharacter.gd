@@ -28,6 +28,10 @@ const CLIMBING_Z_INDEX := 1
 @export_group("Shield Interaction")
 ## Scout-style forms enable this to be pushed by the thrown Shield when jumping off it.
 @export var shield_jump_boost_enabled := false
+
+@export_group("Carrying")
+## Only the Scout can pick up Carryable objects; other forms show "My hands are full..".
+@export var can_carry := false
 @export_group("")
 
 @export_group("Projectile")
@@ -108,6 +112,10 @@ var replay_index := 0
 var input_state: Dictionary = {}
 ## While this isn't NAN the character ignores the keyboard and walks with it as its horizontal input (cutscenes).
 var scripted_axis := NAN
+## The Carryable this character is holding, set by the Carryable itself.
+var carried_object: Carryable
+## Process frame of the last pick up or drop; stops one interact press from dropping and re-grabbing.
+var carry_changed_frame := -1
 
 func _ready() -> void:
 	add_to_group("player")
@@ -157,7 +165,14 @@ func apply_damage_feedback(source: Node = null) -> void:
 	knockback_remaining = DAMAGE_KNOCKBACK_DURATION
 	velocity.y = minf(velocity.y, -DAMAGE_KNOCKBACK_LIFT)
 
+## Drops whatever is being carried in front of the character.
+func drop_carried() -> void:
+	if is_instance_valid(carried_object):
+		carried_object.drop()
+	carried_object = null
+
 func begin_dying() -> void:
+	drop_carried()
 	set_physics_process(false)
 	set_process(false)
 	velocity = Vector2.ZERO

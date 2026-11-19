@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" uid="uid://p5qdcxkjhxyr" path="res://Scenes/BaseGame/Objects/Interactables/Door.tscn" id="5_kei5y"]
 [ext_resource type="PackedScene" uid="uid://dnej86nyl6187" path="res://Scenes/BaseGame/Objects/Interactables/Switch.tscn" id="6_6b2wh"]
 [ext_resource type="PackedScene" uid="uid://vrxyb0yclnb8" path="res://Scenes/BaseGame/Objects/Interactables/FireThrower.tscn" id="7_b2dra"]
+[ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Carryables/Carryable.tscn" id="8_carry"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_background"]
 texture = ExtResource("1_k1amx")
@@ -264,3 +265,6 @@ rotation = -3.1415927
 position = Vector2(136, 36)
 rotation = 3.1415927
 flame_length_tiles = 7
+
+[node name="Key" parent="." instance=ExtResource("8_carry")]
+position = Vector2(60, 120)

@@ -3,14 +3,15 @@ class_name FireThrower
 extends Node2D
 
 const TILE_SIZE := 8
-const TILESET_TEXTURE := preload("res://Assets/Tilemaps/Terrain/Dev Terrain 64x64.png")
-const THROWER_ATLAS_COORDS := Vector2i(6, 7)
-const FIRE_ATLAS_COORDS := Vector2i(7, 7)
+const TILESET_TEXTURE := preload("res://Assets/Tilemaps/Objects/Firethrower2.png")
+# The thrower cycles through these while it charges up (and stays on the last one while firing).
+const THROWER_ATLAS_COORDS: Array[Vector2i] = [Vector2i(0, 0), Vector2i(1, 0), Vector2i(2, 0)]
+# The flame tip (last tile of the flames) and the body tiles each alternate between two tiles.
+const HEAD_ATLAS_COORDS: Array[Vector2i] = [Vector2i(0, 1), Vector2i(1, 1)]
+const BODY_ATLAS_COORDS: Array[Vector2i] = [Vector2i(2, 1), Vector2i(3, 1)]
+const FIRE_FRAME_TIME := 0.1  # how long each flame tile stays before switching to its alternate
 const FLAME_WIDTH := TILE_SIZE - 2.0  # a little narrower than a tile so flames don't snag on side walls
 const MUZZLE_DISTANCE := TILE_SIZE / 2.0  # thrower center to its north edge
-const FLASH_INTERVAL := 0.075
-const FLASH_RED := Color(1.0, 0.15, 0.1)
-const FLASH_YELLOW := Color(1.0, 0.9, 0.2)
 const OVERHEAT_TINT := Color(1.0, 0.1, 0.05)
 const HEAT_COOL_RATE := 0.5  # heat lost per second once the flames are done
 const SMOKE_START_HEAT := 0.3
@@ -18,7 +19,7 @@ const DEFAULT_STEAM_SOUND := "res://Audio/SFX/Steam.wav"
 
 signal body_burned(body: Node2D)
 
-# IDLE -> WARNING (thrower flashes) -> EXTENDING (flames flash while shooting out)
+# IDLE -> WARNING (thrower charges up) -> EXTENDING (flames shoot out)
 # -> HOLDING (fully out) -> RETRACTING when max_burn_time runs out. Once triggered the
 # whole cycle runs regardless of where the player goes. (With max_burn_time 0 the flames
 # instead retract once nobody has been in reach for retract_delay.)
@@ -37,7 +38,7 @@ enum State { IDLE, WARNING, EXTENDING, HOLDING, RETRACTING, COOLDOWN }
 		queue_redraw()
 ## How fast the flames shoot out and retract, in tiles per second.
 @export_range(0.5, 64.0, 0.5, "suffix:tiles/s") var flame_speed := 16.0
-## How long the thrower flashes red and yellow before the flames shoot out.
+## How long the thrower charges up (cycling through its frames) before the flames shoot out.
 @export_range(0.0, 3.0, 0.05, "suffix:s") var warning_time := 0.3
 ## Only used when max_burn_time is 0: once the flames are fully out, how long no player can be in reach before they retract.
 @export_range(0.0, 5.0, 0.05, "suffix:s") var retract_delay := 0.5
@@ -67,8 +68,9 @@ var _burn_elapsed := 0.0  # how long the flames have been out, for max_burn_time
 var _cooldown_elapsed := 0.0
 var _forced_retract := false  # retracting because of max_burn_time, so a nearby player doesn't cancel it
 var _ignite_pending := false  # a manual_trigger thrower was told to fire
-var _flash_time := 0.0
-var _flash := -1  # -1 normal, 0 red, 1 yellow
+var _anim_time := 0.0
+var _fire_step := 0  # increments every FIRE_FRAME_TIME, drives the flame tile modulation
+var _thrower_frame := 0
 var _heat := 0.0  # 0..1, how overheated the thrower is
 var _smoke: CPUParticles2D
 var _audio: AudioStreamPlayer2D
@@ -160,26 +162,43 @@ func _setup_smoke() -> void:
 	_smoke.color_ramp = fade
 	add_child(_smoke)
 
-func _flash_tint() -> Color:
-	if _flash == 0:
-		return FLASH_RED
-	if _flash == 1:
-		return FLASH_YELLOW
-	return Color.WHITE
+func _current_thrower_frame() -> int:
+	match _state:
+		State.WARNING:
+			var progress := 1.0 if warning_time <= 0.0 else _warn_elapsed / warning_time
+			return clampi(int(progress * THROWER_ATLAS_COORDS.size()), 0, THROWER_ATLAS_COORDS.size() - 1)
+		State.EXTENDING, State.HOLDING, State.RETRACTING:
+			return THROWER_ATLAS_COORDS.size() - 1
+	return 0
+
+# Flame tiles alternate over time; neighboring body tiles are offset so they never match.
+func _update_animation(delta: float) -> void:
+	_anim_time += delta
+	var step := int(_anim_time / FIRE_FRAME_TIME)
+	var frame := _current_thrower_frame()
+	var fire_changed := step != _fire_step and _drawn_length > 0
+	_fire_step = step
+	if fire_changed or frame != _thrower_frame:
+		_thrower_frame = frame
+		queue_redraw()
 
 func _draw() -> void:
 	var length := flame_length_tiles * TILE_SIZE if Engine.is_editor_hint() else maxi(_drawn_length, 0)
-	var fire_origin := Vector2(FIRE_ATLAS_COORDS * TILE_SIZE)
-	var fire_tint := _flash_tint() if _state != State.WARNING else Color.WHITE
-	var thrower_tint := _flash_tint() if _state == State.WARNING else Color.WHITE.lerp(OVERHEAT_TINT, _heat)
-	for i in ceili(length / float(TILE_SIZE)):
-		# The last tile is cropped to the length that is actually burning, keeping the
+	var tile_count := ceili(length / float(TILE_SIZE))
+	var thrower_tint := Color.WHITE.lerp(OVERHEAT_TINT, _heat)
+	for i in tile_count:
+		# The head is the last tile. It is cropped to the length that is actually burning, keeping the
 		# part nearest the thrower, so a blocked flame is cut flush against the blocker.
+		var coords: Vector2i
+		if i == tile_count - 1:
+			coords = HEAD_ATLAS_COORDS[_fire_step % HEAD_ATLAS_COORDS.size()]
+		else:
+			coords = BODY_ATLAS_COORDS[(_fire_step + i) % BODY_ATLAS_COORDS.size()]
 		var shown := minf(TILE_SIZE, length - i * TILE_SIZE)
 		var dest := Rect2(-TILE_SIZE / 2.0, -MUZZLE_DISTANCE - i * TILE_SIZE - shown, TILE_SIZE, shown)
-		var src := Rect2(fire_origin + Vector2(0, TILE_SIZE - shown), Vector2(TILE_SIZE, shown))
-		draw_texture_rect_region(TILESET_TEXTURE, dest, src, fire_tint)
-	var thrower_src := Rect2(Vector2(THROWER_ATLAS_COORDS * TILE_SIZE), Vector2(TILE_SIZE, TILE_SIZE))
+		var src := Rect2(Vector2(coords * TILE_SIZE) + Vector2(0, TILE_SIZE - shown), Vector2(TILE_SIZE, shown))
+		draw_texture_rect_region(TILESET_TEXTURE, dest, src)
+	var thrower_src := Rect2(Vector2(THROWER_ATLAS_COORDS[_thrower_frame] * TILE_SIZE), Vector2(TILE_SIZE, TILE_SIZE))
 	draw_texture_rect_region(TILESET_TEXTURE, Rect2(-TILE_SIZE / 2.0, -TILE_SIZE / 2.0, TILE_SIZE, TILE_SIZE), thrower_src, thrower_tint)
 	if Engine.is_editor_hint():
 		var radius := _trigger_radius()
@@ -259,11 +278,6 @@ func ignite(length_tiles: int, burn_time: float) -> void:
 		_forced_retract = false
 		_set_state(State.EXTENDING)
 
-func _set_flash(value: int) -> void:
-	if value != _flash:
-		_flash = value
-		queue_redraw()
-
 func _set_state(value: State) -> void:
 	if value != _state:
 		var previous := _state
@@ -295,6 +309,7 @@ func _physics_process(delta: float) -> void:
 	if Engine.is_editor_hint():
 		return
 	_update_heat(delta)
+	_update_animation(delta)
 	_loop_sound()
 	if _state == State.COOLDOWN:
 		_cooldown_elapsed += delta
@@ -308,10 +323,7 @@ func _physics_process(delta: float) -> void:
 			return
 		_ignite_pending = false
 		_warn_elapsed = 0.0
-		_flash_time = 0.0
 		_set_state(State.WARNING)
-	_flash_time += delta
-	_set_flash(int(_flash_time / FLASH_INTERVAL) % 2)
 
 	if _state == State.WARNING:
 		_warn_elapsed += delta
@@ -350,7 +362,6 @@ func _physics_process(delta: float) -> void:
 			if near and not _forced_retract:
 				_set_state(State.EXTENDING)
 			elif _length <= 0.0:
-				_set_flash(-1)
 				if _forced_retract and manual_trigger:
 					# A boss decides when the next burst comes, so there is no overheat cooldown.
 					_forced_retract = false

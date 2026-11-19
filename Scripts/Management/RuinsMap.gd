@@ -64,16 +64,47 @@ const ROOM_BOTTOM_TRIM_TILES := {
 const ROOM_PLAYER_SHIFT_DOWN_TILES := {
 	"Chapter1/Room3": 6,
 }
+const HIGHLIGHT_FLASH_SPEED := 6.0
+const HIGHLIGHT_MIN_ALPHA := 0.15
+const HIGHLIGHT_MAX_ALPHA := 0.75
 
 @onready var tile_map_layer: TileMapLayer = $Frame/Background/TileMapLayer
+@onready var map_background: ColorRect = $Frame/Background
 @onready var highlight: ColorRect = $Frame/Background/Highlight
 @onready var location_label: Label = $BottomBar/BottomStrip/Label
 @onready var back_button: Button = $BackButton
+
+var _highlight_flash_time := 0.0
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	highlight.hide()
 	back_button.pressed.connect(_on_back_pressed)
+	_fit_map_to_view()
+
+func _process(delta: float) -> void:
+	if not highlight.visible:
+		return
+	_highlight_flash_time += delta
+	var pulse := (sin(_highlight_flash_time * HIGHLIGHT_FLASH_SPEED) + 1.0) / 2.0
+	var color := highlight.color
+	color.a = lerpf(HIGHLIGHT_MIN_ALPHA, HIGHLIGHT_MAX_ALPHA, pulse)
+	highlight.color = color
+
+func _fit_map_to_view() -> void:
+	var used_rect := tile_map_layer.get_used_rect()
+	if not used_rect.has_area():
+		push_error("RuinsMap TileMapLayer has no map tiles.")
+		return
+
+	var tile_size := Vector2(tile_map_layer.tile_set.tile_size)
+	var map_min := tile_map_layer.map_to_local(used_rect.position) - tile_size / 2.0
+	var map_max := tile_map_layer.map_to_local(used_rect.end - Vector2i.ONE) + tile_size / 2.0
+	var map_size := map_max - map_min
+	var available_size := map_background.size - Vector2(8.0, 8.0)
+	var map_scale := minf(1.0, minf(available_size.x / map_size.x, available_size.y / map_size.y))
+	tile_map_layer.scale = Vector2.ONE * map_scale
+	tile_map_layer.position = (map_background.size - map_size * map_scale) / 2.0 - map_min * map_scale
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("pause") or event.is_action_pressed("special") or event.is_action_pressed("ui_cancel"):
@@ -167,9 +198,10 @@ func _map_cell_for_position(room: Node2D, player_position: Vector2, room_cells: 
 	return Vector2i(x_cells[x_index], y_cells[y_index])
 
 func _position_highlight(map_cell: Vector2i) -> void:
-	var tile_size := Vector2(tile_map_layer.tile_set.tile_size)
-	highlight.position = tile_map_layer.position + tile_map_layer.map_to_local(map_cell) - tile_size / 2.0
-	highlight.size = tile_size
+	var scaled_tile_size := Vector2(tile_map_layer.tile_set.tile_size) * tile_map_layer.scale
+	var cell_center := tile_map_layer.position + tile_map_layer.map_to_local(map_cell) * tile_map_layer.scale
+	highlight.position = cell_center - scaled_tile_size / 2.0
+	highlight.size = scaled_tile_size
 	highlight.show()
 
 func _on_back_pressed() -> void:

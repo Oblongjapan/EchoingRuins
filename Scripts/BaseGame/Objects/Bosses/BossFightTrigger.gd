@@ -12,7 +12,7 @@ extends Area2D
 
 signal boss_defeated
 
-const DIALOGUE_SCRIPT := preload("res://Scripts/BaseGame/UI/BossDialogue.gd")
+const DIALOGUE_SCENE := preload("res://Scenes/BaseGame/UI/DialogueBox.tscn")
 const INPUT_BLOCKER_SCRIPT := preload("res://Scripts/BaseGame/UI/InputBlocker.gd")
 const Frames = preload("res://Scripts/Management/UI/ManagementFrames.gd")
 ## Physics layer 4: the player collides with it, enemies don't.
@@ -29,8 +29,8 @@ const CAMERA_PAN_TIME := 1.0
 ## Use it with an area that covers the whole room for a boss the player drops in on.
 @export var require_landing := false
 @export_group("Intro Dialogue")
-@export_multiline var alien_text := "Boss Intro Text 1"
-@export_multiline var boss_text := "Boss Intro Text 2"
+@export_multiline var alien_text := "Hey there, Buddy. I think you're out of line"
+@export_multiline var boss_text := "Out of Line? THIS IS FARTA!"
 @export_group("")
 
 var _fight_started := false
@@ -95,7 +95,7 @@ func _start_fight() -> void:
 		var focus := RoomUtil.get_room_bounds(room).get_center() if room != null else (boss as Node2D).global_position
 		await (game as Game).pan_camera_to(focus, CAMERA_PAN_TIME)
 
-	var dialogue := DIALOGUE_SCRIPT.new()
+	var dialogue := DIALOGUE_SCENE.instantiate()
 	add_child(dialogue)
 	await dialogue.play([
 		{"text": alien_text, "speaker": Frames.SPEAKER_ALIEN},
