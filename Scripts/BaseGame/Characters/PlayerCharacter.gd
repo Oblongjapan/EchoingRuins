@@ -106,6 +106,8 @@ var replaying := false
 var replay_frames: Array[Dictionary] = []
 var replay_index := 0
 var input_state: Dictionary = {}
+## While this isn't NAN the character ignores the keyboard and walks with it as its horizontal input (cutscenes).
+var scripted_axis := NAN
 
 func _ready() -> void:
 	add_to_group("player")
@@ -224,6 +226,9 @@ func _update_input() -> bool:
 			return false
 		input_state = replay_frames[replay_index]
 		replay_index += 1
+		return true
+	if not is_nan(scripted_axis):
+		input_state = {"axis": scripted_axis}
 		return true
 
 	input_state = {

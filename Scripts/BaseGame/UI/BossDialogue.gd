@@ -1,12 +1,14 @@
 extends CanvasLayer
 ## Shows lines of dialogue on top of the game by reusing Management.tscn as a text screen.
-## The screen only displays text on the 'CDhorizontal' label; each line stays until the player clicks
-## anywhere or presses Z, X, C or Enter. Add this node to the tree, then `await play(lines)`.
-## The caller pauses the game around it; this layer keeps running while the tree is paused.
+## Every tile shows a frame: Background for most of the grid, a Horizontal Edge for the text row and the
+## speaker's Speaker tile (Tile 7 for the Alien, Tile 9 for anyone else), with the text on 'CDhorizontal'.
+## Each line stays until the player clicks anywhere or presses Z, X, C or Enter. Add this node to the tree,
+## then `await play(lines)`. The caller pauses the game around it; this layer keeps running while the tree is paused.
 
 signal _advance_requested
 
 const MANAGEMENT_SCENE := preload("res://Scenes/Management/Management.tscn")
+const Frames = preload("res://Scripts/Management/UI/ManagementFrames.gd")
 const TEXT_LABEL := "CDhorizontal"
 const ADVANCE_ACTIONS: Array[StringName] = [&"action", &"special", &"interact", &"ui_accept"]
 # Ignores presses right after a line appears so a held button doesn't skip it.
@@ -20,13 +22,15 @@ func _ready() -> void:
 	layer = 20
 	process_mode = Node.PROCESS_MODE_ALWAYS
 
-## Plays each String in `lines` in order and returns after the last one is dismissed.
+## Plays each line in order and returns after the last one is dismissed.
+## A line is a Dictionary: {"text": String, "speaker": ManagementFrames.SPEAKER_*}.
 func play(lines: Array) -> void:
 	_management = MANAGEMENT_SCENE.instantiate()
 	_management.dialogue_mode = true
 	add_child(_management)
 	for i in lines.size():
-		var page := _build_page(lines[i])
+		var line: Dictionary = lines[i]
+		var page := _build_page(str(line["text"]), int(line["speaker"]))
 		if i == 0:
 			_management.set_page_instant(page)
 		else:
@@ -37,10 +41,14 @@ func play(lines: Array) -> void:
 		_waiting = false
 	_management.queue_free()
 
-func _build_page(text: String) -> Dictionary:
+func _build_page(text: String, speaker: int) -> Dictionary:
 	var frames := []
 	frames.resize(10)
-	frames.fill(-1)
+	frames.fill(Frames.BACKGROUND)
+	frames[7] = Frames.H_EDGE
+	frames[8] = Frames.H_EDGE
+	frames[9] = Frames.H_EDGE
+	frames[7 if speaker == Frames.SPEAKER_ALIEN else 9] = speaker
 	return {"frames": frames, "labels": {TEXT_LABEL: text}, "actions": {}, "diagonals": true}
 
 func _input(event: InputEvent) -> void:

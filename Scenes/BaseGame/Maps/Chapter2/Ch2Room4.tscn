@@ -2,6 +2,7 @@
 
 [ext_resource type="Texture2D" uid="uid://cdp1s8ne7kmn8" path="res://Assets/Tilemaps/Terrain/Dev Terrain 64x64.png" id="1_7obom"]
 [ext_resource type="Texture2D" uid="uid://d2mvxcfkrhswv" path="res://Assets/Tilemaps/Terrain/Virus Room Floor, Walls and Platforms.png" id="2_ilkdp"]
+[ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Enemies/EnemySpawner.tscn" id="3_veq0r"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_background"]
 texture = ExtResource("1_7obom")
@@ -236,3 +237,15 @@ tile_set = SubResource("TileSet_background")
 texture_filter = 3
 tile_map_data = PackedByteArray("AAD//wMAAwAAAAgAAAD//wQAAwAEAAYAAAAAAP//AwAEAAgAAAABAP//AwACAAgAAAACAP//AwAEAAgAAAD/////AwAEAAYAAAAKAAkAAwABAAEAAAALAAkAAwABAAEAAAAMAAkAAwABAAEAAAANAAkAAwABAAEAAAAOAAkAAwABAAEAAAAPAAkAAwABAAEAAAAQAAkAAwABAAEAAAARAAkAAwABAAEAAAASAAkAAwABAAEAAAATAAkAAwAJAAYAAAAUAAkAAwAJAAQAAAAUAP//AwABAAEAAAATAP//AwABAAEAAAASAP//AwABAAEAAAARAP//AwABAAEAAAAQAP//AwABAAEAAAAPAP//AwABAAEAAAAOAP//AwABAAEAAAANAP//AwABAAEAAAAMAP//AwABAAEAAAALAP//AwABAAEAAAAVAP//AwABAAEAAAAWAAAAAwAJAAgAAAAWAAEAAwAJAAYAAAAWAAIAAwAJAAgAAAAWAAMAAwAJAAgAAAAWAAkAAwAJAAYAAAAVAAkAAwAHAAUAAAAWAP//AwAJAAgAAAAJAAkAAwABAAEAAAAIAAkAAwABAAEAAAAHAP//AwABAAEAAAAIAP//AwABAAEAAAAJAP//AwABAAEAAAAKAP//AwABAAEAAAAWAAcAAwAJAAQAAAAWAAgAAwAHAAcAAAAEAAcAAwABAAEAAAAFAAcAAwABAAEAAAD//wUAAwAEAAgAAAD//wkAAwAEAAYAAAD//wgAAwAEAAgAAAD//wcAAwAEAAYAAAD//wYAAwACAAYAAAAIAAYAAwABAAEAAAAJAAYAAwABAAEAAAAKAAQAAwABAAEAAAALAAQAAwABAAEAAAAIAAIAAwABAAEAAAAHAAIAAwABAAEAAAAFAAAAAwABAAEAAAAEAAAAAwABAAEAAAABAAYAAwABAAEAAAAAAAQAAwABAAEAAAA=")
 tile_set = SubResource("TileSet_terrain")
+
+[node name="EnemySpawner" parent="." unique_id=2086509536 instance=ExtResource("3_veq0r")]
+position = Vector2(81, -10)
+max_enemies = 2
+spawn_delay = 4.0
+min_player_distance_tiles = 10.0
+
+[node name="EnemySpawner2" parent="." unique_id=900226378 instance=ExtResource("3_veq0r")]
+position = Vector2(340, 135)
+max_enemies = 2
+spawn_delay = 4.0
+min_player_distance_tiles = 10.0

@@ -2,6 +2,10 @@
 
 [ext_resource type="Texture2D" uid="uid://cdp1s8ne7kmn8" path="res://Assets/Tilemaps/Terrain/Dev Terrain 64x64.png" id="1_xgvsx"]
 [ext_resource type="Texture2D" uid="uid://d2mvxcfkrhswv" path="res://Assets/Tilemaps/Terrain/Virus Room Floor, Walls and Platforms.png" id="2_kgssg"]
+[ext_resource type="PackedScene" uid="uid://vrxyb0yclnb8" path="res://Scenes/BaseGame/Objects/Interactables/FireThrower.tscn" id="3_kgssg"]
+[ext_resource type="Script" uid="uid://bbxjo0qxou7x2" path="res://Scripts/BaseGame/Objects/Bosses/BossFireRoom.gd" id="4_bossroom"]
+[ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Bosses/BossFightTrigger.tscn" id="5_trigger"]
+[ext_resource type="PackedScene" path="res://Scenes/BaseGame/Characters/Bosses/Guardian1Boss.tscn" id="6_guardian"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_background"]
 texture = ExtResource("1_xgvsx")
@@ -224,7 +228,12 @@ terrain_set_0/terrain_2/color = Color(0.46875, 0.5, 0.25, 1)
 sources/3 = SubResource("TileSetAtlasSource_terrain")
 pattern_0 = SubResource("TileMapPattern_terrain")
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_r1874"]
+resource_local_to_scene = true
+size = Vector2(160, 64)
+
 [node name="MapSection" type="Node2D" unique_id=1430627421]
+script = ExtResource("4_bossroom")
 
 [node name="Background" type="TileMapLayer" parent="." unique_id=1049655259]
 z_index = -1
@@ -234,5 +243,370 @@ tile_set = SubResource("TileSet_background")
 
 [node name="Terrain" type="TileMapLayer" parent="." unique_id=460704582]
 texture_filter = 3
-tile_map_data = PackedByteArray("AAABAAkAAwABAAEAAAACAAkAAwABAAEAAAADAAkAAwABAAEAAAAEAAkAAwABAAEAAAAFAAkAAwABAAEAAAAGAAkAAwABAAEAAAAHAAkAAwABAAEAAAAIAAkAAwABAAEAAAAJAAkAAwABAAEAAAAAAAkAAwABAAEAAAAAAP7/AwAJAAYAAAABAP7/AwAJAAYAAAACAP7/AwAJAAYAAAADAP7/AwAJAAYAAAAEAP7/AwAJAAYAAAAFAP7/AwAJAAYAAAAGAP7/AwAJAAYAAAAHAP7/AwAJAAYAAAAIAP7/AwAJAAYAAAAJAP7/AwAJAAYAAAD//wkAAwABAAEAAAAKAAkAAwABAAEAAAAKAP7/AwAHAAUAAAD///7/AwAHAAUAAAA=")
+tile_map_data = PackedByteArray("AAABAAkAAwAEAAYAAAACAAkAAwACAAYAAAADAAkAAwAEAAYAAAAEAAkAAwAEAAYAAAAFAAkAAwACAAgAAAAGAAkAAwAAAAgAAAAHAAkAAwACAAYAAAAIAAkAAwACAAYAAAAJAAkAAwAAAAYAAAAAAAkAAwACAAYAAAAAAP7/AwAJAAYAAAABAP7/AwAJAAYAAAACAP7/AwAJAAYAAAADAP7/AwAJAAYAAAAEAP7/AwAJAAYAAAAFAP7/AwAJAAYAAAAGAP7/AwAJAAYAAAAHAP7/AwAJAAYAAAAIAP7/AwAJAAYAAAAJAP7/AwAJAAYAAAD//wkAAwAAAAYAAAAKAAkAAwAEAAgAAAAKAP7/AwAHAAUAAAD///7/AwAHAAUAAAD/////AwAHAAcAAAD//wAAAwAHAAcAAAD//wEAAwAHAAcAAAD//wIAAwAHAAcAAAD//wMAAwAHAAcAAAD//wQAAwAHAAcAAAAKAAQAAwAHAAcAAAAKAAMAAwAHAAcAAAAKAAIAAwAHAAcAAAAKAAEAAwAHAAcAAAAKAAAAAwAHAAcAAAAKAP//AwAHAAcAAAADAAcAAwABAAEAAAACAAcAAwABAAEAAAAHAAcAAwABAAEAAAAGAAcAAwABAAEAAAAEAAUAAwABAAEAAAAFAAUAAwABAAEAAAADAAMAAwABAAEAAAACAAMAAwABAAEAAAAGAAMAAwABAAEAAAAHAAMAAwABAAEAAAA=")
 tile_set = SubResource("TileSet_terrain")
+
+[node name="LeftWall" type="Node2D" parent="." unique_id=1569895961]
+
+[node name="FireThrower" parent="LeftWall" unique_id=1488404294 instance=ExtResource("3_kgssg")]
+position = Vector2(-3, 76)
+rotation = 1.5707964
+flame_length_tiles = 12
+
+[node name="FireThrower2" parent="LeftWall" unique_id=668490328 instance=ExtResource("3_kgssg")]
+position = Vector2(-3, 68)
+rotation = 1.5707964
+flame_length_tiles = 1
+
+[node name="FireThrower3" parent="LeftWall" unique_id=1252643829 instance=ExtResource("3_kgssg")]
+position = Vector2(-3, 60)
+rotation = 1.5707964
+flame_length_tiles = 1
+
+[node name="FireThrower4" parent="LeftWall" unique_id=1045613089 instance=ExtResource("3_kgssg")]
+position = Vector2(-3, 52)
+rotation = 1.5707964
+flame_length_tiles = 1
+
+[node name="FireThrower5" parent="LeftWall" unique_id=55978775 instance=ExtResource("3_kgssg")]
+position = Vector2(-3, 44)
+rotation = 1.5707964
+flame_length_tiles = 1
+
+[node name="FireThrower6" parent="LeftWall" unique_id=1696403881 instance=ExtResource("3_kgssg")]
+position = Vector2(-3, 36)
+rotation = 1.5707964
+flame_length_tiles = 1
+
+[node name="FireThrower7" parent="LeftWall" unique_id=1468344096 instance=ExtResource("3_kgssg")]
+position = Vector2(-3, 28)
+rotation = 1.5707964
+flame_length_tiles = 1
+
+[node name="FireThrower8" parent="LeftWall" unique_id=962758353 instance=ExtResource("3_kgssg")]
+position = Vector2(-3, 20)
+rotation = 1.5707964
+flame_length_tiles = 1
+
+[node name="FireThrower9" parent="LeftWall" unique_id=515694368 instance=ExtResource("3_kgssg")]
+position = Vector2(-3, 12)
+rotation = 1.5707964
+flame_length_tiles = 1
+
+[node name="FireThrower10" parent="LeftWall" unique_id=1875937101 instance=ExtResource("3_kgssg")]
+position = Vector2(-3, 4)
+rotation = 1.5707964
+flame_length_tiles = 1
+
+[node name="FireThrower11" parent="LeftWall" unique_id=711657424 instance=ExtResource("3_kgssg")]
+position = Vector2(-3, -4)
+rotation = 1.5707964
+flame_length_tiles = 1
+
+[node name="FireThrower12" parent="LeftWall" unique_id=628046167 instance=ExtResource("3_kgssg")]
+position = Vector2(-3, -12)
+rotation = 1.5707964
+flame_length_tiles = 1
+
+[node name="RightWall" type="Node2D" parent="." unique_id=1533163385]
+
+[node name="FireThrower" parent="RightWall" unique_id=833295485 instance=ExtResource("3_kgssg")]
+position = Vector2(163, 76)
+rotation = -1.5707964
+flame_length_tiles = 1
+
+[node name="FireThrower2" parent="RightWall" unique_id=1533186787 instance=ExtResource("3_kgssg")]
+position = Vector2(163, 68)
+rotation = -1.5707964
+flame_length_tiles = 1
+
+[node name="FireThrower3" parent="RightWall" unique_id=1485342208 instance=ExtResource("3_kgssg")]
+position = Vector2(163, 60)
+rotation = -1.5707964
+flame_length_tiles = 1
+
+[node name="FireThrower4" parent="RightWall" unique_id=2084384924 instance=ExtResource("3_kgssg")]
+position = Vector2(163, 52)
+rotation = -1.5707964
+flame_length_tiles = 1
+
+[node name="FireThrower5" parent="RightWall" unique_id=621282847 instance=ExtResource("3_kgssg")]
+position = Vector2(163, 44)
+rotation = -1.5707964
+flame_length_tiles = 1
+
+[node name="FireThrower6" parent="RightWall" unique_id=1938757558 instance=ExtResource("3_kgssg")]
+position = Vector2(163, 36)
+rotation = -1.5707964
+flame_length_tiles = 1
+
+[node name="FireThrower7" parent="RightWall" unique_id=26516888 instance=ExtResource("3_kgssg")]
+position = Vector2(163, 28)
+rotation = -1.5707964
+flame_length_tiles = 1
+
+[node name="FireThrower8" parent="RightWall" unique_id=326331413 instance=ExtResource("3_kgssg")]
+position = Vector2(163, 20)
+rotation = -1.5707964
+flame_length_tiles = 1
+
+[node name="FireThrower9" parent="RightWall" unique_id=1283044461 instance=ExtResource("3_kgssg")]
+position = Vector2(163, 12)
+rotation = -1.5707964
+flame_length_tiles = 1
+
+[node name="FireThrower10" parent="RightWall" unique_id=1489616517 instance=ExtResource("3_kgssg")]
+position = Vector2(163, 4)
+rotation = -1.5707964
+flame_length_tiles = 1
+
+[node name="FireThrower11" parent="RightWall" unique_id=1649037615 instance=ExtResource("3_kgssg")]
+position = Vector2(163, -4)
+rotation = -1.5707964
+flame_length_tiles = 1
+
+[node name="FireThrower12" parent="RightWall" unique_id=767764507 instance=ExtResource("3_kgssg")]
+position = Vector2(163, -12)
+rotation = -1.5707964
+flame_length_tiles = 1
+
+[node name="TopWall" type="Node2D" parent="." unique_id=1918963954]
+
+[node name="LeftSection" type="Node2D" parent="TopWall" unique_id=1056857065]
+
+[node name="FireThrower" parent="TopWall/LeftSection" unique_id=1567808919 instance=ExtResource("3_kgssg")]
+position = Vector2(4, -19)
+rotation = -3.1415925
+flame_length_tiles = 1
+
+[node name="FireThrower2" parent="TopWall/LeftSection" unique_id=816887379 instance=ExtResource("3_kgssg")]
+position = Vector2(12, -19)
+rotation = -3.1415925
+flame_length_tiles = 1
+
+[node name="FireThrower3" parent="TopWall/LeftSection" unique_id=1584127674 instance=ExtResource("3_kgssg")]
+position = Vector2(20, -19)
+rotation = -3.1415925
+flame_length_tiles = 1
+
+[node name="FireThrower4" parent="TopWall/LeftSection" unique_id=720348847 instance=ExtResource("3_kgssg")]
+position = Vector2(28, -19)
+rotation = -3.1415925
+flame_length_tiles = 1
+
+[node name="FireThrower5" parent="TopWall/LeftSection" unique_id=929174579 instance=ExtResource("3_kgssg")]
+position = Vector2(36, -19)
+rotation = -3.1415925
+flame_length_tiles = 1
+
+[node name="FireThrower6" parent="TopWall/LeftSection" unique_id=2001077662 instance=ExtResource("3_kgssg")]
+position = Vector2(44, -19)
+rotation = -3.1415925
+flame_length_tiles = 1
+
+[node name="FireThrower7" parent="TopWall/LeftSection" unique_id=2035424630 instance=ExtResource("3_kgssg")]
+position = Vector2(52, -19)
+rotation = -3.1415925
+flame_length_tiles = 1
+
+[node name="FireThrower8" parent="TopWall/LeftSection" unique_id=920988411 instance=ExtResource("3_kgssg")]
+position = Vector2(60, -19)
+rotation = -3.1415925
+flame_length_tiles = 1
+
+[node name="MiddleSection" type="Node2D" parent="TopWall" unique_id=783898926]
+
+[node name="FireThrower" parent="TopWall/MiddleSection" unique_id=1148411238 instance=ExtResource("3_kgssg")]
+position = Vector2(68, -19)
+rotation = -3.1415925
+flame_length_tiles = 1
+
+[node name="FireThrower2" parent="TopWall/MiddleSection" unique_id=1771605905 instance=ExtResource("3_kgssg")]
+position = Vector2(76, -19)
+rotation = -3.1415925
+flame_length_tiles = 1
+
+[node name="FireThrower3" parent="TopWall/MiddleSection" unique_id=1158505214 instance=ExtResource("3_kgssg")]
+position = Vector2(84, -19)
+rotation = -3.1415925
+flame_length_tiles = 1
+
+[node name="FireThrower4" parent="TopWall/MiddleSection" unique_id=2144411807 instance=ExtResource("3_kgssg")]
+position = Vector2(92, -19)
+rotation = -3.1415925
+flame_length_tiles = 1
+
+[node name="RightSection" type="Node2D" parent="TopWall" unique_id=783715687]
+position = Vector2(97, 0)
+
+[node name="FireThrower" parent="TopWall/RightSection" unique_id=2113367235 instance=ExtResource("3_kgssg")]
+position = Vector2(3, -19)
+rotation = -3.1415925
+flame_length_tiles = 1
+
+[node name="FireThrower2" parent="TopWall/RightSection" unique_id=1654462857 instance=ExtResource("3_kgssg")]
+position = Vector2(11, -19)
+rotation = -3.1415925
+flame_length_tiles = 1
+
+[node name="FireThrower3" parent="TopWall/RightSection" unique_id=90305777 instance=ExtResource("3_kgssg")]
+position = Vector2(19, -19)
+rotation = -3.1415925
+flame_length_tiles = 1
+
+[node name="FireThrower4" parent="TopWall/RightSection" unique_id=954040720 instance=ExtResource("3_kgssg")]
+position = Vector2(27, -19)
+rotation = -3.1415925
+flame_length_tiles = 1
+
+[node name="FireThrower5" parent="TopWall/RightSection" unique_id=351802268 instance=ExtResource("3_kgssg")]
+position = Vector2(35, -19)
+rotation = -3.1415925
+flame_length_tiles = 1
+
+[node name="FireThrower6" parent="TopWall/RightSection" unique_id=1954850253 instance=ExtResource("3_kgssg")]
+position = Vector2(43, -19)
+rotation = -3.1415925
+flame_length_tiles = 1
+
+[node name="FireThrower7" parent="TopWall/RightSection" unique_id=633429212 instance=ExtResource("3_kgssg")]
+position = Vector2(51, -19)
+rotation = -3.1415925
+flame_length_tiles = 1
+
+[node name="FireThrower8" parent="TopWall/RightSection" unique_id=12508054 instance=ExtResource("3_kgssg")]
+position = Vector2(59, -19)
+rotation = -3.1415925
+flame_length_tiles = 1
+
+[node name="BottomWall" type="Node2D" parent="." unique_id=1120184041]
+
+[node name="LeftSection" type="Node2D" parent="BottomWall" unique_id=1160677064]
+
+[node name="FireThrower" parent="BottomWall/LeftSection" unique_id=617721671 instance=ExtResource("3_kgssg")]
+position = Vector2(5, 148)
+flame_length_tiles = 1
+
+[node name="FireThrower2" parent="BottomWall/LeftSection" unique_id=401824687 instance=ExtResource("3_kgssg")]
+position = Vector2(13, 148)
+flame_length_tiles = 1
+
+[node name="FireThrower3" parent="BottomWall/LeftSection" unique_id=686014009 instance=ExtResource("3_kgssg")]
+position = Vector2(21, 148)
+flame_length_tiles = 1
+
+[node name="FireThrower4" parent="BottomWall/LeftSection" unique_id=203731277 instance=ExtResource("3_kgssg")]
+position = Vector2(29, 148)
+flame_length_tiles = 1
+
+[node name="FireThrower5" parent="BottomWall/LeftSection" unique_id=515951912 instance=ExtResource("3_kgssg")]
+position = Vector2(37, 148)
+flame_length_tiles = 1
+
+[node name="FireThrower6" parent="BottomWall/LeftSection" unique_id=1749607968 instance=ExtResource("3_kgssg")]
+position = Vector2(45, 148)
+flame_length_tiles = 1
+
+[node name="FireThrower7" parent="BottomWall/LeftSection" unique_id=1197080774 instance=ExtResource("3_kgssg")]
+position = Vector2(53, 148)
+flame_length_tiles = 1
+
+[node name="FireThrower8" parent="BottomWall/LeftSection" unique_id=488859214 instance=ExtResource("3_kgssg")]
+position = Vector2(61, 148)
+flame_length_tiles = 1
+
+[node name="MiddleSection" type="Node2D" parent="BottomWall" unique_id=1069929207]
+
+[node name="FireThrower" parent="BottomWall/MiddleSection" unique_id=570026258 instance=ExtResource("3_kgssg")]
+position = Vector2(69, 148)
+flame_length_tiles = 1
+
+[node name="FireThrower8" parent="BottomWall/MiddleSection" unique_id=599639841 instance=ExtResource("3_kgssg")]
+position = Vector2(157, 148)
+flame_length_tiles = 1
+
+[node name="FireThrower2" parent="BottomWall/MiddleSection" unique_id=977058931 instance=ExtResource("3_kgssg")]
+position = Vector2(77, 148)
+flame_length_tiles = 1
+
+[node name="FireThrower3" parent="BottomWall/MiddleSection" unique_id=1097097398 instance=ExtResource("3_kgssg")]
+position = Vector2(85, 148)
+flame_length_tiles = 1
+
+[node name="FireThrower4" parent="BottomWall/MiddleSection" unique_id=1441988825 instance=ExtResource("3_kgssg")]
+position = Vector2(93, 148)
+flame_length_tiles = 1
+
+[node name="RightSection" type="Node2D" parent="BottomWall" unique_id=1817409824]
+position = Vector2(97, 0)
+
+[node name="FireThrower" parent="BottomWall/RightSection" unique_id=941576593 instance=ExtResource("3_kgssg")]
+position = Vector2(4, 148)
+flame_length_tiles = 1
+
+[node name="FireThrower2" parent="BottomWall/RightSection" unique_id=134256963 instance=ExtResource("3_kgssg")]
+position = Vector2(12, 148)
+flame_length_tiles = 1
+
+[node name="FireThrower3" parent="BottomWall/RightSection" unique_id=728586820 instance=ExtResource("3_kgssg")]
+position = Vector2(20, 148)
+flame_length_tiles = 1
+
+[node name="FireThrower4" parent="BottomWall/RightSection" unique_id=1565434015 instance=ExtResource("3_kgssg")]
+position = Vector2(28, 148)
+flame_length_tiles = 1
+
+[node name="FireThrower5" parent="BottomWall/RightSection" unique_id=1535142402 instance=ExtResource("3_kgssg")]
+position = Vector2(36, 148)
+flame_length_tiles = 1
+
+[node name="FireThrower6" parent="BottomWall/RightSection" unique_id=281467667 instance=ExtResource("3_kgssg")]
+position = Vector2(44, 148)
+flame_length_tiles = 1
+
+[node name="FireThrower7" parent="BottomWall/RightSection" unique_id=467264747 instance=ExtResource("3_kgssg")]
+position = Vector2(52, 148)
+flame_length_tiles = 1
+
+[node name="AnchorPoints" type="Node2D" parent="." unique_id=1853089383]
+
+[node name="Fan1" type="Marker2D" parent="AnchorPoints" unique_id=636236162]
+position = Vector2(14, 134)
+
+[node name="Fan2" type="Marker2D" parent="AnchorPoints" unique_id=1400260079]
+position = Vector2(144, 134)
+
+[node name="Updraft1" type="Marker2D" parent="AnchorPoints" unique_id=308656878]
+position = Vector2(14, 6)
+
+[node name="Updraft2" type="Marker2D" parent="AnchorPoints" unique_id=521869660]
+position = Vector2(144, 6)
+
+[node name="DLplatform" type="Marker2D" parent="AnchorPoints" unique_id=620363394]
+position = Vector2(48, 104)
+
+[node name="DRplatform" type="Marker2D" parent="AnchorPoints" unique_id=2050611321]
+position = Vector2(113, 104)
+
+[node name="ULplatform" type="Marker2D" parent="AnchorPoints" unique_id=1407235938]
+position = Vector2(48, 40)
+
+[node name="URplatform" type="Marker2D" parent="AnchorPoints" unique_id=2135506583]
+position = Vector2(113, 40)
+
+[node name="Cplatform" type="Marker2D" parent="AnchorPoints" unique_id=635093569]
+position = Vector2(81, 72)
+
+[node name="BossFightTrigger" parent="." unique_id=41258880 instance=ExtResource("5_trigger")]
+position = Vector2(8, 112)
+boss_scene = ExtResource("6_guardian")
+seal_room = true
+
+[node name="CollisionShape2D" parent="BossFightTrigger" index="0"]
+position = Vector2(72, 0)
+shape = SubResource("RectangleShape2D_r1874")
+
+[node name="BossSpawnPoint" parent="BossFightTrigger" index="1"]
+position = Vector2(73, -37)
+
+[editable path="BossFightTrigger"]

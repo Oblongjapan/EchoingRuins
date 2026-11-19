@@ -1,7 +1,7 @@
 extends Node2D
 class_name Game
 
-const MAX_HEALTH := 2
+const MAX_HEALTH := 4
 const DAMAGE_COOLDOWN := 2.0
 const DEATH_RESPAWN_DELAY := 1.2
 const TAKE_DAMAGE_SOUND: AudioStream = preload("res://Audio/SFX/TakeDamage.mp3")
@@ -23,6 +23,8 @@ var is_dying := false
 var death_sequence := 0
 var damage_audio: AudioStreamPlayer
 var dying_audio: AudioStreamPlayer
+var _camera_lock_polygon: Polygon2D
+var _chapter_camera_bounds: Node2D
 
 func _ready() -> void:
 	add_to_group("game")
@@ -76,6 +78,39 @@ func return_to_surface() -> void:
 func get_active_player() -> PlayerCharacter:
 	return character_manager.get("active_player") as PlayerCharacter
 
+## Keeps the camera inside `bounds` (global coordinates) instead of the chapter's camera bounds,
+## for example so a boss room doesn't show the rooms beside it. Undo with unlock_camera().
+func lock_camera_to(bounds: Rect2) -> void:
+	var camera: BoundedFollowCamera = character_manager.camera
+	if _camera_lock_polygon == null:
+		_camera_lock_polygon = Polygon2D.new()
+		_camera_lock_polygon.visible = false
+		add_child(_camera_lock_polygon)
+		_chapter_camera_bounds = camera.boundary_polygon
+	_camera_lock_polygon.global_transform = Transform2D.IDENTITY
+	_camera_lock_polygon.polygon = PackedVector2Array([
+		bounds.position,
+		Vector2(bounds.end.x, bounds.position.y),
+		bounds.end,
+		Vector2(bounds.position.x, bounds.end.y),
+	])
+	camera.boundary_polygon = _camera_lock_polygon
+	camera.refresh_bounds()
+
+## Glides the camera until `point` (global) is centered in the view, then returns. Following the player resumes afterwards.
+func pan_camera_to(point: Vector2, duration: float) -> void:
+	await character_manager.camera.pan_to(point, duration)
+
+func unlock_camera() -> void:
+	if _camera_lock_polygon == null:
+		return
+	var camera: BoundedFollowCamera = character_manager.camera
+	camera.boundary_polygon = _chapter_camera_bounds
+	camera.refresh_bounds()
+	_camera_lock_polygon.queue_free()
+	_camera_lock_polygon = null
+	_chapter_camera_bounds = null
+
 func take_player_hit(player: PlayerCharacter, source: Node = null) -> void:
 	if is_dying or player != character_manager.active_player or damage_cooldown > 0.0:
 		return
@@ -85,11 +120,22 @@ func take_player_hit(player: PlayerCharacter, source: Node = null) -> void:
 	hud.set_health(health, MAX_HEALTH)
 	damage_cooldown = DAMAGE_COOLDOWN
 	if health <= 0:
-		is_dying = true
-		player.begin_dying()
-		dying_audio.play()
-		death_sequence += 1
-		_respawn_after_death(death_sequence)
+		_start_dying(player)
+
+## Kills the active player outright, whatever their health (bottomless pits, instant-kill traps).
+func kill_player(player: PlayerCharacter) -> void:
+	if is_dying or player != character_manager.active_player:
+		return
+	health = 0
+	hud.set_health(health, MAX_HEALTH)
+	_start_dying(player)
+
+func _start_dying(player: PlayerCharacter) -> void:
+	is_dying = true
+	player.begin_dying()
+	dying_audio.play()
+	death_sequence += 1
+	_respawn_after_death(death_sequence)
 
 func _respawn_after_death(sequence: int) -> void:
 	await get_tree().create_timer(DEATH_RESPAWN_DELAY, false).timeout

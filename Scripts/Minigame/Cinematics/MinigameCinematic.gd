@@ -4,6 +4,7 @@ extends Node2D
 
 signal intro_finished
 signal play_requested(puzzle_name: String)
+signal hack_moment_finished
 
 const MinigameColor = preload("res://Scripts/Minigame/MinigameColor.gd")
 
@@ -64,6 +65,12 @@ func _on_button_pressed() -> void:
 	_player.play(&"Play")
 
 
+## Plays the Hack Moment (the 'Play_2' animation) without the Minigame being playable afterwards.
+func play_hack_moment() -> void:
+	$DebugStarter.visible = false
+	_player.play(&"Play_2")
+
+
 func set_handoff_position(global_position: Vector2) -> void:
 	var animation := _player.get_animation(&"Play")
 	if animation == null:
@@ -85,6 +92,9 @@ func set_handoff_position(global_position: Vector2) -> void:
 
 
 func _on_animation_finished(animation_name: StringName) -> void:
+	if animation_name == &"Play_2":
+		hack_moment_finished.emit()
+		return
 	if animation_name != &"Play":
 		return
 	# The hands stay where the animation left them; that is their standard gameplay position.

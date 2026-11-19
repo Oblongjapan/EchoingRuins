@@ -32,6 +32,35 @@ static func get_room_bounds(room: Node2D) -> Rect2:
 	room.set_meta(BOUNDS_META, bounds)
 	return bounds
 
+## The doorways into a Room: global rectangles of the tiles along its outer edge that have no solid tile.
+static func get_open_edge_tiles(room: Node2D) -> Array[Rect2]:
+	var openings: Array[Rect2] = []
+	var bounds := get_room_bounds(room)
+	var solid_layers: Array[TileMapLayer] = []
+	for node in room.find_children("*", "TileMapLayer", true, false):
+		var layer := node as TileMapLayer
+		if layer.tile_set != null and layer.tile_set.get_physics_layers_count() > 0:
+			solid_layers.append(layer)
+	if bounds.size == Vector2.ZERO or solid_layers.is_empty():
+		return openings
+	var tile_size := Vector2(solid_layers[0].tile_set.tile_size)
+	var columns := roundi(bounds.size.x / tile_size.x)
+	var rows := roundi(bounds.size.y / tile_size.y)
+	for row in rows:
+		for column in columns:
+			if row > 0 and row < rows - 1 and column > 0 and column < columns - 1:
+				continue
+			var tile := Rect2(bounds.position + Vector2(column, row) * tile_size, tile_size)
+			if not _has_solid_tile(solid_layers, tile.get_center()):
+				openings.append(tile)
+	return openings
+
+static func _has_solid_tile(layers: Array[TileMapLayer], point: Vector2) -> bool:
+	for layer in layers:
+		if layer.get_cell_source_id(layer.local_to_map(layer.to_local(point))) != -1:
+			return true
+	return false
+
 ## The character the player is currently controlling (replayed recordings are ignored).
 static func get_active_player(tree: SceneTree) -> PlayerCharacter:
 	var game := tree.get_first_node_in_group("game")

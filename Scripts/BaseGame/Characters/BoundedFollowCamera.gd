@@ -37,6 +37,21 @@ func snap_to_target() -> void:
 	_follow(0.0, true)
 
 
+## Glides the view center to `view_center` (kept inside the bounds) and returns once it arrives. The pan
+## keeps running while the tree is paused, and following resumes from wherever it ends.
+func pan_to(view_center: Vector2, duration: float) -> void:
+	_ensure_regions()
+	var desired_global: Vector2 = _clamp_to_bounds(view_center) - offset
+	# Physics interpolation only advances on physics ticks, which would hide the pan while the game is paused.
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	var tween := create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
+	tween.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tween.tween_property(self, "global_position", desired_global, duration)
+	await tween.finished
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_INHERIT
+	reset_physics_interpolation()
+
+
 ## Rebuilds the cached camera area. Call after editing the boundary polygons at runtime.
 func refresh_bounds() -> void:
 	_built_for_boundary = null

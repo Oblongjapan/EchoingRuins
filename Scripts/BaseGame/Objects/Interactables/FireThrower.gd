@@ -45,6 +45,10 @@ enum State { IDLE, WARNING, EXTENDING, HOLDING, RETRACTING, COOLDOWN }
 @export_range(0.0, 30.0, 0.1, "suffix:s") var max_burn_time := 3.0
 ## After overheating, how long the thrower cools down (heat resets, it can't trigger) before it can warn again.
 @export_range(0.0, 30.0, 0.1, "suffix:s") var cooldown_time := 1.0
+## When on, the thrower ignores the player entirely and only fires when a script calls ignite() (boss rooms). The flame length then only comes from ignite().
+@export var manual_trigger := false
+## When on, the flames always reach their full length instead of being stopped by walls and platforms (boss rooms).
+@export var pierce_terrain := false
 ## One rendered clip with three sections: the start, a middle that loops while the fire burns, and a release that plays when the flames retract.
 @export var fire_sound: AudioStream
 ## Played when overheating forces the flames to retract. Defaults to res://Audio/SFX/Steam.wav when left empty.
@@ -62,6 +66,7 @@ var _away_elapsed := 0.0  # how long no player has been in reach while the flame
 var _burn_elapsed := 0.0  # how long the flames have been out, for max_burn_time
 var _cooldown_elapsed := 0.0
 var _forced_retract := false  # retracting because of max_burn_time, so a nearby player doesn't cancel it
+var _ignite_pending := false  # a manual_trigger thrower was told to fire
 var _flash_time := 0.0
 var _flash := -1  # -1 normal, 0 red, 1 yellow
 var _heat := 0.0  # 0..1, how overheated the thrower is
@@ -213,6 +218,8 @@ func _character_exclusions() -> Array[RID]:
 # How far (in pixels) the flame can travel before a wall or the Guardian's shield stops it.
 func _open_length(space: PhysicsDirectSpaceState2D) -> float:
 	var max_length := float(flame_length_tiles * TILE_SIZE)
+	if pierce_terrain:
+		return max_length
 	_cast.exclude = _character_exclusions()
 	_cast.transform = Transform2D(global_rotation, _flame_point(-_cast_shape.size.y / 2.0))
 	_cast.motion = Vector2.UP.rotated(global_rotation) * max_length
@@ -239,6 +246,18 @@ func _burn_bodies(length: float) -> void:
 			if body.has_method("take_hit"):
 				body.take_hit(self)
 			body_burned.emit(body)
+
+## For manual_trigger throwers: flashes the warning, then shoots flames `length_tiles` long that burn for
+## `burn_time` seconds. Igniting a thrower that is already firing restarts its burn at the new length.
+func ignite(length_tiles: int, burn_time: float) -> void:
+	flame_length_tiles = length_tiles
+	max_burn_time = burn_time
+	if _state == State.IDLE:
+		_ignite_pending = true
+	elif _state != State.WARNING:
+		_burn_elapsed = 0.0
+		_forced_retract = false
+		_set_state(State.EXTENDING)
 
 func _set_flash(value: int) -> void:
 	if value != _flash:
@@ -283,10 +302,11 @@ func _physics_process(delta: float) -> void:
 			_forced_retract = false
 			_set_state(State.IDLE)
 		return
-	var near := _is_player_near()
+	var near := not manual_trigger and _is_player_near()
 	if _state == State.IDLE:
-		if not near:
+		if not near and not _ignite_pending:
 			return
+		_ignite_pending = false
 		_warn_elapsed = 0.0
 		_flash_time = 0.0
 		_set_state(State.WARNING)
@@ -331,7 +351,12 @@ func _physics_process(delta: float) -> void:
 				_set_state(State.EXTENDING)
 			elif _length <= 0.0:
 				_set_flash(-1)
-				if _forced_retract:
+				if _forced_retract and manual_trigger:
+					# A boss decides when the next burst comes, so there is no overheat cooldown.
+					_forced_retract = false
+					flame_length_tiles = 0
+					_set_state(State.IDLE)
+				elif _forced_retract:
 					_cooldown_elapsed = 0.0
 					_set_state(State.COOLDOWN)
 				else:
