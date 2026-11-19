@@ -144,11 +144,31 @@ func _end_recording() -> void:
 			"position": recording_start["position"],
 			"velocity": recording_start["velocity"],
 			"facing": recording_start["facing"],
+			"center": recording_start["center"],
 			"indicator": _make_indicator(recording_id, recording_start["center"]),
 		}
 	recording_id = ""
 	recording_frames = []
 	recording_start = {}
+
+## Where each Time Shift recording will replay from: the one being recorded right now, if any, and every
+## saved one. Each is a Dictionary with at least "position" (the character's origin), "center" and "velocity".
+## Level mechanics that move the world (the final boss's Obstacle Course) move these with shift_recording_start().
+func get_recording_starts() -> Array[Dictionary]:
+	var starts: Array[Dictionary] = []
+	if recording_id != "" and not recording_start.is_empty():
+		starts.append(recording_start)
+	for recording: Dictionary in recordings.values():
+		starts.append(recording)
+	return starts
+
+## Moves a start returned by get_recording_starts(), along with its marker in the world.
+func shift_recording_start(start: Dictionary, delta: Vector2) -> void:
+	start["position"] = (start["position"] as Vector2) + delta
+	start["center"] = (start["center"] as Vector2) + delta
+	var indicator: Variant = start.get("indicator")
+	if is_instance_valid(indicator):
+		(indicator as ColorRect).global_position += delta
 
 func _clear_recording(character_id: String) -> void:
 	var recording: Dictionary = recordings.get(character_id, {})

@@ -238,6 +238,12 @@ func _start_hack_moment() -> void:
 	_hack_area.queue_free()
 	_hack_area = null
 	_hack_prompt = null
+	_on_hack_moment_finished()
+
+## Lets a boss that survives its Hack Moment (a fakeout) offer another one later.
+func _reset_hack_interaction() -> void:
+	_hack_enabled = false
+	_hack_done = false
 
 # --- Hooks for the boss script ---
 
@@ -254,4 +260,8 @@ func _on_hurt(_source: Node) -> void:
 
 ## Called when health runs out, before the defeated signal.
 func _on_defeated() -> void:
+	pass
+
+## Called once the player has finished the Hack Moment (the boss is not freed or changed by it).
+func _on_hack_moment_finished() -> void:
 	pass

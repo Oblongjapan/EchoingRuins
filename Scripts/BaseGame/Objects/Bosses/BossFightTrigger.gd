@@ -6,10 +6,14 @@ extends Area2D
 ## into the boss room, and move BossSpawnPoint to where the boss's body center should start.
 ##
 ## The fight can be started again after the player respawns, until the boss is defeated.
+##
+## A boss can also have a play_intro_movement(player) method, which walks the player into position before the
+## dialogue (it must emit intro_movement_finished when it is done). MAJ uses it.
 
 signal boss_defeated
 
 const DIALOGUE_SCRIPT := preload("res://Scripts/BaseGame/UI/BossDialogue.gd")
+const INPUT_BLOCKER_SCRIPT := preload("res://Scripts/BaseGame/UI/InputBlocker.gd")
 const Frames = preload("res://Scripts/Management/UI/ManagementFrames.gd")
 ## Physics layer 4: the player collides with it, enemies don't.
 const PLAYER_BLOCK_LAYER := 8
@@ -21,6 +25,9 @@ const CAMERA_PAN_TIME := 1.0
 ## Seals every doorway of the Room with invisible collision while the fight lasts, and keeps the camera
 ## inside the Room so it doesn't pan over the rooms beside it. Both end when the boss is defeated or the player respawns.
 @export var seal_room := false
+## Starts the fight once the player is standing on the ground inside the area, rather than the moment they touch it.
+## Use it with an area that covers the whole room for a boss the player drops in on.
+@export var require_landing := false
 @export_group("Intro Dialogue")
 @export_multiline var alien_text := "Boss Intro Text 1"
 @export_multiline var boss_text := "Boss Intro Text 2"
@@ -35,10 +42,19 @@ func _ready() -> void:
 	if Engine.is_editor_hint():
 		return
 	set_process(false)
+	set_physics_process(require_landing)
 	body_entered.connect(_on_body_entered)
 
+func _physics_process(_delta: float) -> void:
+	if Engine.is_editor_hint() or _fight_started or _is_boss_defeated:
+		return
+	var player := RoomUtil.get_active_player(get_tree())
+	if player != null and player.is_on_floor() and overlaps_body(player):
+		_fight_started = true
+		_start_fight.call_deferred()
+
 func _on_body_entered(body: Node2D) -> void:
-	if _fight_started or _is_boss_defeated or body != RoomUtil.get_active_player(get_tree()):
+	if require_landing or _fight_started or _is_boss_defeated or body != RoomUtil.get_active_player(get_tree()):
 		return
 	_fight_started = true
 	_start_fight.call_deferred()
@@ -65,6 +81,14 @@ func _start_fight() -> void:
 
 	if seal_room:
 		_seal_room()
+
+	if boss.has_method("play_intro_movement"):
+		var blocker := INPUT_BLOCKER_SCRIPT.new()
+		add_child(blocker)
+		boss.tree_exited.connect(blocker.queue_free)
+		boss.call("play_intro_movement", RoomUtil.get_active_player(get_tree()))
+		await Signal(boss, "intro_movement_finished")
+		blocker.queue_free()
 
 	get_tree().paused = true
 	if game is Game:

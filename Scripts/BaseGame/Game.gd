@@ -1,7 +1,7 @@
 extends Node2D
 class_name Game
 
-const MAX_HEALTH := 2
+const MAX_HEALTH := 4
 const DAMAGE_COOLDOWN := 2.0
 const DEATH_RESPAWN_DELAY := 1.2
 const TAKE_DAMAGE_SOUND: AudioStream = preload("res://Audio/SFX/TakeDamage.mp3")
@@ -120,11 +120,22 @@ func take_player_hit(player: PlayerCharacter, source: Node = null) -> void:
 	hud.set_health(health, MAX_HEALTH)
 	damage_cooldown = DAMAGE_COOLDOWN
 	if health <= 0:
-		is_dying = true
-		player.begin_dying()
-		dying_audio.play()
-		death_sequence += 1
-		_respawn_after_death(death_sequence)
+		_start_dying(player)
+
+## Kills the active player outright, whatever their health (bottomless pits, instant-kill traps).
+func kill_player(player: PlayerCharacter) -> void:
+	if is_dying or player != character_manager.active_player:
+		return
+	health = 0
+	hud.set_health(health, MAX_HEALTH)
+	_start_dying(player)
+
+func _start_dying(player: PlayerCharacter) -> void:
+	is_dying = true
+	player.begin_dying()
+	dying_audio.play()
+	death_sequence += 1
+	_respawn_after_death(death_sequence)
 
 func _respawn_after_death(sequence: int) -> void:
 	await get_tree().create_timer(DEATH_RESPAWN_DELAY, false).timeout

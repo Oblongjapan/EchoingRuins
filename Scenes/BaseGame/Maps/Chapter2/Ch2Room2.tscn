@@ -3,6 +3,7 @@
 [ext_resource type="Texture2D" uid="uid://cdp1s8ne7kmn8" path="res://Assets/Tilemaps/Terrain/Dev Terrain 64x64.png" id="1_0wssk"]
 [ext_resource type="Texture2D" uid="uid://d2mvxcfkrhswv" path="res://Assets/Tilemaps/Terrain/Virus Room Floor, Walls and Platforms.png" id="2_l0t2j"]
 [ext_resource type="PackedScene" uid="uid://bq86u2h8qwusi" path="res://Scenes/BaseGame/Objects/Interactables/Ladder.tscn" id="3_eekdo"]
+[ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Enemies/EnemySpawner.tscn" id="4_vafi6"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_background"]
 texture = ExtResource("1_0wssk")
@@ -245,3 +246,12 @@ sections = 9
 [node name="Ladder2" parent="." unique_id=1886860366 instance=ExtResource("3_eekdo")]
 position = Vector2(1, 80)
 sections = 11
+
+[node name="EnemySpawner" parent="." unique_id=788821572 instance=ExtResource("4_vafi6")]
+position = Vector2(342, 79)
+spawn_delay = 6.0
+min_player_distance_tiles = 16.0
+
+[node name="EnemySpawner2" parent="." unique_id=2110045789 instance=ExtResource("4_vafi6")]
+position = Vector2(24, 236)
+spawn_delay = 6.0

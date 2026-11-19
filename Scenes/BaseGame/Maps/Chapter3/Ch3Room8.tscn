@@ -3,7 +3,7 @@
 [ext_resource type="Texture2D" uid="uid://cdp1s8ne7kmn8" path="res://Assets/Tilemaps/Terrain/Dev Terrain 64x64.png" id="1_xgvsx"]
 [ext_resource type="Texture2D" uid="uid://d2mvxcfkrhswv" path="res://Assets/Tilemaps/Terrain/Virus Room Floor, Walls and Platforms.png" id="2_kgssg"]
 [ext_resource type="PackedScene" uid="uid://vrxyb0yclnb8" path="res://Scenes/BaseGame/Objects/Interactables/FireThrower.tscn" id="3_kgssg"]
-[ext_resource type="Script" path="res://Scripts/BaseGame/Objects/Bosses/BossFireRoom.gd" id="4_bossroom"]
+[ext_resource type="Script" uid="uid://bbxjo0qxou7x2" path="res://Scripts/BaseGame/Objects/Bosses/BossFireRoom.gd" id="4_bossroom"]
 [ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Bosses/BossFightTrigger.tscn" id="5_trigger"]
 [ext_resource type="PackedScene" path="res://Scenes/BaseGame/Characters/Bosses/Guardian1Boss.tscn" id="6_guardian"]
 
@@ -228,8 +228,9 @@ terrain_set_0/terrain_2/color = Color(0.46875, 0.5, 0.25, 1)
 sources/3 = SubResource("TileSetAtlasSource_terrain")
 pattern_0 = SubResource("TileMapPattern_terrain")
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_bossarea"]
-size = Vector2(128, 160)
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_r1874"]
+resource_local_to_scene = true
+size = Vector2(160, 64)
 
 [node name="MapSection" type="Node2D" unique_id=1430627421]
 script = ExtResource("4_bossroom")
@@ -520,6 +521,10 @@ flame_length_tiles = 1
 position = Vector2(69, 148)
 flame_length_tiles = 1
 
+[node name="FireThrower8" parent="BottomWall/MiddleSection" unique_id=599639841 instance=ExtResource("3_kgssg")]
+position = Vector2(157, 148)
+flame_length_tiles = 1
+
 [node name="FireThrower2" parent="BottomWall/MiddleSection" unique_id=977058931 instance=ExtResource("3_kgssg")]
 position = Vector2(77, 148)
 flame_length_tiles = 1
@@ -563,10 +568,6 @@ flame_length_tiles = 1
 position = Vector2(52, 148)
 flame_length_tiles = 1
 
-[node name="FireThrower8" parent="BottomWall/RightSection" unique_id=599639841 instance=ExtResource("3_kgssg")]
-position = Vector2(60, 148)
-flame_length_tiles = 1
-
 [node name="AnchorPoints" type="Node2D" parent="." unique_id=1853089383]
 
 [node name="Fan1" type="Marker2D" parent="AnchorPoints" unique_id=636236162]
@@ -596,13 +597,16 @@ position = Vector2(113, 40)
 [node name="Cplatform" type="Marker2D" parent="AnchorPoints" unique_id=635093569]
 position = Vector2(81, 72)
 
-[node name="BossFightTrigger" parent="." instance=ExtResource("5_trigger")]
-position = Vector2(80, 64)
+[node name="BossFightTrigger" parent="." unique_id=41258880 instance=ExtResource("5_trigger")]
+position = Vector2(8, 112)
 boss_scene = ExtResource("6_guardian")
 seal_room = true
 
 [node name="CollisionShape2D" parent="BossFightTrigger" index="0"]
-shape = SubResource("RectangleShape2D_bossarea")
+position = Vector2(72, 0)
+shape = SubResource("RectangleShape2D_r1874")
 
 [node name="BossSpawnPoint" parent="BossFightTrigger" index="1"]
-position = Vector2(33, -24)
+position = Vector2(73, -37)
+
+[editable path="BossFightTrigger"]

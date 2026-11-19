@@ -104,7 +104,7 @@ tile_map_data = PackedByteArray("AAAAAAAAAAABAAEAAAAAAAEAAAABAAEAAAAAAAIAAAABAAE
 tile_set = SubResource("TileSet_mx3nr")
 
 [node name="Start" type="Node2D" parent="." unique_id=991565061]
-position = Vector2(830, 1736)
+position = Vector2(301, 1418)
 script = ExtResource("9_chapter")
 chapter_title = "Start"
 
@@ -152,10 +152,13 @@ script = ExtResource("9_chapter")
 chapter_title = "Chapter 2"
 
 [node name="Checkpoint" parent="Chapter2" unique_id=1405518706 instance=ExtResource("10_checkpoint")]
-position = Vector2(253.97437, 0.76434326)
+position = Vector2(44.974365, -0.23565674)
 
 [node name="Checkpoint2" parent="Chapter2" unique_id=930107107 instance=ExtResource("10_checkpoint")]
 position = Vector2(-375.02563, -318.23566)
+
+[node name="Checkpoint3" parent="Chapter2" unique_id=278148549 instance=ExtResource("10_checkpoint")]
+position = Vector2(-77.025635, -661.23566)
 
 [node name="SpawnPoint" type="Marker2D" parent="Chapter2" unique_id=717695069]
 position = Vector2(-1.435852, 0.6102295)
@@ -180,9 +183,6 @@ position = Vector2(-575.02563, -786.2358)
 
 [node name="Room7" parent="Chapter2" unique_id=1511949644 instance=ExtResource("14_h6o63")]
 position = Vector2(0.97436523, -754.2358)
-
-[node name="Checkpoint3" parent="Chapter2" unique_id=278148549 instance=ExtResource("10_checkpoint")]
-position = Vector2(-209.02563, -666.23566)
 
 [node name="Chapter3" type="Node2D" parent="." unique_id=1337271583]
 position = Vector2(630, 763)
