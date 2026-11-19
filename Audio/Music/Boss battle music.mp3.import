@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://butobv5h52yre"
+path="res://.godot/imported/Boss battle music.mp3-922feca5be0b14cd1df1cdd2b0b14bab.mp3str"
+
+[deps]
+
+source_file="res://Audio/Music/Boss battle music.mp3"
+dest_files=["res://.godot/imported/Boss battle music.mp3-922feca5be0b14cd1df1cdd2b0b14bab.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

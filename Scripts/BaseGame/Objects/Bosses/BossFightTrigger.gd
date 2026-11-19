@@ -50,14 +50,12 @@ func _physics_process(_delta: float) -> void:
 		return
 	var player := RoomUtil.get_active_player(get_tree())
 	if player != null and player.is_on_floor() and overlaps_body(player):
-		_fight_started = true
-		_start_fight.call_deferred()
+		_trigger_fight()
 
 func _on_body_entered(body: Node2D) -> void:
 	if require_landing or _fight_started or _is_boss_defeated or body != RoomUtil.get_active_player(get_tree()):
 		return
-	_fight_started = true
-	_start_fight.call_deferred()
+	_trigger_fight()
 
 func _start_fight() -> void:
 	var boss: Node = null
@@ -67,6 +65,7 @@ func _start_fight() -> void:
 		push_error("%s: boss_scene must be a boss scene." % name)
 		if boss != null:
 			boss.queue_free()
+		Music.play_regular_music()
 		_fight_started = false
 		return
 	_boss = boss
@@ -105,17 +104,25 @@ func _start_fight() -> void:
 	dialogue.queue_free()
 	get_tree().paused = false
 	if is_instance_valid(boss):
+		Music.play_boss_music()
 		boss.call("begin_combat")
 
 func _on_boss_defeated(_defeated_boss: Node) -> void:
+	Music.play_regular_music()
 	_is_boss_defeated = true
 	_release_room()
 	boss_defeated.emit()
+
+func _trigger_fight() -> void:
+	_fight_started = true
+	Music.fade_out(3.0)
+	_start_fight.call_deferred()
 
 # If the player dies mid-fight the boss is removed and the trigger is armed again.
 func _on_player_respawned() -> void:
 	if _is_boss_defeated or not _fight_started:
 		return
+	Music.play_regular_music()
 	if is_instance_valid(_boss):
 		_boss.queue_free()
 	_boss = null
