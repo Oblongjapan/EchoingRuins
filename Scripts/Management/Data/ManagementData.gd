@@ -189,6 +189,8 @@ func link_economy(economy: Node) -> void:
 	_economy = economy
 	for key in economy.KEYS:
 		stock[key] = economy.get_amount(key)
+	for form in forms_unlocked:
+		forms_unlocked[form] = economy.is_form_unlocked(form)
 	economy.changed.connect(_on_economy_changed)
 
 
@@ -201,6 +203,8 @@ func _push_all_to_economy() -> void:
 		return
 	for key in _economy.KEYS:
 		_economy.set_amount(key, stock[key])
+	for form in forms_unlocked:
+		_economy.set_form_unlocked(form, forms_unlocked[form])
 
 
 ## Independent copy, used by the Auto Manager to plan purchases without touching the real state.
@@ -559,6 +563,8 @@ func complete_chapter() -> void:
 		add_stock(key, int(rewards.get(key, 0)))
 	if rewards.has("form"):
 		forms_unlocked[rewards["form"]] = true
+		if _economy != null:
+			_economy.set_form_unlocked(rewards["form"], true)
 	var new_workers := int(rewards.get("workers", 0))
 	var attempts := 0
 	while new_workers > 0 and attempts < 100:

@@ -15,6 +15,7 @@
 [ext_resource type="PackedScene" uid="uid://bku4dr78s0lnp" path="res://Scenes/BaseGame/Maps/Chapter2/Ch2Room5.tscn" id="11_hpwua"]
 [ext_resource type="PackedScene" uid="uid://bvqpb861xky7l" path="res://Scenes/Management/GamePauseMenu.tscn" id="11_pause_menu"]
 [ext_resource type="PackedScene" uid="uid://7s2y41i68inl" path="res://Scenes/BaseGame/Maps/Chapter2/Ch2Room4.tscn" id="12_3cid3"]
+[ext_resource type="PackedScene" path="res://Scenes/BaseGame/UI/ChapterReveal.tscn" id="12_chapter_reveal"]
 [ext_resource type="PackedScene" uid="uid://dvvydjm00ckcb" path="res://Scenes/BaseGame/UI/GameHud.tscn" id="12_game_hud"]
 [ext_resource type="PackedScene" uid="uid://bl04jkpab2aio" path="res://Scenes/BaseGame/Maps/Chapter2/Ch2Room6.tscn" id="13_ory45"]
 [ext_resource type="PackedScene" uid="uid://b4mjc2odt3ype" path="res://Scenes/BaseGame/Maps/Chapter3/Ch3Room1.tscn" id="14_5pivh"]
@@ -109,7 +110,7 @@ script = ExtResource("9_chapter")
 chapter_title = "Start"
 
 [node name="SpawnPoint" type="Marker2D" parent="Start" unique_id=1350836455]
-position = Vector2(632, 318)
+position = Vector2(-296, -1284)
 
 [node name="Tutorial" type="Node2D" parent="." unique_id=1568794660]
 visible = false
@@ -126,7 +127,8 @@ position = Vector2(334.5658, 435.0743)
 [node name="Chapter1" type="Node2D" parent="." unique_id=1955630134]
 position = Vector2(24.690918, 866.43634)
 script = ExtResource("9_chapter")
-chapter_title = "Chapter 1"
+chapter_title = "GAIA Ruins"
+show_chapter_reveal = true
 
 [node name="Checkpoint" parent="Chapter1" unique_id=15237720 instance=ExtResource("10_checkpoint")]
 position = Vector2(206.30908, -738.43634)
@@ -150,6 +152,7 @@ position = Vector2(3.309082, -338.43634)
 position = Vector2(-356.97437, 994.23566)
 script = ExtResource("9_chapter")
 chapter_title = "Chapter 2"
+show_chapter_reveal = true
 
 [node name="Checkpoint" parent="Chapter2" unique_id=1405518706 instance=ExtResource("10_checkpoint")]
 position = Vector2(44.974365, -0.23565674)
@@ -188,6 +191,7 @@ position = Vector2(0.97436523, -754.2358)
 position = Vector2(630, 763)
 script = ExtResource("9_chapter")
 chapter_title = "Chapter 3"
+show_chapter_reveal = true
 
 [node name="Checkpoint" parent="Chapter3" unique_id=1146648480 instance=ExtResource("10_checkpoint")]
 position = Vector2(-2, 222)
@@ -229,6 +233,7 @@ position = Vector2(358, 853)
 position = Vector2(-710, 991)
 script = ExtResource("9_chapter")
 chapter_title = "Chapter 4"
+show_chapter_reveal = true
 
 [node name="Checkpoint" parent="Chapter4" unique_id=242214574 instance=ExtResource("10_checkpoint")]
 position = Vector2(12, 176)
@@ -261,6 +266,7 @@ position = Vector2(194, 241)
 position = Vector2(785, 221)
 script = ExtResource("9_chapter")
 chapter_title = "Chapter 5"
+show_chapter_reveal = true
 
 [node name="Checkpoint" parent="Chapter5" unique_id=381472325 instance=ExtResource("10_checkpoint")]
 position = Vector2(128, 441)
@@ -289,7 +295,8 @@ position = Vector2(203, -365)
 [node name="Chapter6" type="Node2D" parent="." unique_id=1141323278]
 position = Vector2(242, 1511)
 script = ExtResource("9_chapter")
-chapter_title = "Chapter 5"
+chapter_title = "Chapter 6"
+show_chapter_reveal = true
 
 [node name="Checkpoint" parent="Chapter6" unique_id=1124620047 instance=ExtResource("10_checkpoint")]
 position = Vector2(88, -21)
@@ -304,6 +311,8 @@ position = Vector2(-38, -326)
 position = Vector2(-214, 10)
 
 [node name="GameHud" parent="." unique_id=1895118562 instance=ExtResource("12_game_hud")]
+
+[node name="ChapterReveal" parent="." unique_id=399712929 instance=ExtResource("12_chapter_reveal")]
 
 [node name="DebugMenu" parent="." unique_id=1018621155 instance=ExtResource("6_debug_menu")]
 

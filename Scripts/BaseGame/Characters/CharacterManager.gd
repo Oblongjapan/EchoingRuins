@@ -4,11 +4,20 @@ extends Node2D
 signal character_changed(loadout: Array[String], active_id: String)
 ## Emitted when a Time Shift recording is saved or consumed, with the ids of the Characters that have one saved.
 signal recordings_changed(recorded_ids: Array[String])
+## Emitted every frame the right shift button is held, from 0 to 1 as the Shift Order menu gets close. 0 means cleared.
+signal shift_hold_progress(progress: float)
+## Emitted when the shift button is tapped, just before the characters switch.
+signal shift_tapped
 
 const MAX_LOADOUT_SIZE := 3
 const CAMERA_OFFSET := Vector2(52, 79)
-const SCOUT_ID := "default"
+const ALIEN_ID := "alien"
+const SCOUT_ID := "scout"
 const TIME_SHIFT_SECONDS := 5.0
+## How long the right shift button is held to open the Shift Order menu instead of shifting.
+const SHIFT_ORDER_HOLD_SECONDS := .5
+## How long the active card flashes after a tap before the characters switch.
+const SHIFT_FLASH_SECONDS := 0.08
 const TIME_SHIFT_COLORS: Dictionary = {
 	"warrior": Color(1.0, 0.0, 0.0, 0.5),
 	"guardian": Color(0.0, 0.3, 1.0, 0.5),
@@ -17,9 +26,10 @@ const RECORDING_HUD_SCRIPT := preload("res://Scripts/BaseGame/UI/RecordingHud.gd
 const RECORDING_ECHO_SCRIPT := preload("res://Scripts/BaseGame/Characters/RecordingEcho.gd")
 const RECORDING_ECHO_MATERIAL: Material = preload("res://Assets/Player/Recording Echo.tres")
 const CHARACTER_SCENES: Dictionary = {
-	"default": preload("res://Scenes/BaseGame/Characters/Default.tscn"),
-	"warrior": preload("res://Scenes/BaseGame/Characters/Warrior.tscn"),
-	"guardian": preload("res://Scenes/BaseGame/Characters/Guardian.tscn"),
+	"alien": preload("res://Scenes/BaseGame/Characters/Forms/Alien/Alien.tscn"),
+	"scout": preload("res://Scenes/BaseGame/Characters/Forms/Scout/Scout.tscn"),
+	"warrior": preload("res://Scenes/BaseGame/Characters/Forms/Warrior/Warrior.tscn"),
+	"guardian": preload("res://Scenes/BaseGame/Characters/Forms/Guardian/Guardian.tscn"),
 }
 
 @onready var player_container: Node2D = $PlayerContainer
@@ -35,7 +45,8 @@ const CHARACTER_SCENES: Dictionary = {
 @export var camera_dead_zone_above := 80.0
 @export var camera_dead_zone_below := 1.0
 
-var loadout: Array[String] = ["default"]
+## The Alien is the base form until the Scout is unlocked, after which it never appears again.
+var loadout: Array[String] = [SCOUT_ID if Economy.is_form_unlocked("SCOUT") else ALIEN_ID]
 var current_character_index := 0
 var active_player: PlayerCharacter
 
@@ -49,6 +60,9 @@ var recording_trail: Array[Dictionary] = []
 var recording_sprite: AnimatedSprite2D
 var recording_sprite_offset := Vector2.ZERO
 var recording_hud: CanvasLayer
+var _shift_held := false
+var _shift_pending := false
+var _shift_hold_time := 0.0
 
 func _ready() -> void:
 	recording_hud = CanvasLayer.new()
@@ -72,14 +86,31 @@ func _physics_process(_delta: float) -> void:
 			recording_hud.update_progress(recording_frames.size(), max_frames)
 	_update_camera_position()
 
+func _process(delta: float) -> void:
+	if not _shift_held:
+		return
+	_shift_hold_time += delta
+	if _shift_hold_time >= SHIFT_ORDER_HOLD_SECONDS:
+		_shift_held = false
+		shift_hold_progress.emit(0.0)
+		_open_shift_order()
+	else:
+		shift_hold_progress.emit(_shift_hold_time / SHIFT_ORDER_HOLD_SECONDS)
+
 func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("shift_left") or event.is_action_pressed("shift_right"):
 		if not debug_menu.panel.visible:
 			if event.is_action_pressed("shift_left"):
 				_time_shift()
 			else:
-				_shift_character()
+				_begin_shift_hold()
 			get_viewport().set_input_as_handled()
+		return
+	if event.is_action_released("shift_right"):
+		_end_shift_hold()
+		return
+	if event is InputEventKey and not event.pressed and event.keycode == KEY_SHIFT and event.location != KEY_LOCATION_LEFT:
+		_end_shift_hold()
 		return
 	if not event is InputEventKey or not event.pressed or event.echo:
 		return
@@ -95,8 +126,33 @@ func _input(event: InputEvent) -> void:
 		if key_event.location == KEY_LOCATION_LEFT:
 			_time_shift()
 		else:
-			_shift_character()
+			_begin_shift_hold()
 		get_viewport().set_input_as_handled()
+
+# Tapping the right shift button shifts to the next character on release; holding it opens the Shift Order menu instead.
+func _begin_shift_hold() -> void:
+	if _shift_pending:
+		return
+	_shift_held = true
+	_shift_hold_time = 0.0
+
+# The active card flashes first, then the characters switch.
+func _end_shift_hold() -> void:
+	if not _shift_held:
+		return
+	_shift_held = false
+	shift_hold_progress.emit(0.0)
+	_shift_pending = true
+	shift_tapped.emit()
+	await get_tree().create_timer(SHIFT_FLASH_SECONDS).timeout
+	_shift_pending = false
+	_shift_character()
+
+func _open_shift_order() -> void:
+	var game := get_tree().get_first_node_in_group("game") as Game
+	if game == null or game.is_dying or game.pause_menu.is_open():
+		return
+	game.pause_menu.open_shift_order()
 
 func _toggle_debug_menu() -> void:
 	_set_debug_menu_open(not debug_menu.panel.visible)
@@ -293,17 +349,23 @@ func _on_loadout_changed(characters: Array[String]) -> void:
 func _notify_character_ui() -> void:
 	character_changed.emit(loadout, loadout[current_character_index])
 
-## Sets who is shifted to next. `order` holds the same Characters as the loadout, active one first, then each in the
-## order the shift button reaches them.
+## Sets the shift order. `order` holds the same Characters as the loadout, the one to be active first, then each in
+## the order the shift button reaches them. If a different Character leads, the player changes into it.
 func set_shift_order(order: Array[String]) -> void:
-	var active_character := loadout[current_character_index]
-	if order.is_empty() or order[0] != active_character or order.size() != loadout.size():
+	if order.is_empty() or order.size() != loadout.size():
 		return
 	for character_id in order:
 		if not loadout.has(character_id):
 			return
+	var change_active := order[0] != loadout[current_character_index]
+	if change_active and (not is_instance_valid(active_player) or active_player.is_shoot_animation_active()):
+		_notify_character_ui()
+		return
 	loadout = order.duplicate()
 	current_character_index = 0
+	if change_active:
+		_replace_player(loadout[0], active_player.global_position, active_player.velocity)
+		debug_menu.set_active_character(loadout[0])
 	debug_menu.set_loadout(loadout)
 	_notify_character_ui()
 

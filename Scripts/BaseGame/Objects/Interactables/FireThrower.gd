@@ -47,7 +47,11 @@ enum State { IDLE, WARNING, EXTENDING, HOLDING, RETRACTING, COOLDOWN }
 ## After overheating, how long the thrower cools down (heat resets, it can't trigger) before it can warn again.
 @export_range(0.0, 30.0, 0.1, "suffix:s") var cooldown_time := 1.0
 ## When on, the thrower ignores the player entirely and only fires when a script calls ignite() (boss rooms). The flame length then only comes from ignite().
-@export var manual_trigger := false
+@export var manual_trigger := false:
+	set(value):
+		manual_trigger = value
+		if is_node_ready():
+			_update_physics_processing()
 ## When on, the flames always reach their full length instead of being stopped by walls and platforms (boss rooms).
 @export var pierce_terrain := false
 ## One rendered clip with three sections: the start, a middle that loops while the fire burns, and a release that plays when the flames retract.
@@ -94,6 +98,7 @@ func _ready() -> void:
 	if not Engine.is_editor_hint():
 		_setup_smoke()
 		_setup_audio()
+		_update_physics_processing()
 
 func _setup_audio() -> void:
 	var steam := steam_sound
@@ -273,10 +278,16 @@ func ignite(length_tiles: int, burn_time: float) -> void:
 	max_burn_time = burn_time
 	if _state == State.IDLE:
 		_ignite_pending = true
+		_update_physics_processing()
 	elif _state != State.WARNING:
 		_burn_elapsed = 0.0
 		_forced_retract = false
 		_set_state(State.EXTENDING)
+
+func _update_physics_processing() -> void:
+	if Engine.is_editor_hint():
+		return
+	set_physics_process(not manual_trigger or _state != State.IDLE or _ignite_pending or _heat > 0.0)
 
 func _set_state(value: State) -> void:
 	if value != _state:
@@ -285,6 +296,7 @@ func _set_state(value: State) -> void:
 		queue_redraw()
 		if _audio:
 			_update_sound_state(previous, value)
+		_update_physics_processing()
 
 func _update_heat(delta: float) -> void:
 	var target := 0.0
@@ -309,6 +321,9 @@ func _physics_process(delta: float) -> void:
 	if Engine.is_editor_hint():
 		return
 	_update_heat(delta)
+	if manual_trigger and _state == State.IDLE and not _ignite_pending and _heat <= 0.0:
+		set_physics_process(false)
+		return
 	_update_animation(delta)
 	_loop_sound()
 	if _state == State.COOLDOWN:

@@ -10,9 +10,12 @@ signal reorder_finished(order: Array[String])
 
 const MOVE_TIME := 0.15
 const FOCUS_TIME := 0.2
+## How long the flash from tapping the shift button takes to fade.
+const FLASH_FADE := 0.15
 const TUCKED_TINT := Color(0.4, 0.4, 0.45)
 
-@export var icon_default: Texture2D
+@export var icon_alien: Texture2D
+@export var icon_scout: Texture2D
 @export var icon_warrior: Texture2D
 @export var icon_guardian: Texture2D
 
@@ -34,18 +37,55 @@ var _card_by_id: Dictionary = {}
 var _queue: Array[String] = []
 var _recorded_ids: Array[String] = []
 var _reordering := false
+var _held_axis_actions: Dictionary = {}
 var _positioned := false
 var _overlay_rest_position: Vector2
 var _card_tween: Tween
 var _focus_tween: Tween
+var _fill_tween: Tween
 
 
 func _ready() -> void:
 	for nodes: Array[Node] in [_hearts, _cards, _tucked_slots]:
 		nodes.sort_custom(func(a: Node, b: Node) -> bool: return String(a.name).naturalnocasecmp_to(String(b.name)) < 0)
 	_overlay_rest_position = _overlay.position
+	# The Dim can be left visible in the editor to lay out the Shift Order screen.
+	_dim.visible = false
 	for card: Node in _cards:
 		card.visible = false
+		var fill := card.get_node("Fill") as CanvasItem
+		fill.material = fill.material.duplicate()
+
+
+## Fills the active card from the top down as the shift button is held. 0 clears it.
+func set_hold_progress(progress: float) -> void:
+	_stop_fill_tween()
+	for card: Control in _cards:
+		_set_fill(card, 0.0, 1.0)
+	if progress > 0.0 and not _queue.is_empty():
+		_set_fill(_card_by_id[_queue[0]], progress, 1.0)
+
+
+## Flashes the active card, which is what a tap of the shift button shows before the cards switch.
+func flash_active_card() -> void:
+	if _queue.is_empty():
+		return
+	var card: Control = _card_by_id[_queue[0]]
+	_stop_fill_tween()
+	_set_fill(card, 1.0, 1.0)
+	_fill_tween = create_tween()
+	_fill_tween.tween_method(func(alpha: float) -> void: _set_fill(card, 1.0, alpha), 1.0, 0.0, FLASH_FADE)
+
+
+func _set_fill(card: Control, progress: float, alpha: float) -> void:
+	var material := (card.get_node("Fill") as CanvasItem).material as ShaderMaterial
+	material.set_shader_parameter("progress", progress)
+	material.set_shader_parameter("alpha", alpha)
+
+
+func _stop_fill_tween() -> void:
+	if _fill_tween != null and _fill_tween.is_valid():
+		_fill_tween.kill()
 
 
 func set_health(current_health: int, maximum_health: int) -> void:
@@ -77,12 +117,13 @@ func _update_static() -> void:
 		(_card_by_id[character_id] as Control).get_node("Static").visible = _recorded_ids.has(character_id)
 
 
-## Pulls the health bar and cards to the middle of the screen. Left/right swaps the two tucked cards, and
-## back (or accept) ends it. The active card stays in front.
+## Pulls the health bar and cards to the middle of the screen. Left/right swaps the two tucked cards, up/down
+## cycles which card is the active one, and back (or accept) ends it.
 func begin_reorder() -> void:
 	if _reordering or _queue.is_empty():
 		return
 	_reordering = true
+	_held_axis_actions.clear()
 	_dim.visible = true
 	_focus_overlay(true)
 
@@ -94,13 +135,32 @@ func is_reordering() -> bool:
 func _unhandled_input(event: InputEvent) -> void:
 	if not _reordering or event.is_echo():
 		return
-	if event.is_action_pressed("ui_left") or event.is_action_pressed("ui_right"):
+	if _just_pressed(event, "ui_left") or _just_pressed(event, "ui_right"):
 		_swap_tucked_cards()
+	elif _just_pressed(event, "ui_up"):
+		_cycle_active(1)
+	elif _just_pressed(event, "ui_down"):
+		_cycle_active(-1)
 	elif _is_exit_event(event):
 		_end_reorder()
 	else:
 		return
 	get_viewport().set_input_as_handled()
+
+
+# A stick sends a motion event every time it moves, and each one beyond the deadzone counts as a press,
+# so a single push would act several times. Only the first event past the deadzone counts until it is released.
+func _just_pressed(event: InputEvent, action: StringName) -> bool:
+	if not event is InputEventJoypadMotion:
+		return event.is_action_pressed(action)
+	if event.is_action_pressed(action):
+		if _held_axis_actions.has(action):
+			return false
+		_held_axis_actions[action] = true
+		return true
+	if event.is_action_released(action):
+		_held_axis_actions.erase(action)
+	return false
 
 
 func _is_exit_event(event: InputEvent) -> bool:
@@ -116,6 +176,17 @@ func _swap_tucked_cards() -> void:
 	var first := _queue[1]
 	_queue[1] = _queue[2]
 	_queue[2] = first
+	_layout(true)
+
+
+# Moves the whole queue around: forward makes the next in line the active card, backward the last in line.
+func _cycle_active(direction: int) -> void:
+	if _queue.size() < 2:
+		return
+	if direction > 0:
+		_queue.append(_queue.pop_front())
+	else:
+		_queue.push_front(_queue.pop_back())
 	_layout(true)
 
 
@@ -187,8 +258,10 @@ func _card_position(index: int) -> Vector2:
 
 func _icon_for(character_id: String) -> Texture2D:
 	match character_id:
-		"default":
-			return icon_default
+		"alien":
+			return icon_alien
+		"scout":
+			return icon_scout
 		"warrior":
 			return icon_warrior
 		"guardian":

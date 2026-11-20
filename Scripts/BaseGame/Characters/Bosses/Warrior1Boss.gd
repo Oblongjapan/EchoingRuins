@@ -34,7 +34,7 @@ const IDLE_ANIMATION := &"idle"
 ## Fraction of the room's half width around its center that counts as "near the middle of the room".
 @export_range(0.0, 1.0, 0.05) var room_middle_fraction := 0.33
 @export_group("Player Jump Reference")
-## These match the default character (Default.tscn). Rocket jumps are sized relative to its jump.
+## These match the Scout (Scout.tscn). Rocket jumps are sized relative to its jump.
 @export var player_jump_velocity := 230.0
 @export var player_gravity_scale := 0.9
 @export var player_walk_speed := 80.0

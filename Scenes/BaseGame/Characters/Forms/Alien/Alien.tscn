@@ -175,12 +175,13 @@ animations = [{
 radius = 3.0
 height = 10.0
 
-[node name="Default" type="CharacterBody2D" unique_id=858057123]
+[node name="Alien" type="CharacterBody2D" unique_id=858057123]
 script = ExtResource("1_preu4")
+character_name = "Alien"
 can_carry = true
 walk_speed = 80.0
 gravity_scale = 0.9
-jump_velocity = -230.0
+jump_velocity = -138.0
 projectile_scene = ExtResource("2_lm24m")
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=830255144]

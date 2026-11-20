@@ -10,6 +10,8 @@ const SAVE_PATH := "user://economy.cfg"
 const SAVE_SECTION := "totals"
 
 var _totals := {}
+## Robot forms unlocked in Management Mode ("SCOUT", "WARRIOR", "GUARDIAN"). Kept for this run only, like the Management data.
+var _forms_unlocked := {}
 var _save_queued := false
 
 
@@ -24,6 +26,14 @@ func _ready() -> void:
 
 func get_amount(key: String) -> int:
 	return _totals[key]
+
+
+func is_form_unlocked(form: String) -> bool:
+	return _forms_unlocked.get(form, false)
+
+
+func set_form_unlocked(form: String, unlocked: bool) -> void:
+	_forms_unlocked[form] = unlocked
 
 
 ## Returns how much was actually added (less than amount if the cap was hit).
@@ -58,6 +68,7 @@ func spend(cost: Dictionary) -> bool:
 
 
 func reset() -> void:
+	_forms_unlocked.clear()
 	for key in KEYS:
 		set_amount(key, 0)
 

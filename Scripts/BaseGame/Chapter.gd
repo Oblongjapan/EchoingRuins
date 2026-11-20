@@ -6,7 +6,10 @@ extends Node2D
 
 signal checkpoint_reached(chapter: Chapter)
 
+@export_group("Chapter Reveal")
 @export var chapter_title := ""
+@export var show_chapter_reveal := false
+@export_group("")
 
 func _ready() -> void:
 	for area in find_children("*", "Area2D", true, false):

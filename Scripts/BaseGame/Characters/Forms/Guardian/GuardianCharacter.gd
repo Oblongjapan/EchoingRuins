@@ -7,6 +7,11 @@ const BLOCK_OVERHEAD_OFFSET := Vector2(0.0, -14.0)
 @export_group("Abilities")
 @export var can_block := true
 @export var can_shield_toss := true
+## Special [X] + up or down: throw the shield at an angle instead of straight ahead.
+@export var can_angled_toss := true
+@export_range(0.0, 90.0, 1.0) var angled_toss_degrees := 30.0
+## Action [Z] + up: hold the shield above your head to block attacks from above (Block Stance, Kite).
+@export var can_kite := true
 ## Allows holding the shield overhead to slow the Guardian's fall.
 @export var can_shield_float := true
 ## Multiplier applied to downward speed and gravity while shield floating.
@@ -42,9 +47,12 @@ func take_hit(source: Node = null) -> void:
 
 func _is_blocking_enemy_attack(source: Node) -> bool:
 	var attacker := source as Node2D
-	if not blocking or attacker == null or not attacker.is_in_group("enemy") or get_climb_input() > 0.0:
+	if not blocking or attacker == null or not attacker.is_in_group("enemy") or _is_shield_overhead():
 		return false
 	return (attacker.global_position.x - get_center().x) * block_facing >= 0.0
+
+func _is_shield_overhead() -> bool:
+	return can_kite and get_climb_input() > DIRECTION_INPUT_THRESHOLD
 
 func _ready() -> void:
 	super._ready()
@@ -147,7 +155,7 @@ func _set_blocking(active: bool) -> void:
 	raise_tween.tween_property(held_shield, "scale", Vector2.ONE, block_raise_time)
 
 func _update_block_position() -> void:
-	var overhead := get_climb_input() > 0.0
+	var overhead := _is_shield_overhead()
 	if overhead:
 		var block_position := collision_shape.position + BLOCK_OVERHEAD_OFFSET
 		held_shield.position = block_position
@@ -173,7 +181,14 @@ func _on_block_contact(target: Node2D) -> void:
 		target.repel(away if away != 0.0 else float(block_facing))
 
 func _shield_toss() -> void:
+	var angle := 0.0
+	if can_angled_toss:
+		var vertical := get_climb_input()
+		if vertical > DIRECTION_INPUT_THRESHOLD:
+			angle = angled_toss_degrees
+		elif vertical < -DIRECTION_INPUT_THRESHOLD:
+			angle = -angled_toss_degrees
 	var toss := SHIELD_TOSS_SCENE.instantiate()
 	toss.position = toss.get_start_position(get_center(), get_facing())
 	get_tree().current_scene.add_child(toss)
-	toss.setup(get_center(), get_facing(), self)
+	toss.setup(get_center(), get_facing(), self, angle)

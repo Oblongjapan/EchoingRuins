@@ -37,13 +37,14 @@ func _ready() -> void:
 	platform_shape.disabled = true
 	hitbox.monitoring = false
 
-# Call after adding to the tree. origin is the thrower's center.
-func setup(origin: Vector2, facing: int, owner_player: Node = null) -> void:
+# Call after adding to the tree. origin is the thrower's center. angle_degrees tilts the throw up (positive) or down.
+func setup(origin: Vector2, facing: int, owner_player: Node = null, angle_degrees := 0.0) -> void:
 	thrower = owner_player
 	last_anchor = origin
 	start_pos = get_start_position(origin, facing)
 	hold_pos = _push_out_of_walls(origin + Vector2(HOLD_OFFSET.x * facing, HOLD_OFFSET.y), facing, origin)
-	far_pos = hold_pos + Vector2(THROW_DISTANCE * facing, 0.0)
+	var angle := deg_to_rad(angle_degrees)
+	far_pos = hold_pos + Vector2(cos(angle) * facing, -sin(angle)) * THROW_DISTANCE
 	global_position = start_pos
 	logical_pos = start_pos
 	reset_physics_interpolation()

@@ -15,6 +15,7 @@ const RUINS_MAP_SCENE: PackedScene = preload("res://Scenes/Management/RuinsMap.t
 var _menu_items: Array[CanvasItem] = []
 var _ruins_map: RuinsMap
 var _hud: GameHud
+var _opened_for_shift_order := false
 var _is_open := false
 
 func _ready() -> void:
@@ -64,7 +65,12 @@ func open() -> void:
 func close() -> void:
 	_is_open = false
 	_set_menu_visible(false)
-	get_tree().paused = false
+	# The press that closed the menu is still "just pressed" for the next physics tick, so resuming right away
+	# would also trigger that button's action on the character (B is the Guardian's shield toss, for example).
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	if not _is_open:
+		get_tree().paused = false
 
 func _set_menu_visible(show_menu: bool) -> void:
 	for item in _menu_items:
@@ -99,8 +105,21 @@ func _open_shift_order() -> void:
 	_hud.reorder_finished.connect(_on_shift_order_closed, CONNECT_ONE_SHOT)
 	_hud.begin_reorder()
 
+## Freezes the game and goes straight to reordering, skipping the pause menu. Backing out resumes the game.
+func open_shift_order() -> void:
+	if _is_open:
+		return
+	_is_open = true
+	_opened_for_shift_order = true
+	get_tree().paused = true
+	_open_shift_order()
+
 func _on_shift_order_closed(_order: Array[String]) -> void:
 	_hud = null
+	if _opened_for_shift_order:
+		_opened_for_shift_order = false
+		close()
+		return
 	_set_menu_visible(true)
 	shift_order_button.grab_focus()
 

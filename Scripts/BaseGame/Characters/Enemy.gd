@@ -62,6 +62,7 @@ var _state_time := 0.0
 var _chase_locked := false
 var _attack_cooldown_remaining := 0.0
 var _knockback_direction := 1.0
+var _knockback_scale := 1.0
 var _knockback_origin_x := 0.0
 var _repel_direction := 0.0
 var _indicator_tween: Tween
@@ -121,7 +122,7 @@ func _physics_process(delta: float) -> void:
 					_set_direction(signf(normal_x))
 		State.KNOCKBACK:
 			var traveled := absf(global_position.x - _knockback_origin_x)
-			if traveled >= knockback_tiles * TILE_SIZE or is_on_wall():
+			if traveled >= knockback_tiles * _knockback_scale * TILE_SIZE or is_on_wall():
 				_enter_chase(true)
 
 func is_alive() -> bool:
@@ -176,9 +177,16 @@ func _take_melee_damage(amount: int, source: Node) -> void:
 		return
 	_knockback_direction = _get_knockback_direction(source)
 	_knockback_origin_x = global_position.x
+	_knockback_scale = _get_knockback_scale(source)
 	_enter_state(State.KNOCKBACK)
 	animated_sprite.play()
 	_pulse_indicator(INDICATOR_ORANGE, HURT_FLASH_DURATION)
+
+func _get_knockback_scale(source: Node) -> float:
+	# Sources with heavier hits (the Warrior's hammer) expose a knockback_multiplier.
+	if source != null and "knockback_multiplier" in source:
+		return maxf(source.knockback_multiplier, 0.0)
+	return 1.0
 
 func _get_knockback_direction(source: Node) -> float:
 	var source_2d := source as Node2D

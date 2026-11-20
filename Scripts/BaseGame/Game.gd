@@ -14,6 +14,7 @@ signal player_respawned
 @onready var character_manager: Node = $CharacterManager
 @onready var pause_menu: GamePauseMenu = $PauseLayer/GamePauseMenu
 @onready var hud: GameHud = $GameHud
+@onready var chapter_reveal: ChapterReveal = $ChapterReveal
 
 var chapters: Array[Chapter] = []
 var current_chapter: Chapter
@@ -37,6 +38,8 @@ func _ready() -> void:
 	hud.set_health(health, MAX_HEALTH)
 	character_manager.character_changed.connect(hud.set_characters)
 	character_manager.recordings_changed.connect(hud.set_recorded)
+	character_manager.shift_hold_progress.connect(hud.set_hold_progress)
+	character_manager.shift_tapped.connect(hud.flash_active_card)
 	hud.reorder_finished.connect(character_manager.set_shift_order)
 	hud.set_characters(character_manager.loadout, character_manager.loadout[character_manager.current_character_index])
 	pause_menu.restart_checkpoint_requested.connect(respawn)
@@ -148,6 +151,8 @@ func _on_checkpoint_reached(chapter: Chapter) -> void:
 	# Checkpoints only move the game forward.
 	if chapters.find(chapter) > chapters.find(current_chapter):
 		_set_chapter(chapter)
+		if chapter.show_chapter_reveal:
+			chapter_reveal.show_chapter(chapter.chapter_title)
 
 func _set_chapter(chapter: Chapter) -> void:
 	current_chapter = chapter

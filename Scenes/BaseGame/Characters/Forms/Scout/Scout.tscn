@@ -1,0 +1,10 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://ctasgwl2d0v68" path="res://Scenes/BaseGame/Characters/Forms/Alien/Alien.tscn" id="1_alien"]
+[ext_resource type="Script" path="res://Scripts/BaseGame/Characters/Forms/Scout/ScoutCharacter.gd" id="2_scout"]
+
+[node name="Scout" instance=ExtResource("1_alien")]
+script = ExtResource("2_scout")
+character_name = "Scout"
+jump_velocity = -230.0
+can_angled_shot = true

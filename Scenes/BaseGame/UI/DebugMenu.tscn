@@ -29,7 +29,7 @@ grow_vertical = 2
 
 [node name="Panel" type="PanelContainer" parent="Root/CenterContainer" unique_id=1767932372]
 visible = false
-custom_minimum_size = Vector2(144, 128)
+custom_minimum_size = Vector2(144, 138)
 layout_mode = 2
 
 [node name="Margin" type="MarginContainer" parent="Root/CenterContainer/Panel" unique_id=1273868170]
@@ -53,9 +53,13 @@ layout_mode = 2
 text = "Tab closes | Shift cycles"
 horizontal_alignment = 1
 
-[node name="DefaultButton" type="Button" parent="Root/CenterContainer/Panel/Margin/VBox" unique_id=167680025]
+[node name="AlienButton" type="Button" parent="Root/CenterContainer/Panel/Margin/VBox"]
 layout_mode = 2
-text = "[x] Default"
+text = "[x] Alien"
+
+[node name="ScoutButton" type="Button" parent="Root/CenterContainer/Panel/Margin/VBox" unique_id=167680025]
+layout_mode = 2
+text = "[ ] Scout"
 
 [node name="WarriorButton" type="Button" parent="Root/CenterContainer/Panel/Margin/VBox" unique_id=33850685]
 layout_mode = 2
@@ -67,5 +71,5 @@ text = "[ ] Guardian"
 
 [node name="StatusLabel" type="Label" parent="Root/CenterContainer/Panel/Margin/VBox" unique_id=1113200718]
 layout_mode = 2
-text = "1/3 | Default active"
+text = "1/3 | Alien active"
 horizontal_alignment = 1

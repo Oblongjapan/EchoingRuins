@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://bekkmlf8upp6c"]
 
-[ext_resource type="PackedScene" uid="uid://ctasgwl2d0v68" path="res://Scenes/BaseGame/Characters/Default.tscn" id="1_v5dxb"]
-[ext_resource type="Script" uid="uid://dd62267ipjqub" path="res://Scripts/BaseGame/Characters/WarriorCharacter.gd" id="2_5tcid"]
+[ext_resource type="PackedScene" uid="uid://ctasgwl2d0v68" path="res://Scenes/BaseGame/Characters/Forms/Alien/Alien.tscn" id="1_v5dxb"]
+[ext_resource type="Script" uid="uid://dd62267ipjqub" path="res://Scripts/BaseGame/Characters/Forms/Warrior/WarriorCharacter.gd" id="2_5tcid"]
 [ext_resource type="Texture2D" uid="uid://i3fb4s6iw46u" path="res://Assets/Player/Dev Warrior Walking.png" id="3_7amae"]
 [ext_resource type="Texture2D" uid="uid://da8q58aoxhi4j" path="res://Assets/Player/Dev Warrior Idle.png" id="4_heome"]
 [ext_resource type="Texture2D" uid="uid://cm1qy8tlii0on" path="res://Assets/Player/DevSword.png" id="4_u3gve"]
@@ -49,6 +49,12 @@ animations = [{
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_sword_hitbox"]
 size = Vector2(19.503082, 10)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_hammer_hitbox"]
+size = Vector2(16, 8)
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_blast"]
+radius = 22.0
 
 [sub_resource type="Animation" id="Animation_attack"]
 resource_name = "Attack"
@@ -115,9 +121,9 @@ tracks/4/keys = {
 "values": [true, false]
 }
 
-[sub_resource type="Animation" id="Animation_lunge_attack"]
-resource_name = "LungeAttack"
-length = 4.0
+[sub_resource type="Animation" id="Animation_slash_combo"]
+resource_name = "SlashCombo"
+length = 3.0
 tracks/0/type = "value"
 tracks/0/imported = false
 tracks/0/enabled = true
@@ -125,10 +131,10 @@ tracks/0/path = NodePath("SwordPivot:rotation")
 tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/keys = {
-"times": PackedFloat32Array(0, 0.25, 0.52, 0.78, 1, 1.25, 1.52, 1.78, 2, 2.25, 2.52, 2.78, 3, 3.25, 3.52, 3.78, 4),
-"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"times": PackedFloat32Array(0, 0.25, 0.52, 0.78, 1, 1.25, 1.52, 1.78, 2, 2.25, 2.52, 2.78, 3),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
 "update": 0,
-"values": [-1.134464, -1.134464, 0.0872665, 1.22173, -1.134464, -1.134464, 0.0872665, 1.22173, -1.134464, -1.134464, 0.0872665, 1.22173, -1.134464, -1.134464, 0.0872665, 1.22173, 0]
+"values": [-1.134464, -1.134464, 0.0872665, 1.22173, -1.134464, -1.134464, 0.0872665, 1.22173, -1.134464, -1.134464, 0.0872665, 1.22173, 0]
 }
 tracks/1/type = "value"
 tracks/1/imported = false
@@ -137,10 +143,10 @@ tracks/1/path = NodePath("SwordPivot/Sword:visible")
 tracks/1/interp = 1
 tracks/1/loop_wrap = true
 tracks/1/keys = {
-"times": PackedFloat32Array(0, 0.25, 0.78, 1.25, 1.78, 2.25, 2.78, 3.25, 3.78),
-"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1),
+"times": PackedFloat32Array(0, 0.25, 0.78, 1.25, 1.78, 2.25, 2.78),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1),
 "update": 1,
-"values": [false, true, false, true, false, true, false, true, false]
+"values": [false, true, false, true, false, true, false]
 }
 tracks/2/type = "value"
 tracks/2/imported = false
@@ -149,10 +155,10 @@ tracks/2/path = NodePath("SwordPivot/SwordHitbox:monitoring")
 tracks/2/interp = 1
 tracks/2/loop_wrap = true
 tracks/2/keys = {
-"times": PackedFloat32Array(0, 0.25, 0.78, 1.25, 1.78, 2.25, 2.78, 3.25, 3.78),
-"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1),
+"times": PackedFloat32Array(0, 0.25, 0.78, 1.25, 1.78, 2.25, 2.78),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1),
 "update": 1,
-"values": [false, true, false, true, false, true, false, true, false]
+"values": [false, true, false, true, false, true, false]
 }
 tracks/3/type = "value"
 tracks/3/imported = false
@@ -161,10 +167,10 @@ tracks/3/path = NodePath(".:lunge_moving")
 tracks/3/interp = 1
 tracks/3/loop_wrap = true
 tracks/3/keys = {
-"times": PackedFloat32Array(0, 0.48, 0.72, 1.48, 1.72, 2.48, 2.72, 3.48, 3.72),
-"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1),
+"times": PackedFloat32Array(0, 0.48, 0.72, 1.48, 1.72, 2.48, 2.72),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1),
 "update": 1,
-"values": [false, true, false, true, false, true, false, true, false]
+"values": [false, true, false, true, false, true, false]
 }
 tracks/4/type = "method"
 tracks/4/imported = false
@@ -173,12 +179,9 @@ tracks/4/path = NodePath(".")
 tracks/4/interp = 1
 tracks/4/loop_wrap = true
 tracks/4/keys = {
-"times": PackedFloat32Array(0.25, 1.25, 2.25, 3.25),
-"transitions": PackedFloat32Array(1, 1, 1, 1),
+"times": PackedFloat32Array(0.25, 1.25, 2.25),
+"transitions": PackedFloat32Array(1, 1, 1),
 "values": [{
-"args": [],
-"method": &"_begin_swing"
-}, {
 "args": [],
 "method": &"_begin_swing"
 }, {
@@ -190,10 +193,120 @@ tracks/4/keys = {
 }]
 }
 
+[sub_resource type="Animation" id="Animation_hammer_smash"]
+resource_name = "HammerSmash"
+length = 0.9
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("HammerFacing/HammerPivot:rotation")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.4, 0.5, 0.9),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [-0.349066, -1.919862, 1.047198, 1.047198]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("HammerFacing/HammerPivot/Hammer:visible")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.8),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [true, false]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("HammerFacing/HammerPivot/HammerHitbox:monitoring")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.45, 0.7),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 1,
+"values": [false, true, false]
+}
+tracks/3/type = "method"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath(".")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0.45),
+"transitions": PackedFloat32Array(1),
+"values": [{
+"args": [],
+"method": &"_begin_swing"
+}]
+}
+
+[sub_resource type="Animation" id="Animation_rocket_jump"]
+resource_name = "RocketJump"
+length = 0.7
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("HammerFacing/HammerPivot:rotation")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.3, 0.4, 0.7),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [-0.349066, -1.919862, 1.047198, 1.047198]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("HammerFacing/HammerPivot/Hammer:visible")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.6),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [true, false]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("BlastArea:monitoring")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0, 0.4, 0.55),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 1,
+"values": [false, true, false]
+}
+tracks/3/type = "method"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath(".")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
+"times": PackedFloat32Array(0.4),
+"transitions": PackedFloat32Array(1),
+"values": [{
+"args": [],
+"method": &"_rocket_launch"
+}]
+}
+
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_warrior"]
 _data = {
 &"Attack": SubResource("Animation_attack"),
-&"LungeAttack": SubResource("Animation_lunge_attack")
+&"HammerSmash": SubResource("Animation_hammer_smash"),
+&"RocketJump": SubResource("Animation_rocket_jump"),
+&"SlashCombo": SubResource("Animation_slash_combo")
 }
 
 [node name="Warrior" unique_id=571618510 instance=ExtResource("1_v5dxb")]
@@ -234,5 +347,32 @@ shape = SubResource("RectangleShape2D_sword_hitbox")
 [node name="AnimationPlayer" type="AnimationPlayer" parent="." index="4" unique_id=1974690586]
 libraries/ = SubResource("AnimationLibrary_warrior")
 
-[node name="Projectile" parent="." index="5" unique_id=1716521885]
+[node name="HammerFacing" type="Node2D" parent="." index="5"]
+z_index = 2
+position = Vector2(54.999996, 123.99999)
+
+[node name="HammerPivot" type="Node2D" parent="HammerFacing" index="0"]
+
+[node name="Hammer" type="Polygon2D" parent="HammerFacing/HammerPivot" index="0"]
+visible = false
+color = Color(0.6, 0.2, 0.9, 1)
+polygon = PackedVector2Array(0, -4, 16, -4, 16, 4, 0, 4)
+
+[node name="HammerHitbox" type="Area2D" parent="HammerFacing/HammerPivot" index="1"]
+collision_layer = 0
+monitoring = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="HammerFacing/HammerPivot/HammerHitbox" index="0"]
+position = Vector2(8, 0)
+shape = SubResource("RectangleShape2D_hammer_hitbox")
+
+[node name="BlastArea" type="Area2D" parent="." index="6"]
+position = Vector2(51, 131)
+collision_layer = 0
+monitoring = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="BlastArea" index="0"]
+shape = SubResource("CircleShape2D_blast")
+
+[node name="Projectile" parent="." index="7" unique_id=1716521885]
 visible = true

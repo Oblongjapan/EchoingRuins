@@ -1,0 +1,51 @@
+extends "res://Scripts/BaseGame/Characters/PlayerCharacter.gd"
+
+## Feet probe: starts this far above the feet and ends this far below them.
+const FLOOR_PROBE_UP := 1.0
+const FLOOR_PROBE_DOWN := 3.0
+
+@export_group("Abilities")
+## Action [Z] + down: fall through a one-way platform. Doesn't work on solid terrain, which jumps instead.
+@export var can_drop_through := true
+## Seconds one-way platforms are ignored after dropping through.
+@export var drop_through_time := 0.25
+@export_group("")
+
+var _drop_through_remaining := 0.0
+
+func _before_move(delta: float) -> void:
+	_update_drop_through(delta)
+	super._before_move(delta)
+
+func _update_drop_through(delta: float) -> void:
+	if _drop_through_remaining > 0.0:
+		_drop_through_remaining = maxf(_drop_through_remaining - delta, 0.0)
+		if _drop_through_remaining == 0.0:
+			set_collision_mask_value(ONE_WAY_PLATFORM_COLLISION_LAYER, true)
+		return
+	var wants_drop := is_jump_just_pressed() and get_climb_input() < -DIRECTION_INPUT_THRESHOLD
+	if can_drop_through and wants_drop and not movement_locked and is_on_floor() and _is_standing_on_one_way_platform():
+		_drop_through_remaining = drop_through_time
+		set_collision_mask_value(ONE_WAY_PLATFORM_COLLISION_LAYER, false)
+		# The press drops instead of jumping.
+		input_state["jump"] = false
+
+func _is_standing_on_one_way_platform() -> bool:
+	var feet := collision_shape.to_global(Vector2(0.0, collision_shape.shape.get_rect().end.y))
+	var one_way_bit := 1 << (ONE_WAY_PLATFORM_COLLISION_LAYER - 1)
+	return (
+		not _probe_floor(feet, collision_mask & ~one_way_bit)
+		and _probe_floor(feet, one_way_bit)
+	)
+
+func _probe_floor(feet: Vector2, mask: int) -> bool:
+	if mask == 0:
+		return false
+	var query := PhysicsRayQueryParameters2D.create(
+		feet + Vector2.UP * FLOOR_PROBE_UP,
+		feet + Vector2.DOWN * FLOOR_PROBE_DOWN,
+		mask,
+	)
+	query.exclude = [get_rid()]
+	query.collide_with_areas = false
+	return not get_world_2d().direct_space_state.intersect_ray(query).is_empty()

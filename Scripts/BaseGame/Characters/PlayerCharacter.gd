@@ -3,6 +3,10 @@ class_name PlayerCharacter
 
 const TERRAIN_COLLISION_LAYER := 2
 const ENEMY_PLATFORM_COLLISION_LAYER := 4
+## Platforms that can be stood on and jumped up through. Scouts can drop through them.
+const ONE_WAY_PLATFORM_COLLISION_LAYER := 5
+## How far up or down a stick or d-pad must be held to count as a direction in a move (Z + down, X + up...).
+const DIRECTION_INPUT_THRESHOLD := 0.5
 const CLIMBING_Z_INDEX := 1
 
 @export var character_name: String = "Default"
@@ -35,6 +39,10 @@ const CLIMBING_Z_INDEX := 1
 @export_group("")
 
 @export_group("Projectile")
+## Special [X]: fire the projectile.
+@export var can_shoot := true
+## Special [X] + down: aim the projectile 45 degrees up when grounded, or 45 degrees down when airborne.
+@export var can_angled_shot := false
 @export var projectile_scene: PackedScene
 @export_range(0.0, 1000.0, 1.0) var projectile_speed := 220.0
 @export_range(1, 100, 1) var projectile_damage := 1
@@ -96,6 +104,7 @@ var _projectile_cooldown_remaining := 0.0
 var _shoot_animation_active := false
 var _shoot_projectile_spawned := false
 var _shoot_facing := 1
+var _shoot_aim := Vector2.RIGHT
 var _default_z_index := 0
 var _is_ladder_climbing := false
 var _terrain_collision_ignored := false
@@ -123,6 +132,7 @@ func _ready() -> void:
 	_default_z_index = z_index
 	set_collision_mask_value(TERRAIN_COLLISION_LAYER, true)
 	set_collision_mask_value(ENEMY_PLATFORM_COLLISION_LAYER, true)
+	set_collision_mask_value(ONE_WAY_PLATFORM_COLLISION_LAYER, true)
 	animated_sprite.frame_changed.connect(_on_animated_sprite_frame_changed)
 	animated_sprite.animation_finished.connect(_on_animated_sprite_animation_finished)
 	animated_sprite.animation_looped.connect(_on_animated_sprite_animation_looped)
@@ -280,7 +290,8 @@ func is_special_just_pressed() -> bool:
 func _before_move(delta: float) -> void:
 	_projectile_cooldown_remaining = maxf(_projectile_cooldown_remaining - delta, 0.0)
 	if (
-		is_special_just_pressed()
+		can_shoot
+		and is_special_just_pressed()
 		and not movement_locked
 		and not _shoot_animation_active
 		and _projectile_cooldown_remaining == 0.0
@@ -309,7 +320,9 @@ func _start_shoot_animation() -> void:
 	if can_move and not facing_locked and input_direction != 0.0:
 		_shoot_facing = -1 if input_direction < 0.0 else 1
 		set_facing(_shoot_facing)
-	animated_sprite.speed_scale = 1.0
+	_shoot_aim = Vector2(_shoot_facing, 0.0)
+	if can_angled_shot and get_climb_input() < -DIRECTION_INPUT_THRESHOLD:
+		_shoot_aim = Vector2(_shoot_facing, 1.0 if not is_on_floor() else -1.0).normalized()
 	animated_sprite.stop()
 	animated_sprite.play(shoot_animation)
 	_on_animated_sprite_frame_changed()
@@ -323,7 +336,7 @@ func _on_animated_sprite_frame_changed() -> void:
 	):
 		return
 	_shoot_projectile_spawned = true
-	_fire_projectile(_shoot_facing)
+	_fire_projectile(_shoot_facing, _shoot_aim)
 
 func _on_animated_sprite_animation_finished() -> void:
 	if _shoot_animation_active and animated_sprite.animation == shoot_animation:
@@ -334,7 +347,7 @@ func _on_animated_sprite_animation_looped() -> void:
 		_shoot_animation_active = false
 		animated_sprite.stop()
 
-func _fire_projectile(facing: int) -> void:
+func _fire_projectile(facing: int, aim: Vector2) -> void:
 	if projectile_scene == null:
 		push_error("%s has no projectile scene assigned." % name)
 		return
@@ -364,6 +377,7 @@ func _fire_projectile(facing: int) -> void:
 		projectile_hits_enemies,
 		projectile_hits_switches,
 		projectile_animation,
+		aim,
 	)
 	projectile.position = projectile_parent.to_local(
 		animated_sprite.global_position

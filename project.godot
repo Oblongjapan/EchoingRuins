@@ -68,6 +68,10 @@ shift_right={
 ]
 }
 
+[layer_names]
+
+2d_physics/layer_5="OneWayPlatform"
+
 [physics]
 
 common/physics_interpolation=true
