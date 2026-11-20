@@ -4,7 +4,6 @@ extends Control
 const PIXELS: Array[String] = [
 	".##.##.",
 	"#######",
-	"#######",
 	".#####.",
 	"..###..",
 	"...#...",

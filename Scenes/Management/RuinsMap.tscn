@@ -5,6 +5,7 @@
 [ext_resource type="Theme" uid="uid://d222jy22fkcmw" path="res://Assets/Tilemaps/UI/Button Theme.tres" id="3_button_theme"]
 [ext_resource type="Texture2D" uid="uid://che41cqvcagv8" path="res://Assets/Tilemaps/UI/Menu Button frame.png" id="4_bj373"]
 [ext_resource type="Script" uid="uid://myaclq757201" path="res://Scripts/Management/RuinsMap.gd" id="4_script"]
+[ext_resource type="Texture2D" uid="uid://0vmrg5vdywn7" path="res://Assets/Tilemaps/UI/Ruins Map Border.png" id="4_ueluj"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_dvsya"]
 texture = ExtResource("1_g0ae1")
@@ -50,20 +51,31 @@ offset_top = 41.0
 offset_right = 129.0
 offset_bottom = 103.0
 scale = Vector2(0.9815993, 0.9815993)
-color = Color(0.1254902, 0.21176471, 0.44313726, 1)
+color = Color(0.33333334, 0.33333334, 0.40784314, 1)
 
 [node name="TileMapLayer" type="TileMapLayer" parent="Frame/Background" unique_id=1578732542]
+z_index = 1
 texture_filter = 3
+position = Vector2(11.2062025, 2.0374913)
+scale = Vector2(0.6329113, 0.6329113)
 tile_map_data = PackedByteArray("AAABAAcAAAAAAAEAAGABAAoAAAAAAAEAADACAAUAAAAAAAAAAAACAAYAAAAAAAAAACACAAoAAAABAAEAAFADAAYAAAAAAAAAAHADAAoAAAABAAEAAFAEAAYAAAACAAAAAAAEAAgAAAAAAAIAAAAEAAkAAAAAAAAAACAFAAYAAAACAAAAAAAFAAkAAAAAAAIAADAGAAEAAAABAAAAAAAGAAQAAAAAAAIAAAAGAAUAAAABAAIAAAAGAAYAAAAAAAAAAGAGAAkAAAAAAAIAAAAGAAoAAAAAAAIAAGAHAAQAAAACAAEAAAAHAAUAAAACAAIAAAAHAAYAAAACAAEAADAHAAkAAAACAAEAAAAHAAoAAAABAAIAAGAIAAYAAAAAAAAAAHAJAAYAAAACAAAAAAAKAAUAAAAAAAAAAAAKAAYAAAAAAAAAAGAKAAgAAAAAAAEAAGAKAAoAAAAAAAEAADALAAgAAAAAAAMAAFALAAoAAAABAAEAAFABAAgAAAABAAEAAAABAAkAAAABAAEAAAACAAQAAAABAAEAAAACAAcAAAAAAAEAAFADAAUAAAAAAAIAAFAEAAoAAAAAAAEAAFAFAAgAAAAAAAIAAFAHAAEAAAAAAAEAAAAHAAIAAAABAAEAAAAHAAMAAAABAAEAAAAHAAcAAAABAAEAAAAHAAgAAAABAAEAAAAIAAQAAAAAAAIAAFAIAAUAAAABAAIAABAIAAkAAAAAAAIAAFAIAAoAAAAAAAIAADAKAAQAAAABAAEAAAAKAAkAAAABAAEAAAALAAUAAAAAAAIAAFALAAYAAAAAAAAAADALAAcAAAABAAEAAAAMAAgAAAAAAAEAAAAMAAkAAAABAAEAAAAMAAoAAAAAAAEAAFABAAIAAAABAAAAAAAEAAMAAAABAAAAAHADAAIAAAACAAAAAAAEAAIAAAAAAAEAAAACAAMAAAABAAEAAAACAAIAAAABAAMAAAAKAAEAAAABAAEAAAAKAAIAAAAAAAMAADAMAAEAAAABAAEAADAMAAIAAAAAAAEAAFAKAAAAAAAAAAEAAGALAAAAAAABAAEAAFALAAIAAAACAAAAAAAMAAAAAAAAAAEAAAAKAAMAAAABAAEAAAACAAAAAAABAAAAAFACAAEAAAABAAEAAAA=")
 tile_set = SubResource("TileSet_5scpi")
 
 [node name="Highlight" type="ColorRect" parent="Frame/Background" unique_id=1560073181]
+z_index = 1
 layout_mode = 0
 offset_left = 40.0
 offset_top = 8.0
 offset_right = 48.0
 offset_bottom = 16.0
 color = Color(1, 1, 0, 0.3137255)
+
+[node name="TextureRect" type="TextureRect" parent="Frame/Background" unique_id=317816991]
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0
+scale = Vector2(1.0212626, 1.0212626)
+texture = ExtResource("4_ueluj")
 
 [node name="TopBar" type="Node2D" parent="." unique_id=654608877]
 z_index = 6
@@ -86,7 +98,6 @@ offset_top = 1.0002557
 offset_right = 86.00258
 offset_bottom = 15.000256
 theme = ExtResource("3_button_theme")
-theme_override_colors/font_color = Color(0.21176471, 0.5254902, 0.56078434, 1)
 theme_override_constants/line_spacing = 0
 theme_override_font_sizes/font_size = 12
 text = "RUINS MAP"
@@ -113,7 +124,6 @@ offset_left = -6.0
 offset_top = 1.0
 offset_right = 102.0
 offset_bottom = 19.0
-theme_override_colors/font_color = Color(0.37254903, 0.78039217, 0.3647059, 1)
 theme_override_constants/line_spacing = -1
 theme_override_font_sizes/font_size = 7
 text = "Current Location

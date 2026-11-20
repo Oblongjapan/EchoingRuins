@@ -13,7 +13,7 @@ signal player_respawned
 
 @onready var character_manager: Node = $CharacterManager
 @onready var pause_menu: GamePauseMenu = $PauseLayer/GamePauseMenu
-@onready var hud: CanvasLayer = $GameHud
+@onready var hud: GameHud = $GameHud
 
 var chapters: Array[Chapter] = []
 var current_chapter: Chapter
@@ -36,6 +36,8 @@ func _ready() -> void:
 	add_child(dying_audio)
 	hud.set_health(health, MAX_HEALTH)
 	character_manager.character_changed.connect(hud.set_characters)
+	character_manager.recordings_changed.connect(hud.set_recorded)
+	hud.reorder_finished.connect(character_manager.set_shift_order)
 	hud.set_characters(character_manager.loadout, character_manager.loadout[character_manager.current_character_index])
 	pause_menu.restart_checkpoint_requested.connect(respawn)
 	pause_menu.return_to_surface_requested.connect(return_to_surface)

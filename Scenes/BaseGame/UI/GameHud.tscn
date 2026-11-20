@@ -4,8 +4,10 @@
 [ext_resource type="Script" uid="uid://ceuyuuo7ed2l" path="res://Scripts/BaseGame/UI/HeartIcon.gd" id="2_heart"]
 [ext_resource type="Texture2D" uid="uid://dvxqmhbhrvtrl" path="res://Assets/Player/spr_green_sprite_animation-Sheet.png" id="3_default"]
 [ext_resource type="Texture2D" uid="uid://da8q58aoxhi4j" path="res://Assets/Player/Dev Warrior Idle.png" id="4_warrior"]
-[ext_resource type="Texture2D" uid="uid://bbkf536dlmfam" path="res://Assets/Tilemaps/UI/Overlay.png" id="5_8vxwy"]
+[ext_resource type="Texture2D" uid="uid://2e4u7y13qty2" path="res://Assets/Tilemaps/UI/Health Bar.png" id="5_8vxwy"]
 [ext_resource type="Texture2D" uid="uid://cde4p8vadnybg" path="res://Assets/Player/Dev Guardian Idle.png" id="5_guardian"]
+[ext_resource type="Texture2D" uid="uid://cvuqdlqpof0m5" path="res://Assets/Tilemaps/UI/Icon Card.png" id="6_card"]
+[ext_resource type="Shader" uid="uid://ckgfvecp56tdc" path="res://Assets/Tilemaps/UI/Recording Static.gdshader" id="7_static"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_default"]
 atlas = ExtResource("3_default")
@@ -19,27 +21,169 @@ region = Rect2(0, 0, 16, 16)
 atlas = ExtResource("5_guardian")
 region = Rect2(0, 0, 16, 16)
 
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_static"]
+shader = ExtResource("7_static")
+shader_parameter/cells = Vector2(7, 6)
+shader_parameter/rate = 14.0
+
 [node name="GameHud" type="CanvasLayer" unique_id=1476200456]
+process_mode = 3
 layer = 5
 script = ExtResource("1_hud")
 icon_default = SubResource("AtlasTexture_default")
 icon_warrior = SubResource("AtlasTexture_warrior")
 icon_guardian = SubResource("AtlasTexture_guardian")
 
+[node name="Dim" type="ColorRect" parent="." unique_id=1730452011]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 0.65)
+
 [node name="Overlay" type="Control" parent="." unique_id=1371040564]
 texture_filter = 1
 layout_mode = 3
 anchors_preset = 0
-offset_right = 30.0
-offset_bottom = 145.0
+offset_left = 2.2335625
+offset_top = 2.2335625
+offset_right = 46.13744
+offset_bottom = 36.63447
 mouse_filter = 2
 
-[node name="Background" type="TextureRect" parent="Overlay" unique_id=154739231]
-layout_mode = 0
-offset_right = 30.0
-offset_bottom = 145.0
+[node name="CardSlots" type="Control" parent="Overlay" unique_id=1584220940]
+anchors_preset = 0
 mouse_filter = 2
+
+[node name="Active" type="Marker2D" parent="Overlay/CardSlots" unique_id=1584220941]
+position = Vector2(6.1970005, 10.231018)
+
+[node name="Tucked1" type="Marker2D" parent="Overlay/CardSlots" unique_id=1584220942]
+position = Vector2(16.956928, 7.6957464)
+
+[node name="Tucked2" type="Marker2D" parent="Overlay/CardSlots" unique_id=1584220943]
+position = Vector2(26.932762, 7.693158)
+
+[node name="Cards" type="Control" parent="Overlay" unique_id=1584220931]
+anchors_preset = 0
+mouse_filter = 2
+
+[node name="Card1" type="Control" parent="Overlay/Cards" unique_id=1693040501]
+anchors_preset = 0
+offset_left = 6.054878
+offset_top = 11.195911
+offset_right = 15.054878
+offset_bottom = 20.195911
+mouse_filter = 2
+
+[node name="Frame" type="TextureRect" parent="Overlay/Cards/Card1" unique_id=1019283741]
+layout_mode = 0
+offset_right = 9.0
+offset_bottom = 9.0
+mouse_filter = 2
+texture = ExtResource("6_card")
+
+[node name="Icon" type="TextureRect" parent="Overlay/Cards/Card1" unique_id=1288990801]
+layout_mode = 0
+offset_left = 1.0
+offset_top = 1.0
+offset_right = 8.0
+offset_bottom = 7.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Static" type="ColorRect" parent="Overlay/Cards/Card1" unique_id=1288990811]
+visible = false
+material = SubResource("ShaderMaterial_static")
+layout_mode = 0
+offset_left = 1.0
+offset_top = 1.0
+offset_right = 8.0
+offset_bottom = 7.0
+mouse_filter = 2
+
+[node name="Card2" type="Control" parent="Overlay/Cards" unique_id=1693040502]
+anchors_preset = 0
+offset_left = 16.484356
+offset_top = 6.1244936
+offset_right = 25.484356
+offset_bottom = 15.124494
+mouse_filter = 2
+
+[node name="Frame" type="TextureRect" parent="Overlay/Cards/Card2" unique_id=1019283742]
+layout_mode = 0
+offset_right = 9.0
+offset_bottom = 9.0
+mouse_filter = 2
+texture = ExtResource("6_card")
+
+[node name="Icon" type="TextureRect" parent="Overlay/Cards/Card2" unique_id=1288990802]
+layout_mode = 0
+offset_left = 1.0
+offset_top = 1.0
+offset_right = 8.0
+offset_bottom = 7.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Static" type="ColorRect" parent="Overlay/Cards/Card2" unique_id=1288990812]
+visible = false
+material = SubResource("ShaderMaterial_static")
+layout_mode = 0
+offset_left = 1.0
+offset_top = 1.0
+offset_right = 8.0
+offset_bottom = 7.0
+mouse_filter = 2
+
+[node name="Card3" type="Control" parent="Overlay/Cards" unique_id=1693040503]
+anchors_preset = 0
+offset_left = 25.65987
+offset_top = 6.303172
+offset_right = 34.65987
+offset_bottom = 15.303172
+mouse_filter = 2
+
+[node name="Frame" type="TextureRect" parent="Overlay/Cards/Card3" unique_id=1019283743]
+layout_mode = 0
+offset_right = 9.0
+offset_bottom = 9.0
+mouse_filter = 2
+texture = ExtResource("6_card")
+
+[node name="Icon" type="TextureRect" parent="Overlay/Cards/Card3" unique_id=1288990803]
+layout_mode = 0
+offset_left = 1.0
+offset_top = 1.0
+offset_right = 8.0
+offset_bottom = 7.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Static" type="ColorRect" parent="Overlay/Cards/Card3" unique_id=1288990813]
+visible = false
+material = SubResource("ShaderMaterial_static")
+layout_mode = 0
+offset_left = 1.0
+offset_top = 1.0
+offset_right = 8.0
+offset_bottom = 7.0
+mouse_filter = 2
+
+[node name="TextureRect" type="TextureRect" parent="Overlay" unique_id=232397965]
+layout_mode = 0
+offset_left = 2.8589592
+offset_top = 3.3056717
+offset_right = 42.85896
+offset_bottom = 43.30567
 texture = ExtResource("5_8vxwy")
+stretch_mode = 2
 
 [node name="Health" type="Control" parent="Overlay" unique_id=130072583]
 anchors_preset = 0
@@ -47,312 +191,38 @@ offset_right = 30.0
 offset_bottom = 28.0
 mouse_filter = 2
 
-[node name="Label" type="Label" parent="Overlay/Health" unique_id=865217886]
-layout_mode = 0
-offset_left = 2.0
-offset_right = 28.0
-offset_bottom = 8.0
-theme_override_font_sizes/font_size = 6
-text = "HP"
-horizontal_alignment = 1
-vertical_alignment = 1
-
 [node name="Heart1" type="Control" parent="Overlay/Health" unique_id=1382465033]
 anchors_preset = 0
-offset_left = 3.0
-offset_top = 10.0
-offset_right = 10.0
-offset_bottom = 16.0
+offset_left = 6.3573685
+offset_top = 3.8518634
+offset_right = 13.357368
+offset_bottom = 9.851864
 mouse_filter = 2
 script = ExtResource("2_heart")
 
 [node name="Heart2" type="Control" parent="Overlay/Health" unique_id=2117068597]
 anchors_preset = 0
-offset_left = 12.0
-offset_top = 10.0
-offset_right = 19.0
-offset_bottom = 16.0
+offset_left = 14.357368
+offset_top = 3.8518634
+offset_right = 21.357368
+offset_bottom = 9.851864
 mouse_filter = 2
 script = ExtResource("2_heart")
 
 [node name="Heart3" type="Control" parent="Overlay/Health" unique_id=1845054898]
 anchors_preset = 0
-offset_left = 21.0
-offset_top = 10.0
-offset_right = 28.0
-offset_bottom = 16.0
+offset_left = 22.357368
+offset_top = 3.8518634
+offset_right = 29.357368
+offset_bottom = 9.851864
 mouse_filter = 2
 script = ExtResource("2_heart")
 
 [node name="Heart4" type="Control" parent="Overlay/Health" unique_id=164914950]
 anchors_preset = 0
-offset_left = 3.0
-offset_top = 18.0
-offset_right = 10.0
-offset_bottom = 24.0
+offset_left = 30.357368
+offset_top = 3.8518634
+offset_right = 37.35737
+offset_bottom = 9.851864
 mouse_filter = 2
 script = ExtResource("2_heart")
-
-[node name="Characters" type="Control" parent="Overlay" unique_id=458310019]
-anchors_preset = 0
-offset_top = 30.0
-offset_right = 30.0
-offset_bottom = 74.0
-mouse_filter = 2
-
-[node name="Label" type="Label" parent="Overlay/Characters" unique_id=1792277622]
-layout_mode = 0
-offset_left = 2.0
-offset_right = 28.0
-offset_bottom = 8.0
-theme_override_font_sizes/font_size = 6
-text = "FORM"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="ActiveIcon" type="TextureRect" parent="Overlay/Characters" unique_id=1785491884]
-layout_mode = 0
-offset_left = 5.0
-offset_top = 9.0
-offset_right = 25.0
-offset_bottom = 29.0
-mouse_filter = 2
-texture = SubResource("AtlasTexture_default")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Slot1" type="Control" parent="Overlay/Characters" unique_id=395656112]
-anchors_preset = 0
-offset_left = 3.0
-offset_top = 33.0
-offset_right = 11.0
-offset_bottom = 41.0
-scale = Vector2(0.75101817, 0.75101817)
-mouse_filter = 2
-
-[node name="Frame" type="ColorRect" parent="Overlay/Characters/Slot1" unique_id=1131875272]
-layout_mode = 0
-offset_left = -1.0
-offset_top = -1.0
-offset_right = 9.0
-offset_bottom = 9.0
-mouse_filter = 2
-color = Color(1, 0.85, 0.2, 1)
-
-[node name="Icon" type="TextureRect" parent="Overlay/Characters/Slot1" unique_id=925662075]
-layout_mode = 0
-offset_right = 8.0
-offset_bottom = 8.0
-mouse_filter = 2
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Slot2" type="Control" parent="Overlay/Characters" unique_id=528316983]
-anchors_preset = 0
-offset_left = 12.0
-offset_top = 33.0
-offset_right = 20.0
-offset_bottom = 41.0
-scale = Vector2(0.75101817, 0.75101817)
-mouse_filter = 2
-
-[node name="Frame" type="ColorRect" parent="Overlay/Characters/Slot2" unique_id=1252054710]
-layout_mode = 0
-offset_left = -1.0
-offset_top = -1.0
-offset_right = 9.0
-offset_bottom = 9.0
-mouse_filter = 2
-color = Color(1, 0.85, 0.2, 1)
-
-[node name="Icon" type="TextureRect" parent="Overlay/Characters/Slot2" unique_id=688791157]
-layout_mode = 0
-offset_right = 8.0
-offset_bottom = 8.0
-mouse_filter = 2
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Slot3" type="Control" parent="Overlay/Characters" unique_id=1807151877]
-anchors_preset = 0
-offset_left = 21.0
-offset_top = 33.0
-offset_right = 29.0
-offset_bottom = 41.0
-scale = Vector2(0.75101817, 0.75101817)
-mouse_filter = 2
-
-[node name="Frame" type="ColorRect" parent="Overlay/Characters/Slot3" unique_id=712218781]
-layout_mode = 0
-offset_left = -1.0
-offset_top = -1.0
-offset_right = 9.0
-offset_bottom = 9.0
-mouse_filter = 2
-color = Color(1, 0.85, 0.2, 1)
-
-[node name="Icon" type="TextureRect" parent="Overlay/Characters/Slot3" unique_id=1288990805]
-layout_mode = 0
-offset_right = 8.0
-offset_bottom = 8.0
-mouse_filter = 2
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Currencies" type="Control" parent="Overlay" unique_id=180512910]
-anchors_preset = 0
-offset_top = 76.0
-offset_right = 30.0
-offset_bottom = 116.0
-mouse_filter = 2
-
-[node name="RobotFrames" type="Control" parent="Overlay/Currencies" unique_id=627422659]
-anchors_preset = 0
-offset_right = 30.0
-offset_bottom = 10.0
-mouse_filter = 2
-
-[node name="Icon" type="ColorRect" parent="Overlay/Currencies/RobotFrames" unique_id=1971186781]
-layout_mode = 0
-offset_left = 3.0
-offset_top = 2.0
-offset_right = 9.0
-offset_bottom = 8.0
-mouse_filter = 2
-color = Color(0.8, 0.9, 1, 1)
-
-[node name="Abbreviation" type="Label" parent="Overlay/Currencies/RobotFrames" unique_id=1984334793]
-layout_mode = 0
-offset_left = 3.0
-offset_top = 2.0
-offset_right = 9.0
-offset_bottom = 8.0
-theme_override_colors/font_color = Color(0, 0, 0, 1)
-theme_override_font_sizes/font_size = 5
-text = "RF"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="Value" type="Label" parent="Overlay/Currencies/RobotFrames" unique_id=1359992156]
-layout_mode = 0
-offset_left = 11.0
-offset_right = 29.0
-offset_bottom = 10.0
-theme_override_font_sizes/font_size = 6
-text = "0"
-horizontal_alignment = 2
-vertical_alignment = 1
-
-[node name="FrameParts" type="Control" parent="Overlay/Currencies" unique_id=236250573]
-anchors_preset = 0
-offset_top = 10.0
-offset_right = 30.0
-offset_bottom = 20.0
-mouse_filter = 2
-
-[node name="Icon" type="ColorRect" parent="Overlay/Currencies/FrameParts" unique_id=1789834781]
-layout_mode = 0
-offset_left = 3.0
-offset_top = 2.0
-offset_right = 9.0
-offset_bottom = 8.0
-mouse_filter = 2
-color = Color(1, 0.6, 0.2, 1)
-
-[node name="Abbreviation" type="Label" parent="Overlay/Currencies/FrameParts" unique_id=2076616228]
-layout_mode = 0
-offset_left = 3.0
-offset_top = 2.0
-offset_right = 9.0
-offset_bottom = 8.0
-theme_override_colors/font_color = Color(0, 0, 0, 1)
-theme_override_font_sizes/font_size = 5
-text = "FP"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="Value" type="Label" parent="Overlay/Currencies/FrameParts" unique_id=1189291501]
-layout_mode = 0
-offset_left = 11.0
-offset_right = 29.0
-offset_bottom = 10.0
-theme_override_font_sizes/font_size = 6
-text = "0"
-horizontal_alignment = 2
-vertical_alignment = 1
-
-[node name="Circuits" type="Control" parent="Overlay/Currencies" unique_id=1487702555]
-anchors_preset = 0
-offset_top = 20.0
-offset_right = 30.0
-offset_bottom = 30.0
-mouse_filter = 2
-
-[node name="Icon" type="ColorRect" parent="Overlay/Currencies/Circuits" unique_id=2114651195]
-layout_mode = 0
-offset_left = 3.0
-offset_top = 2.0
-offset_right = 9.0
-offset_bottom = 8.0
-mouse_filter = 2
-color = Color(0.2, 0.9, 0.4, 1)
-
-[node name="Abbreviation" type="Label" parent="Overlay/Currencies/Circuits" unique_id=1933771551]
-layout_mode = 0
-offset_left = 3.0
-offset_top = 2.0
-offset_right = 9.0
-offset_bottom = 8.0
-theme_override_colors/font_color = Color(0, 0, 0, 1)
-theme_override_font_sizes/font_size = 5
-text = "C"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="Value" type="Label" parent="Overlay/Currencies/Circuits" unique_id=1185790892]
-layout_mode = 0
-offset_left = 11.0
-offset_right = 29.0
-offset_bottom = 10.0
-theme_override_font_sizes/font_size = 6
-text = "0"
-horizontal_alignment = 2
-vertical_alignment = 1
-
-[node name="Ichor" type="Control" parent="Overlay/Currencies" unique_id=1491508738]
-anchors_preset = 0
-offset_top = 30.0
-offset_right = 30.0
-offset_bottom = 40.0
-mouse_filter = 2
-
-[node name="Icon" type="ColorRect" parent="Overlay/Currencies/Ichor" unique_id=714893983]
-layout_mode = 0
-offset_left = 3.0
-offset_top = 2.0
-offset_right = 9.0
-offset_bottom = 8.0
-mouse_filter = 2
-color = Color(0.7, 0.2, 0.9, 1)
-
-[node name="Abbreviation" type="Label" parent="Overlay/Currencies/Ichor" unique_id=565808645]
-layout_mode = 0
-offset_left = 3.0
-offset_top = 2.0
-offset_right = 9.0
-offset_bottom = 8.0
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 5
-text = "I"
-horizontal_alignment = 1
-vertical_alignment = 1
-
-[node name="Value" type="Label" parent="Overlay/Currencies/Ichor" unique_id=39660990]
-layout_mode = 0
-offset_left = 11.0
-offset_right = 29.0
-offset_bottom = 10.0
-theme_override_font_sizes/font_size = 6
-text = "0"
-horizontal_alignment = 2
-vertical_alignment = 1

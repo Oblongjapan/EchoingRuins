@@ -2,6 +2,8 @@ extends Node2D
 
 ## Emitted when the active character or the loadout changes (shapeshifting, debug loadout edits).
 signal character_changed(loadout: Array[String], active_id: String)
+## Emitted when a Time Shift recording is saved or consumed, with the ids of the Characters that have one saved.
+signal recordings_changed(recorded_ids: Array[String])
 
 const MAX_LOADOUT_SIZE := 3
 const CAMERA_OFFSET := Vector2(52, 79)
@@ -12,6 +14,8 @@ const TIME_SHIFT_COLORS: Dictionary = {
 	"guardian": Color(0.0, 0.3, 1.0, 0.5),
 }
 const RECORDING_HUD_SCRIPT := preload("res://Scripts/BaseGame/UI/RecordingHud.gd")
+const RECORDING_ECHO_SCRIPT := preload("res://Scripts/BaseGame/Characters/RecordingEcho.gd")
+const RECORDING_ECHO_MATERIAL: Material = preload("res://Assets/Player/Recording Echo.tres")
 const CHARACTER_SCENES: Dictionary = {
 	"default": preload("res://Scenes/BaseGame/Characters/Default.tscn"),
 	"warrior": preload("res://Scenes/BaseGame/Characters/Warrior.tscn"),
@@ -35,11 +39,15 @@ var loadout: Array[String] = ["default"]
 var current_character_index := 0
 var active_player: PlayerCharacter
 
-# Saved Time Shift recordings by character id: {frames, position, velocity, facing, indicator}.
+# Saved Time Shift recordings by character id: {frames, position, velocity, facing, center, echo}.
 var recordings: Dictionary = {}
 var recording_id := ""
 var recording_frames: Array[Dictionary] = []
 var recording_start: Dictionary = {}
+# What the recorded character looked like and where it was each physics frame, for the looping RecordingEcho.
+var recording_trail: Array[Dictionary] = []
+var recording_sprite: AnimatedSprite2D
+var recording_sprite_offset := Vector2.ZERO
 var recording_hud: CanvasLayer
 
 func _ready() -> void:
@@ -56,6 +64,7 @@ func _ready() -> void:
 
 func _physics_process(_delta: float) -> void:
 	if recording_id != "":
+		_sample_recording_trail()
 		var max_frames := roundi(TIME_SHIFT_SECONDS * Engine.physics_ticks_per_second)
 		if recording_frames.size() >= max_frames:
 			_end_recording()
@@ -128,8 +137,23 @@ func _begin_recording(character_id: String) -> void:
 	}
 	active_player.recording_buffer = recording_frames
 	active_player.is_recording = true
+	recording_trail = []
+	recording_sprite = active_player.animated_sprite.duplicate(0) as AnimatedSprite2D
+	recording_sprite_offset = active_player.animated_sprite.global_position - active_player.global_position
 	recording_hud.start(TIME_SHIFT_COLORS[character_id])
 	recording_hud.update_progress(0, roundi(TIME_SHIFT_SECONDS * Engine.physics_ticks_per_second))
+
+func _sample_recording_trail() -> void:
+	if not is_instance_valid(active_player):
+		return
+	var sprite := active_player.animated_sprite
+	recording_trail.append({
+		"position": active_player.global_position,
+		"animation": sprite.animation,
+		"frame": sprite.frame,
+		"flip_h": sprite.flip_h,
+		"items": RecordingEcho.snapshot_visuals(active_player),
+	})
 
 # Locks in the current recording (possibly shorter than the full length). Empty ones are discarded.
 func _end_recording() -> void:
@@ -138,18 +162,31 @@ func _end_recording() -> void:
 	recording_hud.stop()
 	if is_instance_valid(active_player):
 		active_player.is_recording = false
-	if not recording_frames.is_empty():
+	if not recording_frames.is_empty() and not recording_trail.is_empty():
 		recordings[recording_id] = {
 			"frames": recording_frames,
 			"position": recording_start["position"],
 			"velocity": recording_start["velocity"],
 			"facing": recording_start["facing"],
 			"center": recording_start["center"],
-			"indicator": _make_indicator(recording_id, recording_start["center"]),
+			"echo": _make_echo(),
 		}
+		_notify_recordings()
+	else:
+		recording_sprite.free()
 	recording_id = ""
 	recording_frames = []
 	recording_start = {}
+	recording_trail = []
+	recording_sprite = null
+
+# The collision-free, glitched loop that previews a saved recording; the real replay only happens on the Scout's Time Shift.
+func _make_echo() -> RecordingEcho:
+	var echo := Node2D.new()
+	echo.set_script(RECORDING_ECHO_SCRIPT)
+	add_child(echo)
+	(echo as RecordingEcho).setup(recording_sprite, recording_sprite_offset, recording_trail, RECORDING_ECHO_MATERIAL)
+	return echo as RecordingEcho
 
 ## Where each Time Shift recording will replay from: the one being recorded right now, if any, and every
 ## saved one. Each is a Dictionary with at least "position" (the character's origin), "center" and "velocity".
@@ -162,35 +199,28 @@ func get_recording_starts() -> Array[Dictionary]:
 		starts.append(recording)
 	return starts
 
-## Moves a start returned by get_recording_starts(), along with its marker in the world.
+## Moves a start returned by get_recording_starts(), along with its echo in the world.
 func shift_recording_start(start: Dictionary, delta: Vector2) -> void:
 	start["position"] = (start["position"] as Vector2) + delta
 	start["center"] = (start["center"] as Vector2) + delta
-	var indicator: Variant = start.get("indicator")
-	if is_instance_valid(indicator):
-		(indicator as ColorRect).global_position += delta
+	var echo: Variant = start.get("echo")
+	if is_instance_valid(echo):
+		(echo as RecordingEcho).world_offset += delta
 
 func _clear_recording(character_id: String) -> void:
 	var recording: Dictionary = recordings.get(character_id, {})
 	if recording.is_empty():
 		return
-	if is_instance_valid(recording["indicator"]):
-		recording["indicator"].queue_free()
+	if is_instance_valid(recording["echo"]):
+		recording["echo"].queue_free()
 	recordings.erase(character_id)
+	_notify_recordings()
 
-func _make_indicator(character_id: String, center: Vector2) -> ColorRect:
-	var player_size := Vector2(14.0, 7.0)
-	var shape := active_player.collision_shape.shape as RectangleShape2D
-	if shape:
-		player_size = shape.size
-	var indicator := ColorRect.new()
-	indicator.color = TIME_SHIFT_COLORS[character_id]
-	indicator.size = player_size / 2.0
-	indicator.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	indicator.z_index = 1
-	add_child(indicator)
-	indicator.global_position = center - indicator.size / 2.0
-	return indicator
+func _notify_recordings() -> void:
+	var recorded_ids: Array[String] = []
+	for character_id: String in recordings.keys():
+		recorded_ids.append(character_id)
+	recordings_changed.emit(recorded_ids)
 
 # The Scout's Time Shift: spawns a replaying Warrior and/or Guardian for each saved recording, consuming them.
 func _play_recordings() -> void:
@@ -262,6 +292,20 @@ func _on_loadout_changed(characters: Array[String]) -> void:
 
 func _notify_character_ui() -> void:
 	character_changed.emit(loadout, loadout[current_character_index])
+
+## Sets who is shifted to next. `order` holds the same Characters as the loadout, active one first, then each in the
+## order the shift button reaches them.
+func set_shift_order(order: Array[String]) -> void:
+	var active_character := loadout[current_character_index]
+	if order.is_empty() or order[0] != active_character or order.size() != loadout.size():
+		return
+	for character_id in order:
+		if not loadout.has(character_id):
+			return
+	loadout = order.duplicate()
+	current_character_index = 0
+	debug_menu.set_loadout(loadout)
+	_notify_character_ui()
 
 # Restarts the active character with its body centered on a spawn point and clears any Time Shift ghosts.
 func respawn_at(spawn_center: Vector2) -> void:

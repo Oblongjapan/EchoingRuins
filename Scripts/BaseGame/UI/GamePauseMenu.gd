@@ -6,14 +6,15 @@ signal return_to_surface_requested
 
 const RUINS_MAP_SCENE: PackedScene = preload("res://Scenes/Management/RuinsMap.tscn")
 
-@onready var resume_button: Button = $Root/VBoxContainer/Resume
 @onready var map_button: Button = $Root/VBoxContainer/Map
+@onready var shift_order_button: Button = $Root/VBoxContainer/ShiftOrder
 @onready var restart_button: Button = $Root/VBoxContainer/Restart
 @onready var surface_button: Button = $Root/VBoxContainer/Surface
 @onready var exit_button: Button = $Root/VBoxContainer/Exit
 
 var _menu_items: Array[CanvasItem] = []
 var _ruins_map: RuinsMap
+var _hud: GameHud
 var _is_open := false
 
 func _ready() -> void:
@@ -26,14 +27,14 @@ func _ready() -> void:
 	_is_open = get_tree().current_scene == self
 	_set_menu_visible(_is_open)
 
-	resume_button.pressed.connect(close)
 	map_button.pressed.connect(_open_ruins_map)
+	shift_order_button.pressed.connect(_open_shift_order)
 	restart_button.pressed.connect(_on_restart_checkpoint_pressed)
 	surface_button.pressed.connect(_on_return_to_surface_pressed)
 	exit_button.pressed.connect(_on_exit_pressed)
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _ruins_map != null or event.is_echo():
+	if _ruins_map != null or _hud != null or event.is_echo():
 		return
 	if _is_open and event.is_action_pressed("action"):
 		var focus_owner := get_viewport().gui_get_focus_owner()
@@ -58,7 +59,7 @@ func open() -> void:
 	_is_open = true
 	get_tree().paused = true
 	_set_menu_visible(true)
-	resume_button.grab_focus()
+	map_button.grab_focus()
 
 func close() -> void:
 	_is_open = false
@@ -86,7 +87,22 @@ func _on_ruins_map_closed() -> void:
 		_ruins_map.queue_free()
 	_ruins_map = null
 	_set_menu_visible(true)
-	resume_button.grab_focus()
+	map_button.grab_focus()
+
+## Hides the menu and lets the player reorder the character cards on the HUD until they back out.
+func _open_shift_order() -> void:
+	var game := get_tree().get_first_node_in_group("game") as Game
+	if game == null:
+		return
+	_hud = game.hud
+	_set_menu_visible(false)
+	_hud.reorder_finished.connect(_on_shift_order_closed, CONNECT_ONE_SHOT)
+	_hud.begin_reorder()
+
+func _on_shift_order_closed(_order: Array[String]) -> void:
+	_hud = null
+	_set_menu_visible(true)
+	shift_order_button.grab_focus()
 
 func _on_restart_checkpoint_pressed() -> void:
 	close()

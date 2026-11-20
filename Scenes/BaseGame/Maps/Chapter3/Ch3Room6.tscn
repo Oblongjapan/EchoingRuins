@@ -1,7 +1,7 @@
 [gd_scene format=4 uid="uid://clu0ku0bgd1kv"]
 
 [ext_resource type="Texture2D" uid="uid://cdp1s8ne7kmn8" path="res://Assets/Tilemaps/Terrain/Dev Terrain 64x64.png" id="1_3u6kl"]
-[ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Carryables/Carryable.tscn" id="1_qyf0v"]
+[ext_resource type="PackedScene" uid="uid://dc7m00jaxjbp3" path="res://Scenes/BaseGame/Objects/Carryables/Carryable.tscn" id="1_qyf0v"]
 [ext_resource type="TileSet" uid="uid://b5p0ovw0nhw7c" path="res://Terrains.tres" id="terrain_shared"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_background"]
@@ -28,7 +28,7 @@ sources/0 = SubResource("TileSetAtlasSource_background")
 [node name="MapSection" type="Node2D" unique_id=1430627421]
 
 [node name="Carryable" parent="." unique_id=811222605 instance=ExtResource("1_qyf0v")]
-position = Vector2(60, 132)
+position = Vector2(59, 140)
 
 [node name="Background" type="TileMapLayer" parent="." unique_id=1049655259]
 z_index = -1

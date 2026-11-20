@@ -53,6 +53,9 @@ func _ready() -> void:
 		_animated_sprite.flip_h = _direction < 0.0
 		_animated_sprite.play(animation_name)
 
+func get_source() -> Node:
+	return _source
+
 func _physics_process(delta: float) -> void:
 	_remaining_lifetime -= delta
 	if _remaining_lifetime <= 0.0:

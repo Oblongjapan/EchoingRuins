@@ -35,20 +35,20 @@ scale = Vector2(1.2910237, 1.2910237)
 theme = ExtResource("3_nyhcl")
 theme_override_constants/separation = -5
 
-[node name="Resume" type="Button" parent="Root/VBoxContainer" unique_id=461795813]
-custom_minimum_size = Vector2(96, 0)
-layout_mode = 2
-theme_override_font_sizes/font_size = 12
-text = "RESUME"
-icon = ExtResource("4_pxmti")
-flat = true
-icon_alignment = 1
-
 [node name="Map" type="Button" parent="Root/VBoxContainer" unique_id=1395328237]
 custom_minimum_size = Vector2(96, 0)
 layout_mode = 2
 theme_override_font_sizes/font_size = 12
 text = "RUINS MAP"
+icon = ExtResource("4_pxmti")
+flat = true
+icon_alignment = 1
+
+[node name="ShiftOrder" type="Button" parent="Root/VBoxContainer" unique_id=461795813]
+custom_minimum_size = Vector2(96, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "SHIFT ORDER"
 flat = true
 icon_alignment = 1
 
