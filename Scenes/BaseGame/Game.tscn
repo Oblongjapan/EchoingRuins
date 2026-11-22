@@ -110,7 +110,7 @@ script = ExtResource("9_chapter")
 chapter_title = "Start"
 
 [node name="SpawnPoint" type="Marker2D" parent="Start" unique_id=1350836455]
-position = Vector2(517, 263)
+position = Vector2(-350, -422)
 
 [node name="Tutorial" type="Node2D" parent="." unique_id=1568794660]
 visible = false

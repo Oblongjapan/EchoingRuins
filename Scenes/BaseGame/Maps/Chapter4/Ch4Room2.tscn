@@ -1,4 +1,6 @@
 [gd_scene format=4 uid="uid://cnxoorgtyiar2"]
+[ext_resource type="TileSet" path="res://Assets/Tilemaps/Objects/Hazards/LightningTrap.tres" id="hazard_tiles"]
+[ext_resource type="Script" path="res://Scripts/BaseGame/Objects/Hazards/LightningTrap.gd" id="lightning_script"]
 
 [ext_resource type="Texture2D" uid="uid://cdp1s8ne7kmn8" path="res://Assets/Tilemaps/Terrain/Dev Terrain 64x64.png" id="1_f4pb5"]
 [ext_resource type="TileSet" uid="uid://b5p0ovw0nhw7c" path="res://Terrains.tres" id="terrain_shared"]
@@ -36,3 +38,8 @@ tile_set = SubResource("TileSet_background")
 texture_filter = 3
 tile_map_data = PackedByteArray("AAAKAAkAAwACAAgAAAAKAAgAAwACAAgAAAAKAAcAAwACAAgAAAAKAAYAAwACAAgAAAAKAAUAAwACAAgAAAAKAAQAAwACAAgAAAAKAAMAAwACAAgAAAAKAAIAAwACAAgAAAAKAAAAAwACAAgAAAAKAAEAAwACAAgAAAD//wAAAwACAAgAAAD//wEAAwACAAgAAAD//wIAAwACAAgAAAD//wMAAwACAAgAAAD//wQAAwACAAgAAAD//wUAAwACAAgAAAD//wYAAwACAAgAAAD//wcAAwACAAgAAAD//wgAAwACAAgAAAAAAP//AwACAAgAAAABAP//AwACAAgAAAACAP//AwACAAgAAAAHAP//AwACAAgAAAAIAP//AwACAAgAAAAJAP//AwACAAgAAAD/////AwACAAgAAAAKAP//AwACAAgAAAD//wkAAwACAAgAAAD//woAAwACAAgAAAD//wsAAwACAAgAAAD//wwAAwACAAgAAAD//w0AAwAHAAUAAAD//w4AAwAHAAUAAAD//w8AAwAHAAUAAAD//xAAAwAHAAUAAAD//xEAAwAHAAUAAAAKAAoAAwACAAgAAAAKAAsAAwACAAgAAAAKAAwAAwACAAgAAAAKAA0AAwAHAAUAAAAKAA4AAwAHAAUAAAAKAA8AAwAHAAUAAAAKABAAAwAHAAUAAAAKABEAAwAHAAUAAAAKABIAAwAHAAUAAAAKABMAAwAHAAUAAAD//xIAAwAHAAUAAAD//xMAAwAHAAUAAAAKABQAAwAHAAUAAAD//xQAAwAHAAUAAAAAABQAAwAHAAUAAAABABQAAwAHAAUAAAACABQAAwAHAAUAAAAHABQAAwAHAAUAAAAIABQAAwAHAAUAAAAJABQAAwAHAAUAAAA=")
 tile_set = ExtResource("terrain_shared")
+
+[node name="Hazards" type="TileMapLayer" parent="."]
+texture_filter = 3
+tile_set = ExtResource("hazard_tiles")
+script = ExtResource("lightning_script")

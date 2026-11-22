@@ -1,4 +1,6 @@
 [gd_scene format=4 uid="uid://o2yxrx7vr8of"]
+[ext_resource type="TileSet" path="res://Assets/Tilemaps/Objects/Hazards/LightningTrap.tres" id="hazard_tiles"]
+[ext_resource type="Script" path="res://Scripts/BaseGame/Objects/Hazards/LightningTrap.gd" id="lightning_script"]
 
 [ext_resource type="Texture2D" uid="uid://cdp1s8ne7kmn8" path="res://Assets/Tilemaps/Terrain/Dev Terrain 64x64.png" id="1_ygqfs"]
 [ext_resource type="Script" path="res://Scripts/BaseGame/Objects/Bosses/BossPitRoom.gd" id="3_pitroom"]
@@ -126,3 +128,8 @@ shape = SubResource("RectangleShape2D_trigger")
 position = Vector2(0, -30)
 
 [editable path="BossFightTrigger"]
+
+[node name="Hazards" type="TileMapLayer" parent="."]
+texture_filter = 3
+tile_set = ExtResource("hazard_tiles")
+script = ExtResource("lightning_script")

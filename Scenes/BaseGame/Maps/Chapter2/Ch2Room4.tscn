@@ -1,4 +1,6 @@
 [gd_scene format=4 uid="uid://7s2y41i68inl"]
+[ext_resource type="TileSet" path="res://Assets/Tilemaps/Objects/Hazards/LightningTrap.tres" id="hazard_tiles"]
+[ext_resource type="Script" path="res://Scripts/BaseGame/Objects/Hazards/LightningTrap.gd" id="lightning_script"]
 
 [ext_resource type="Texture2D" uid="uid://cdp1s8ne7kmn8" path="res://Assets/Tilemaps/Terrain/Dev Terrain 64x64.png" id="1_7obom"]
 [ext_resource type="TileSet" uid="uid://b5p0ovw0nhw7c" path="res://Terrains.tres" id="2_rvy13"]
@@ -49,3 +51,8 @@ position = Vector2(340, 135)
 max_enemies = 2
 spawn_delay = 4.0
 min_player_distance_tiles = 10.0
+
+[node name="Hazards" type="TileMapLayer" parent="."]
+texture_filter = 3
+tile_set = ExtResource("hazard_tiles")
+script = ExtResource("lightning_script")
