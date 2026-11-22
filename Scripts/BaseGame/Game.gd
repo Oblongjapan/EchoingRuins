@@ -116,9 +116,9 @@ func unlock_camera() -> void:
 	_camera_lock_polygon = null
 	_chapter_camera_bounds = null
 
-func take_player_hit(player: PlayerCharacter, source: Node = null) -> void:
+func take_player_hit(player: PlayerCharacter, source: Node = null) -> bool:
 	if is_dying or player != character_manager.active_player or damage_cooldown > 0.0:
-		return
+		return false
 	player.apply_damage_feedback(source)
 	damage_audio.play()
 	health -= 1
@@ -126,6 +126,7 @@ func take_player_hit(player: PlayerCharacter, source: Node = null) -> void:
 	damage_cooldown = DAMAGE_COOLDOWN
 	if health <= 0:
 		_start_dying(player)
+	return true
 
 ## Kills the active player outright, whatever their health (bottomless pits, instant-kill traps).
 func kill_player(player: PlayerCharacter) -> void:

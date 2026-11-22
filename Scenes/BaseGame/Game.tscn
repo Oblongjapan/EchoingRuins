@@ -15,7 +15,7 @@
 [ext_resource type="PackedScene" uid="uid://bku4dr78s0lnp" path="res://Scenes/BaseGame/Maps/Chapter2/Ch2Room5.tscn" id="11_hpwua"]
 [ext_resource type="PackedScene" uid="uid://bvqpb861xky7l" path="res://Scenes/Management/GamePauseMenu.tscn" id="11_pause_menu"]
 [ext_resource type="PackedScene" uid="uid://7s2y41i68inl" path="res://Scenes/BaseGame/Maps/Chapter2/Ch2Room4.tscn" id="12_3cid3"]
-[ext_resource type="PackedScene" path="res://Scenes/BaseGame/UI/ChapterReveal.tscn" id="12_chapter_reveal"]
+[ext_resource type="PackedScene" uid="uid://vkdwbbeucimb" path="res://Scenes/BaseGame/UI/ChapterReveal.tscn" id="12_chapter_reveal"]
 [ext_resource type="PackedScene" uid="uid://dvvydjm00ckcb" path="res://Scenes/BaseGame/UI/GameHud.tscn" id="12_game_hud"]
 [ext_resource type="PackedScene" uid="uid://bl04jkpab2aio" path="res://Scenes/BaseGame/Maps/Chapter2/Ch2Room6.tscn" id="13_ory45"]
 [ext_resource type="PackedScene" uid="uid://b4mjc2odt3ype" path="res://Scenes/BaseGame/Maps/Chapter3/Ch3Room1.tscn" id="14_5pivh"]
@@ -110,7 +110,7 @@ script = ExtResource("9_chapter")
 chapter_title = "Start"
 
 [node name="SpawnPoint" type="Marker2D" parent="Start" unique_id=1350836455]
-position = Vector2(-296, -1284)
+position = Vector2(517, 263)
 
 [node name="Tutorial" type="Node2D" parent="." unique_id=1568794660]
 visible = false

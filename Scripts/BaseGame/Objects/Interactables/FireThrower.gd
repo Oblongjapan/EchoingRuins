@@ -242,8 +242,8 @@ func _character_exclusions() -> Array[RID]:
 # How far (in pixels) the flame can travel before a wall or the Guardian's shield stops it.
 func _open_length(space: PhysicsDirectSpaceState2D) -> float:
 	var max_length := float(flame_length_tiles * TILE_SIZE)
-	if pierce_terrain:
-		return max_length
+	# Boss-room flames pass through terrain, but still stop at the Guardian's raised shield (layer 1).
+	_cast.collision_mask = 1 if pierce_terrain else 3
 	_cast.exclude = _character_exclusions()
 	_cast.transform = Transform2D(global_rotation, _flame_point(-_cast_shape.size.y / 2.0))
 	_cast.motion = Vector2.UP.rotated(global_rotation) * max_length
@@ -267,7 +267,16 @@ func _burn_bodies(length: float) -> void:
 		return
 	for body in _hitbox.get_overlapping_bodies():
 		if body is CharacterBody2D:
-			if body.has_method("take_hit"):
+			if body is PlayerCharacter:
+				var player := body as PlayerCharacter
+				if player.replaying:
+					continue
+				var game := get_tree().get_first_node_in_group("game") as Game
+				if game == null:
+					push_error("%s burning a player requires a Game node." % name)
+				elif player.try_take_hit(self) and not game.is_dying:
+					player.start_burn_cooldown_effect(game.damage_cooldown)
+			elif body.has_method("take_hit"):
 				body.take_hit(self)
 			body_burned.emit(body)
 

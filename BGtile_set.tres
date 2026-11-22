@@ -1,0 +1,51 @@
+[gd_resource type="TileSet" format=3 uid="uid://b3tpgi4fg85uw"]
+
+[ext_resource type="Texture2D" uid="uid://cdp1s8ne7kmn8" path="res://Assets/Tilemaps/Terrain/Dev Terrain 64x64.png" id="1_2jlcu"]
+[ext_resource type="Texture2D" uid="uid://bicxjtw7fnlfa" path="res://Assets/Tilemaps/Terrain/BG panels.png" id="2_dxbb1"]
+[ext_resource type="Texture2D" uid="uid://bxeykquax4kkd" path="res://Assets/Tilemaps/Terrain/Mining sector.png" id="3_38lpq"]
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_background"]
+texture = ExtResource("1_2jlcu")
+0:0/0 = 0
+1:0/0 = 0
+2:0/0 = 0
+3:0/0 = 0
+0:1/0 = 0
+1:1/0 = 0
+0:2/0 = 0
+1:2/0 = 0
+0:3/0 = 0
+1:3/0 = 0
+2:3/0 = 0
+3:3/0 = 0
+2:1/0 = 0
+3:2/0 = 0
+3:1/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_se80q"]
+texture = ExtResource("2_dxbb1")
+10:0/size_in_atlas = Vector2i(10, 9)
+10:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_oijio"]
+texture = ExtResource("3_38lpq")
+0:6/0 = 0
+0:7/0 = 0
+1:7/0 = 0
+1:6/0 = 0
+4:7/animation_columns = 3
+4:7/animation_frame_0/duration = 1.0
+4:7/animation_frame_1/duration = 1.0
+4:7/0 = 0
+7:3/0 = 0
+3:6/animation_columns = 1
+3:6/animation_speed = 0.7
+3:6/animation_frame_0/duration = 0.12
+3:6/animation_frame_1/duration = 0.12
+3:6/animation_frame_2/duration = 0.12
+3:6/0 = 0
+
+[resource]
+sources/0 = SubResource("TileSetAtlasSource_background")
+sources/1 = SubResource("TileSetAtlasSource_se80q")
+sources/2 = SubResource("TileSetAtlasSource_oijio")

@@ -3,6 +3,7 @@
 [ext_resource type="Texture2D" uid="uid://cw4bajnjiy7mn" path="res://Assets/Tilemaps/Terrain/Fire Room Floor, Walls and Platforms.png" id="1_xvvax"]
 [ext_resource type="Texture2D" uid="uid://d2mvxcfkrhswv" path="res://Assets/Tilemaps/Terrain/Virus Room Floor, Walls and Platforms.png" id="2_hs37k"]
 [ext_resource type="Texture2D" uid="uid://b6djnj0vpo26a" path="res://Assets/Tilemaps/Terrain/Wind Room Floor, Walls and Platforms.png" id="2_n1jid"]
+[ext_resource type="Texture2D" uid="uid://bxeykquax4kkd" path="res://Assets/Tilemaps/Terrain/Mining sector.png" id="3_n1jid"]
 
 [sub_resource type="TileMapPattern" id="TileMapPattern_terrain"]
 tile_data = PackedInt32Array(0, 851969, 3, 65536, 851969, 1, 131072, 851969, 3, 1, 851969, 2, 65537, 851969, 1, 131073, 851969, 2, 2, 851969, 1, 65538, 851969, 1, 131074, 851969, 2)
@@ -15,6 +16,12 @@ tile_data = PackedInt32Array(0, 0, 4, 1, 131072, 4, 2, 262144, 4)
 
 [sub_resource type="TileMapPattern" id="TileMapPattern_n1jid"]
 tile_data = PackedInt32Array(0, 3, 4, 1, 131075, 4)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_8txh8"]
+tile_data = PackedInt32Array(0, 2, 4, 1, 131074, 4, 2, 262146, 4)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_2xuxp"]
+tile_data = PackedInt32Array(0, 2, 4, 1, 262146, 4)
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_n1jid"]
 texture = ExtResource("1_xvvax")
@@ -97,6 +104,10 @@ texture = ExtResource("1_xvvax")
 0:6/0/terrains_peering_bit/top_left_corner = 1
 0:6/0/terrains_peering_bit/top_side = 1
 0:6/0/terrains_peering_bit/top_right_corner = 1
+2:6/animation_speed = 0.7
+2:6/animation_frame_0/duration = 0.12
+2:6/animation_frame_1/duration = 0.12
+2:6/animation_frame_2/duration = 0.12
 2:6/0 = 0
 2:6/0/terrain_set = 1
 2:6/0/terrain = 1
@@ -109,8 +120,6 @@ texture = ExtResource("1_xvvax")
 2:6/0/terrains_peering_bit/top_left_corner = 1
 2:6/0/terrains_peering_bit/top_side = 1
 2:6/0/terrains_peering_bit/top_right_corner = 1
-4:6/0 = 0
-4:6/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
 0:8/0 = 0
 0:8/0/terrain_set = 1
 0:8/0/terrain = 1
@@ -321,6 +330,46 @@ texture = ExtResource("2_n1jid")
 0:6/0/terrains_peering_bit/top_side = 1
 0:6/0/terrains_peering_bit/top_right_corner = 1
 
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_t88uc"]
+texture = ExtResource("3_n1jid")
+1:1/0 = 0
+1:1/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
+2:1/0 = 0
+2:1/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
+3:1/0 = 0
+3:1/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
+2:2/0 = 0
+2:2/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
+0:2/0 = 0
+0:2/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
+0:8/0 = 0
+0:8/0/terrain_set = 3
+0:8/0/terrain = 0
+0:8/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
+0:8/0/terrains_peering_bit/right_side = 0
+0:8/0/terrains_peering_bit/left_side = 0
+1:8/0 = 0
+1:8/0/terrain_set = 3
+1:8/0/terrain = 0
+1:8/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
+1:8/0/terrains_peering_bit/right_side = 0
+1:8/0/terrains_peering_bit/left_side = 0
+2:8/0 = 0
+2:8/0/terrain_set = 3
+2:8/0/terrain = 0
+2:8/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, 8, -8, 8)
+2:8/0/terrains_peering_bit/right_side = 0
+2:8/0/terrains_peering_bit/left_side = 0
+0:4/0 = 0
+0:4/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -7, -8, -8, 8, -8, 8, -2, -8, -2)
+0:4/0/physics_layer_0/polygon_0/one_way = true
+2:4/0 = 0
+2:4/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -7, -8, -8, 8, -8, 8, -2, -8, -2)
+2:4/0/physics_layer_0/polygon_0/one_way = true
+4:4/0 = 0
+4:4/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -7, -8, -8, 8, -8, 8, -2, -8, -2)
+4:4/0/physics_layer_0/polygon_0/one_way = true
+
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_8txh8"]
 texture = ExtResource("2_hs37k")
 0:0/0 = 0
@@ -525,10 +574,16 @@ terrain_set_2/terrain_0/name = "Air Floor 0"
 terrain_set_2/terrain_0/color = Color(0.5, 0.34375, 0.25, 1)
 terrain_set_2/terrain_1/name = "Air Blocks1"
 terrain_set_2/terrain_1/color = Color(0.5, 0.4375, 0.25, 1)
+terrain_set_3/mode = 0
+terrain_set_3/terrain_0/name = "Mining floor0"
+terrain_set_3/terrain_0/color = Color(0, 0.45027184, 0.39672017, 1)
 sources/3 = SubResource("TileSetAtlasSource_8txh8")
 sources/0 = SubResource("TileSetAtlasSource_n1jid")
 sources/1 = SubResource("TileSetAtlasSource_2xuxp")
+sources/2 = SubResource("TileSetAtlasSource_t88uc")
 pattern_0 = SubResource("TileMapPattern_terrain")
 pattern_1 = SubResource("TileMapPattern_xvvax")
 pattern_2 = SubResource("TileMapPattern_hs37k")
 pattern_3 = SubResource("TileMapPattern_n1jid")
+pattern_4 = SubResource("TileMapPattern_8txh8")
+pattern_5 = SubResource("TileMapPattern_2xuxp")

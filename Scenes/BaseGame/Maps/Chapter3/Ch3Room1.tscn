@@ -2,6 +2,53 @@
 
 [ext_resource type="TileSet" uid="uid://bo6iyugovkij4" path="res://dev_tile_set.tres" id="1_6rjb7"]
 [ext_resource type="TileSet" uid="uid://b5p0ovw0nhw7c" path="res://Terrains.tres" id="2_vnaux"]
+[ext_resource type="Texture2D" uid="uid://i4dubqjviupk" path="res://Assets/Tilemaps/Objects/Hazards/LightningTrap.png" id="3_vnaux"]
+[ext_resource type="Script" path="res://Scripts/BaseGame/Objects/Hazards/LightningTrap.gd" id="4_lightning"]
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_vnaux"]
+texture = ExtResource("3_vnaux")
+texture_region_size = Vector2i(16, 8)
+use_texture_padding = false
+0:0/size_in_atlas = Vector2i(2, 1)
+0:0/animation_columns = 12
+0:0/animation_speed = 8.0
+0:0/animation_frame_0/duration = 1.0
+0:0/animation_frame_1/duration = 1.0
+0:0/animation_frame_2/duration = 1.0
+0:0/animation_frame_3/duration = 1.0
+0:0/animation_frame_4/duration = 1.0
+0:0/animation_frame_5/duration = 1.0
+0:0/animation_frame_6/duration = 1.0
+0:0/animation_frame_7/duration = 1.0
+0:0/animation_frame_8/duration = 1.0
+0:0/animation_frame_9/duration = 1.0
+0:0/animation_frame_10/duration = 1.0
+0:0/animation_frame_11/duration = 1.0
+0:0/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_8le8o"]
+texture = ExtResource("3_vnaux")
+texture_region_size = Vector2i(32, 8)
+0:0/animation_columns = 12
+0:0/animation_speed = 8.0
+0:0/animation_frame_0/duration = 1.0
+0:0/animation_frame_1/duration = 1.0
+0:0/animation_frame_2/duration = 1.0
+0:0/animation_frame_3/duration = 1.0
+0:0/animation_frame_4/duration = 1.0
+0:0/animation_frame_5/duration = 1.0
+0:0/animation_frame_6/duration = 1.0
+0:0/animation_frame_7/duration = 1.0
+0:0/animation_frame_8/duration = 1.0
+0:0/animation_frame_9/duration = 1.0
+0:0/animation_frame_10/duration = 1.0
+0:0/animation_frame_11/duration = 1.0
+0:0/0 = 0
+
+[sub_resource type="TileSet" id="TileSet_y8xgx"]
+tile_size = Vector2i(32, 8)
+sources/4 = SubResource("TileSetAtlasSource_vnaux")
+sources/5 = SubResource("TileSetAtlasSource_8le8o")
 
 [node name="MapSection" type="Node2D" unique_id=1430627421]
 
@@ -13,5 +60,11 @@ tile_set = ExtResource("1_6rjb7")
 
 [node name="Terrain" type="TileMapLayer" parent="." unique_id=460704582]
 texture_filter = 3
-tile_map_data = PackedByteArray("AAABAAkAAQACAAgAAAACAAkAAQACAAYAAAADAAkAAQAEAAYAAAAEAAkAAQAAAAgAAAAFAAkAAQACAAYAAAAGAAkAAQAEAAYAAAAHAAkAAQAEAAgAAAAIAAkAAQACAAgAAAAJAAkAAQACAAgAAAAAAAkAAQACAAYAAAAKAAkAAQACAAYAAAAAAP//AQAEAAYAAAABAP//AQACAAYAAAACAP//AQACAAYAAAADAP//AQAEAAYAAAAEAP//AQAEAAYAAAAFAP//AQAEAAgAAAAGAP//AQAAAAgAAAAHAP//AQAEAAgAAAAIAP//AQAAAAgAAAAJAP//AQACAAYAAAD/////AQACAAYAAAD//wkAAQAEAAYAAAAKAP//AQAEAAYAAAALAP//AQAAAAgAAAD+/wkAAQACAAYAAAD+////AQACAAgAAAA=")
+tile_map_data = PackedByteArray("AAAEAAkAAQAAAAgAAAAFAAkAAQACAAYAAAAGAAkAAQAEAAYAAAAHAAkAAQAEAAgAAAAIAAkAAQACAAgAAAAJAAkAAQACAAgAAAAKAAkAAQACAAYAAAAAAP//AQAEAAYAAAABAP//AQACAAYAAAACAP//AQACAAYAAAADAP//AQAEAAYAAAAEAP//AQAEAAYAAAAFAP//AQAEAAgAAAAGAP//AQAAAAgAAAAHAP//AQAEAAgAAAAIAP//AQAAAAgAAAAJAP//AQACAAYAAAD/////AQACAAYAAAD//wkAAQAEAAYAAAAKAP//AQAEAAYAAAALAP//AQAAAAgAAAD+/wkAAQACAAYAAAD+////AQACAAgAAAAAAAoAAQAAAAYAAAABAAoAAQAAAAYAAAACAAoAAQAAAAYAAAADAAoAAQAAAAYAAAA=")
 tile_set = ExtResource("2_vnaux")
+
+[node name="Hazards" type="TileMapLayer" parent="." unique_id=437287355]
+texture_filter = 3
+tile_map_data = PackedByteArray("AAAAABIABQAAAAAAAAABABIABQAAAAAAAAA=")
+tile_set = SubResource("TileSet_y8xgx")
+script = ExtResource("4_lightning")

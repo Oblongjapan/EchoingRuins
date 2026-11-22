@@ -23,13 +23,14 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 texture = ExtResource("2_reveal")
+stretch_mode = 2
 
 [node name="Title" type="Label" parent="Panel" unique_id=174038388]
 layout_mode = 0
-offset_left = 5.0
-offset_top = 5.0
-offset_right = 59.0
-offset_bottom = 27.0
+offset_left = 5.2680435
+offset_top = -0.14767456
+offset_right = 59.268044
+offset_bottom = 21.852325
 theme = ExtResource("3_theme")
 theme_override_constants/line_spacing = -1
 theme_override_font_sizes/font_size = 7

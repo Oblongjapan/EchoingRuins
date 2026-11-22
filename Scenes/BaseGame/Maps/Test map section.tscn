@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" uid="uid://dnej86nyl6187" path="res://Scenes/BaseGame/Objects/Interactables/Switch.tscn" id="6_6b2wh"]
 [ext_resource type="PackedScene" uid="uid://vrxyb0yclnb8" path="res://Scenes/BaseGame/Objects/Interactables/FireThrower.tscn" id="7_b2dra"]
 [ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Carryables/Carryable.tscn" id="8_carry"]
+[ext_resource type="TileSet" uid="uid://b5p0ovw0nhw7c" path="res://Terrains.tres" id="terrain_shared"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_background"]
 texture = ExtResource("1_k1amx")
@@ -241,7 +242,7 @@ tile_set = SubResource("TileSet_background")
 [node name="Terrain" type="TileMapLayer" parent="." unique_id=460704582]
 texture_filter = 3
 tile_map_data = PackedByteArray("AAAAAAcAAwAHAAcAAAAAAAYAAwAHAAcAAAAAAAUAAwAJAAQAAAAAAAQAAwAJAAgAAAAAAAMAAwAJAAQAAAAAAAIAAwAJAAYAAAAAAAEAAwAJAAYAAAAAAAAAAwAJAAQAAAD//wcAAwAHAAUAAAD//wYAAwAHAAUAAAD//wUAAwAJAAYAAAD//wQAAwAJAAgAAAD//wMAAwAJAAgAAAD//wIAAwAJAAgAAAD//wEAAwAJAAgAAAD//wAAAwAJAAYAAAAAAAgAAwAHAAcAAAD//wgAAwAJAAYAAAABAAkAAwABAAEAAAACAAkAAwABAAEAAAADAAkAAwABAAEAAAAEAAkAAwABAAEAAAAFAAkAAwABAAEAAAAGAAkAAwABAAEAAAAHAAkAAwABAAEAAAAIAAkAAwABAAEAAAAJAAkAAwAEAAAAAAAAAAkAAwAJAAQAAAD//wkAAwAJAAQAAAABAAAAAwAAAAgAAAACAAAAAwAEAAgAAAADAAAAAwAAAAYAAAAEAAAAAwACAAgAAAAFAAAAAwAEAAYAAAAGAAAAAwAAAAgAAAAHAAAAAwAAAAgAAAAIAAAAAwAAAAYAAAAJAAAAAwAEAAYAAAABAAEAAwAEAAgAAAADAAEAAwAEAAYAAAACAAEAAwACAAgAAAAEAAEAAwAEAAgAAAAFAAEAAwAEAAgAAAAGAAEAAwAEAAYAAAAHAAEAAwAEAAYAAAACAAIAAwACAAYAAAADAAIAAwACAAgAAAABAAIAAwACAAgAAAAFAAIAAwACAAYAAAAEAAIAAwACAAgAAAAHAAIAAwAAAAYAAAAGAAIAAwAAAAgAAAAIAAEAAwACAAYAAAAJAAEAAwAAAAYAAAADAAMAAwAAAAYAAAAEAAMAAwAEAAgAAAAHAAYAAwAEAAYAAAAHAAcAAwAEAAgAAAAIAAcAAwAEAAgAAAAIAAYAAwAEAAYAAAAGAAcAAwAAAAYAAAA=")
-tile_set = SubResource("TileSet_terrain")
+tile_set = ExtResource("terrain_shared")
 
 [node name="Collectible" parent="." unique_id=1071514234 instance=ExtResource("3_egeie")]
 position = Vector2(137, 89)

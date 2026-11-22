@@ -63,6 +63,10 @@ const DAMAGE_KNOCKBACK_SPEED := 120.0
 const DAMAGE_KNOCKBACK_LIFT := 120.0
 const DAMAGE_KNOCKBACK_DURATION := 0.2
 const DAMAGE_KNOCKBACK_DECELERATION := 600.0
+const HAZARD_LAUNCH_SPEED := 220.0
+const HAZARD_LAUNCH_DURATION := 0.3
+const ELECTRIC_SPARKS_SCRIPT := preload("res://Scripts/BaseGame/Characters/ElectricSparks.gd")
+const BURNING_FLAMES_SCRIPT := preload("res://Scripts/BaseGame/Characters/BurningFlames.gd")
 const DEATH_ANIMATION_DURATION := 0.8
 const JUMP_ANIMATION := &"Jump"
 const JUMP_START_ANIMATION := &"JumpStart"
@@ -100,6 +104,8 @@ var damage_flash_visible := false
 var damage_base_modulate := Color.WHITE
 var knockback_remaining := 0.0
 var knockback_velocity_x := 0.0
+var _electric_sparks: Node2D
+var _burning_flames: Node2D
 var _projectile_cooldown_remaining := 0.0
 var _shoot_animation_active := false
 var _shoot_projectile_spawned := false
@@ -150,14 +156,63 @@ func is_shoot_animation_active() -> bool:
 func is_attacking() -> bool:
 	return false
 
-func take_hit(_source: Node = null) -> void:
+func launch_away_from(incoming_direction: Vector2) -> void:
+	var entry_direction := incoming_direction.normalized()
+	if entry_direction.is_zero_approx():
+		entry_direction = Vector2(float(get_facing()), 0.0)
+	var launch_direction := -entry_direction
+	knockback_velocity_x = launch_direction.x * HAZARD_LAUNCH_SPEED
+	knockback_remaining = HAZARD_LAUNCH_DURATION
+	velocity.y = launch_direction.y * HAZARD_LAUNCH_SPEED
+
+## Electricity crackles over the character's body for `duration` seconds (see ElectricSparks.gd).
+func start_electric_cooldown_effect(duration: float) -> void:
+	if _electric_sparks == null:
+		_electric_sparks = ELECTRIC_SPARKS_SCRIPT.new()
+		add_child(_electric_sparks)
+	var body := _get_visible_body_rect()
+	# Whole pixels keep the sparks on the same pixel grid as the sprite.
+	_electric_sparks.position = body.get_center().round()
+	_electric_sparks.z_index = animated_sprite.z_index + 1
+	_electric_sparks.start(duration, body.size * 0.5)
+
+## Flames cling to the character for `duration` seconds (see BurningFlames.gd).
+func start_burn_cooldown_effect(duration: float) -> void:
+	if _burning_flames == null:
+		_burning_flames = BURNING_FLAMES_SCRIPT.new()
+		add_child(_burning_flames)
+	var body := _get_visible_body_rect()
+	_burning_flames.position = body.get_center().round()
+	_burning_flames.z_index = animated_sprite.z_index + 1
+	_burning_flames.start(duration, body.size * 0.5)
+
+# The part of the current sprite frame that is actually drawn, in this character's coordinates.
+func _get_visible_body_rect() -> Rect2:
+	var frames := animated_sprite.sprite_frames
+	if frames != null and frames.has_animation(animated_sprite.animation):
+		var texture := frames.get_frame_texture(animated_sprite.animation, animated_sprite.frame)
+		var image := texture.get_image() if texture != null else null
+		if image != null:
+			var used := Rect2(image.get_used_rect())
+			if used.has_area():
+				if animated_sprite.flip_h:
+					used.position.x = image.get_width() - used.end.x
+				var top_left := animated_sprite.position + animated_sprite.offset - Vector2(image.get_size()) * 0.5
+				return Rect2(top_left + used.position, used.size)
+	var shape_rect := collision_shape.shape.get_rect()
+	return Rect2(collision_shape.position + shape_rect.position, shape_rect.size)
+
+func take_hit(source: Node = null) -> void:
+	try_take_hit(source)
+
+func try_take_hit(_source: Node = null) -> bool:
 	if replaying:
-		return
+		return false
 	var game := get_tree().get_first_node_in_group("game")
 	if game == null or not game.has_method("take_player_hit"):
 		push_error("Player hit requires a Game node with take_player_hit().")
-		return
-	game.call("take_player_hit", self, _source)
+		return false
+	return bool(game.call("take_player_hit", self, _source))
 
 func apply_damage_feedback(source: Node = null) -> void:
 	damage_base_modulate = animated_sprite.modulate
@@ -183,6 +238,10 @@ func drop_carried() -> void:
 
 func begin_dying() -> void:
 	drop_carried()
+	if _electric_sparks != null:
+		_electric_sparks.stop()
+	if _burning_flames != null:
+		_burning_flames.stop()
 	set_physics_process(false)
 	set_process(false)
 	velocity = Vector2.ZERO
