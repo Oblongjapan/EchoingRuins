@@ -346,6 +346,7 @@ boundary_polygon = NodePath("../../CameraBounds")
 follow_speed = 15.0
 
 [node name="CameraBounds" type="Node2D" parent="." unique_id=1735202202]
+visible = false
 
 [node name="Chapter1" type="Polygon2D" parent="CameraBounds" unique_id=1735202203]
 color = Color(0.2, 0.8, 1, 0.25)

@@ -1,10 +1,10 @@
 [gd_scene format=4 uid="uid://7s2y41i68inl"]
-[ext_resource type="TileSet" path="res://Assets/Tilemaps/Objects/Hazards/LightningTrap.tres" id="hazard_tiles"]
-[ext_resource type="Script" path="res://Scripts/BaseGame/Objects/Hazards/LightningTrap.gd" id="lightning_script"]
 
 [ext_resource type="Texture2D" uid="uid://cdp1s8ne7kmn8" path="res://Assets/Tilemaps/Terrain/Dev Terrain 64x64.png" id="1_7obom"]
 [ext_resource type="TileSet" uid="uid://b5p0ovw0nhw7c" path="res://Terrains.tres" id="2_rvy13"]
 [ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Enemies/EnemySpawner.tscn" id="3_veq0r"]
+[ext_resource type="TileSet" uid="uid://7mkrt23k2ulc" path="res://Assets/Tilemaps/Objects/Hazards/LightningTrap.tres" id="hazard_tiles"]
+[ext_resource type="Script" uid="uid://djrd57of11tgm" path="res://Scripts/BaseGame/Objects/Hazards/LightningTrap.gd" id="lightning_script"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_background"]
 texture = ExtResource("1_7obom")
@@ -37,22 +37,22 @@ tile_set = SubResource("TileSet_background")
 
 [node name="Terrain" type="TileMapLayer" parent="." unique_id=460704582]
 texture_filter = 3
-tile_map_data = PackedByteArray("AAD//wMAAAACAAYAAAD//wQAAAAAAAgAAAAAAP//AAAAAAYAAAABAP//AAAAAAYAAAACAP//AAAAAAYAAAD/////AAACAAYAAAAKAAkAAAABAAEAAAALAAkAAAABAAEAAAAMAAkAAAABAAEAAAANAAkAAAABAAEAAAAOAAkAAAABAAEAAAAPAAkAAAABAAEAAAAQAAkAAAABAAEAAAARAAkAAAABAAEAAAASAAkAAAABAAEAAAATAAkAAAACAAYAAAAUAAkAAAAAAAgAAAAUAP//AAABAAEAAAATAP//AAABAAEAAAASAP//AAABAAEAAAARAP//AAABAAEAAAAQAP//AAABAAEAAAAPAP//AAABAAEAAAAOAP//AAABAAEAAAANAP//AAABAAEAAAAMAP//AAABAAEAAAALAP//AAABAAEAAAAVAP//AAABAAEAAAAWAAAAAAAAAAgAAAAWAAEAAAAAAAgAAAAWAAIAAAAAAAYAAAAWAAMAAAAAAAYAAAAWAAkAAAAAAAgAAAAVAAkAAAAAAAgAAAAWAP//AAAAAAYAAAAJAAkAAAABAAEAAAAIAAkAAAAEAAIAAAAHAP//AAAEAAIAAAAIAP//AAABAAEAAAAJAP//AAABAAEAAAAKAP//AAABAAEAAAAWAAcAAAAAAAgAAAAWAAgAAAAAAAgAAAAEAAcAAAAAAAQAAAAFAAcAAAAEAAQAAAD//wUAAAACAAYAAAD//wkAAAAAAAgAAAD//wgAAAAAAAgAAAD//wcAAAAAAAgAAAD//wYAAAAAAAYAAAAIAAYAAAAAAAQAAAAJAAYAAAAEAAQAAAAKAAQAAAAAAAQAAAALAAQAAAAEAAQAAAAIAAIAAAAEAAQAAAAHAAIAAAAAAAQAAAAFAAAAAAAEAAQAAAAEAAAAAAAAAAQAAAABAAYAAAAAAAQAAAAAAAQAAAAEAAQAAAACAAYAAAAEAAQAAAA=")
+tile_map_data = PackedByteArray("AAD//wMAAgACAAIAAAD//wQAAgABAAEAAAAAAP//AgACAAIAAAABAP//AgACAAIAAAACAP//AgABAAEAAAD/////AgABAAEAAAAKAAkAAgAAAAIAAAALAAkAAgADAAEAAAAMAAkAAgACAAIAAAANAAkAAgABAAgAAAAOAAkAAgACAAEAAAAPAAkAAgAAAAIAAAAQAAkAAgACAAIAAAARAAkAAgACAAEAAAASAAkAAgADAAEAAAATAAkAAgACAAEAAAAUAAkAAgADAAEAAAAUAP//AgABAAEAAAATAP//AgACAAEAAAASAP//AgACAAEAAAARAP//AgADAAEAAAAQAP//AgACAAIAAAAPAP//AgADAAEAAAAOAP//AgAAAAIAAAANAP//AgACAAEAAAAMAP//AgADAAEAAAALAP//AgAAAAIAAAAVAP//AgADAAEAAAAWAAAAAgACAAEAAAAWAAEAAgACAAIAAAAWAAIAAgACAAEAAAAWAAMAAgAAAAIAAAAWAAkAAgACAAEAAAAVAAkAAgACAAEAAAAWAP//AgABAAEAAAAJAAkAAgABAAEAAAAIAAkAAgACAAIAAAAHAP//AgABAAEAAAAIAP//AgADAAEAAAAJAP//AgAAAAIAAAAKAP//AgABAAEAAAAWAAcAAgABAAEAAAAWAAgAAgAAAAIAAAAEAAcAAgAAAAQAAAAFAAcAAgAEAAQAAAD//wUAAgADAAEAAAD//wkAAgAAAAIAAAD//wgAAgACAAEAAAD//wcAAgAAAAIAAAD//wYAAgACAAIAAAAIAAYAAgAAAAQAAAAJAAYAAgAEAAQAAAAKAAQAAgAAAAQAAAALAAQAAgAEAAQAAAAIAAIAAgAEAAQAAAAHAAIAAgACAAQAAAAFAAAAAgAEAAQAAAAEAAAAAgAAAAQAAAABAAYAAgAAAAQAAAAAAAQAAgAEAAQAAAACAAYAAgAEAAQAAAAGAAIAAgAAAAQAAAADAAMAAgACAAQAAAA=")
 tile_set = ExtResource("2_rvy13")
 
 [node name="EnemySpawner" parent="." unique_id=2086509536 instance=ExtResource("3_veq0r")]
 position = Vector2(81, -10)
 max_enemies = 2
-spawn_delay = 4.0
+spawn_delay = 1.0
 min_player_distance_tiles = 10.0
 
 [node name="EnemySpawner2" parent="." unique_id=900226378 instance=ExtResource("3_veq0r")]
 position = Vector2(340, 135)
 max_enemies = 2
-spawn_delay = 4.0
+spawn_delay = 1.0
 min_player_distance_tiles = 10.0
 
-[node name="Hazards" type="TileMapLayer" parent="."]
+[node name="Hazards" type="TileMapLayer" parent="." unique_id=764820446]
 texture_filter = 3
 tile_set = ExtResource("hazard_tiles")
 script = ExtResource("lightning_script")
