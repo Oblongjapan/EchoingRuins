@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/BaseGame/Objects/Interactables/UnlockRobot.gd" id="1_unlock"]
+[ext_resource type="Texture2D" uid="uid://bic7wd0bjtutn" path="res://Assets/Tilemaps/Objects/Key.png" id="2_key"]
+[ext_resource type="PackedScene" uid="uid://b6w61ei7ikvdm" path="res://Scenes/BaseGame/UI/InteractPrompt.tscn" id="3_prompt"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_unlock"]
+size = Vector2(32, 28)
+
+[node name="UnlockRobot" type="Area2D"]
+collision_layer = 0
+collision_mask = 1
+script = ExtResource("1_unlock")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture_filter = 1
+texture = ExtResource("2_key")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_unlock")
+
+[node name="InteractPrompt" parent="." instance=ExtResource("3_prompt")]

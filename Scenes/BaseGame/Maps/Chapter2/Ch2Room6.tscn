@@ -1,13 +1,13 @@
-[gd_scene format=4 uid="uid://bl04jkpab2aio"]
-[ext_resource type="TileSet" path="res://Assets/Tilemaps/Objects/Hazards/LightningTrap.tres" id="hazard_tiles"]
-[ext_resource type="Script" path="res://Scripts/BaseGame/Objects/Hazards/LightningTrap.gd" id="lightning_script"]
+[gd_scene format=4 uid="uid://dq318cu7d3ldo"]
 
-[ext_resource type="Texture2D" uid="uid://cdp1s8ne7kmn8" path="res://Assets/Tilemaps/Terrain/Dev Terrain 64x64.png" id="1_pdvwb"]
-[ext_resource type="TileSet" uid="uid://b5p0ovw0nhw7c" path="res://Terrains.tres" id="2_vkvhy"]
-[ext_resource type="PackedScene" uid="uid://bq86u2h8qwusi" path="res://Scenes/BaseGame/Objects/Interactables/Ladder.tscn" id="3_vkvhy"]
+[ext_resource type="Texture2D" uid="uid://cdp1s8ne7kmn8" path="res://Assets/Tilemaps/Terrain/Dev Terrain 64x64.png" id="1_qg364"]
+[ext_resource type="TileSet" uid="uid://b5p0ovw0nhw7c" path="res://Terrains.tres" id="2_kh5ie"]
+[ext_resource type="PackedScene" uid="uid://bq86u2h8qwusi" path="res://Scenes/BaseGame/Objects/Interactables/Ladder.tscn" id="3_ir1v2"]
+[ext_resource type="TileSet" uid="uid://7mkrt23k2ulc" path="res://Assets/Tilemaps/Objects/Hazards/LightningTrap.tres" id="4_xedfr"]
+[ext_resource type="Script" uid="uid://djrd57of11tgm" path="res://Scripts/BaseGame/Objects/Hazards/LightningTrap.gd" id="5_cckvc"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_background"]
-texture = ExtResource("1_pdvwb")
+texture = ExtResource("1_qg364")
 0:0/0 = 0
 1:0/0 = 0
 2:0/0 = 0
@@ -38,13 +38,13 @@ tile_set = SubResource("TileSet_background")
 [node name="Terrain" type="TileMapLayer" parent="." unique_id=460704582]
 texture_filter = 3
 tile_map_data = PackedByteArray("AAABAAkAAAABAAEAAAACAAkAAAABAAEAAAADAAkAAAABAAEAAAAEAAkAAAABAAEAAAAFAAkAAAABAAEAAAAGAAkAAAABAAEAAAAHAAkAAAABAAEAAAAIAAkAAAAAAAYAAAAJAAkAAAACAAYAAAAAAAkAAAABAAEAAAAKAAkAAAAAAAYAAAD//wAAAAAAAAIAAAD//wEAAAAAAAIAAAD//wIAAAAAAAIAAAD//wMAAAAAAAIAAAD//wQAAAAAAAIAAAD//wUAAAAAAAIAAAD//wYAAAAAAAIAAAD//wcAAAAAAAIAAAAAAP//AAABAAEAAAABAP//AAABAAEAAAACAP//AAABAAEAAAADAP//AAABAAEAAAAEAP//AAABAAEAAAAFAP//AAABAAEAAAAGAP//AAABAAEAAAAHAP//AAABAAEAAAAIAP//AAABAAEAAAAJAP//AAAEAAAAAAD/////AAAAAAAAAAAKAP//AAACAAYAAAAKAP7/AAAAAAYAAAAKAAoAAAAAAAgAAAAJAP7/AAAAAAgAAAAIAP7/AAACAAYAAAAKAP3/AAAAAAYAAAAIAAIAAAACAAYAAAAJAAIAAAAAAAgAAAAKAAIAAAAAAAYAAAAIAAMAAAAAAAYAAAAIAAQAAAAAAAgAAAAIAAUAAAAAAAYAAAAIAAYAAAAAAAYAAAAIAAcAAAACAAYAAAAIAAgAAAAAAAgAAAAHAAIAAAAAAAgAAAAGAAIAAAAAAAYAAAAFAAIAAAAAAAgAAAD//wkAAAAAAAYAAAD//wgAAAAAAAIAAAA=")
-tile_set = ExtResource("2_vkvhy")
+tile_set = ExtResource("2_kh5ie")
 
-[node name="Ladder" parent="." unique_id=940584332 instance=ExtResource("3_vkvhy")]
+[node name="Ladder" parent="." unique_id=940584332 instance=ExtResource("3_ir1v2")]
 position = Vector2(96, 32)
 sections = 7
 
 [node name="Hazards" type="TileMapLayer" parent="."]
 texture_filter = 3
-tile_set = ExtResource("hazard_tiles")
-script = ExtResource("lightning_script")
+tile_set = ExtResource("4_xedfr")
+script = ExtResource("5_cckvc")

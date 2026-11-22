@@ -2,8 +2,11 @@ extends Node2D
 ## Minigame level: spawns the Wisp and reports when it stands on top of the TopFloor.
 ## With `hack_moment` set before it enters the tree it only plays the CinematicIntro's 'Play_2' animation
 ## and then dismisses itself without the Minigame ever being played (see BossEnemy.gd).
+## With `embedded_puzzle` set it instead starts that puzzle straight away and dismisses itself once it is solved
+## (see UnlockRobot.gd).
 
 signal completed
+## Emitted just before the Minigame dismisses itself: after the Hack Moment, or after an embedded puzzle is solved.
 signal hack_moment_finished
 
 const WISP_SCENE := preload("res://Scenes/Minigame/Characters/MinigameWisp.tscn")
@@ -16,6 +19,8 @@ var wisp: Node2D
 var is_completed := false
 ## Set before adding the Minigame to the tree.
 var hack_moment := false
+## Set before adding the Minigame to the tree, to the name of a puzzle such as "Puzzle1".
+var embedded_puzzle := ""
 var _puzzle_names: Array[String] = []
 var _active_puzzle: Node2D
 var _spawn_point: Marker2D
@@ -35,11 +40,23 @@ func _ready() -> void:
 			_puzzle_names.append(str(child.name))
 	if _puzzle_names.is_empty():
 		push_error("Minigame has no direct child nodes whose names start with 'Puzzle'.")
+		if not embedded_puzzle.is_empty():
+			_fall_back_to_hack_moment()
+		return
+	if not embedded_puzzle.is_empty() and not _puzzle_names.has(embedded_puzzle):
+		push_error("Minigame has no puzzle named '%s'." % embedded_puzzle)
+		_fall_back_to_hack_moment()
 		return
 
 	_cinematic.configure_puzzles(_puzzle_names)
+	if not embedded_puzzle.is_empty():
+		_cinematic.select_puzzle(embedded_puzzle)
+		# The game's own camera stays in charge of the screen.
+		($MinigameCharacterManager/Camera2D as Camera2D).enabled = false
 	_cinematic.play_requested.connect(_on_play_requested)
 	if not _select_puzzle(_cinematic.get_selected_puzzle()):
+		if not embedded_puzzle.is_empty():
+			_fall_back_to_hack_moment()
 		return
 
 	wisp = WISP_SCENE.instantiate()
@@ -53,6 +70,15 @@ func _ready() -> void:
 	wisp.process_mode = Node.PROCESS_MODE_DISABLED
 	_cinematic.bind_wisp(wisp)
 	_cinematic.intro_finished.connect(_on_intro_finished)
+	if not embedded_puzzle.is_empty():
+		_cinematic.start_play()
+
+
+# A puzzle that can't be played must not trap the player, so the unlock plays as if it had no puzzle.
+func _fall_back_to_hack_moment() -> void:
+	embedded_puzzle = ""
+	hack_moment = true
+	_run_hack_moment()
 
 
 func _run_hack_moment() -> void:
@@ -71,14 +97,16 @@ func _run_hack_moment() -> void:
 
 # Nothing else (pause menu, character swaps) reacts while the Hack Moment plays.
 func _input(_event: InputEvent) -> void:
-	if hack_moment:
+	if hack_moment or not embedded_puzzle.is_empty():
 		get_viewport().set_input_as_handled()
 
 
 func _create_win_message() -> void:
 	var overlay := CanvasLayer.new()
 	overlay.name = "WinOverlay"
-	overlay.layer = 20
+	# Above the CanvasLayer the Minigame may be embedded in.
+	var host_layer := get_parent() as CanvasLayer
+	overlay.layer = host_layer.layer + 1 if host_layer != null else 20
 	add_child(overlay)
 
 	_win_message = Label.new()
@@ -155,4 +183,8 @@ func _on_completed() -> void:
 	wisp.process_mode = Node.PROCESS_MODE_DISABLED
 	_win_message.show()
 	await get_tree().create_timer(WIN_MESSAGE_DURATION).timeout
-	get_tree().reload_current_scene()
+	if embedded_puzzle.is_empty():
+		get_tree().reload_current_scene()
+		return
+	hack_moment_finished.emit()
+	queue_free()

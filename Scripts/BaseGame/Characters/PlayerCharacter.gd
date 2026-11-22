@@ -8,6 +8,12 @@ const ONE_WAY_PLATFORM_COLLISION_LAYER := 5
 ## How far up or down a stick or d-pad must be held to count as a direction in a move (Z + down, X + up...).
 const DIRECTION_INPUT_THRESHOLD := 0.5
 const CLIMBING_Z_INDEX := 1
+## In an Updraft, gravity is scaled by this while falling...
+const UPDRAFT_FALL_MULTIPLIER := 0.5
+## ...and jumps reach this many times as high (the launch speed is scaled by its square root).
+const UPDRAFT_JUMP_HEIGHT_MULTIPLIER := 1.5
+## How quickly a character floating in an Updraft reaches its float speed.
+const UPDRAFT_FLOAT_ACCELERATION := 300.0
 
 @export var character_name: String = "Default"
 
@@ -116,6 +122,7 @@ var _is_ladder_climbing := false
 var _terrain_collision_ignored := false
 var _climbing_ladder: Node2D
 var _top_collision_bypass_ladder: Node2D
+var _updraft_physics_frame := -2
 
 # Time Shift: set recording_buffer to capture this player's inputs, or set replaying
 # with replay_frames (before adding to the tree) to play recorded inputs back instead of the keyboard.
@@ -446,10 +453,31 @@ func _fire_projectile(facing: int, aim: Vector2) -> void:
 	_projectile_cooldown_remaining = projectile_cooldown
 
 func _get_gravity_scale() -> float:
+	if velocity.y > 0.0 and is_in_updraft():
+		return gravity_scale * UPDRAFT_FALL_MULTIPLIER
 	return gravity_scale
 
 func _get_max_fall_speed() -> float:
+	if velocity.y > 0.0 and is_in_updraft():
+		return max_fall_speed * UPDRAFT_FALL_MULTIPLIER
 	return max_fall_speed
+
+## Called every physics frame by an Updraft the character is standing in.
+func apply_updraft() -> void:
+	_updraft_physics_frame = Engine.get_physics_frames()
+
+func is_in_updraft() -> bool:
+	return Engine.get_physics_frames() - _updraft_physics_frame <= 1
+
+# Scales an upward launch speed (negative is up) so a jump reaches more height while in an Updraft.
+func _scale_jump_velocity(launch_velocity: float) -> float:
+	if is_in_updraft():
+		return launch_velocity * sqrt(UPDRAFT_JUMP_HEIGHT_MULTIPLIER)
+	return launch_velocity
+
+# Upward speed an Updraft carries this character at, or 0 when it only slows their fall.
+func _get_updraft_float_speed() -> float:
+	return 0.0
 
 func _get_time_to_landing() -> float:
 	if velocity.y < 0.0 or collision_shape.shape == null:
@@ -518,7 +546,7 @@ func _is_landing_animation_active() -> bool:
 
 func _launch_jump() -> void:
 	air_boost = _get_shield_jump_boost()
-	velocity.y = jump_velocity
+	velocity.y = _scale_jump_velocity(jump_velocity)
 	_jump_active = true
 	_jump_start_remaining = 0.0
 	if animated_sprite.sprite_frames.has_animation(JUMP_START_ANIMATION):
@@ -613,6 +641,7 @@ func _move(delta: float) -> void:
 		))
 		keep_bottom_collision = bool(ladder.call("is_point_in_bottom_half", player_feet))
 	var ignore_terrain := (climbing or _is_bypassing_top_collision()) and not keep_bottom_collision
+	var float_speed := _get_updraft_float_speed() if is_in_updraft() else 0.0
 	if _is_ladder_climbing and not climbing:
 		velocity.y = 0.0
 	_set_ladder_state(climbing, ignore_terrain)
@@ -627,6 +656,8 @@ func _move(delta: float) -> void:
 		_jump_start_remaining = 0.0
 	if _jump_pending:
 		velocity.y = 0.0
+	elif float_speed > 0.0 and not climbing:
+		velocity.y = move_toward(velocity.y, -float_speed, UPDRAFT_FLOAT_ACCELERATION * delta)
 	elif not is_on_floor() and not climbing:
 		velocity += get_gravity() * _get_gravity_scale() * delta
 		var fall_speed_limit := _get_max_fall_speed()

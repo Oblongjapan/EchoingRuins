@@ -1,0 +1,21 @@
+Level Design Script Needs:
+
+While filling out the level design, there are a few script needs to make the story progress smoothly.
+
+Chapter 2 End:
+When the player completes the Warrior1 boss fight in Ch2Room7, the Terrain TileMap should have the following changes occur.
+	- The tile at (0,5) should be added back to the room. (it should be removed by default before the boss fight is completed.
+	- The tiles at (8,13) and (9,13) should be removed when the boss fight is completed. These TileMap changes should be permanent once the boss is defeated.
+- The Ladder Object in the room should have a length of 2 Sections by default, but after the Boss fight ends, the Sections increase one by one until it is at 8 Sections.
+
+New Chapter2-1 connector:
+After completing the Chapter 2 boss fight, the player gains access to an attack that can destroy the barriers blocking the new room 'Ch1Room4'. Once either of the Barriers is destroyed, the CameraBounds should be updated so the new shortcut connecting Ch2Room7 and Ch1Room3 allows the player's camera to follow them through it.
+
+Ch3Room3 FireThrowers:
+In Ch3Room3, there is a Switch that links to the Door in the level. I would also like FireThrowers to be able to be linked to a Switch, so that the FireThrowers are always on while the Switch is active. I would also like settings to allow them to be always off if the Switch is active. FireThrowers without a Link ID should function as they normally do.
+
+Always On switches:
+Switches and ForceSwitches currently only stay active for a set period of time. Add more customizeability to these switches to allow them to stay on until interacted with again. I would also like an option to have them sync their on/off status across multiple rooms. Some puzzles will have the player use various switches across multiple rooms to turn an Updraft on or off.
+
+Updrafts:
+I would like to create new Objects called Updrafts that can be placed in Rooms, and are either in an ON or OFF state controlled by certain switches. These updrafts create an upward air current that the Level Designer can set the length of similar to how FireThrowers work. As long as no Collision blocks the Updraft, the air current is formed up to its maximum length. While in this area, the player has a special property applied to them. They fall twice as slowly, and the height of any jump actions is modified by 1.5x. While the Guardian is holding their shield above their head in the Kite Block Stance, the air current causes them to slowly float upward while inside the air current. 

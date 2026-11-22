@@ -16,6 +16,8 @@ const BLOCK_OVERHEAD_OFFSET := Vector2(0.0, -14.0)
 @export var can_shield_float := true
 ## Multiplier applied to downward speed and gravity while shield floating.
 @export_range(0.0, 1.0, 0.05) var slow_fall_multiplier := 0.5
+## Upward speed (pixels per second) an Updraft carries the Guardian at while the shield is held overhead.
+@export_range(0.0, 200.0, 1.0) var updraft_float_speed := 40.0
 ## Seconds for the held shield to raise into the blocking stance.
 @export var block_raise_time := 0.08
 ## Walk speed multiplier while blocking (0 = stand still, 1 = full speed). You can't jump or turn while blocking.
@@ -87,13 +89,20 @@ func _before_move(_delta: float) -> void:
 
 func _get_gravity_scale() -> float:
 	if can_shield_float and velocity.y > 0.0 and is_action_held():
-		return gravity_scale * slow_fall_multiplier
-	return gravity_scale
+		return super() * slow_fall_multiplier
+	return super()
 
 func _get_max_fall_speed() -> float:
 	if can_shield_float and velocity.y > 0.0 and is_action_held():
-		return max_fall_speed * slow_fall_multiplier
-	return max_fall_speed
+		return super() * slow_fall_multiplier
+	return super()
+
+# Holding the shield overhead (Kite Block Stance, or the shield raised while airborne) lets an Updraft carry the Guardian up.
+func _get_updraft_float_speed() -> float:
+	var overhead_shield_raised := is_instance_valid(overhead_shield) and not overhead_shield.is_queued_for_deletion()
+	if overhead_shield_raised or (blocking and _is_shield_overhead()):
+		return updraft_float_speed
+	return 0.0
 
 # A replayed Guardian only manages the shields it threw. The live Guardian manages every shield that
 # isn't a replay's (including ones left behind by an earlier form), and recalls replays' shields too.
