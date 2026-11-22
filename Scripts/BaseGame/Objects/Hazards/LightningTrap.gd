@@ -1,5 +1,7 @@
 extends TileMapLayer
 
+const GoopPipes := preload("res://Scripts/BaseGame/Objects/Hazards/GoopPipes.gd")
+
 const PLAYER_COLLISION_MASK := 1
 
 func _ready() -> void:
@@ -9,7 +11,11 @@ func _ready() -> void:
 		push_error("%s needs a TileSet to create lightning trap collision." % name)
 		return
 	for cell in get_used_cells():
-		_add_collision_area(cell)
+		if get_cell_source_id(cell) != GoopPipes.GOOP_SOURCE:
+			_add_collision_area(cell)
+	var goop_pipes := GoopPipes.new()
+	goop_pipes.name = "GoopPipes"
+	add_child(goop_pipes)
 
 func _add_collision_area(cell: Vector2i) -> void:
 	var area := Area2D.new()

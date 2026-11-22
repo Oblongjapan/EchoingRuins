@@ -96,4 +96,6 @@ func _hit_target(target: Node) -> void:
 			target.call("take_hit", self)
 	elif target.is_in_group("switch") and hits_switches and target.has_method("take_hit"):
 		target.call("take_hit", self)
+	elif target.is_in_group("stasis_target") and target.has_method("take_hit"):
+		target.call("take_hit", self)
 	queue_free()
