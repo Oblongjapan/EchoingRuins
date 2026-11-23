@@ -46,6 +46,7 @@ enum SwitchMode {
 
 var _length := 0.0  # pixels of current out, measured from the top of the vent
 var _switches_pressed := 0
+var _checkpoint_completed := false
 var _anim_time := 0.0
 var _was_drawing := false
 var _cast_shape := RectangleShape2D.new()
@@ -68,6 +69,13 @@ func _ready() -> void:
 ## Called by switches that share this updraft's link ID; the switch is active while any linked switch is pressed.
 func set_switch_pressed(pressed: bool) -> void:
 	_switches_pressed = maxi(_switches_pressed + (1 if pressed else -1), 0)
+
+## Called by a Checkpoint with the same link ID once it is reached: the updraft then behaves as if a switch stays pressed.
+func set_checkpoint_completed() -> void:
+	if _checkpoint_completed:
+		return
+	_checkpoint_completed = true
+	set_switch_pressed(true)
 
 func is_on() -> bool:
 	if link_id == &"":

@@ -60,11 +60,11 @@ text = "RESTART CHECKPOINT"
 flat = true
 icon_alignment = 1
 
-[node name="Surface" type="Button" parent="Root/VBoxContainer" unique_id=626727262]
+[node name="QuickTravel" type="Button" parent="Root/VBoxContainer" unique_id=626727262]
 custom_minimum_size = Vector2(96, 0)
 layout_mode = 2
-theme_override_font_sizes/font_size = 11
-text = "RETURN TO SURFACE"
+theme_override_font_sizes/font_size = 12
+text = "QUICK TRAVEL"
 flat = true
 icon_alignment = 1
 

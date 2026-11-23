@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://Scripts/BaseGame/Objects/Interactables/Checkpoint.gd" id="1_checkpoint"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_checkpoint"]
+resource_local_to_scene = true
 size = Vector2(8, 24)
 
 [node name="Checkpoint" type="Area2D"]
