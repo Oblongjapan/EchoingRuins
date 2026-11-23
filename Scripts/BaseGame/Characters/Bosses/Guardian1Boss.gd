@@ -755,6 +755,7 @@ func _end_scripted() -> void:
 	_motion = Motion.STAND
 	gravity_multiplier = 1.0
 	set_collision_mask_value(TERRAIN_COLLISION_LAYER, true)
+	set_collision_mask_value(ONE_WAY_PLATFORM_COLLISION_LAYER, true)
 
 func _move_scripted_to(target: Vector2, speed: float) -> bool:
 	while true:

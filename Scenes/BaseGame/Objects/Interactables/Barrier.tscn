@@ -1,17 +1,17 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://c5br88a61xqkr"]
 
-[ext_resource type="Script" path="res://Scripts/BaseGame/Objects/Interactables/Barrier.gd" id="1_barrier"]
+[ext_resource type="Script" uid="uid://u0ae6htnrto0" path="res://Scripts/BaseGame/Objects/Interactables/Barrier.gd" id="1_barrier"]
 [ext_resource type="Texture2D" uid="uid://c0xk0fh1q5d2x" path="res://Assets/Tilemaps/Objects/Doors/Virus door.png" id="2_eaxfl"]
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_barrier"]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_j1pkp"]
 size = Vector2(4, 12)
 
-[node name="Barrier" type="AnimatableBody2D"]
+[node name="Barrier" type="AnimatableBody2D" unique_id=335371345]
 modulate = Color(0.62, 0.38, 0.2, 1)
 texture_filter = 1
 script = ExtResource("1_barrier")
 door_sprite = ExtResource("2_eaxfl")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=580186623]
 position = Vector2(2, 6)
-shape = SubResource("RectangleShape2D_barrier")
+shape = SubResource("RectangleShape2D_j1pkp")

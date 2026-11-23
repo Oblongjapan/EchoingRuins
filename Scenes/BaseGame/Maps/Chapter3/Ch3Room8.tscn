@@ -1,12 +1,12 @@
 [gd_scene format=4 uid="uid://bpkt0yapus05e"]
-[ext_resource type="TileSet" path="res://Assets/Tilemaps/Objects/Hazards/LightningTrap.tres" id="hazard_tiles"]
-[ext_resource type="Script" path="res://Scripts/BaseGame/Objects/Hazards/LightningTrap.gd" id="lightning_script"]
 
 [ext_resource type="Texture2D" uid="uid://cdp1s8ne7kmn8" path="res://Assets/Tilemaps/Terrain/Dev Terrain 64x64.png" id="1_xgvsx"]
 [ext_resource type="PackedScene" uid="uid://vrxyb0yclnb8" path="res://Scenes/BaseGame/Objects/Interactables/FireThrower.tscn" id="3_kgssg"]
 [ext_resource type="Script" uid="uid://bbxjo0qxou7x2" path="res://Scripts/BaseGame/Objects/Bosses/BossFireRoom.gd" id="4_bossroom"]
 [ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Bosses/BossFightTrigger.tscn" id="5_trigger"]
 [ext_resource type="PackedScene" path="res://Scenes/BaseGame/Characters/Bosses/Guardian1Boss.tscn" id="6_guardian"]
+[ext_resource type="TileSet" uid="uid://7mkrt23k2ulc" path="res://Assets/Tilemaps/Objects/Hazards/LightningTrap.tres" id="hazard_tiles"]
+[ext_resource type="Script" uid="uid://djrd57of11tgm" path="res://Scripts/BaseGame/Objects/Hazards/LightningTrap.gd" id="lightning_script"]
 [ext_resource type="TileSet" uid="uid://b5p0ovw0nhw7c" path="res://Terrains.tres" id="terrain_shared"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_background"]
@@ -411,9 +411,9 @@ shape = SubResource("RectangleShape2D_miaey")
 [node name="BossSpawnPoint" parent="BossFightTrigger" index="1"]
 position = Vector2(73, -37)
 
-[editable path="BossFightTrigger"]
-
-[node name="Hazards" type="TileMapLayer" parent="."]
+[node name="Hazards" type="TileMapLayer" parent="." unique_id=110362166]
 texture_filter = 3
 tile_set = ExtResource("hazard_tiles")
 script = ExtResource("lightning_script")
+
+[editable path="BossFightTrigger"]
