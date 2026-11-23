@@ -14,6 +14,11 @@ func _ready() -> void:
 	back_button.pressed.connect(_on_back_pressed)
 	back_button.grab_focus()
 
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("special") and not event.is_echo():
+		_on_back_pressed()
+		get_viewport().set_input_as_handled()
+
 func _on_back_pressed() -> void:
 	Music.play_ui_sfx()
 	get_tree().change_scene_to_file(MAIN_MENU_SCENE)
