@@ -769,3 +769,4 @@ func _set_ladder_state(climbing: bool, ignore_terrain: bool) -> void:
 	if _terrain_collision_ignored != ignore_terrain:
 		_terrain_collision_ignored = ignore_terrain
 		set_collision_mask_value(TERRAIN_COLLISION_LAYER, not ignore_terrain)
+		set_collision_mask_value(ONE_WAY_PLATFORM_COLLISION_LAYER, not ignore_terrain)

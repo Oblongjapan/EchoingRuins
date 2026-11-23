@@ -18,6 +18,7 @@ const HACK_LAYER := 25
 const HACK_AREA_SIZE := Vector2(32.0, 28.0)
 const TILE_SIZE := 16.0
 const TERRAIN_COLLISION_LAYER := 2
+const ONE_WAY_PLATFORM_COLLISION_LAYER := 5
 const HURT_FLASH_DURATION := 0.25
 const INDICATOR_ORANGE := Color(1.0, 0.5, 0.0, 0.7)
 const INDICATOR_RED := Color(1.0, 0.0, 0.0, 0.7)
@@ -61,6 +62,7 @@ var _hack_done := false
 func _ready() -> void:
 	add_to_group("enemy")
 	set_collision_mask_value(TERRAIN_COLLISION_LAYER, true)
+	set_collision_mask_value(ONE_WAY_PLATFORM_COLLISION_LAYER, true)
 	health = max_health
 
 ## Starts the fight: from now on the boss is always performing one of its behavior patterns.

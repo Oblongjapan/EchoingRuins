@@ -2,8 +2,10 @@ extends Node2D
 ## Animated goop pipes, added as a child of a hazards TileMapLayer by LightningTrap.gd and drawn on
 ## that layer's tiles. Each pipe-end tile (Pipe Goop atlas 0,1) drips forever: a drop forms under
 ## the pipe, falls to the last cell above the ground, splashes and leaves a 3-tile pool. Drops and
-## pools hurt the player. A stasis projectile hitting the pipe end stops the dripping for
-## freeze_duration seconds and the pool dries up from the edges toward the center.
+## pools hurt the player. A stasis projectile hitting the pipe end or a drop in the air stops the
+## dripping for freeze_duration seconds and the pool dries up from the edges toward the center. A
+## drop frozen in the air stops hurting and becomes a one-way platform until the freeze ends, then
+## it resumes falling.
 
 const GOOP_SOURCE := 0
 const PIPE_END := Vector2i(0, 1)
@@ -16,12 +18,15 @@ const POOL := Vector2i(0, 4)
 const PLAYER_COLLISION_MASK := 1
 const STASIS_TARGET_LAYER := 2
 const STASIS_TARGET_GROUP := &"stasis_target"
+const FROZEN_PLATFORM_LAYER := 4
+const DROP_TARGET_RECT := Rect2(-3.0, -4.0, 6.0, 8.0)
+const FROZEN_PLATFORM_RECT := Rect2(-3.0, -4.0, 6.0, 4.0)
 const MAX_FALL_CELLS := 64
+# Alternative tile ids ALTERNATIVE_BASE + n draw a pool tile n pixels lower to sit on a collision that starts below its tile's top.
+const ALTERNATIVE_BASE := 100
 
 enum Phase { FORMING, FALLING, SPLASH_IMPACT, SPLASH_SETTLE, SPREADING, IDLE, FROZEN }
 
-## Path to the terrain layer, relative to the hazards layer.
-@export var terrain_path: NodePath = ^"../Terrain"
 @export_range(0.1, 60.0, 0.1) var freeze_duration := 3.0
 @export_range(0.05, 5.0, 0.05) var form_time := 0.5
 @export_range(0.01, 1.0, 0.01) var fall_step_time := 0.07
@@ -31,9 +36,10 @@ enum Phase { FORMING, FALLING, SPLASH_IMPACT, SPLASH_SETTLE, SPREADING, IDLE, FR
 @export_range(0.01, 2.0, 0.01) var dry_step_time := 0.4
 
 var _layer: TileMapLayer
-var _terrain: TileMapLayer
 var _pipes: Array[Pipe] = []
 var _damage_areas: Dictionary = {}
+# Cells holding goop tiles drawn by this script, as opposed to tiles painted in the layer.
+var _owned_cells: Dictionary = {}
 
 class Pipe:
 	var cell: Vector2i
@@ -44,6 +50,11 @@ class Pipe:
 	var spread := false
 	var freeze_remaining := 0.0
 	var dry_stage := 0
+	var drop_frozen := false
+	var drop_target: Area2D
+	var drop_target_shape: CollisionShape2D
+	var platform: StaticBody2D
+	var platform_shape: CollisionShape2D
 
 class StasisTarget extends Area2D:
 	signal stasis_hit
@@ -56,19 +67,14 @@ func _ready() -> void:
 	if _layer == null or _layer.tile_set == null:
 		push_error("%s must be a child of a TileMapLayer with the goop TileSet." % name)
 		return
-	_terrain = _layer.get_node_or_null(terrain_path) as TileMapLayer
-	if _terrain == null:
-		push_error("%s needs a Terrain layer to find the ground." % name)
-		return
 	for cell in _layer.get_used_cells():
 		if _layer.get_cell_source_id(cell) == GOOP_SOURCE and _layer.get_cell_atlas_coords(cell) == PIPE_END:
 			_add_pipe(cell)
 
 func _physics_process(delta: float) -> void:
-	if _terrain == null:
-		return
 	for pipe in _pipes:
 		_advance(pipe, delta)
+		_sync_drop(pipe)
 	_hurt_overlapping_players()
 
 func _add_pipe(cell: Vector2i) -> void:
@@ -76,16 +82,47 @@ func _add_pipe(cell: Vector2i) -> void:
 	pipe.cell = cell
 	_pipes.append(pipe)
 
+	var pipe_target := _make_stasis_target("Stasis_%d_%d" % [cell.x, cell.y], pipe)
+	pipe_target.position = _layer.map_to_local(cell)
+	pipe_target.add_child(_make_shape(DROP_TARGET_RECT))
+	add_child(pipe_target)
+
+	# Follows the drop while it is in the air so a projectile can freeze it mid-fall.
+	pipe.drop_target = _make_stasis_target("StasisDrop_%d_%d" % [cell.x, cell.y], pipe)
+	pipe.drop_target_shape = _make_shape(DROP_TARGET_RECT)
+	pipe.drop_target_shape.disabled = true
+	pipe.drop_target.add_child(pipe.drop_target_shape)
+	add_child(pipe.drop_target)
+
+	pipe.platform = StaticBody2D.new()
+	pipe.platform.name = "FrozenDrop_%d_%d" % [cell.x, cell.y]
+	pipe.platform.collision_layer = 0
+	pipe.platform.collision_mask = 0
+	pipe.platform.set_collision_layer_value(FROZEN_PLATFORM_LAYER, true)
+	pipe.platform_shape = _make_shape(FROZEN_PLATFORM_RECT)
+	pipe.platform_shape.one_way_collision = true
+	pipe.platform_shape.disabled = true
+	pipe.platform.add_child(pipe.platform_shape)
+	add_child(pipe.platform)
+
+func _make_stasis_target(target_name: String, pipe: Pipe) -> StasisTarget:
 	var target := StasisTarget.new()
-	target.name = "Stasis_%d_%d" % [cell.x, cell.y]
+	target.name = target_name
 	target.collision_layer = STASIS_TARGET_LAYER
 	target.collision_mask = 0
 	target.monitoring = false
 	target.add_to_group(STASIS_TARGET_GROUP)
-	target.position = _layer.map_to_local(cell)
-	target.add_child(_make_shape(Rect2(-3.0, -4.0, 6.0, 8.0)))
 	target.stasis_hit.connect(_freeze.bind(pipe))
-	add_child(target)
+	return target
+
+## Moves the drop's stasis target and platform to the drop and enables them only while it is in the air.
+func _sync_drop(pipe: Pipe) -> void:
+	var in_air := pipe.drop_frozen or pipe.phase == Phase.FORMING or pipe.phase == Phase.FALLING
+	var drop_position := _layer.map_to_local(Vector2i(pipe.cell.x, pipe.drop_row))
+	pipe.drop_target.position = drop_position
+	pipe.drop_target_shape.set_deferred("disabled", not in_air)
+	pipe.platform.position = drop_position
+	pipe.platform_shape.set_deferred("disabled", not pipe.drop_frozen)
 
 func _advance(pipe: Pipe, delta: float) -> void:
 	if pipe.phase == Phase.FROZEN:
@@ -148,9 +185,10 @@ func _begin_splash(pipe: Pipe) -> void:
 
 func _freeze(pipe: Pipe) -> void:
 	if pipe.phase != Phase.FROZEN:
-		var falling := pipe.phase == Phase.FORMING or pipe.phase == Phase.FALLING
-		if falling and pipe.drop_row != pipe.landing_row:
-			_erase_goop(Vector2i(pipe.cell.x, pipe.drop_row))
+		pipe.drop_frozen = pipe.phase == Phase.FORMING or pipe.phase == Phase.FALLING
+		if pipe.drop_frozen:
+			# The frozen drop keeps its tile but is harmless; it can be stood on instead.
+			_remove_damage_area(Vector2i(pipe.cell.x, pipe.drop_row))
 		pipe.phase = Phase.FROZEN
 		pipe.dry_stage = 0
 		pipe.timer = 0.0
@@ -162,8 +200,14 @@ func _advance_frozen(pipe: Pipe, delta: float) -> void:
 	if pipe.freeze_remaining <= 0.0:
 		_dry_remaining_pool(pipe)
 		pipe.spread = false
-		pipe.phase = Phase.IDLE
 		pipe.timer = 0.0
+		if pipe.drop_frozen:
+			pipe.drop_frozen = false
+			_set_goop(Vector2i(pipe.cell.x, pipe.drop_row), DROP_FALLING)
+			pipe.phase = Phase.FALLING
+			pipe.timer = fall_step_time
+		else:
+			pipe.phase = Phase.IDLE
 		return
 	if pipe.dry_stage >= 2:
 		return
@@ -203,15 +247,89 @@ func _find_landing_row(pipe_cell: Vector2i) -> int:
 			return row
 	return -1
 
+## A cell blocks the goop if it holds a tile painted in the goop layer, a collision tile in any sibling
+## tile layer (including one-way platforms), or a static body.
 func _is_solid(cell: Vector2i) -> bool:
-	var terrain_cell := _terrain.local_to_map(_terrain.to_local(_layer.to_global(_layer.map_to_local(cell))))
-	var data := _terrain.get_cell_tile_data(terrain_cell)
-	if data == null or _terrain.tile_set.get_physics_layers_count() == 0:
+	if _layer.get_cell_source_id(cell) != -1 and not _owned_cells.has(cell):
+		return true
+	var world_position := _layer.to_global(_layer.map_to_local(cell))
+	for sibling in _layer.get_parent().get_children():
+		var other := sibling as TileMapLayer
+		if other != null and other != _layer and _has_tile_collision(other, world_position):
+			return true
+	return _hits_static_body(world_position)
+
+func _has_tile_collision(other: TileMapLayer, world_position: Vector2) -> bool:
+	var data := other.get_cell_tile_data(other.local_to_map(other.to_local(world_position)))
+	if data == null:
 		return false
-	return data.get_collision_polygons_count(0) > 0
+	for physics_layer in other.tile_set.get_physics_layers_count():
+		if data.get_collision_polygons_count(physics_layer) > 0:
+			return true
+	return false
+
+func _hits_static_body(world_position: Vector2) -> bool:
+	var shape := RectangleShape2D.new()
+	shape.size = Vector2(_layer.tile_set.tile_size) - Vector2(2.0, 2.0)
+	var query := PhysicsShapeQueryParameters2D.new()
+	query.shape = shape
+	query.transform = Transform2D(0.0, world_position)
+	query.collision_mask = 0xFFFFFFFF
+	for hit in get_world_2d().direct_space_state.intersect_shape(query, 8):
+		var collider: Object = hit.collider
+		if collider is StaticBody2D and not is_ancestor_of(collider as Node):
+			return true
+	return false
+
+## Pixels between the top of the cell below and the top of its collision (0 for full-height ground).
+func _support_gap(cell: Vector2i) -> int:
+	var below := Vector2i(cell.x, cell.y + 1)
+	var below_top := _layer.to_global(_layer.map_to_local(below)).y - _layer.tile_set.tile_size.y * 0.5
+	var world_position := _layer.to_global(_layer.map_to_local(below))
+	if _hits_static_body(world_position):
+		return 0
+	var surface := INF
+	var layers: Array[TileMapLayer] = [_layer]
+	for sibling in _layer.get_parent().get_children():
+		if sibling is TileMapLayer and sibling != _layer:
+			layers.append(sibling)
+	for other in layers:
+		if other == _layer and _owned_cells.has(below):
+			continue
+		var other_cell := other.local_to_map(other.to_local(world_position))
+		var data := other.get_cell_tile_data(other_cell)
+		if data == null:
+			continue
+		var cell_center_y := other.to_global(other.map_to_local(other_cell)).y
+		var flags := other.get_cell_alternative_tile(other_cell)
+		var transpose := bool(flags & TileSetAtlasSource.TRANSFORM_TRANSPOSE) != data.transpose
+		var flip_v := bool(flags & TileSetAtlasSource.TRANSFORM_FLIP_V) != data.flip_v
+		for physics_layer in other.tile_set.get_physics_layers_count():
+			for polygon in data.get_collision_polygons_count(physics_layer):
+				for point in data.get_collision_polygon_points(physics_layer, polygon):
+					var y := point.x if transpose else point.y
+					surface = minf(surface, cell_center_y + (-y if flip_v else y))
+	if surface == INF:
+		return 0
+	return clampi(roundi(surface - below_top), 0, int(_layer.tile_set.tile_size.y) - 1)
+
+## Returns the alternative of a goop tile that is drawn gap pixels lower, creating it on first use.
+func _lowered_alternative(atlas_coords: Vector2i, gap: int) -> int:
+	if gap <= 0:
+		return 0
+	var atlas := _layer.tile_set.get_source(GOOP_SOURCE) as TileSetAtlasSource
+	var alternative := ALTERNATIVE_BASE + gap
+	if not atlas.has_alternative_tile(atlas_coords, alternative):
+		atlas.create_alternative_tile(atlas_coords, alternative)
+		atlas.get_tile_data(atlas_coords, alternative).texture_origin = Vector2i(0, -gap)
+	return alternative
 
 func _set_goop(cell: Vector2i, atlas_coords: Vector2i) -> void:
-	_layer.set_cell(cell, GOOP_SOURCE, atlas_coords)
+	var gap := 0
+	if atlas_coords in [SPLASH_IMPACT, SPLASH_SETTLE, POOL]:
+		gap = _support_gap(cell)
+	_layer.set_cell(cell, GOOP_SOURCE, atlas_coords, _lowered_alternative(atlas_coords, gap))
+	_owned_cells[cell] = true
 	var area := _damage_areas.get(cell) as Area2D
 	if area == null:
 		area = Area2D.new()
@@ -225,11 +343,16 @@ func _set_goop(cell: Vector2i, atlas_coords: Vector2i) -> void:
 	else:
 		for child in area.get_children():
 			child.queue_free()
-	area.add_child(_make_shape(_hitbox_for(atlas_coords)))
+	var hitbox := _hitbox_for(atlas_coords)
+	hitbox.position.y += gap
+	area.add_child(_make_shape(hitbox))
 
 func _erase_goop(cell: Vector2i) -> void:
-	if _layer.get_cell_source_id(cell) == GOOP_SOURCE:
+	if _owned_cells.erase(cell):
 		_layer.erase_cell(cell)
+	_remove_damage_area(cell)
+
+func _remove_damage_area(cell: Vector2i) -> void:
 	var area := _damage_areas.get(cell) as Area2D
 	if area != null:
 		_damage_areas.erase(cell)

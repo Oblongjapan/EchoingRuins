@@ -10,6 +10,7 @@ enum Direction { LEFT = -1, RIGHT = 1 }
 
 const TILE_SIZE := 16.0
 const TERRAIN_COLLISION_LAYER := 2
+const ONE_WAY_PLATFORM_COLLISION_LAYER := 5
 const ATTACK_VERTICAL_REACH := 16.0
 const PLATFORM_STAND_TOLERANCE := 4.0
 const ALERT_FLASHES := 4
@@ -71,6 +72,7 @@ var _ignored_players: Array[Node] = []
 func _ready() -> void:
 	add_to_group("enemy")
 	set_collision_mask_value(TERRAIN_COLLISION_LAYER, true)
+	set_collision_mask_value(ONE_WAY_PLATFORM_COLLISION_LAYER, true)
 	health = max_health
 	animated_sprite.animation_finished.connect(_on_animation_finished)
 	animated_sprite.frame_changed.connect(_on_frame_changed)

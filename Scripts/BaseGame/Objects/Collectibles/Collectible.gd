@@ -1,9 +1,9 @@
 @tool
 class_name Collectible
 extends Area2D
-## A map object. Inspecting it (pressing `interact_action` while overlapping) breaks it down into the
-## currencies set below and adds them to the shared Economy totals. Set the exports per instance to make
-## each of the different collectibles. Only the live player can inspect it.
+## A map object. Inspecting it (pressing `interact_action` while overlapping) or auto-collecting it
+## breaks it down into the currencies set below and adds them to the shared Economy totals. Set the
+## exports per instance to make each of the different collectibles. Only the live player can collect it.
 
 ## Emitted with the Economy key -> amount of every currency gained.
 signal collected(amounts: Dictionary)
@@ -15,6 +15,7 @@ signal respawned
 		if is_node_ready():
 			_apply_texture()
 @export var interact_action: StringName = &"interact"
+@export var auto_collect := false
 @export var pickup_sound: AudioStream
 @export_group("Currencies")
 @export_range(0, 999, 1) var robot_frames := 0
@@ -102,6 +103,9 @@ func _is_collector(body: Node2D) -> bool:
 
 func _on_body_entered(body: Node2D) -> void:
 	if _is_collector(body) and not _players.has(body):
+		if auto_collect:
+			collect()
+			return
 		_players.append(body)
 		_update_prompt()
 

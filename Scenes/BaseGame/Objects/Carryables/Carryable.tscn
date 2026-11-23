@@ -15,7 +15,7 @@ size = Vector2(8, 10)
 texture_filter = 1
 rotation = 1.5707964
 collision_layer = 0
-collision_mask = 3
+collision_mask = 19
 script = ExtResource("1_carryable")
 item = ExtResource("2_key")
 
