@@ -1,8 +1,10 @@
 [gd_scene format=4 uid="uid://dan2mht76w8g4"]
-[ext_resource type="TileSet" path="res://Assets/Tilemaps/Objects/Hazards/LightningTrap.tres" id="hazard_tiles"]
-[ext_resource type="Script" path="res://Scripts/BaseGame/Objects/Hazards/LightningTrap.gd" id="lightning_script"]
 
 [ext_resource type="Texture2D" uid="uid://cdp1s8ne7kmn8" path="res://Assets/Tilemaps/Terrain/Dev Terrain 64x64.png" id="1_gjmas"]
+[ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Interactables/Updraft.tscn" id="1_xlhym"]
+[ext_resource type="PackedScene" uid="uid://dnej86nyl6187" path="res://Scenes/BaseGame/Objects/Interactables/Switch.tscn" id="6_3ak18"]
+[ext_resource type="TileSet" uid="uid://7mkrt23k2ulc" path="res://Assets/Tilemaps/Objects/Hazards/LightningTrap.tres" id="hazard_tiles"]
+[ext_resource type="Script" uid="uid://djrd57of11tgm" path="res://Scripts/BaseGame/Objects/Hazards/LightningTrap.gd" id="lightning_script"]
 [ext_resource type="TileSet" uid="uid://b5p0ovw0nhw7c" path="res://Terrains.tres" id="terrain_shared"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_background"]
@@ -28,6 +30,12 @@ sources/0 = SubResource("TileSetAtlasSource_background")
 
 [node name="MapSection" type="Node2D" unique_id=1430627421]
 
+[node name="Updraft" parent="." unique_id=1635692125 instance=ExtResource("1_xlhym")]
+position = Vector2(64, 312)
+length_tiles = 19
+width_tiles = 4
+link_id = &"39"
+
 [node name="Background" type="TileMapLayer" parent="." unique_id=1049655259]
 z_index = -1
 texture_filter = 3
@@ -36,10 +44,16 @@ tile_set = SubResource("TileSet_background")
 
 [node name="Terrain" type="TileMapLayer" parent="." unique_id=460704582]
 texture_filter = 3
-tile_map_data = PackedByteArray("AAAKAAkAAwAAAAgAAAAKAAgAAwAAAAgAAAAKAAcAAwAAAAgAAAAKAAYAAwAAAAgAAAAKAAUAAwAAAAgAAAAKAAQAAwAAAAgAAAAKAAMAAwAAAAgAAAAKAAIAAwAAAAgAAAAKAAAAAwAEAAYAAAAKAAEAAwAEAAYAAAD//wAAAwAEAAYAAAD//wEAAwAEAAYAAAD//wIAAwAEAAYAAAD//wMAAwAEAAYAAAD//wQAAwAEAAYAAAD//wUAAwAEAAYAAAD//wYAAwAEAAYAAAD//wcAAwAEAAYAAAD//wgAAwAEAAYAAAD//wkAAwAEAAYAAAD//woAAwAEAAYAAAD//wsAAwAEAAYAAAD//wwAAwAEAAYAAAD//w0AAwAEAAYAAAD//w4AAwAEAAYAAAD//w8AAwAEAAYAAAD//xAAAwAEAAYAAAD//xEAAwAEAAYAAAAKAAoAAwAAAAgAAAAKAAsAAwAAAAgAAAAKAAwAAwAAAAgAAAAKAA0AAwAAAAgAAAAKAA4AAwAAAAgAAAAKAA8AAwAAAAgAAAAKABAAAwAAAAgAAAAKABEAAwAAAAgAAAAKABIAAwAAAAgAAAAKABMAAwAAAAgAAAD//xIAAwAEAAYAAAD//xMAAwAEAAYAAAA=")
+tile_map_data = PackedByteArray("AAAKAAkAAQAEAAgAAAAKAAgAAQACAAYAAAAKAAcAAQAEAAYAAAAKAAYAAQACAAYAAAAKAAUAAQAEAAgAAAAKAAQAAQAEAAYAAAAKAAMAAQACAAgAAAAKAAIAAQAEAAYAAAAKAAAAAQACAAYAAAAKAAEAAQAAAAYAAAD//wAAAQAAAAgAAAD//wEAAQAAAAgAAAD//wIAAQAEAAgAAAD//wMAAQAEAAgAAAD//wQAAQAAAAYAAAD//wUAAQAAAAYAAAD//wYAAQAEAAYAAAD//wcAAQAAAAgAAAD//wgAAQAEAAgAAAD//wkAAQAAAAYAAAD//woAAQAAAAYAAAD//wsAAQAAAAYAAAD//wwAAQACAAYAAAD//w0AAQACAAgAAAD//w4AAQAAAAgAAAD//w8AAQAAAAgAAAD//xAAAQACAAgAAAD//xEAAQAEAAYAAAAKAAoAAQACAAgAAAAKAAsAAQAAAAYAAAAKAAwAAQAAAAYAAAAKAA0AAQAAAAgAAAAKAA4AAQAEAAgAAAAKAA8AAQAEAAgAAAAKABAAAQACAAgAAAAKABEAAQAAAAgAAAAKABIAAQAEAAgAAAAKABMAAQAAAAYAAAD//xIAAQAEAAgAAAD//xMAAQAAAAgAAAABABMAAQACAAYAAAAAABMAAQAEAAgAAAAHABMAAQACAAYAAAAIABMAAQAEAAgAAAAJABMAAQAEAAgAAAAGABMAAQACAAgAAAABAAAAAQAAAAgAAAAAAAAAAQAEAAYAAAAGAAAAAQAAAAgAAAAHAAAAAQAEAAgAAAAIAAAAAQACAAgAAAAJAAAAAQAAAAgAAAACABMAAQACAAQAAAADABMAAQACAAQAAAAEABMAAQACAAQAAAAFABMAAQACAAQAAAD+/wAAAQAEAAgAAAD+/wEAAQACAAYAAAD+/wIAAQACAAYAAAD+/wMAAQAEAAgAAAD+/wQAAQAEAAgAAAD+/wUAAQAAAAYAAAD+/wYAAQAEAAgAAAD+/wcAAQAAAAgAAAD+/wgAAQAAAAgAAAD+/wkAAQACAAYAAAD+/woAAQAAAAgAAAD+/wsAAQAEAAgAAAD+/wwAAQACAAgAAAD+/w0AAQAAAAYAAAD+/w4AAQAAAAYAAAD+/w8AAQACAAgAAAD+/xAAAQAAAAgAAAD+/xEAAQAEAAYAAAD+/xIAAQACAAgAAAD+/xMAAQACAAYAAAA=")
 tile_set = ExtResource("terrain_shared")
 
-[node name="Hazards" type="TileMapLayer" parent="."]
+[node name="Hazards" type="TileMapLayer" parent="." unique_id=649865838]
 texture_filter = 3
 tile_set = ExtResource("hazard_tiles")
 script = ExtResource("lightning_script")
+
+[node name="Switch" parent="." unique_id=602230310 instance=ExtResource("6_3ak18")]
+position = Vector2(1, 288)
+link_id = &"39"
+toggle_mode = true
+sync_across_rooms = true
