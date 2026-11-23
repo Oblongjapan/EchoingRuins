@@ -6,24 +6,41 @@ const DAMAGE_COOLDOWN := 2.0
 const DEATH_RESPAWN_DELAY := 1.2
 const TAKE_DAMAGE_SOUND: AudioStream = preload("res://Audio/SFX/TakeDamage.mp3")
 const DYING_SOUND: AudioStream = preload("res://Audio/SFX/Dying.mp3")
+## How far outside a Chapter's Rooms the player can die and still count as dying in that Chapter.
+const CHAPTER_LOOKUP_MARGIN := 128.0
+const ROOM_VISIT_INTERVAL := 0.2
+## How far outside a room the player can stand and still count as having entered it.
+const ROOM_VISIT_MARGIN := 8.0
+## Defeating the boss in this Chapter reveals the extra sections on the Ruins Map.
+const MAP_PROGRESS_CHAPTER := &"Chapter3"
 
 signal chapter_changed(chapter: Chapter)
-## Emitted whenever the player is put back at the current chapter's spawn point.
+## Emitted whenever the player is put back at a checkpoint or spawn point.
 signal player_respawned
 
 @onready var character_manager: Node = $CharacterManager
 @onready var pause_menu: GamePauseMenu = $PauseLayer/GamePauseMenu
 @onready var hud: GameHud = $GameHud
 @onready var chapter_reveal: ChapterReveal = $ChapterReveal
+@onready var debug_menu: DebugMenu = $DebugMenu
 
 var chapters: Array[Chapter] = []
+var checkpoints: Array[Checkpoint] = []
 var current_chapter: Chapter
+## Ruins Map rooms the player has entered, keyed like "Chapter1/Room2".
+var visited_rooms := {}
+var chapter3_boss_defeated := false
+var all_checkpoints_unlocked := false
 var health := MAX_HEALTH
 var damage_cooldown := 0.0
 var is_dying := false
 var death_sequence := 0
 var damage_audio: AudioStreamPlayer
 var dying_audio: AudioStreamPlayer
+var _latest_checkpoint: Checkpoint
+var _latest_checkpoint_by_chapter := {}
+var _death_chapter: Chapter
+var _visit_timer := 0.0
 var _camera_lock_polygon: Polygon2D
 var _chapter_camera_bounds: Node2D
 
@@ -43,42 +60,97 @@ func _ready() -> void:
 	hud.reorder_finished.connect(character_manager.set_shift_order)
 	hud.set_characters(character_manager.loadout, character_manager.loadout[character_manager.current_character_index])
 	pause_menu.restart_checkpoint_requested.connect(respawn)
-	pause_menu.return_to_surface_requested.connect(return_to_surface)
+	pause_menu.quick_travel_requested.connect(travel_to_checkpoint)
+	debug_menu.all_checkpoints_toggled.connect(func(enabled: bool) -> void: all_checkpoints_unlocked = enabled)
 	for child in get_children():
 		if child is Chapter:
 			chapters.append(child)
+			checkpoints.append_array(child.get_checkpoints())
 			child.checkpoint_reached.connect(_on_checkpoint_reached)
 	if chapters.is_empty():
 		push_error("Game needs at least one Chapter node (the first is the start).")
 		return
+	_watch_progress_boss()
 	_set_chapter(chapters[0])
 	respawn()
 
 func _physics_process(delta: float) -> void:
 	damage_cooldown = maxf(0.0, damage_cooldown - delta)
+	_visit_timer -= delta
+	if _visit_timer <= 0.0:
+		_visit_timer = ROOM_VISIT_INTERVAL
+		update_visited_rooms()
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_R:
 		respawn()
 		get_viewport().set_input_as_handled()
 
-## Puts the player back at the current chapter's spawn point. Call this when the player dies.
+## Puts the player back at the latest checkpoint they reached in the Chapter they are in (or died in),
+## or at the latest checkpoint overall if that Chapter has none. Call this when the player dies.
 func respawn() -> void:
 	if current_chapter == null:
 		return
+	var chapter := _death_chapter
+	if chapter == null:
+		var player := get_active_player()
+		if player != null:
+			chapter = get_chapter_at(player.global_position)
+	_respawn_at(_get_respawn_position(chapter))
+
+## Quick Travel: puts the player at a checkpoint and makes it their latest one.
+func travel_to_checkpoint(checkpoint: Checkpoint) -> void:
+	checkpoint.reach()
+	_respawn_at(checkpoint.get_respawn_position())
+
+func is_checkpoint_available(checkpoint: Checkpoint) -> bool:
+	return checkpoint.reached or all_checkpoints_unlocked
+
+## The Chapter whose Rooms contain a global position (or are closest to it, within CHAPTER_LOOKUP_MARGIN).
+func get_chapter_at(point: Vector2) -> Chapter:
+	var result: Chapter
+	var closest := INF
+	for chapter in chapters:
+		var distance := chapter.get_distance_to_rooms(point)
+		if distance < closest:
+			closest = distance
+			result = chapter
+	return result if closest <= CHAPTER_LOOKUP_MARGIN else null
+
+## Records the Ruins Map room the player is standing in.
+func update_visited_rooms() -> void:
+	var player := get_active_player()
+	if player == null:
+		return
+	var room := RuinsMap.find_room_at(chapters, player.global_position, ROOM_VISIT_MARGIN)
+	if room != null:
+		visited_rooms[RuinsMap.room_key(room)] = true
+
+func _respawn_at(spawn_position: Vector2) -> void:
+	_death_chapter = null
 	is_dying = false
 	death_sequence += 1
-	character_manager.respawn_at(current_chapter.get_spawn_position())
+	character_manager.respawn_at(spawn_position)
 	health = MAX_HEALTH
 	hud.set_health(health, MAX_HEALTH)
 	damage_cooldown = 0.0
 	player_respawned.emit()
 
-func return_to_surface() -> void:
-	if chapters.is_empty():
+func _get_respawn_position(chapter: Chapter) -> Vector2:
+	var checkpoint := _latest_checkpoint_by_chapter.get(chapter) as Checkpoint
+	if checkpoint == null:
+		checkpoint = _latest_checkpoint
+	if checkpoint != null:
+		return checkpoint.get_respawn_position()
+	return chapters[0].get_spawn_position()
+
+func _watch_progress_boss() -> void:
+	var chapter := get_node_or_null(NodePath(MAP_PROGRESS_CHAPTER)) as Chapter
+	if chapter == null:
 		return
-	_set_chapter(chapters[0])
-	respawn()
+	for area in chapter.find_children("*", "Area2D", true, false):
+		if area.has_signal("boss_defeated"):
+			area.connect("boss_defeated", func() -> void: chapter3_boss_defeated = true)
 
 func get_active_player() -> PlayerCharacter:
 	return character_manager.get("active_player") as PlayerCharacter
@@ -150,6 +222,7 @@ func kill_player(player: PlayerCharacter) -> void:
 
 func _start_dying(player: PlayerCharacter) -> void:
 	is_dying = true
+	_death_chapter = get_chapter_at(player.global_position)
 	player.begin_dying()
 	dying_audio.play()
 	death_sequence += 1
@@ -160,8 +233,10 @@ func _respawn_after_death(sequence: int) -> void:
 	if is_dying and sequence == death_sequence:
 		respawn()
 
-func _on_checkpoint_reached(chapter: Chapter) -> void:
-	# Checkpoints only move the game forward.
+func _on_checkpoint_reached(chapter: Chapter, checkpoint: Checkpoint) -> void:
+	_latest_checkpoint = checkpoint
+	_latest_checkpoint_by_chapter[chapter] = checkpoint
+	# Checkpoints only move the game's current chapter forward.
 	if chapters.find(chapter) > chapters.find(current_chapter):
 		_set_chapter(chapter)
 		if chapter.show_chapter_reveal:

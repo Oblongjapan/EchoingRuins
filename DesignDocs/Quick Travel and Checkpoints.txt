@@ -1,0 +1,21 @@
+Quick Travel and Checkpoints:
+
+Quick Travel
+- The Pause Menu should have the 'Return to Surface' options replaced with 'Quick Travel'. Selecting it opens an instance of the Ruins Map with blue highlights on tiles where checkpoints exist in the game scene. The player should be able to move a yellow highlight between individual tiles, and when on a tile with a blue highlight for a checkpoint, the player can click Z to open a confirmation prompt to travel to the selected checkpoint.
+- The player should only be able to travel to Checkpoints they have passed through, but the debug menu should also contain an option to enable all checkpoints.
+- Exclude the Tutorial checkpoint from Quick Travel, including when all checkpoints are enabled in the debug menu.
+- Enabling all checkpoints in the debug menu also reveals the full Ruins Map.
+- The Ruins Map places a checkpoint highlight at its trigger position; its respawn offset only affects where the player arrives after travel.
+
+Ruins Map:
+- The player can currently see the entire unlocked Ruins Map, even sections they haven't explored yet. Only Rooms that the player has entered should be unlocked to be displayable in the Map, unless the debug option to enable all checkpoints is active.
+- Until the Chapter 3 Boss is defeated, the entrances to the extra sections should be hidden on the map display. Until that progress checkpoint is reached, the following tiles will replace the tiles currently used in the full tilemap.
+	- Tile on coordinates (2,6) should be replaced to hide the entrance to (2,7). Replace it with Atlas Coordinates [0,2] with a single Left tile rotation.
+	- Tile on coordinates (10,5) should be replaced to hide the entrance to (10,4). Replace it with Atlas Coordinates [0,2] without any rotation.
+- For Chapter1/Room3, the map's X position is divided evenly across Terrain tilemap coordinates X=0 to X=33. Its Y rows use the Terrain tilemap ranges -1 to 9, 10 to 20, and 21 to 39.
+
+Checkpoints:
+- The Checkpoint scenes should include an export variable to allow Level Designers to edit to shape of the checkpoint's collision so they can force the checkpoint to trigger when the player moves through a larger area. 
+- It should also include an export variable to offset the respawn location marker, so level designers to have the character respawn slightly away from the actual collision trigger for unlocking the checked.
+- It should also have a Link ID that can be attached to a Door or other Objects, so once the checkpoint is reached, puzzles can stay completed for easier backtracking.
+- Ensure that checkpoints function properly to reset the player to latest checkpoint they reached in the chapter that they died in.

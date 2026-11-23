@@ -29,7 +29,7 @@ grow_vertical = 2
 
 [node name="Panel" type="PanelContainer" parent="Root/CenterContainer" unique_id=1767932372]
 visible = false
-custom_minimum_size = Vector2(144, 138)
+custom_minimum_size = Vector2(144, 150)
 layout_mode = 2
 
 [node name="Margin" type="MarginContainer" parent="Root/CenterContainer/Panel" unique_id=1273868170]
@@ -68,6 +68,10 @@ text = "[ ] Warrior"
 [node name="GuardianButton" type="Button" parent="Root/CenterContainer/Panel/Margin/VBox" unique_id=1706286995]
 layout_mode = 2
 text = "[ ] Guardian"
+
+[node name="CheckpointsButton" type="Button" parent="Root/CenterContainer/Panel/Margin/VBox"]
+layout_mode = 2
+text = "[ ] All Checkpoints"
 
 [node name="StatusLabel" type="Label" parent="Root/CenterContainer/Panel/Margin/VBox" unique_id=1113200718]
 layout_mode = 2

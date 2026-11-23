@@ -2,14 +2,14 @@ extends Node2D
 class_name GamePauseMenu
 
 signal restart_checkpoint_requested
-signal return_to_surface_requested
+signal quick_travel_requested(checkpoint: Checkpoint)
 
 const RUINS_MAP_SCENE: PackedScene = preload("res://Scenes/Management/RuinsMap.tscn")
 
 @onready var map_button: Button = $Root/VBoxContainer/Map
 @onready var shift_order_button: Button = $Root/VBoxContainer/ShiftOrder
 @onready var restart_button: Button = $Root/VBoxContainer/Restart
-@onready var surface_button: Button = $Root/VBoxContainer/Surface
+@onready var quick_travel_button: Button = $Root/VBoxContainer/QuickTravel
 @onready var exit_button: Button = $Root/VBoxContainer/Exit
 
 var _menu_items: Array[CanvasItem] = []
@@ -28,10 +28,10 @@ func _ready() -> void:
 	_is_open = get_tree().current_scene == self
 	_set_menu_visible(_is_open)
 
-	map_button.pressed.connect(_open_ruins_map)
+	map_button.pressed.connect(_open_ruins_map.bind(false))
 	shift_order_button.pressed.connect(_open_shift_order)
 	restart_button.pressed.connect(_on_restart_checkpoint_pressed)
-	surface_button.pressed.connect(_on_return_to_surface_pressed)
+	quick_travel_button.pressed.connect(_open_ruins_map.bind(true))
 	exit_button.pressed.connect(_on_exit_pressed)
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -76,24 +76,32 @@ func _set_menu_visible(show_menu: bool) -> void:
 	for item in _menu_items:
 		item.visible = show_menu
 
-func _open_ruins_map() -> void:
+func _open_ruins_map(quick_travel: bool) -> void:
 	_set_menu_visible(false)
 	_ruins_map = RUINS_MAP_SCENE.instantiate() as RuinsMap
 	add_child(_ruins_map)
 	_ruins_map.closed.connect(_on_ruins_map_closed)
+	_ruins_map.travel_requested.connect(_on_travel_requested)
 
 	var game := get_tree().get_first_node_in_group("game") as Game
-	if game == null or game.get_active_player() == null:
+	if game == null:
 		_ruins_map.clear_location()
 		return
-	_ruins_map.set_location(game.chapters, game.get_active_player())
+	_ruins_map.setup(game, quick_travel)
 
 func _on_ruins_map_closed() -> void:
+	var quick_travel := is_instance_valid(_ruins_map) and _ruins_map.is_quick_travel()
 	if is_instance_valid(_ruins_map):
 		_ruins_map.queue_free()
 	_ruins_map = null
 	_set_menu_visible(true)
-	map_button.grab_focus()
+	(quick_travel_button if quick_travel else map_button).grab_focus()
+
+func _on_travel_requested(checkpoint: Checkpoint) -> void:
+	_ruins_map.queue_free()
+	_ruins_map = null
+	close()
+	quick_travel_requested.emit(checkpoint)
 
 ## Hides the menu and lets the player reorder the character cards on the HUD until they back out.
 func _open_shift_order() -> void:
@@ -126,10 +134,6 @@ func _on_shift_order_closed(_order: Array[String]) -> void:
 func _on_restart_checkpoint_pressed() -> void:
 	close()
 	restart_checkpoint_requested.emit()
-
-func _on_return_to_surface_pressed() -> void:
-	close()
-	return_to_surface_requested.emit()
 
 func _on_exit_pressed() -> void:
 	get_tree().quit()

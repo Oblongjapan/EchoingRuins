@@ -96,6 +96,10 @@ pattern_5 = SubResource("TileMapPattern_rajel")
 pattern_6 = SubResource("TileMapPattern_vvhu1")
 pattern_7 = SubResource("TileMapPattern_lbihj")
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_e6drm"]
+resource_local_to_scene = true
+size = Vector2(192, 8)
+
 [node name="Game" type="Node2D" unique_id=1967796344]
 texture_filter = 3
 script = ExtResource("8_game")
@@ -107,11 +111,7 @@ tile_map_data = PackedByteArray("AAAAAAAAAAABAAEAAAAAAAEAAAABAAEAAAAAAAIAAAABAAE
 tile_set = SubResource("TileSet_mx3nr")
 
 [node name="Start" type="Node2D" parent="." unique_id=991565061]
-<<<<<<< HEAD
-position = Vector2(79, 136)
-=======
 position = Vector2(78, 124)
->>>>>>> main
 script = ExtResource("9_chapter")
 chapter_title = "Start"
 
@@ -125,6 +125,7 @@ chapter_title = "Tutorial"
 
 [node name="Checkpoint" parent="Tutorial" unique_id=818152108 instance=ExtResource("10_checkpoint")]
 position = Vector2(33.874916, 117.622116)
+respawn_offset = Vector2(300.6909, 317.45218)
 
 [node name="SpawnPoint" type="Marker2D" parent="Tutorial" unique_id=60173858]
 position = Vector2(334.5658, 435.0743)
@@ -137,12 +138,21 @@ show_chapter_reveal = true
 
 [node name="Checkpoint" parent="Chapter1" unique_id=15237720 instance=ExtResource("10_checkpoint")]
 position = Vector2(206.30908, -738.43634)
+respawn_offset = Vector2(0, -8)
 
 [node name="Checkpoint2" parent="Chapter1" unique_id=1419275751 instance=ExtResource("10_checkpoint")]
-position = Vector2(187.30908, -276.43634)
+position = Vector2(216.30908, -290.43634)
+trigger_size = Vector2(8, 64)
+
+[node name="Checkpoint3" parent="Chapter1" unique_id=2025087918 instance=ExtResource("10_checkpoint")]
+position = Vector2(267.30908, 81.56366)
+trigger_size = Vector2(192, 8)
+
+[node name="CollisionShape2D" parent="Chapter1/Checkpoint3" index="0"]
+shape = SubResource("RectangleShape2D_e6drm")
 
 [node name="SpawnPoint" type="Marker2D" parent="Chapter1" unique_id=1354522417]
-position = Vector2(3.309082, -746.43634)
+position = Vector2(53.309082, -739.43634)
 
 [node name="Room1" parent="Chapter1" unique_id=1430627421 instance=ExtResource("5_tf1qy")]
 position = Vector2(-28.690918, -866.43634)
@@ -167,6 +177,7 @@ show_chapter_reveal = true
 
 [node name="Checkpoint" parent="Chapter2" unique_id=1405518706 instance=ExtResource("10_checkpoint")]
 position = Vector2(44.974365, -0.23565674)
+respawn_offset = Vector2(0, 0.846)
 
 [node name="Checkpoint2" parent="Chapter2" unique_id=930107107 instance=ExtResource("10_checkpoint")]
 position = Vector2(-375.02563, -318.23566)
@@ -175,7 +186,7 @@ position = Vector2(-375.02563, -318.23566)
 position = Vector2(-77.025635, -661.23566)
 
 [node name="SpawnPoint" type="Marker2D" parent="Chapter2" unique_id=717695069]
-position = Vector2(-1.435852, 0.6102295)
+position = Vector2(306.97437, -5.2356567)
 
 [node name="Room1" parent="Chapter2" unique_id=1469084012 instance=ExtResource("8_o0mq0")]
 position = Vector2(0.97436523, -130.23578)
@@ -205,19 +216,22 @@ chapter_title = "Chapter 3"
 show_chapter_reveal = true
 
 [node name="Checkpoint" parent="Chapter3" unique_id=1146648480 instance=ExtResource("10_checkpoint")]
-position = Vector2(-38, 223)
+position = Vector2(114, 161)
+trigger_size = Vector2(8, 128)
+respawn_offset = Vector2(48, 48)
 
 [node name="Checkpoint2" parent="Chapter3" unique_id=539241687 instance=ExtResource("10_checkpoint")]
-position = Vector2(501, 385)
-
-[node name="CollisionShape2D" parent="Chapter3/Checkpoint2" index="0"]
-scale = Vector2(-4.1146774, 1.6134214)
+position = Vector2(502, 369)
+trigger_size = Vector2(32, 8)
+respawn_offset = Vector2(0, 24)
 
 [node name="Checkpoint3" parent="Chapter3" unique_id=861797738 instance=ExtResource("10_checkpoint")]
-position = Vector2(302, 979)
+position = Vector2(174, 945)
+trigger_size = Vector2(16, 8)
+respawn_offset = Vector2(0, 32)
 
 [node name="SpawnPoint" type="Marker2D" parent="Chapter3" unique_id=1916662664]
-position = Vector2(-23, 223)
+position = Vector2(-18, 231)
 
 [node name="Room1" parent="Chapter3" unique_id=1349690130 instance=ExtResource("14_5pivh")]
 position = Vector2(-26, 101)
@@ -234,6 +248,9 @@ position = Vector2(166, 517)
 [node name="Room5" parent="Chapter3" unique_id=1276917316 instance=ExtResource("18_rfdmt")]
 position = Vector2(550, 517)
 
+[node name="Room6" parent="Chapter3" unique_id=292859100 instance=ExtResource("19_iwyb4")]
+position = Vector2(166.0003, 853.00024)
+
 [node name="Room7" parent="Chapter3" unique_id=792225453 instance=ExtResource("20_wg3kc")]
 position = Vector2(550.0003, 853.00024)
 
@@ -247,16 +264,17 @@ chapter_title = "Chapter 4"
 show_chapter_reveal = true
 
 [node name="Checkpoint" parent="Chapter4" unique_id=242214574 instance=ExtResource("10_checkpoint")]
-position = Vector2(12, 176)
+position = Vector2(-159, 173)
+respawn_offset = Vector2(20, 1)
 
 [node name="Checkpoint2" parent="Chapter4" unique_id=1175017182 instance=ExtResource("10_checkpoint")]
-position = Vector2(-241, 701)
+position = Vector2(59, 701)
 
 [node name="Checkpoint3" parent="Chapter4" unique_id=1621451445 instance=ExtResource("10_checkpoint")]
-position = Vector2(448, 526)
+position = Vector2(398, 257)
 
 [node name="SpawnPoint" type="Marker2D" parent="Chapter4" unique_id=1423927107]
-position = Vector2(32, 177)
+position = Vector2(26, 45)
 
 [node name="Room1" parent="Chapter4" unique_id=1258568209 instance=ExtResource("23_wg3kc")]
 position = Vector2(-286, 49)
@@ -273,9 +291,6 @@ position = Vector2(114, 577)
 [node name="Room5" parent="Chapter4" unique_id=707598631 instance=ExtResource("27_8oahn")]
 position = Vector2(194, 241)
 
-[node name="Room6" parent="Chapter4" unique_id=292859100 instance=ExtResource("19_iwyb4")]
-position = Vector2(1506.0002, 625.00024)
-
 [node name="Chapter5" type="Node2D" parent="." unique_id=1454859764]
 position = Vector2(785, 221)
 script = ExtResource("9_chapter")
@@ -284,9 +299,10 @@ show_chapter_reveal = true
 
 [node name="Checkpoint" parent="Chapter5" unique_id=381472325 instance=ExtResource("10_checkpoint")]
 position = Vector2(128, 441)
+respawn_offset = Vector2(16, 2)
 
 [node name="Checkpoint2" parent="Chapter5" unique_id=461965577 instance=ExtResource("10_checkpoint")]
-position = Vector2(141, 110)
+position = Vector2(207, -350)
 
 [node name="SpawnPoint" type="Marker2D" parent="Chapter5" unique_id=299599522]
 position = Vector2(144, 443)
@@ -314,6 +330,7 @@ show_chapter_reveal = true
 
 [node name="Checkpoint" parent="Chapter6" unique_id=1124620047 instance=ExtResource("10_checkpoint")]
 position = Vector2(88, -21)
+respawn_offset = Vector2(-52, 97)
 
 [node name="SpawnPoint" type="Marker2D" parent="Chapter6" unique_id=758315609]
 position = Vector2(36, 76)
@@ -388,4 +405,4 @@ polygon = PackedVector2Array(1148, 32, 1148, 192, 972, 192, 972, 32)
 color = Color(0.2, 0.8, 1, 0.25)
 polygon = PackedVector2Array(396, 1505, 572, 1505, 572, 1841, 12, 1841, 12, 1505, 188, 1505, 188, 1169, 396, 1169)
 
-[editable path="Chapter3/Checkpoint2"]
+[editable path="Chapter1/Checkpoint3"]
