@@ -44,8 +44,12 @@ texture = ExtResource("3_38lpq")
 3:6/animation_frame_1/duration = 0.12
 3:6/animation_frame_2/duration = 0.12
 3:6/0 = 0
+8:3/0 = 0
+8:4/0 = 0
 
 [resource]
+custom_data_layer_0/name = ""
+custom_data_layer_0/type = 0
 sources/0 = SubResource("TileSetAtlasSource_background")
 sources/1 = SubResource("TileSetAtlasSource_se80q")
 sources/2 = SubResource("TileSetAtlasSource_oijio")

@@ -1,4 +1,4 @@
-[gd_scene format=4 uid="uid://qt0vxs3grsd0"]
+[gd_scene format=4 uid="uid://dupitcxibg208"]
 
 [ext_resource type="Texture2D" uid="uid://cdp1s8ne7kmn8" path="res://Assets/Tilemaps/Terrain/Dev Terrain 64x64.png" id="1_ura0k"]
 [ext_resource type="Texture2D" uid="uid://bicxjtw7fnlfa" path="res://Assets/Tilemaps/Terrain/BG panels.png" id="2_n82c6"]

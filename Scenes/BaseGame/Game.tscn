@@ -3,14 +3,15 @@
 [ext_resource type="Texture2D" uid="uid://cdp1s8ne7kmn8" path="res://Assets/Tilemaps/Terrain/Dev Terrain 64x64.png" id="1_wbfu4"]
 [ext_resource type="Script" uid="uid://bg74g215vdtrs" path="res://Scripts/BaseGame/Characters/CharacterManager.gd" id="5_manager"]
 [ext_resource type="PackedScene" uid="uid://clgw1yl5ywjpd" path="res://Scenes/BaseGame/Maps/Chapter1/Ch1Room1.tscn" id="5_tf1qy"]
-[ext_resource type="PackedScene" uid="uid://bqilafim1fcrk" path="res://Scenes/BaseGame/Maps/Chapter1/Ch1Room2.tscn" id="6_a8fsu"]
 [ext_resource type="PackedScene" uid="uid://cxq4gp6378c0j" path="res://Scenes/BaseGame/UI/DebugMenu.tscn" id="6_debug_menu"]
 [ext_resource type="PackedScene" uid="uid://cy02w4lxtdspj" path="res://Scenes/BaseGame/Maps/Chapter1/Ch1Room3.tscn" id="7_nxkpp"]
+[ext_resource type="PackedScene" uid="uid://huooqbrd0wuh" path="res://Scenes/BaseGame/Maps/Chapter1/Ch1Room4.tscn" id="8_e6drm"]
 [ext_resource type="Script" uid="uid://fue3wwmf8e8t" path="res://Scripts/BaseGame/Game.gd" id="8_game"]
 [ext_resource type="PackedScene" uid="uid://bmgnwtqy3jciu" path="res://Scenes/BaseGame/Maps/Chapter2/Ch2Room1.tscn" id="8_o0mq0"]
 [ext_resource type="Script" uid="uid://csyjvoy15ytsh" path="res://Scripts/BaseGame/Chapter.gd" id="9_chapter"]
-[ext_resource type="PackedScene" uid="uid://qt0vxs3grsd0" path="res://Scenes/BaseGame/Maps/Chapter1/Ch1Room5.tscn" id="9_e6drm"]
+[ext_resource type="PackedScene" uid="uid://bqilafim1fcrk" path="res://Scenes/BaseGame/Maps/Chapter1/Ch1Room2.tscn" id="9_e6drm"]
 [ext_resource type="PackedScene" uid="uid://cet8nncm8vlbw" path="res://Scenes/BaseGame/Maps/Chapter2/Ch2Room2.tscn" id="9_ory45"]
+[ext_resource type="PackedScene" uid="uid://dupitcxibg208" path="res://Scenes/BaseGame/Maps/Chapter1/Ch1Room5.tscn" id="9_vmk3v"]
 [ext_resource type="PackedScene" uid="uid://jdcy70wwwffy" path="res://Scenes/BaseGame/Maps/Chapter2/Ch2Room3.tscn" id="10_4a385"]
 [ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Interactables/Checkpoint.tscn" id="10_checkpoint"]
 [ext_resource type="PackedScene" uid="uid://bku4dr78s0lnp" path="res://Scenes/BaseGame/Maps/Chapter2/Ch2Room5.tscn" id="11_hpwua"]
@@ -18,7 +19,6 @@
 [ext_resource type="PackedScene" uid="uid://7s2y41i68inl" path="res://Scenes/BaseGame/Maps/Chapter2/Ch2Room4.tscn" id="12_3cid3"]
 [ext_resource type="PackedScene" uid="uid://vkdwbbeucimb" path="res://Scenes/BaseGame/UI/ChapterReveal.tscn" id="12_chapter_reveal"]
 [ext_resource type="PackedScene" uid="uid://dvvydjm00ckcb" path="res://Scenes/BaseGame/UI/GameHud.tscn" id="12_game_hud"]
-[ext_resource type="PackedScene" uid="uid://bl04jkpab2aio" path="res://Scenes/BaseGame/Maps/Chapter1/Ch1Room4.tscn" id="13_ory45"]
 [ext_resource type="PackedScene" uid="uid://b4mjc2odt3ype" path="res://Scenes/BaseGame/Maps/Chapter3/Ch3Room1.tscn" id="14_5pivh"]
 [ext_resource type="PackedScene" uid="uid://b8eicgstbdt4k" path="res://Scenes/BaseGame/Maps/Chapter2/Ch2Room7.tscn" id="14_h6o63"]
 [ext_resource type="PackedScene" uid="uid://7kq3x71l187r" path="res://Scenes/BaseGame/Maps/Chapter3/Ch3Room2.tscn" id="15_h6o63"]
@@ -107,7 +107,7 @@ tile_map_data = PackedByteArray("AAAAAAAAAAABAAEAAAAAAAEAAAABAAEAAAAAAAIAAAABAAE
 tile_set = SubResource("TileSet_mx3nr")
 
 [node name="Start" type="Node2D" parent="." unique_id=991565061]
-position = Vector2(445, 960)
+position = Vector2(78, 124)
 script = ExtResource("9_chapter")
 chapter_title = "Start"
 
@@ -143,16 +143,16 @@ position = Vector2(3.309082, -746.43634)
 [node name="Room1" parent="Chapter1" unique_id=1430627421 instance=ExtResource("5_tf1qy")]
 position = Vector2(-28.690918, -866.43634)
 
-[node name="Room2" parent="Chapter1" unique_id=2077803638 instance=ExtResource("6_a8fsu")]
+[node name="Room2" parent="Chapter1" unique_id=2077803638 instance=ExtResource("9_e6drm")]
 position = Vector2(179.30908, -690.43634)
 
 [node name="Room3" parent="Chapter1" unique_id=1596945284 instance=ExtResource("7_nxkpp")]
 position = Vector2(3.309082, -338.43634)
 
-[node name="Room4" parent="Chapter1" unique_id=514205295 instance=ExtResource("13_ory45")]
+[node name="Room4" parent="Chapter1" unique_id=18799070 instance=ExtResource("8_e6drm")]
 position = Vector2(-188.69092, -386.43634)
 
-[node name="Room5" parent="Chapter1" unique_id=420687518 instance=ExtResource("9_e6drm")]
+[node name="Room5" parent="Chapter1" unique_id=221765765 instance=ExtResource("9_vmk3v")]
 position = Vector2(563.3091, -562.43634)
 
 [node name="Chapter2" type="Node2D" parent="." unique_id=1357953761]

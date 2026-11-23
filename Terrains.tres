@@ -23,6 +23,9 @@ tile_data = PackedInt32Array(0, 2, 4, 1, 131074, 4, 2, 262146, 4)
 [sub_resource type="TileMapPattern" id="TileMapPattern_2xuxp"]
 tile_data = PackedInt32Array(0, 2, 4, 1, 262146, 4)
 
+[sub_resource type="TileMapPattern" id="TileMapPattern_t88uc"]
+tile_data = PackedInt32Array(0, 3, 4, 1, 65539, 4, 2, 131075, 4)
+
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_n1jid"]
 texture = ExtResource("1_xvvax")
 0:0/0 = 0
@@ -420,8 +423,6 @@ texture = ExtResource("2_hs37k")
 4:2/0/physics_layer_0/polygon_0/points = PackedVector2Array(0, -8, 8, -8, 8, 0, 0, 0)
 4:2/0/terrains_peering_bit/right_side = 0
 4:2/0/terrains_peering_bit/top_side = 0
-0:4/0 = 0
-2:4/0 = 0
 9:4/0 = 0
 9:4/0/terrain_set = 0
 9:4/0/terrain = 1
@@ -554,6 +555,15 @@ texture = ExtResource("2_hs37k")
 9:8/0/terrains_peering_bit/top_left_corner = 1
 9:8/0/terrains_peering_bit/top_side = 1
 9:8/0/terrains_peering_bit/top_right_corner = 1
+0:4/0 = 0
+0:4/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, -1, -8, -1)
+0:4/0/physics_layer_0/polygon_0/one_way = true
+2:4/0 = 0
+2:4/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, -1, -8, -1)
+2:4/0/physics_layer_0/polygon_0/one_way = true
+1:4/0 = 0
+1:4/0/physics_layer_0/polygon_0/points = PackedVector2Array(-8, -8, 8, -8, 8, -1, -8, -1)
+1:4/0/physics_layer_0/polygon_0/one_way = true
 
 [resource]
 physics_layer_0/collision_layer = 2
@@ -587,3 +597,4 @@ pattern_2 = SubResource("TileMapPattern_hs37k")
 pattern_3 = SubResource("TileMapPattern_n1jid")
 pattern_4 = SubResource("TileMapPattern_8txh8")
 pattern_5 = SubResource("TileMapPattern_2xuxp")
+pattern_6 = SubResource("TileMapPattern_t88uc")
