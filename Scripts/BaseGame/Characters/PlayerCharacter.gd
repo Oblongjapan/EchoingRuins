@@ -60,7 +60,7 @@ const UPDRAFT_FLOAT_ACCELERATION := 300.0
 @export var projectile_hits_switches := true
 @export var projectile_animation: StringName = &"fly"
 @export var shoot_animation: StringName = &"Shoot"
-@export_range(0, 100, 1) var projectile_fire_frame := 2
+@export_range(0, 100, 1) var projectile_fire_frame := 0
 @export_group("")
 
 const DAMAGE_FLASH_DURATION := 0.6

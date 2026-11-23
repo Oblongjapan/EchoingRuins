@@ -45,6 +45,7 @@ func _ready() -> void:
 	if ResourceLoader.exists(TRIGGER_SOUND):
 		_trigger_audio = AudioStreamPlayer2D.new()
 		_trigger_audio.stream = load(TRIGGER_SOUND)
+		_trigger_audio.bus = &"SFX"
 		add_child(_trigger_audio)
 	if toggle_mode and sync_across_rooms and link_id != &"":
 		add_to_group(SYNC_GROUP_PREFIX + link_id)

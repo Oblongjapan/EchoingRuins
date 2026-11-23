@@ -43,6 +43,7 @@ func _ready() -> void:
 	if ResourceLoader.exists(OPEN_SOUND):
 		_open_audio = AudioStreamPlayer2D.new()
 		_open_audio.stream = load(OPEN_SOUND)
+		_open_audio.bus = &"SFX"
 		add_child(_open_audio)
 
 # Local y above which the door is hidden: the door's closed top edge, i.e. the

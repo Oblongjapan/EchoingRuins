@@ -1,11 +1,15 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://darem2pu48igf"]
 
-[ext_resource type="Script" path="res://Scripts/BaseGame/UI/MainMenu.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://biy7d7ke67ajc" path="res://Scripts/BaseGame/UI/MainMenu.gd" id="1_script"]
+[ext_resource type="Theme" uid="uid://d222jy22fkcmw" path="res://Assets/Tilemaps/UI/Button Theme.tres" id="2_theme"]
+[ext_resource type="FontFile" uid="uid://csx73tmwjgypi" path="res://Assets/Fonts/CsMurphySemipixelRegularDemo-1jdev.otf" id="3_gfap4"]
 
-[sub_resource type="Theme" id="Theme_main"]
-default_font_size = 8
+[sub_resource type="LabelSettings" id="LabelSettings_fk41o"]
+font = ExtResource("3_gfap4")
+font_color = Color(0.627451, 0.627451, 0.54509807, 1)
+shadow_color = Color(0.32915837, 0.3291584, 0.3291584, 0.8117647)
 
-[node name="MainMenu" type="Control"]
+[node name="MainMenu" type="Control" unique_id=1991714672]
 texture_filter = 1
 layout_mode = 3
 anchors_preset = 15
@@ -13,10 +17,36 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme = SubResource("Theme_main")
+theme = ExtResource("2_theme")
 script = ExtResource("1_script")
 
-[node name="CenterContainer" type="CenterContainer" parent="."]
+[node name="Background" type="ColorRect" parent="." unique_id=1615805141]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.035, 0.055, 0.09, 1)
+
+[node name="TopAccent" type="ColorRect" parent="." unique_id=105544449]
+layout_mode = 0
+offset_right = 160.0
+offset_bottom = 2.0
+mouse_filter = 2
+color = Color(0.17, 0.65, 0.66, 1)
+
+[node name="BottomAccent" type="ColorRect" parent="." unique_id=1219774122]
+layout_mode = 0
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_top = -2.0
+offset_right = 160.0
+mouse_filter = 2
+color = Color(0.17, 0.65, 0.66, 1)
+
+[node name="CenterContainer" type="CenterContainer" parent="." unique_id=1828596582]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -24,20 +54,38 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="VBox" type="VBoxContainer" parent="CenterContainer"]
-custom_minimum_size = Vector2(80, 0)
+[node name="VBox" type="VBoxContainer" parent="CenterContainer" unique_id=316021569]
+custom_minimum_size = Vector2(112, 0)
 layout_mode = 2
 theme_override_constants/separation = 2
 
-[node name="Title" type="Label" parent="CenterContainer/VBox"]
+[node name="Title" type="Label" parent="CenterContainer/VBox" unique_id=1895450137]
 layout_mode = 2
-text = "GameOff2026"
+text = "Echoing Ruins"
+label_settings = SubResource("LabelSettings_fk41o")
 horizontal_alignment = 1
 
-[node name="PlayButton" type="Button" parent="CenterContainer/VBox"]
+[node name="NewGameButton" type="Button" parent="CenterContainer/VBox" unique_id=1083008969]
 layout_mode = 2
-text = "Play"
+text = "New Game"
+flat = true
+icon_alignment = 1
 
-[node name="ExitButton" type="Button" parent="CenterContainer/VBox"]
+[node name="ContinueButton" type="Button" parent="CenterContainer/VBox" unique_id=362802453]
 layout_mode = 2
-text = "Exit Game"
+disabled = true
+text = "Continue"
+flat = true
+icon_alignment = 1
+
+[node name="OptionsButton" type="Button" parent="CenterContainer/VBox" unique_id=1531558020]
+layout_mode = 2
+text = "Options"
+flat = true
+icon_alignment = 1
+
+[node name="ExitButton" type="Button" parent="CenterContainer/VBox" unique_id=1309149648]
+layout_mode = 2
+text = "Exit"
+flat = true
+icon_alignment = 1

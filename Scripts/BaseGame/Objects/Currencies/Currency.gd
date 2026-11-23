@@ -82,6 +82,7 @@ func collect() -> void:
 		return
 	var audio := AudioStreamPlayer2D.new()
 	audio.stream = pickup_sound
+	audio.bus = &"SFX"
 	add_child(audio)
 	audio.play()
 	await audio.finished

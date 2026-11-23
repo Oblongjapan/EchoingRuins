@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://dukuedl3gonve"
+path="res://.godot/imported/Intro Loop + 8 bars intro.wav-097c3ec8fd25b4a78559a60ae43a5aba.sample"
+
+[deps]
+
+source_file="res://Audio/Music/Intro Loop + 8 bars intro.wav"
+dest_files=["res://.godot/imported/Intro Loop + 8 bars intro.wav-097c3ec8fd25b4a78559a60ae43a5aba.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

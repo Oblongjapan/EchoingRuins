@@ -180,7 +180,6 @@ script = ExtResource("1_preu4")
 character_name = "Alien"
 walk_speed = 80.0
 gravity_scale = 0.9
-jump_velocity = -180.0
 can_carry = true
 can_angled_shot = true
 projectile_scene = ExtResource("2_lm24m")
