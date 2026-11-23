@@ -1,0 +1,93 @@
+class_name UnlockRobot
+extends Area2D
+## A deactivated robot the player can interact with to unlock a Robot Form, like a defeated boss's Hack Moment.
+## Place it in a level and pick the Form it unlocks. With a Puzzle Number of 0 only the unlocking cinematic plays.
+## Any other number also plays that Minigame puzzle ("Puzzle1", "Puzzle2", ...), and the unlock only happens
+## once the player has solved it. Unlocking makes the Form playable (the Scout upgrades the Alien).
+
+signal unlocked(form: String)
+
+enum Form { SCOUT, WARRIOR, GUARDIAN }
+
+const MINIGAME_SCENE_PATH := "res://Scenes/Minigame/Minigame.tscn"
+const INTERACT_ACTION := &"interact"
+const OVERLAY_LAYER := 25
+const INACTIVE_MODULATE := Color(0.5, 0.5, 0.5)
+
+## The Robot Form this robot unlocks.
+@export var form := Form.SCOUT
+## 0 skips the Minigame; N plays the Minigame's 'Puzzle[N]' and has to be solved first.
+@export_range(0, 99, 1) var puzzle_number := 0
+
+var _players: Array[Node2D] = []
+var _running := false
+var _unlocked := false
+
+@onready var _prompt: Label = $InteractPrompt
+@onready var _sprite: Sprite2D = $Sprite2D
+
+
+func _ready() -> void:
+	_sprite.modulate = INACTIVE_MODULATE
+	body_entered.connect(_on_body_entered)
+	body_exited.connect(_on_body_exited)
+
+
+func get_form_name() -> String:
+	return Form.keys()[form]
+
+
+func _process(_delta: float) -> void:
+	if not _running and not _unlocked and not _players.is_empty() and Input.is_action_just_pressed(INTERACT_ACTION):
+		_play_unlock()
+
+
+func _on_body_entered(body: Node2D) -> void:
+	var player := body as PlayerCharacter
+	if player != null and not player.replaying and not _players.has(player):
+		_players.append(player)
+		_update_prompt()
+
+
+func _on_body_exited(body: Node2D) -> void:
+	_players.erase(body)
+	_update_prompt()
+
+
+func _update_prompt() -> void:
+	_prompt.visible = not _running and not _unlocked and not _players.is_empty()
+
+
+# Instantiates the Minigame scene on top of the paused game, either only for its Hack Moment cinematic or to
+# play a puzzle. It dismisses itself and reports back through hack_moment_finished.
+func _play_unlock() -> void:
+	_running = true
+	_update_prompt()
+	var layer := CanvasLayer.new()
+	layer.layer = OVERLAY_LAYER
+	layer.process_mode = Node.PROCESS_MODE_ALWAYS
+	var minigame := (load(MINIGAME_SCENE_PATH) as PackedScene).instantiate()
+	if puzzle_number > 0:
+		minigame.set("embedded_puzzle", "Puzzle%d" % puzzle_number)
+	else:
+		minigame.set("hack_moment", true)
+	layer.add_child(minigame)
+	get_tree().current_scene.add_child(layer)
+	get_tree().paused = true
+	await Signal(minigame, "hack_moment_finished")
+	layer.queue_free()
+	get_tree().paused = false
+	_running = false
+	_unlocked = true
+	_players.clear()
+	_update_prompt()
+	_sprite.modulate = Color.WHITE
+	_add_playable_form()
+	unlocked.emit(get_form_name())
+
+
+# Adds the Form to the playable loadout (the Scout upgrades the Alien), like the debug menu does.
+func _add_playable_form() -> void:
+	var game := get_tree().get_first_node_in_group("game") as Game
+	if game != null:
+		game.character_manager.unlock_character(get_form_name().to_lower())

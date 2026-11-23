@@ -3,19 +3,33 @@ class_name Switch
 extends Area2D
 
 const FORCE_SWITCH_ACTIVE_DURATION := 2.0
-const DOOR_LINK_GROUP_PREFIX := "door_link_"
+const SYNC_GROUP_PREFIX := "switch_sync_"
 const TRIGGER_SOUND := "res://Audio/SFX/Switch trigger.wav"
+const LATCHED_TINT := Color(0.6, 1.0, 0.6)
+# A hit switch in toggle mode ignores hits for this long after flipping, so one attack can't flip it twice.
+const TOGGLE_HIT_COOLDOWN_MSEC := 250
 
-# Opens every linked Door while this switch is pressed.
+## Operates every Door, FireThrower and Updraft with the same link ID while this switch is active.
 @export var link_id: StringName = &""
 @export var hit_to_activate := false:
 	set(value):
 		hit_to_activate = value
 		if is_node_ready():
 			_update_variant()
+## How long a hit switch stays active after being hit. Ignored in toggle mode.
+@export_range(0.1, 60.0, 0.1, "suffix:s") var active_duration := FORCE_SWITCH_ACTIVE_DURATION
+@export_group("Toggle Mode")
+## Always On: the switch stays active until it is interacted with again (stepped on again, or hit again) instead of releasing itself.
+@export var toggle_mode := false
+## Toggle mode only: the switch starts out active.
+@export var start_active := false
+## Toggle mode only: every toggle switch with the same link ID, in any Room, shares one on/off status. Interacting with any of them flips all of them.
+@export var sync_across_rooms := false
+@export_group("")
 
 var _bodies := 0
 var _pressed := false
+var _next_toggle_msec := 0
 var _trigger_audio: AudioStreamPlayer2D
 var _active_timer: Timer
 
@@ -32,11 +46,17 @@ func _ready() -> void:
 		_trigger_audio = AudioStreamPlayer2D.new()
 		_trigger_audio.stream = load(TRIGGER_SOUND)
 		add_child(_trigger_audio)
+	if toggle_mode and sync_across_rooms and link_id != &"":
+		add_to_group(SYNC_GROUP_PREFIX + link_id)
+	if toggle_mode and start_active:
+		# Waits a frame so every linked object has joined its group.
+		_set_pressed.call_deferred(true)
 	if hit_to_activate:
-		_active_timer = Timer.new()
-		_active_timer.one_shot = true
-		_active_timer.timeout.connect(_on_force_switch_timeout)
-		add_child(_active_timer)
+		if not toggle_mode:
+			_active_timer = Timer.new()
+			_active_timer.one_shot = true
+			_active_timer.timeout.connect(_on_force_switch_timeout)
+			add_child(_active_timer)
 		add_to_group("switch")
 		return
 	body_entered.connect(_on_body_entered)
@@ -62,34 +82,55 @@ func _on_body_entered(body: Node2D) -> void:
 	if not _is_trigger(body):
 		return
 	_bodies += 1
-	_set_pressed(true)
+	if not toggle_mode:
+		_set_pressed(true)
+	elif _bodies == 1:
+		_set_pressed(not _pressed)
 
 func _on_body_exited(body: Node2D) -> void:
 	if not _is_trigger(body):
 		return
 	_bodies = maxi(_bodies - 1, 0)
-	_set_pressed(_bodies > 0)
+	if not toggle_mode:
+		_set_pressed(_bodies > 0)
 
 # Called by a player's active attack hitbox, whatever the character.
 func take_hit(_attacker: Node) -> void:
 	activate()
 
 func activate() -> void:
-	if hit_to_activate:
-		_set_pressed(true)
-		_active_timer.start(FORCE_SWITCH_ACTIVE_DURATION)
+	if not hit_to_activate:
+		return
+	if toggle_mode:
+		var now := Time.get_ticks_msec()
+		if now >= _next_toggle_msec:
+			_next_toggle_msec = now + TOGGLE_HIT_COOLDOWN_MSEC
+			_set_pressed(not _pressed)
+		return
+	_set_pressed(true)
+	_active_timer.start(active_duration)
 
 func _on_force_switch_timeout() -> void:
 	_set_pressed(false)
 
-func _set_pressed(pressed: bool) -> void:
+## Called by the other toggle switches that share this one's status.
+func sync_pressed(pressed: bool) -> void:
+	_set_pressed(pressed, true)
+
+func _set_pressed(pressed: bool, from_sync := false) -> void:
 	if _pressed == pressed:
 		return
 	_pressed = pressed
 	_force_sprite.flip_h = hit_to_activate and _pressed
-	if pressed and _trigger_audio:
+	_basic_sprite.modulate = LATCHED_TINT if toggle_mode and _pressed else Color.WHITE
+	if _trigger_audio and not from_sync and (pressed or toggle_mode):
 		_trigger_audio.play()
 	if link_id == &"":
 		return
-	for door in get_tree().get_nodes_in_group(DOOR_LINK_GROUP_PREFIX + link_id):
-		door.set_switch_pressed(pressed)
+	for target in get_tree().get_nodes_in_group(Door.LINK_GROUP_PREFIX + link_id):
+		target.set_switch_pressed(pressed)
+	if from_sync or not toggle_mode or not sync_across_rooms:
+		return
+	for other in get_tree().get_nodes_in_group(SYNC_GROUP_PREFIX + link_id):
+		if other != self:
+			other.sync_pressed(pressed)

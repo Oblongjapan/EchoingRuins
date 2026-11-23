@@ -116,6 +116,18 @@ func unlock_camera() -> void:
 	_camera_lock_polygon = null
 	_chapter_camera_bounds = null
 
+## Permanently adds an area (global coordinates) the camera may show, for example a shortcut that opens up
+## between two chapters. Draw it so it overlaps the areas it connects, like the polygons under CameraBounds.
+func add_camera_bounds(polygon: PackedVector2Array, bounds_name: StringName = &"Unlocked") -> void:
+	var bounds := Polygon2D.new()
+	bounds.name = bounds_name
+	bounds.visible = false
+	bounds.polygon = polygon
+	$CameraBounds.add_child(bounds)
+	bounds.global_transform = Transform2D.IDENTITY
+	var camera: BoundedFollowCamera = character_manager.camera
+	camera.refresh_bounds()
+
 func take_player_hit(player: PlayerCharacter, source: Node = null) -> bool:
 	if is_dying or player != character_manager.active_player or damage_cooldown > 0.0:
 		return false

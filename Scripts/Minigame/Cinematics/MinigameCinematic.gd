@@ -46,6 +46,18 @@ func configure_puzzles(puzzle_names: Array[String]) -> void:
 		_puzzle_selector.select(0)
 
 
+func select_puzzle(puzzle_name: String) -> void:
+	for index in _puzzle_selector.item_count:
+		if _puzzle_selector.get_item_text(index) == puzzle_name:
+			_puzzle_selector.select(index)
+			return
+
+
+## Starts the intro as if the PLAY button had been pressed.
+func start_play() -> void:
+	_on_button_pressed()
+
+
 func get_selected_puzzle() -> String:
 	var selected := _puzzle_selector.selected
 	if selected < 0:

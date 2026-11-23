@@ -3,7 +3,8 @@ class_name Door
 extends AnimatableBody2D
 
 const TILE_SIZE := 4
-const LINK_GROUP_PREFIX := "door_link_"
+# Everything a Switch can control (Doors, FireThrowers, Updrafts) joins this group and implements set_switch_pressed().
+const LINK_GROUP_PREFIX := "switch_link_"
 const OPEN_SOUND := "res://Audio/SFX/Door opening.wav"
 
 # Origin is the top-left corner so the door lines up with the tile grid.

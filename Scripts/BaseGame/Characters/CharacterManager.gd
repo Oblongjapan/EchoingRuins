@@ -349,6 +349,22 @@ func _on_loadout_changed(characters: Array[String]) -> void:
 func _notify_character_ui() -> void:
 	character_changed.emit(loadout, loadout[current_character_index])
 
+## Makes a Character playable for the rest of the run (an UnlockRobot was used). Unlocking the Scout upgrades the
+## Alien, taking over its place in the shift order. Any other Character joins the end of the loadout.
+func unlock_character(character_id: String) -> void:
+	if not CHARACTER_SCENES.has(character_id) or loadout.has(character_id):
+		return
+	var new_loadout: Array[String] = loadout.duplicate()
+	var alien_index := new_loadout.find(ALIEN_ID)
+	if character_id == SCOUT_ID and alien_index != -1:
+		new_loadout[alien_index] = SCOUT_ID
+	elif new_loadout.size() < MAX_LOADOUT_SIZE:
+		new_loadout.append(character_id)
+	else:
+		return
+	_on_loadout_changed(new_loadout)
+	debug_menu.set_loadout(loadout)
+
 ## Sets the shift order. `order` holds the same Characters as the loadout, the one to be active first, then each in
 ## the order the shift button reaches them. If a different Character leads, the player changes into it.
 func set_shift_order(order: Array[String]) -> void:

@@ -113,7 +113,7 @@ func _begin_swing() -> void:
 
 # Called by the RocketJump animation when the hammer lands: the blast hits and the launch frees the Warrior to move.
 func _rocket_launch() -> void:
-	velocity.y = rocket_jump_velocity
+	velocity.y = _scale_jump_velocity(rocket_jump_velocity)
 	movement_locked = _previous_movement_locked
 
 func _on_sword_contact(target: Node) -> void:
@@ -122,7 +122,10 @@ func _on_sword_contact(target: Node) -> void:
 func _on_hammer_contact(target: Node) -> void:
 	if target.is_in_group("player") or _hit_targets.has(target):
 		return
-	if not _hit_enemy(target):
+	if target.is_in_group("barrier") and target.has_method("take_hit"):
+		_hit_targets.append(target)
+		target.take_hit(self)
+	elif not _hit_enemy(target):
 		_hit_targets.append(target)
 	hammer_hit.emit(target)
 

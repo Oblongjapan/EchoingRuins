@@ -25,6 +25,11 @@ signal body_burned(body: Node2D)
 # instead retract once nobody has been in reach for retract_delay.)
 # Overheating ends in COOLDOWN, which resets the heat before it can warn again.
 enum State { IDLE, WARNING, EXTENDING, HOLDING, RETRACTING, COOLDOWN }
+## What an active linked Switch does to this thrower.
+enum SwitchMode {
+	ALWAYS_ON_WHILE_ACTIVE,  # the flames stay out at full length, ignoring the player and overheating
+	ALWAYS_OFF_WHILE_ACTIVE,  # the flames retract and the thrower ignores the player
+}
 
 # The origin is the center of the thrower tile so rotating the node swings the
 # flames around it. The flames leave the top (north) of the thrower at rotation 0;
@@ -62,6 +67,12 @@ enum State { IDLE, WARNING, EXTENDING, HOLDING, RETRACTING, COOLDOWN }
 @export_range(0.0, 120.0, 0.01, "suffix:s") var sound_loop_start := 1.0
 ## Where the looping middle ends and the release begins (when the key is let go). Set to 0 for a clip with no release section.
 @export_range(0.0, 120.0, 0.01, "suffix:s") var sound_loop_end := 8.4
+@export_group("Switch Link")
+## Switches with the same link ID control this thrower. Leave empty and the thrower works as normal.
+@export var link_id: StringName = &""
+## While a linked Switch is inactive the thrower works as normal.
+@export var switch_mode := SwitchMode.ALWAYS_ON_WHILE_ACTIVE
+@export_group("")
 
 var _length := 0.0  # pixels of fire currently out, measured from the thrower's north edge
 var _drawn_length := -1
@@ -72,6 +83,8 @@ var _burn_elapsed := 0.0  # how long the flames have been out, for max_burn_time
 var _cooldown_elapsed := 0.0
 var _forced_retract := false  # retracting because of max_burn_time, so a nearby player doesn't cancel it
 var _ignite_pending := false  # a manual_trigger thrower was told to fire
+var _switches_pressed := 0
+var _was_forced_on := false
 var _anim_time := 0.0
 var _fire_step := 0  # increments every FIRE_FRAME_TIME, drives the flame tile modulation
 var _thrower_frame := 0
@@ -96,6 +109,8 @@ func _ready() -> void:
 	# In the editor the hitbox previews the full flame length.
 	_update_hitbox(0.0 if not Engine.is_editor_hint() else flame_length_tiles * TILE_SIZE)
 	if not Engine.is_editor_hint():
+		if link_id != &"":
+			add_to_group(Door.LINK_GROUP_PREFIX + link_id)
 		_setup_smoke()
 		_setup_audio()
 		_update_physics_processing()
@@ -296,7 +311,24 @@ func ignite(length_tiles: int, burn_time: float) -> void:
 func _update_physics_processing() -> void:
 	if Engine.is_editor_hint():
 		return
-	set_physics_process(not manual_trigger or _state != State.IDLE or _ignite_pending or _heat > 0.0)
+	set_physics_process(not manual_trigger or _state != State.IDLE or _ignite_pending or _heat > 0.0 or _is_forced_on())
+
+# Called by switches that share this thrower's link ID; the switch is active while any linked switch is pressed.
+func set_switch_pressed(pressed: bool) -> void:
+	_switches_pressed = maxi(_switches_pressed + (1 if pressed else -1), 0)
+	if _is_forced_on():
+		# Forcing the flames on also cuts through an overheat that is in progress.
+		_forced_retract = false
+		if _state == State.COOLDOWN:
+			_set_state(State.IDLE)
+	_update_physics_processing()
+
+# Switches also drive manual_trigger throwers, which otherwise only fire when a script calls ignite().
+func _is_forced_on() -> bool:
+	return _switches_pressed > 0 and switch_mode == SwitchMode.ALWAYS_ON_WHILE_ACTIVE
+
+func _is_forced_off() -> bool:
+	return _switches_pressed > 0 and switch_mode == SwitchMode.ALWAYS_OFF_WHILE_ACTIVE
 
 func _set_state(value: State) -> void:
 	if value != _state:
@@ -330,7 +362,7 @@ func _physics_process(delta: float) -> void:
 	if Engine.is_editor_hint():
 		return
 	_update_heat(delta)
-	if manual_trigger and _state == State.IDLE and not _ignite_pending and _heat <= 0.0:
+	if manual_trigger and _state == State.IDLE and not _ignite_pending and _heat <= 0.0 and not _is_forced_on():
 		set_physics_process(false)
 		return
 	_update_animation(delta)
@@ -341,7 +373,17 @@ func _physics_process(delta: float) -> void:
 			_forced_retract = false
 			_set_state(State.IDLE)
 		return
-	var near := not manual_trigger and _is_player_near()
+	var forced_on := _is_forced_on()
+	var forced_off := _is_forced_off()
+	var near := not forced_off and (forced_on or (not manual_trigger and _is_player_near()))
+	if _was_forced_on and not forced_on and manual_trigger:
+		# A boss-style thrower only fires on command, so letting go of the switch ends the flames.
+		_forced_retract = false
+		if _state == State.WARNING:
+			_set_state(State.IDLE)
+		elif _state in [State.EXTENDING, State.HOLDING]:
+			_set_state(State.RETRACTING)
+	_was_forced_on = forced_on
 	if _state == State.IDLE:
 		if not near and not _ignite_pending:
 			return
@@ -350,6 +392,9 @@ func _physics_process(delta: float) -> void:
 		_set_state(State.WARNING)
 
 	if _state == State.WARNING:
+		if forced_off:
+			_set_state(State.IDLE)
+			return
 		_warn_elapsed += delta
 		if _warn_elapsed < warning_time:
 			return
@@ -362,12 +407,16 @@ func _physics_process(delta: float) -> void:
 	_length = minf(_length, open_length)
 	var step := flame_speed * TILE_SIZE * delta
 	if _state in [State.EXTENDING, State.HOLDING]:
-		_burn_elapsed += delta
-		if max_burn_time > 0.0 and _burn_elapsed >= max_burn_time:
-			_forced_retract = true
+		if forced_off:
 			_set_state(State.RETRACTING)
-			if _steam_audio:
-				_steam_audio.play()
+		else:
+			# While a switch holds the flames on, the burn timer never runs out.
+			_burn_elapsed = 0.0 if forced_on else _burn_elapsed + delta
+			if max_burn_time > 0.0 and _burn_elapsed >= max_burn_time:
+				_forced_retract = true
+				_set_state(State.RETRACTING)
+				if _steam_audio:
+					_steam_audio.play()
 	match _state:
 		State.EXTENDING:
 			_length = move_toward(_length, open_length, step)
