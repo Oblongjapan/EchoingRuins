@@ -2,6 +2,7 @@ extends CanvasLayer
 class_name DebugMenu
 
 signal loadout_changed(characters: Array[String])
+signal all_checkpoints_toggled(enabled: bool)
 
 const MAX_LOADOUT_SIZE := 3
 const CHARACTER_NAMES := {
@@ -16,17 +17,25 @@ const CHARACTER_NAMES := {
 @onready var scout_button: Button = $Root/CenterContainer/Panel/Margin/VBox/ScoutButton
 @onready var warrior_button: Button = $Root/CenterContainer/Panel/Margin/VBox/WarriorButton
 @onready var guardian_button: Button = $Root/CenterContainer/Panel/Margin/VBox/GuardianButton
+@onready var checkpoints_button: Button = $Root/CenterContainer/Panel/Margin/VBox/CheckpointsButton
 @onready var status_label: Label = $Root/CenterContainer/Panel/Margin/VBox/StatusLabel
 
 var selected_characters: Array[String] = ["alien"]
 var active_character := "alien"
+var all_checkpoints_enabled := false
 
 func _ready() -> void:
 	alien_button.pressed.connect(_on_character_toggled.bind("alien"))
 	scout_button.pressed.connect(_on_character_toggled.bind("scout"))
 	warrior_button.pressed.connect(_on_character_toggled.bind("warrior"))
 	guardian_button.pressed.connect(_on_character_toggled.bind("guardian"))
+	checkpoints_button.pressed.connect(_on_checkpoints_toggled)
 	_update_menu()
+
+func _on_checkpoints_toggled() -> void:
+	all_checkpoints_enabled = not all_checkpoints_enabled
+	_update_menu()
+	all_checkpoints_toggled.emit(all_checkpoints_enabled)
 
 func set_loadout(characters: Array[String]) -> void:
 	selected_characters = characters.duplicate()
@@ -64,6 +73,7 @@ func _update_menu() -> void:
 	_update_button(scout_button, "scout")
 	_update_button(warrior_button, "warrior")
 	_update_button(guardian_button, "guardian")
+	checkpoints_button.text = "%s All Checkpoints" % ("[x]" if all_checkpoints_enabled else "[ ]")
 	status_label.text = "%d/3 | %s active" % [
 		selected_characters.size(),
 		CHARACTER_NAMES.get(active_character, active_character),

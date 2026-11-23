@@ -8,7 +8,7 @@ The current 'PauseMenu.tscn' in game should be replaced with the new 'GamePauseM
 - Resume : Close the pause menu to resume gameplay.
 - Ruins Map : Opens the Minimap scene with the player's current location stored.
 - Restart Checkpoint : Restart the game with the player initiated at the most recently passed Checkpoint. 
-- Return to Surface : Return the player to the initial SpawnPoint at the start of the Game scene. (Start/SpawnPoint)
+- Quick Travel : Opens the Ruins Map in Quick Travel mode. Rooms with a reached Checkpoint are highlighted in blue, and Z on one asks for confirmation before travelling there.
 - Exit Game : Closes the game.
 
 

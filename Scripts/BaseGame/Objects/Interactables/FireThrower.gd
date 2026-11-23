@@ -84,6 +84,7 @@ var _cooldown_elapsed := 0.0
 var _forced_retract := false  # retracting because of max_burn_time, so a nearby player doesn't cancel it
 var _ignite_pending := false  # a manual_trigger thrower was told to fire
 var _switches_pressed := 0
+var _checkpoint_completed := false
 var _was_forced_on := false
 var _anim_time := 0.0
 var _fire_step := 0  # increments every FIRE_FRAME_TIME, drives the flame tile modulation
@@ -322,6 +323,13 @@ func set_switch_pressed(pressed: bool) -> void:
 		if _state == State.COOLDOWN:
 			_set_state(State.IDLE)
 	_update_physics_processing()
+
+# Called by a Checkpoint with the same link ID once it is reached: the thrower then behaves as if a switch stays pressed.
+func set_checkpoint_completed() -> void:
+	if _checkpoint_completed:
+		return
+	_checkpoint_completed = true
+	set_switch_pressed(true)
 
 # Switches also drive manual_trigger throwers, which otherwise only fire when a script calls ignite().
 func _is_forced_on() -> bool:

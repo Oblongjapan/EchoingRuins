@@ -24,6 +24,7 @@ const OPEN_SOUND := "res://Audio/SFX/Door opening.wav"
 var _closed_pos: Vector2
 var _offset := 0.0  # how far the door has slid up, in pixels
 var _pressed_switches := 0
+var _checkpoint_completed := false
 var _opening_delay_remaining := 0.0
 var _last_motion_direction := 0.0
 var _shape := RectangleShape2D.new()
@@ -85,6 +86,13 @@ func set_switch_pressed(pressed: bool) -> void:
 		_opening_delay_remaining = opening_delay
 	elif _pressed_switches == 0:
 		_opening_delay_remaining = 0.0
+
+# Called by a Checkpoint with the same link ID once it is reached: the door then behaves as if a switch stays pressed.
+func set_checkpoint_completed() -> void:
+	if _checkpoint_completed:
+		return
+	_checkpoint_completed = true
+	set_switch_pressed(true)
 
 func _physics_process(delta: float) -> void:
 	if Engine.is_editor_hint():
