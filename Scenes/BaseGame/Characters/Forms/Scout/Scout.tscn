@@ -1,10 +1,18 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dn5t86ur7ywkp"]
 
 [ext_resource type="PackedScene" uid="uid://ctasgwl2d0v68" path="res://Scenes/BaseGame/Characters/Forms/Alien/Alien.tscn" id="1_alien"]
-[ext_resource type="Script" path="res://Scripts/BaseGame/Characters/Forms/Scout/ScoutCharacter.gd" id="2_scout"]
+[ext_resource type="Script" uid="uid://c84mt82iu4y8w" path="res://Scripts/BaseGame/Characters/Forms/Scout/ScoutCharacter.gd" id="2_scout"]
 
-[node name="Scout" instance=ExtResource("1_alien")]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_0k6g7"]
+size = Vector2(9, 15)
+
+[node name="Scout" unique_id=1909100927 instance=ExtResource("1_alien")]
 script = ExtResource("2_scout")
+can_drop_through = true
+drop_through_time = 0.25
 character_name = "Scout"
 jump_velocity = -230.0
-can_angled_shot = true
+
+[node name="CollisionShape2D" parent="." index="1" unique_id=1483321874]
+position = Vector2(51.5, 130.5)
+shape = SubResource("RectangleShape2D_0k6g7")
