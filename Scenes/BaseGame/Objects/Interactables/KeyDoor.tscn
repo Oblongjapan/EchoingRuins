@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/BaseGame/Objects/Interactables/KeyDoor.gd" id="1_keydoor"]
+[ext_resource type="Texture2D" uid="uid://cdveylx8d5oax" path="res://Assets/Tilemaps/Objects/Doors/KeyDoor.png" id="2_keydoor"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_keydoor"]
+size = Vector2(16, 32)
+
+[node name="KeyDoor" type="StaticBody2D"]
+texture_filter = 1
+script = ExtResource("1_keydoor")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_keydoor")
+centered = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(8, 16)
+shape = SubResource("RectangleShape2D_keydoor")

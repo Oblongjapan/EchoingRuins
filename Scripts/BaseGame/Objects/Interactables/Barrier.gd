@@ -8,7 +8,19 @@ signal destroyed(barrier: Barrier)
 const BARRIER_GROUP := "barrier"
 const BREAK_FADE_DURATION := 0.3
 
+## Draws the sprite once over the whole barrier instead of repeating it for every tile, for art made at full size.
+@export var stretch_sprite := false:
+	set(value):
+		stretch_sprite = value
+		queue_redraw()
+
 var _destroyed := false
+
+func _draw() -> void:
+	if not stretch_sprite:
+		super._draw()
+	elif door_sprite != null:
+		draw_texture_rect(door_sprite, Rect2(0, 0, TILE_SIZE, height_tiles * TILE_SIZE), false)
 
 func _ready() -> void:
 	super._ready()

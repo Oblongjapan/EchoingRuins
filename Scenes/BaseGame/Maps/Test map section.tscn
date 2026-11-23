@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" uid="uid://dnej86nyl6187" path="res://Scenes/BaseGame/Objects/Interactables/Switch.tscn" id="6_6b2wh"]
 [ext_resource type="PackedScene" uid="uid://vrxyb0yclnb8" path="res://Scenes/BaseGame/Objects/Interactables/FireThrower.tscn" id="7_b2dra"]
 [ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Carryables/Carryable.tscn" id="8_carry"]
+[ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Interactables/KeyDoor.tscn" id="9_keydoor"]
 [ext_resource type="TileSet" uid="uid://b5p0ovw0nhw7c" path="res://Terrains.tres" id="terrain_shared"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_background"]
@@ -269,3 +270,8 @@ flame_length_tiles = 7
 
 [node name="Key" parent="." instance=ExtResource("8_carry")]
 position = Vector2(60, 120)
+link_id = &"key1"
+
+[node name="KeyDoor" parent="." instance=ExtResource("9_keydoor")]
+position = Vector2(88, 96)
+link_id = &"key1"

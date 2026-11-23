@@ -4,11 +4,15 @@
 [ext_resource type="TileSet" uid="uid://b5p0ovw0nhw7c" path="res://Terrains.tres" id="2_yboa1"]
 [ext_resource type="PackedScene" uid="uid://bq86u2h8qwusi" path="res://Scenes/BaseGame/Objects/Interactables/Ladder.tscn" id="3_xg5je"]
 [ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Bosses/BossFightTrigger.tscn" id="4_yboa1"]
-[ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Interactables/Barrier.tscn" id="7_umess"]
+[ext_resource type="PackedScene" uid="uid://c5br88a61xqkr" path="res://Scenes/BaseGame/Objects/Interactables/Barrier.tscn" id="7_umess"]
+[ext_resource type="Texture2D" uid="uid://cem17jvm2c0u5" path="res://Assets/Tilemaps/Terrain/Barrier.png" id="8_5524y"]
 [ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Collectibles/Collectible.tscn" id="8_cty2i"]
 [ext_resource type="Script" uid="uid://df54touuttkni" path="res://Scripts/BaseGame/Objects/Bosses/BossDefeatChanges.gd" id="boss_defeat_changes"]
 [ext_resource type="TileSet" uid="uid://7mkrt23k2ulc" path="res://Assets/Tilemaps/Objects/Hazards/LightningTrap.tres" id="hazard_tiles"]
 [ext_resource type="Script" uid="uid://djrd57of11tgm" path="res://Scripts/BaseGame/Objects/Hazards/LightningTrap.gd" id="lightning_script"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_5524y"]
+size = Vector2(4, 48)
 
 [node name="MapSection" type="Node2D" unique_id=1430627421]
 
@@ -38,9 +42,19 @@ tile_set = ExtResource("hazard_tiles")
 script = ExtResource("lightning_script")
 
 [node name="Barrier" parent="." unique_id=406996488 instance=ExtResource("7_umess")]
-position = Vector2(100, 272)
-scale = Vector2(2, 1)
+modulate = Color(1, 1, 1, 1)
+position = Vector2(96, 272)
+scale = Vector2(3.982818, 1)
+stretch_sprite = true
 height_tiles = 12
+door_sprite = ExtResource("8_5524y")
+speed = 0.25
+opening_delay = &""
+link_id = Vector2(0, 0)
+
+[node name="CollisionShape2D" parent="Barrier" index="0" unique_id=580186623]
+position = Vector2(2, 24)
+shape = SubResource("RectangleShape2D_5524y")
 
 [node name="Collectible" parent="." unique_id=145729937 instance=ExtResource("8_cty2i")]
 position = Vector2(147, 18)
@@ -52,3 +66,5 @@ terrain = NodePath("../Terrain")
 tiles_restored_on_defeat = Array[Vector2i]([Vector2i(0, 5)])
 tiles_removed_on_defeat = Array[Vector2i]([Vector2i(8, 13), Vector2i(9, 13)])
 ladder = NodePath("../Ladder")
+
+[editable path="Barrier"]

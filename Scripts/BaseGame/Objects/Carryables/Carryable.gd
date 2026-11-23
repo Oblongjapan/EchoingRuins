@@ -27,6 +27,8 @@ const FALL_RESET_DISTANCE := 1000.0
 		if is_node_ready():
 			_apply_item()
 @export var interact_action: StringName = &"interact"
+## Dropped beside a KeyDoor with the same link_id, this unlocks it.
+@export var link_id: StringName = &""
 @export var hands_full_text := "My hands are full.."
 
 var _carrier: PlayerCharacter
@@ -113,6 +115,24 @@ func drop() -> void:
 	_falling = true
 	_interact_area.set_deferred("monitoring", true)
 	dropped.emit()
+	if link_id == &"":
+		return
+	for door: KeyDoor in get_tree().get_nodes_in_group("key_door"):
+		if door.try_unlock(self):
+			return
+
+
+## Glides to `target` (global) and stops being a usable object; used when it unlocks a KeyDoor.
+func float_to(target: Vector2, duration: float) -> void:
+	_falling = false
+	velocity = Vector2.ZERO
+	collision_mask = 0
+	_players.clear()
+	_interact_area.set_deferred("monitoring", false)
+	_update_prompt()
+	var tween := create_tween()
+	tween.tween_property(self, "global_position", target, duration).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	await tween.finished
 
 
 func _pick_up(player: PlayerCharacter) -> void:
