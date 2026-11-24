@@ -123,11 +123,13 @@ func _setup_audio() -> void:
 	if steam:
 		_steam_audio = AudioStreamPlayer2D.new()
 		_steam_audio.stream = steam
+		_steam_audio.bus = &"SFX"
 		add_child(_steam_audio)
 	if fire_sound == null:
 		return
 	_audio = AudioStreamPlayer2D.new()
 	_audio.stream = fire_sound
+	_audio.bus = &"SFX"
 	# Without a release section the clip just restarts for as long as the flames are out.
 	_audio.finished.connect(func() -> void:
 		if not _has_release_section() and _state in [State.EXTENDING, State.HOLDING, State.RETRACTING]:

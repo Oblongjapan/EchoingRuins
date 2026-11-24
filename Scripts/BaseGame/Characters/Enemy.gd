@@ -18,9 +18,11 @@ const HURT_FLASH_DURATION := 0.25
 const DEATH_DURATION := 1.0
 const REPEL_SPEED := 90.0
 const INDICATOR_YELLOW := Color(1.0, 0.9, 0.1, 0.7)
-const INDICATOR_BLUE := Color(0.2, 0.4, 1.0, 0.7)
 const INDICATOR_ORANGE := Color(1.0, 0.5, 0.0, 0.7)
 const INDICATOR_RED := Color(1.0, 0.0, 0.0, 0.7)
+# How far the sprite is tinted toward ice blue while frozen.
+const FROZEN_SPRITE_TINT := Color(0.55, 0.8, 1.0)
+const FROZEN_SPRITE_TINT_AMOUNT := 0.75
 const WALK_ANIMATION := &"Walking"
 const IDLE_ANIMATION := &"idle"
 const ATTACK_ANIMATION := &"Shoot"
@@ -68,6 +70,8 @@ var _knockback_origin_x := 0.0
 var _repel_direction := 0.0
 var _indicator_tween: Tween
 var _ignored_players: Array[Node] = []
+var _stasis_effect: StasisEffect
+var _sprite_base_modulate := Color.WHITE
 
 func _ready() -> void:
 	add_to_group("enemy")
@@ -79,6 +83,8 @@ func _ready() -> void:
 	var notifier := VisibleOnScreenNotifier2D.new()
 	add_child(notifier)
 	notifier.screen_exited.connect(_on_screen_exited)
+	_stasis_effect = StasisEffect.new()
+	add_child(_stasis_effect)
 	_set_direction(float(initial_direction))
 	_enter_patrol()
 
@@ -163,10 +169,10 @@ func _take_projectile_hit() -> void:
 	if state == State.FROZEN:
 		# Projectiles never hurt; hitting a frozen enemy again just restarts the freeze.
 		_state_time = 0.0
+		_stasis_effect.pulse()
 		return
 	_enter_state(State.FROZEN)
 	animated_sprite.pause()
-	_show_indicator(INDICATOR_BLUE)
 
 func _take_melee_damage(amount: int, source: Node) -> void:
 	# Hits during knockback or the death sequence are ignored so one swing can't chain.
@@ -212,10 +218,27 @@ func _die() -> void:
 	defeated.emit(self)
 
 func _enter_state(new_state: State) -> void:
+	var was_frozen := state == State.FROZEN
 	state = new_state
 	_state_time = 0.0
 	# A frozen enemy is a one-way platform the player can stand on.
 	platform_shape.set_deferred("disabled", new_state != State.FROZEN)
+	if new_state == State.FROZEN:
+		_show_stasis()
+	elif was_frozen:
+		_hide_stasis()
+
+# Tints the enemy blue and overlays ice on its body and on the platform collision box it becomes.
+func _show_stasis() -> void:
+	_sprite_base_modulate = animated_sprite.modulate
+	animated_sprite.modulate = _sprite_base_modulate.lerp(FROZEN_SPRITE_TINT, FROZEN_SPRITE_TINT_AMOUNT)
+	var platform_size := (platform_shape.shape as RectangleShape2D).size
+	var platform_rect := Rect2(to_local(platform_shape.global_position) - platform_size * 0.5, platform_size)
+	_stasis_effect.freeze(Rect2(indicator.position, indicator.size), platform_rect)
+
+func _hide_stasis() -> void:
+	animated_sprite.modulate = _sprite_base_modulate
+	_stasis_effect.thaw()
 
 func _enter_patrol() -> void:
 	_enter_state(State.PATROL)

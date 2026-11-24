@@ -19,6 +19,7 @@ const PLAYER_COLLISION_MASK := 1
 const STASIS_TARGET_LAYER := 2
 const STASIS_TARGET_GROUP := &"stasis_target"
 const FROZEN_PLATFORM_LAYER := 4
+const FROZEN_DROP_COLLISION_DATA := "Frozen Drop Collision Rect"
 const DROP_TARGET_RECT := Rect2(-3.0, -4.0, 6.0, 8.0)
 const FROZEN_PLATFORM_RECT := Rect2(-3.0, -4.0, 6.0, 4.0)
 const MAX_FALL_CELLS := 64
@@ -55,6 +56,8 @@ class Pipe:
 	var drop_target_shape: CollisionShape2D
 	var platform: StaticBody2D
 	var platform_shape: CollisionShape2D
+	var pipe_stasis: StasisEffect
+	var drop_stasis: StasisEffect
 
 class StasisTarget extends Area2D:
 	signal stasis_hit
@@ -66,6 +69,13 @@ func _ready() -> void:
 	_layer = get_parent() as TileMapLayer
 	if _layer == null or _layer.tile_set == null:
 		push_error("%s must be a child of a TileMapLayer with the goop TileSet." % name)
+		return
+	var collision_data_layer := _layer.tile_set.get_custom_data_layer_by_name(FROZEN_DROP_COLLISION_DATA)
+	if collision_data_layer < 0:
+		push_error("%s TileSet needs a '%s' custom data layer." % [name, FROZEN_DROP_COLLISION_DATA])
+		return
+	if _layer.tile_set.get_custom_data_layer_type(collision_data_layer) != TYPE_RECT2:
+		push_error("%s TileSet custom data layer '%s' must have type Rect2." % [name, FROZEN_DROP_COLLISION_DATA])
 		return
 	for cell in _layer.get_used_cells():
 		if _layer.get_cell_source_id(cell) == GOOP_SOURCE and _layer.get_cell_atlas_coords(cell) == PIPE_END:
@@ -104,6 +114,12 @@ func _add_pipe(cell: Vector2i) -> void:
 	pipe.platform_shape.disabled = true
 	pipe.platform.add_child(pipe.platform_shape)
 	add_child(pipe.platform)
+
+	pipe.pipe_stasis = StasisEffect.new()
+	pipe.pipe_stasis.position = _layer.map_to_local(cell)
+	add_child(pipe.pipe_stasis)
+	pipe.drop_stasis = StasisEffect.new()
+	add_child(pipe.drop_stasis)
 
 func _make_stasis_target(target_name: String, pipe: Pipe) -> StasisTarget:
 	var target := StasisTarget.new()
@@ -185,19 +201,38 @@ func _begin_splash(pipe: Pipe) -> void:
 
 func _freeze(pipe: Pipe) -> void:
 	if pipe.phase != Phase.FROZEN:
-		pipe.drop_frozen = pipe.phase == Phase.FORMING or pipe.phase == Phase.FALLING
-		if pipe.drop_frozen:
+		var is_drop := pipe.phase == Phase.FORMING or pipe.phase == Phase.FALLING
+		if is_drop:
 			# The frozen drop keeps its tile but is harmless; it can be stood on instead.
-			_remove_damage_area(Vector2i(pipe.cell.x, pipe.drop_row))
+			var drop_cell := Vector2i(pipe.cell.x, pipe.drop_row)
+			var tile_data := _layer.get_cell_tile_data(drop_cell)
+			if tile_data == null:
+				push_error("%s has no TileData for frozen goop drop at %s." % [name, drop_cell])
+				return
+			var collision_rect: Rect2 = tile_data.get_custom_data(FROZEN_DROP_COLLISION_DATA)
+			var platform_shape := pipe.platform_shape.shape as RectangleShape2D
+			platform_shape.size = collision_rect.size
+			pipe.platform_shape.position = collision_rect.get_center()
+			_remove_damage_area(drop_cell)
+			pipe.drop_stasis.position = _layer.map_to_local(drop_cell)
+			pipe.drop_stasis.freeze(DROP_TARGET_RECT, collision_rect)
+		pipe.pipe_stasis.freeze(DROP_TARGET_RECT)
+		pipe.drop_frozen = is_drop
 		pipe.phase = Phase.FROZEN
 		pipe.dry_stage = 0
 		pipe.timer = 0.0
+	else:
+		pipe.pipe_stasis.pulse()
+		if pipe.drop_frozen:
+			pipe.drop_stasis.pulse()
 	# Hitting a frozen pipe again restarts the freeze.
 	pipe.freeze_remaining = freeze_duration
 
 func _advance_frozen(pipe: Pipe, delta: float) -> void:
 	pipe.freeze_remaining -= delta
 	if pipe.freeze_remaining <= 0.0:
+		pipe.pipe_stasis.thaw()
+		pipe.drop_stasis.thaw()
 		_dry_remaining_pool(pipe)
 		pipe.spread = false
 		pipe.timer = 0.0

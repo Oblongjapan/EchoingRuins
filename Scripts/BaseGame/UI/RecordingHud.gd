@@ -24,6 +24,7 @@ func _ready() -> void:
 
 	_tick_streams = [_make_tick(1800.0), _make_tick(1200.0)]
 	_tick_player = AudioStreamPlayer.new()
+	_tick_player.bus = &"SFX"
 	add_child(_tick_player)
 
 func start(color: Color) -> void:

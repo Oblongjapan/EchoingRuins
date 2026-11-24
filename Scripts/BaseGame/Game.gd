@@ -46,11 +46,14 @@ var _chapter_camera_bounds: Node2D
 
 func _ready() -> void:
 	add_to_group("game")
+	Music.play_regular_music()
 	damage_audio = AudioStreamPlayer.new()
 	damage_audio.stream = TAKE_DAMAGE_SOUND
+	damage_audio.bus = &"SFX"
 	add_child(damage_audio)
 	dying_audio = AudioStreamPlayer.new()
 	dying_audio.stream = DYING_SOUND
+	dying_audio.bus = &"SFX"
 	add_child(dying_audio)
 	hud.set_health(health, MAX_HEALTH)
 	character_manager.character_changed.connect(hud.set_characters)
