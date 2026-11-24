@@ -50,6 +50,13 @@ func set_facing(direction: int) -> void:
 func is_attacking() -> bool:
 	return animation_player.is_playing()
 
+# Only the long moves can outlast the Warrior's time on screen.
+func is_shift_cancellable() -> bool:
+	return animation_player.is_playing() and (
+		animation_player.current_animation == &"SlashCombo"
+		or animation_player.current_animation == &"HammerSmash"
+	)
+
 func _ready() -> void:
 	super._ready()
 	_sword_pivot_right_position = sword_pivot.position
@@ -131,6 +138,9 @@ func _on_hammer_contact(target: Node) -> void:
 
 # Returns whether the target was something that can be hit.
 func _hit_enemy(target: Node) -> bool:
+	if target.is_in_group("enemy_projectile") and target.has_method("reflect"):
+		target.reflect(self)
+		return true
 	var hittable := target.is_in_group("enemy") or target.is_in_group("switch")
 	if not hittable or not target.has_method("take_hit"):
 		return false
@@ -153,6 +163,8 @@ func _on_animation_finished(_animation_name: StringName) -> void:
 	sword_pivot.rotation = 0.0
 	hammer_pivot.rotation = 0.0
 	_update_weapon_facing(get_facing())
+	if lingering:
+		end_lingering()
 
 func _update_weapon_facing(direction: int) -> void:
 	var mirror_x := 2.0 * animated_sprite.position.x

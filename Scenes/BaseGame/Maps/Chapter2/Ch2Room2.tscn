@@ -4,7 +4,7 @@
 [ext_resource type="TileSet" uid="uid://b5p0ovw0nhw7c" path="res://Terrains.tres" id="2_eekdo"]
 [ext_resource type="PackedScene" uid="uid://bq86u2h8qwusi" path="res://Scenes/BaseGame/Objects/Interactables/Ladder.tscn" id="3_eekdo"]
 [ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Enemies/EnemySpawner.tscn" id="4_vafi6"]
-[ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Interactables/Barrier.tscn" id="7_y04q8"]
+[ext_resource type="PackedScene" uid="uid://c5br88a61xqkr" path="res://Scenes/BaseGame/Objects/Interactables/Barrier.tscn" id="7_y04q8"]
 [ext_resource type="TileSet" uid="uid://7mkrt23k2ulc" path="res://Assets/Tilemaps/Objects/Hazards/LightningTrap.tres" id="hazard_tiles"]
 [ext_resource type="Script" uid="uid://djrd57of11tgm" path="res://Scripts/BaseGame/Objects/Hazards/LightningTrap.gd" id="lightning_script"]
 
@@ -32,11 +32,14 @@ sections = 11
 [node name="EnemySpawner" parent="." unique_id=788821572 instance=ExtResource("4_vafi6")]
 position = Vector2(342, 79)
 spawn_delay = 2.0
-min_player_distance_tiles = 16.0
+block_area_size = Vector2(200, 300)
+block_area_offset = Vector2(-64, 92)
 
 [node name="EnemySpawner2" parent="." unique_id=2110045789 instance=ExtResource("4_vafi6")]
 position = Vector2(24, 236)
 spawn_delay = 2.0
+block_area_size = Vector2(164, 128)
+block_area_offset = Vector2(42, 8)
 
 [node name="Hazards" type="TileMapLayer" parent="." unique_id=268172050]
 texture_filter = 3

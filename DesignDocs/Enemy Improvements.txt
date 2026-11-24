@@ -1,0 +1,12 @@
+Enemy Improvements:
+
+Spawners:
+- The current system for spawners to determine their distance from the player does not work very well. 'Ch1Room6' has an Enemy spawner set up in it, but I have not been able to get it to spawn enemies when tweaking the radius feature as it exists. I would like it to the an X/Y area that will turn off the spawner if the player is in that area. The export variable should allow the player to adjust the size and offset of the area for that spawner.
+- Also include an option to have another offset collision area that being in causes enemies to spawn at the origin of the enemy spawner.
+
+Enemy Behavior:
+- When the enemies shift from patrol mode to chase mode, they should have an 'always active' hitbox turned on so the player takes damage from colliding with them. The previous 'attack' behaviour should instead just play that animation when the enemy comes in contact with the player. After they strike the player, they should play the Alert animation again then run in the direction of the player once the Alert finishes.
+- Enemies also have a 1/4 chance that when they become Alerted, if they are at the same height as the player, they will shoot a red colored projectile at the player. It deals 1 damage on contact, but the player can destroy it with their own projectile, or reflect it back at the enemy with a well timed attack. After shooting, they will resume the normal attack behaviour of running in a straight line toward the last spot they saw the player in. (they can still be jumped to have them run off)
+
+Additional Fix:
+- (If this hasn't already been fixed) Make sure that projectiles both ally and enemy do not collide with Checkpoint nodes. We've seen occurrences of projectiles being blocked at the location of checkpoints.

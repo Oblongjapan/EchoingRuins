@@ -18,6 +18,8 @@ const TIME_SHIFT_SECONDS := 5.0
 const SHIFT_ORDER_HOLD_SECONDS := .5
 ## How long the active card flashes after a tap before the characters switch.
 const SHIFT_FLASH_SECONDS := 0.08
+## Upward speed of the Shift Jump (about 14 pixels of height, just under a tile).
+const SHIFT_JUMP_VELOCITY := -170.0
 const TIME_SHIFT_COLORS: Dictionary = {
 	"warrior": Color(1.0, 0.0, 0.0, 0.5),
 	"guardian": Color(0.0, 0.3, 1.0, 0.5),
@@ -62,6 +64,11 @@ var recording_sprite_offset := Vector2.ZERO
 var recording_hud: CanvasLayer
 var _shift_held := false
 var _shift_pending := false
+# Taps made while an earlier one is still flashing, shifted one after another so rapid taps each count.
+var _queued_shifts := 0
+var _shift_jump_used := false
+# A [Z] press made during a Shift Jump's Shapeshifts, performed by the character the last Shapeshift ends on.
+var _action_queued := false
 var _shift_hold_time := 0.0
 
 func _ready() -> void:
@@ -77,6 +84,8 @@ func _ready() -> void:
 	debug_menu.set_active_character(loadout[current_character_index])
 
 func _physics_process(_delta: float) -> void:
+	if is_instance_valid(active_player) and not active_player.is_airborne():
+		_shift_jump_used = false
 	if recording_id != "":
 		_sample_recording_trail()
 		var max_frames := roundi(TIME_SHIFT_SECONDS * Engine.physics_ticks_per_second)
@@ -98,6 +107,8 @@ func _process(delta: float) -> void:
 		shift_hold_progress.emit(_shift_hold_time / SHIFT_ORDER_HOLD_SECONDS)
 
 func _input(event: InputEvent) -> void:
+	if event.is_action_pressed("action") and not event.is_echo():
+		_try_queue_action()
 	if event.is_action_pressed("shift_left") or event.is_action_pressed("shift_right"):
 		if not debug_menu.panel.visible:
 			if event.is_action_pressed("shift_left"):
@@ -131,8 +142,6 @@ func _input(event: InputEvent) -> void:
 
 # Tapping the right shift button shifts to the next character on release; holding it opens the Shift Order menu instead.
 func _begin_shift_hold() -> void:
-	if _shift_pending:
-		return
 	_shift_held = true
 	_shift_hold_time = 0.0
 
@@ -142,13 +151,39 @@ func _end_shift_hold() -> void:
 		return
 	_shift_held = false
 	shift_hold_progress.emit(0.0)
+	if _shift_pending:
+		_queued_shifts = mini(_queued_shifts + 1, MAX_LOADOUT_SIZE - 1)
+		return
 	_shift_pending = true
-	shift_tapped.emit()
-	await get_tree().create_timer(SHIFT_FLASH_SECONDS).timeout
+	while true:
+		shift_tapped.emit()
+		await get_tree().create_timer(SHIFT_FLASH_SECONDS).timeout
+		_shift_character()
+		if _queued_shifts == 0:
+			break
+		_queued_shifts -= 1
+	_flush_queued_action()
 	_shift_pending = false
-	_shift_character()
+
+# Pressing [Z] while a Shift Jump's Shapeshifts are still going holds the action until they are done.
+func _try_queue_action() -> void:
+	if _action_queued or not (_shift_pending or _shift_held) or not is_instance_valid(active_player):
+		return
+	if not (_shift_jump_used or _can_shift_jump()):
+		return
+	_action_queued = true
+	active_player.action_input_blocked = true
+
+func _flush_queued_action() -> void:
+	if not _action_queued:
+		return
+	_action_queued = false
+	if is_instance_valid(active_player):
+		active_player.action_input_blocked = false
+		active_player.buffer_action()
 
 func _open_shift_order() -> void:
+	_flush_queued_action()
 	var game := get_tree().get_first_node_in_group("game") as Game
 	if game == null or game.is_dying or game.pause_menu.is_open():
 		return
@@ -291,9 +326,7 @@ func _spawn_ghost(character_id: String, recording: Dictionary) -> void:
 	if ghost == null:
 		return
 	# Only the active player gets a camera.
-	for ghost_camera in ghost.find_children("*", "Camera2D", true, false):
-		ghost.remove_child(ghost_camera)
-		ghost_camera.free()
+	_remove_cameras(ghost)
 	ghost.replaying = true
 	ghost.replay_frames = recording["frames"]
 	player_container.add_child(ghost)
@@ -307,21 +340,34 @@ func _ignore_ghost_collisions() -> void:
 	var players := _get_players()
 	for a in players:
 		for b in players:
-			if a != b and (a.replaying or b.replaying):
+			if a != b and (a.replaying or b.replaying or a.lingering or b.lingering):
 				a.add_collision_exception_with(b)
 
 func _shift_character() -> void:
 	if not is_instance_valid(active_player) or active_player.is_shoot_animation_active() or loadout.size() < 2:
 		return
 
+	var inherited_velocity := active_player.velocity
+	if _can_shift_jump():
+		inherited_velocity.y = SHIFT_JUMP_VELOCITY
+		_shift_jump_used = true
 	current_character_index = (current_character_index + 1) % loadout.size()
 	_replace_player(
 		loadout[current_character_index],
 		active_player.global_position,
-		active_player.velocity,
+		inherited_velocity,
 	)
 	debug_menu.set_active_character(loadout[current_character_index])
 	_notify_character_ui()
+
+# Shapeshifting out of the Scout in the air gives one extra air jump per airtime.
+func _can_shift_jump() -> bool:
+	return (
+		Economy.shift_jump_unlocked
+		and not _shift_jump_used
+		and loadout[current_character_index] == SCOUT_ID
+		and active_player.is_airborne()
+	)
 
 func _on_loadout_changed(characters: Array[String]) -> void:
 	if characters.is_empty() or characters.size() > MAX_LOADOUT_SIZE:
@@ -385,12 +431,22 @@ func set_shift_order(order: Array[String]) -> void:
 	debug_menu.set_loadout(loadout)
 	_notify_character_ui()
 
+func _remove_shield_tosses_of(player: PlayerCharacter) -> void:
+	for toss in get_tree().get_nodes_in_group("shield_toss"):
+		if toss.thrower == player:
+			toss.queue_free()
+
+func _remove_cameras(player: PlayerCharacter) -> void:
+	for player_camera in player.find_children("*", "Camera2D", true, false):
+		player.remove_child(player_camera)
+		player_camera.free()
+
 # Restarts the active character with its body centered on a spawn point and clears any Time Shift ghosts.
 func respawn_at(spawn_center: Vector2) -> void:
 	for player in _get_players():
-		if player.replaying:
+		if player.replaying or player.lingering:
 			player.queue_free()
-	_replace_player(loadout[current_character_index], spawn_center, Vector2.ZERO)
+	_replace_player(loadout[current_character_index], spawn_center, Vector2.ZERO, false)
 	# The character's origin is offset from its body, so align the body itself.
 	active_player.global_position += spawn_center - active_player.get_center()
 	_update_camera_position(true)
@@ -406,7 +462,8 @@ func _update_camera_position(snap_vertical := false) -> void:
 		target_position.x = camera_target.global_position.x
 	# Standing on the ground the camera follows Y, so it settles on new platforms.
 	# In the air it only follows once the player leaves the dead zone, so jumps don't move it but falls do.
-	if not snap_vertical and not active_player.is_on_floor():
+	# Riding an upward or downward Updraft counts as well, so the camera moves on to the next level.
+	if not snap_vertical and not active_player.is_on_floor() and not active_player.is_in_vertical_draft():
 		var delta_y := target_position.y - camera_target.global_position.y
 		target_position.y = camera_target.global_position.y + delta_y - clampf(delta_y, -camera_dead_zone_above, camera_dead_zone_below)
 	camera_target.global_position = target_position
@@ -415,6 +472,7 @@ func _replace_player(
 	character_id: String,
 	spawn_global_position: Vector2,
 	inherited_velocity: Vector2,
+	shapeshifting := true,
 ) -> void:
 	var character_scene: PackedScene = CHARACTER_SCENES[character_id]
 	var new_player := character_scene.instantiate() as PlayerCharacter
@@ -423,16 +481,27 @@ func _replace_player(
 		return
 
 	_end_recording()
+	# Shapeshifting back into a form that is still finishing a Shift Cancelled action replaces that leftover.
+	for player in _get_players():
+		if player.lingering and player.scene_file_path == character_scene.resource_path:
+			player.end_lingering()
 	var facing := 1
 	if is_instance_valid(active_player):
 		facing = active_player.get_facing()
 		active_player.drop_carried()
-		player_container.remove_child(active_player)
-		active_player.queue_free()
+		if shapeshifting and Economy.shift_cancel_unlocked and active_player.is_shift_cancellable():
+			_remove_cameras(active_player)
+			active_player.begin_lingering()
+		else:
+			if not Economy.shift_cancel_unlocked:
+				_remove_shield_tosses_of(active_player)
+			player_container.remove_child(active_player)
+			active_player.queue_free()
 	active_player = new_player
 	player_container.add_child(active_player)
 	active_player.set_facing(facing)
 	active_player.global_position = spawn_global_position
 	active_player.velocity = inherited_velocity
+	active_player.action_input_blocked = _action_queued
 	active_player.set_physics_process(not debug_menu.panel.visible)
 	_ignore_ghost_collisions()

@@ -21,6 +21,7 @@ var logical_pos := Vector2.ZERO
 var hold_pos := Vector2.ZERO
 var far_pos := Vector2.ZERO
 var last_anchor := Vector2.ZERO
+var thrower_center := Vector2.ZERO
 var travel_dir := 0.0
 var stuck := false
 var strike_pass := 0
@@ -28,6 +29,9 @@ var struck: Array[Node] = []
 var ignored_players: Array[PhysicsBody2D] = []
 var thrower: Node
 var held_overhead := false
+# How far Updrafts have carried the thrown shield off its straight path.
+var draft_offset := Vector2.ZERO
+var return_anchored := false
 
 func _ready() -> void:
 	add_to_group("shield_platform")
@@ -42,6 +46,7 @@ func _ready() -> void:
 func setup(origin: Vector2, facing: int, owner_player: Node = null, angle_degrees := 0.0) -> void:
 	thrower = owner_player
 	last_anchor = origin
+	thrower_center = origin
 	start_pos = get_start_position(origin, facing)
 	hold_pos = _push_out_of_walls(origin + Vector2(HOLD_OFFSET.x * facing, HOLD_OFFSET.y), facing, origin)
 	var angle := deg_to_rad(angle_degrees)
@@ -57,6 +62,9 @@ func get_start_position(origin: Vector2, facing: int) -> Vector2:
 
 func setup_held_overhead(origin: Vector2, owner_player: Node) -> void:
 	thrower = owner_player
+	# Carried by the thrower, so its collider has to follow the parent's movement; a body synced to physics only
+	# follows its own local transform and would stay where it was raised.
+	sync_to_physics = false
 	last_anchor = origin
 	hold_pos = origin + OVERHEAD_OFFSET
 	logical_pos = hold_pos
@@ -113,6 +121,8 @@ func _physics_process(delta: float) -> void:
 		return
 
 	var previous_x := logical_pos.x
+	if elapsed < HOLD_END:
+		_follow_drafted_thrower()
 	var pass_index := 0
 	if elapsed < WINDUP_END:
 		var w := elapsed / WINDUP_END
@@ -124,7 +134,8 @@ func _physics_process(delta: float) -> void:
 		platform_shape.disabled = false
 	elif elapsed < THROW_END:
 		var p := (elapsed - HOLD_END) / (THROW_END - HOLD_END)
-		var target := hold_pos.lerp(far_pos, 1.0 - pow(1.0 - p, 2.0))
+		draft_offset += _get_draft_drift() * delta
+		var target := hold_pos.lerp(far_pos, 1.0 - pow(1.0 - p, 2.0)) + draft_offset
 		var obstacle := _find_obstacle(target)
 		if not obstacle.is_empty():
 			target = logical_pos + obstacle["travel"]
@@ -135,6 +146,10 @@ func _physics_process(delta: float) -> void:
 		logical_pos = target
 		pass_index = 1
 	else:
+		if not return_anchored:
+			return_anchored = true
+			far_pos += draft_offset
+			draft_offset = Vector2.ZERO
 		var p := (elapsed - THROW_END) / (RETURN_END - THROW_END)
 		logical_pos = far_pos.lerp(_get_anchor(), smoothstep(0.0, 1.0, p))
 		pass_index = 2
@@ -157,13 +172,39 @@ func _physics_process(delta: float) -> void:
 func is_stuck() -> bool:
 	return stuck
 
+# While the shield is being raised, a sideways Updraft sliding the thrower along carries the shield with them.
+func _follow_drafted_thrower() -> void:
+	if not is_instance_valid(thrower):
+		return
+	var center: Vector2 = thrower.get_center()
+	if thrower.is_in_side_draft():
+		var shift := center - thrower_center
+		start_pos += shift
+		hold_pos += shift
+		far_pos += shift
+	thrower_center = center
+
 # Calls a wall-stuck shield back to the Guardian.
 func recall() -> void:
 	if not stuck:
 		return
 	stuck = false
+	_start_return_from_here()
+
+# The return starts from wherever the shield currently is, draft drift included.
+func _start_return_from_here() -> void:
 	far_pos = logical_pos
+	draft_offset = Vector2.ZERO
+	return_anchored = true
 	elapsed = THROW_END
+
+# How fast the Updrafts the shield is flying through carry it (only upward and downward ones do).
+# This reads the Updrafts as they are right now, so a replayed toss only drifts if the Updraft is still on.
+func _get_draft_drift() -> Vector2:
+	var drift := Vector2.ZERO
+	for node in get_tree().get_nodes_in_group(Updraft.GROUP):
+		drift += (node as Updraft).get_shield_drift(logical_pos)
+	return drift
 
 # Sweeps with a ShapeCast2D: the platform's own shape is one-way, which would ignore side hits.
 func _find_obstacle(target: Vector2) -> Dictionary:
@@ -188,13 +229,12 @@ func _find_obstacle(target: Vector2) -> Dictionary:
 func _begin_return() -> void:
 	if elapsed >= THROW_END:
 		return
-	far_pos = logical_pos
-	elapsed = THROW_END
+	_start_return_from_here()
 
 func _get_anchor() -> Vector2:
 	for node in get_tree().get_nodes_in_group("player"):
 		_ignore_player(node)
-		if not is_instance_valid(thrower) and not node.replaying:
+		if not is_instance_valid(thrower) and not node.replaying and not node.lingering:
 			last_anchor = node.get_center()
 	if is_instance_valid(thrower):
 		last_anchor = thrower.get_center()

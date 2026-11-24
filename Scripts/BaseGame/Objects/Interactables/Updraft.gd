@@ -1,14 +1,24 @@
 @tool
 class_name Updraft
 extends Node2D
-## An upward air current. The origin is the center of the vent tile at the bottom; the air rises from its
-## top edge up to length_tiles, but is cut short by any collision (terrain, doors, barriers) in the way.
-## Players inside the current fall twice as slowly, jump 1.5x as high, and a Guardian holding their shield
-## overhead floats upward (see PlayerCharacter.apply_updraft()).
+## An air current. The origin is the center of the vent tile; the air blows from the vent's front edge (up, for an
+## unrotated vent) for up to length_tiles, but is cut short by any collision (terrain, doors, barriers) in the way.
+## Rotate the node to change where it blows:
+## - 0 degrees: players inside fall twice as slowly, jump 1.5x as high, and a Guardian holding their shield
+##   overhead floats upward.
+## - 180 degrees: the inverse. Players fall faster and jump lower, and a Guardian's Kite makes it fall even faster.
+##   A Guardian in Kite Block Stance blocks the current with its overhead shield.
+## - 90 / -90 / 270 degrees: a sideways wind. Walking with it is 1.5x faster, against it half as fast, and
+##   it pushes players along (see PlayerCharacter.apply_updraft()).
 ##
 ## With no link_id the current is always on. Otherwise switches with the same link_id turn it on or off.
 
+const GROUP := &"updraft"
 const TILE_SIZE := 16
+## Within this many tiles of the far end of a sideways current the pushback is weak enough to walk against.
+const WEAK_PUSH_TILES := 3
+## How fast (pixels per second) a Shield Toss drifts while inside an upward or downward current.
+const SHIELD_DRIFT_SPEED := 20.0
 const EDGE_INSET := 2.0  # the current is a little narrower than its tiles so it doesn't snag on side walls
 const GROWTH_SPEED := 320.0  # how fast the current extends, in pixels per second
 const PLAYER_COLLISION_MASK := 1
@@ -57,6 +67,7 @@ var _overlap := PhysicsShapeQueryParameters2D.new()
 func _ready() -> void:
 	if Engine.is_editor_hint():
 		return
+	add_to_group(GROUP)
 	# Runs before the players so they see this frame's current.
 	process_priority = -100
 	_cast.shape = _cast_shape
@@ -102,39 +113,74 @@ func _physics_process(delta: float) -> void:
 func _width() -> float:
 	return float(width_tiles * TILE_SIZE)
 
-func _top_of_vent() -> Vector2:
-	return global_position + Vector2(0.0, -TILE_SIZE / 2.0)
+## The way the current blows, snapped to up, down, left or right.
+func get_direction() -> Vector2:
+	var direction := Vector2.UP.rotated(global_rotation)
+	if absf(direction.x) > absf(direction.y):
+		return Vector2(signf(direction.x), 0.0)
+	return Vector2(0.0, signf(direction.y))
 
-# How far (in pixels) the current can rise before something blocks it.
+func _top_of_vent() -> Vector2:
+	return global_position + get_direction() * (TILE_SIZE / 2.0)
+
+# Where a point sits in the current, as pixels along it from the vent and pixels across it from the middle.
+func _current_coordinates(point: Vector2) -> Vector2:
+	var offset := point - _top_of_vent()
+	var direction := get_direction()
+	return Vector2(offset.dot(direction), offset.dot(Vector2(-direction.y, direction.x)))
+
+## How far a Shield Toss at `point` is carried per second: up or down inside an upward or downward current
+## that is on. Sideways currents don't affect shields.
+func get_shield_drift(point: Vector2) -> Vector2:
+	var direction := get_direction()
+	if direction.x != 0.0 or _length < 1.0:
+		return Vector2.ZERO
+	var coordinates := _current_coordinates(point)
+	if coordinates.x < 0.0 or coordinates.x > _length or absf(coordinates.y) > (_width() - EDGE_INSET) / 2.0:
+		return Vector2.ZERO
+	return direction * SHIELD_DRIFT_SPEED
+
+# How far (in pixels) the current can blow before something blocks it.
 func _open_length(space: PhysicsDirectSpaceState2D) -> float:
 	var max_length := float(length_tiles * TILE_SIZE)
+	var direction := get_direction()
 	_cast_shape.size = Vector2(_width() - EDGE_INSET, 0.5)
-	_cast.exclude = _character_exclusions()
-	_cast.transform = Transform2D(0.0, _top_of_vent() - Vector2(0.0, _cast_shape.size.y / 2.0))
-	_cast.motion = Vector2.UP * max_length
+	_cast.exclude = _character_exclusions(direction.y > 0.0)
+	_cast.transform = Transform2D(global_rotation, _top_of_vent() - direction * (_cast_shape.size.y / 2.0))
+	_cast.motion = direction * max_length
 	var fractions := space.cast_motion(_cast)
 	if fractions.is_empty():
 		return max_length
 	return fractions[0] * max_length
 
-# Characters (and the shields they hold) ride the current instead of blocking it.
-func _character_exclusions() -> Array[RID]:
+# Characters (and the shields they hold) ride the current instead of blocking it. A downward current is
+# the exception for a Guardian's overhead Kite shield, which holds it back.
+func _character_exclusions(kite_blocks: bool) -> Array[RID]:
 	var rids: Array[RID] = []
 	for group in [&"player", &"enemy", &"shield_toss"]:
 		for node in get_tree().get_nodes_in_group(group):
+			var blocker: CollisionObject2D = null
+			if kite_blocks and node is PlayerCharacter:
+				blocker = (node as PlayerCharacter).get_downdraft_blocker()
 			if node is CollisionObject2D:
 				rids.append(node.get_rid())
 			for child in node.find_children("*", "CollisionObject2D", true, false):
-				rids.append((child as CollisionObject2D).get_rid())
+				if child != blocker:
+					rids.append((child as CollisionObject2D).get_rid())
 	return rids
 
 func _lift_players(space: PhysicsDirectSpaceState2D) -> void:
-	_overlap_shape.size = Vector2(_width() - EDGE_INSET, _length)
-	_overlap.transform = Transform2D(0.0, _top_of_vent() - Vector2(0.0, _length / 2.0))
+	var direction := get_direction()
+	# The vent tile counts as part of the current. Otherwise a character floating from one Updraft into
+	# another that starts right where it ends passes through the vent with no current at all and sinks back.
+	_overlap_shape.size = Vector2(_width() - EDGE_INSET, _length + TILE_SIZE)
+	_overlap.transform = Transform2D(global_rotation, global_position + direction * (_length / 2.0))
+	var strong_zone_end := _length - WEAK_PUSH_TILES * TILE_SIZE
 	for hit in space.intersect_shape(_overlap, 32):
 		var player := hit["collider"] as PlayerCharacter
 		if player != null:
-			player.apply_updraft()
+			var strong_push := _current_coordinates(player.get_center()).x <= strong_zone_end
+			player.apply_updraft(direction, strong_push)
 
 func _draw() -> void:
 	var width := _width()

@@ -12,6 +12,11 @@ const SAVE_SECTION := "totals"
 var _totals := {}
 ## Robot forms unlocked in Management Mode ("SCOUT", "WARRIOR", "GUARDIAN"). Kept for this run only, like the Management data.
 var _forms_unlocked := {}
+## Upgrade switches. Both stay on until the Upgrade System can unlock them (they will default to off then).
+## Shift Cancel: actions started before a Shapeshift (Shield Toss, Slash Combo, Hammer Smash, Block Stance) keep playing out.
+var shift_cancel_unlocked := true
+## Shift Jump: Shapeshifting in the air out of the Scout gives an extra air jump.
+var shift_jump_unlocked := true
 var _save_queued := false
 
 
