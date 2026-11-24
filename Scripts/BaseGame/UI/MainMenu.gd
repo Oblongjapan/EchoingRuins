@@ -16,10 +16,11 @@ func _ready() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("action") and not event.is_echo():
-		var focused_control := get_viewport().gui_get_focus_owner()
+		var viewport := get_viewport()
+		var focused_control := viewport.gui_get_focus_owner()
 		if focused_control is Button:
+			viewport.set_input_as_handled()
 			focused_control.pressed.emit()
-			get_viewport().set_input_as_handled()
 
 func _on_new_game_pressed() -> void:
 	Music.play_ui_sfx()
