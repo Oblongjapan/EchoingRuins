@@ -1,17 +1,20 @@
 class_name Enemy
 extends CharacterBody2D
 ## Basic enemy: patrols slowly, alerts when the player gets close, then chases in a locked-in direction.
+## While chasing, its contact hitbox hurts the player; after a strike it alerts again before running at the
+## player once more. Sometimes an alert at the player's height ends with a red projectile shot instead.
 ## Hit by a projectile it freezes; hit by a melee attack it takes damage and is knocked back.
 
 signal defeated(enemy: Enemy)
 
-enum State { PATROL, ALERT, CHASE, ATTACK, FROZEN, KNOCKBACK, REPELLED, DYING }
+enum State { PATROL, ALERT, CHASE, ATTACK, FROZEN, KNOCKBACK, REPELLED, DYING, SHOOT }
 enum Direction { LEFT = -1, RIGHT = 1 }
 
 const TILE_SIZE := 16.0
+const ENEMY_COLLISION_LAYER := 1
 const TERRAIN_COLLISION_LAYER := 2
 const ONE_WAY_PLATFORM_COLLISION_LAYER := 5
-const ATTACK_VERTICAL_REACH := 16.0
+const SAME_HEIGHT_TOLERANCE := 16.0
 const PLATFORM_STAND_TOLERANCE := 4.0
 const ALERT_FLASHES := 4
 const HURT_FLASH_DURATION := 0.25
@@ -26,8 +29,10 @@ const FROZEN_SPRITE_TINT_AMOUNT := 0.75
 const WALK_ANIMATION := &"Walking"
 const IDLE_ANIMATION := &"idle"
 const ATTACK_ANIMATION := &"Shoot"
-# The Shoot frame where the attack lands; the player must still be in front of the enemy then.
-const ATTACK_HIT_FRAME := 2
+# The Shoot frame where a projectile leaves the enemy.
+const SHOOT_FIRE_FRAME := 2
+# Where a projectile appears relative to the enemy, mirrored when facing left.
+const PROJECTILE_SPAWN_OFFSET := Vector2(10.0, -7.0)
 
 @export_group("Movement")
 @export var initial_direction := Direction.LEFT
@@ -41,9 +46,11 @@ const ATTACK_HIT_FRAME := 2
 ## The enemy alerts when the player is within this many tiles.
 @export var alert_range_tiles := 4.0
 @export var alert_duration := 1.0
-## The enemy attacks when the player is within this many tiles in front of it.
-@export var attack_range_tiles := 1.5
-@export var attack_cooldown := 1.0
+
+@export_group("Projectile")
+## Chance that an alert at the player's height ends with a shot instead of a plain chase.
+@export_range(0.0, 1.0, 0.05) var shoot_chance := 0.5
+@export var projectile_scene: PackedScene
 
 @export_group("Damage")
 @export_range(1, 100, 1) var max_health := 2
@@ -57,13 +64,14 @@ const ATTACK_HIT_FRAME := 2
 @onready var animated_sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var indicator: ColorRect = $StateIndicator
 @onready var platform_shape: CollisionShape2D = $FreezePlatform/CollisionShape2D
+@onready var contact_hitbox: Area2D = $ContactHitbox
 
 var health := 0
 var direction := 1.0
 var state := State.PATROL
 var _state_time := 0.0
 var _chase_locked := false
-var _attack_cooldown_remaining := 0.0
+var _will_shoot := false
 var _knockback_direction := 1.0
 var _knockback_scale := 1.0
 var _knockback_origin_x := 0.0
@@ -75,6 +83,7 @@ var _sprite_base_modulate := Color.WHITE
 
 func _ready() -> void:
 	add_to_group("enemy")
+	set_collision_mask_value(ENEMY_COLLISION_LAYER, true)
 	set_collision_mask_value(TERRAIN_COLLISION_LAYER, true)
 	set_collision_mask_value(ONE_WAY_PLATFORM_COLLISION_LAYER, true)
 	health = max_health
@@ -90,7 +99,6 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	_ignore_players()
-	_attack_cooldown_remaining = maxf(0.0, _attack_cooldown_remaining - delta)
 	_state_time += delta
 	if not is_on_floor():
 		velocity += get_gravity() * gravity_scale * delta
@@ -103,11 +111,15 @@ func _physics_process(delta: float) -> void:
 				_enter_alert()
 		State.ALERT:
 			if _state_time >= alert_duration:
-				_enter_chase(false)
+				if _will_shoot and projectile_scene != null:
+					_enter_shoot()
+				else:
+					_enter_chase(true)
 		State.CHASE:
 			velocity.x = direction * chase_speed
-			if _attack_cooldown_remaining <= 0.0 and _can_attack():
-				_enter_attack()
+			var struck := _get_player_in_contact()
+			if struck != null:
+				_strike(struck)
 		State.FROZEN:
 			if _state_time >= freeze_duration:
 				_end_freeze()
@@ -221,6 +233,8 @@ func _enter_state(new_state: State) -> void:
 	var was_frozen := state == State.FROZEN
 	state = new_state
 	_state_time = 0.0
+	# Only a chasing enemy hurts the player by touching it.
+	contact_hitbox.set_deferred("monitoring", new_state == State.CHASE)
 	# A frozen enemy is a one-way platform the player can stand on.
 	platform_shape.set_deferred("disabled", new_state != State.FROZEN)
 	if new_state == State.FROZEN:
@@ -247,8 +261,10 @@ func _enter_patrol() -> void:
 func _enter_alert() -> void:
 	_enter_state(State.ALERT)
 	var target := RoomUtil.get_active_player(get_tree())
+	_will_shoot = false
 	if target != null:
 		_face_toward(target)
+		_will_shoot = absf(target.get_center().y - global_position.y) <= SAME_HEIGHT_TOLERANCE and randf() < shoot_chance
 	_play(IDLE_ANIMATION, 1.0)
 	_flash_indicator(INDICATOR_YELLOW, ALERT_FLASHES, alert_duration)
 
@@ -262,12 +278,39 @@ func _enter_chase(relock_direction: bool) -> void:
 		_chase_locked = true
 	_play(WALK_ANIMATION, chase_animation_speed)
 
-func _enter_attack() -> void:
+# Touching the player hurts them, plays the attack animation, then the enemy alerts again.
+func _strike(target: PlayerCharacter) -> void:
+	velocity.x = 0.0
+	target.take_hit(self)
 	_enter_state(State.ATTACK)
+	_play_attack_animation()
+
+# Fires at the player, then carries on chasing in the direction it shot.
+func _enter_shoot() -> void:
+	var target := RoomUtil.get_active_player(get_tree())
+	if target != null:
+		_face_toward(target)
+	_chase_locked = true
+	_enter_state(State.SHOOT)
+	_play_attack_animation()
+
+func _play_attack_animation() -> void:
 	animated_sprite.speed_scale = 1.0
 	animated_sprite.play(ATTACK_ANIMATION)
 	animated_sprite.set_frame_and_progress(0, 0.0)
 
+func _fire_projectile() -> void:
+	var projectile := projectile_scene.instantiate() as Node2D
+	if projectile == null or not projectile.has_method("setup"):
+		push_error("%s: projectile_scene must be an EnemyProjectile scene." % name)
+		if projectile != null:
+			projectile.queue_free()
+		projectile_scene = null
+		return
+	projectile.call("setup", self, direction)
+	get_parent().add_child(projectile)
+	projectile.global_position = global_position + Vector2(PROJECTILE_SPAWN_OFFSET.x * direction, PROJECTILE_SPAWN_OFFSET.y)
+	projectile.reset_physics_interpolation()
 func _end_freeze() -> void:
 	var target := RoomUtil.get_active_player(get_tree())
 	if target != null and _is_standing_on_platform(target):
@@ -286,13 +329,16 @@ func _is_standing_on_platform(target: PlayerCharacter) -> bool:
 	var half_width := rect.x * 0.5 + target.collision_shape.shape.get_rect().size.x * 0.5
 	return absf(feet_y - platform_top) <= PLATFORM_STAND_TOLERANCE and absf(target.get_center().x - platform_shape.global_position.x) <= half_width
 
-func _can_attack() -> bool:
-	var target := RoomUtil.get_active_player(get_tree())
-	if target == null:
-		return false
-	var offset := target.get_center() - global_position
-	var forward := offset.x * direction
-	return forward >= 0.0 and forward <= attack_range_tiles * TILE_SIZE and absf(offset.y) <= ATTACK_VERTICAL_REACH
+func _get_player_in_contact() -> PlayerCharacter:
+	var active := RoomUtil.get_active_player(get_tree())
+	var lingering_contact: PlayerCharacter
+	for body in contact_hitbox.get_overlapping_bodies():
+		if body == active and not active.replaying:
+			return active
+		var player := body as PlayerCharacter
+		if player != null and player.lingering and lingering_contact == null:
+			lingering_contact = player
+	return lingering_contact
 
 func _is_player_within(tiles: float) -> bool:
 	var target := RoomUtil.get_active_player(get_tree())
@@ -313,15 +359,15 @@ func _play(animation: StringName, speed_scale: float) -> void:
 		animated_sprite.play(animation)
 
 func _on_frame_changed() -> void:
-	if state != State.ATTACK or animated_sprite.animation != ATTACK_ANIMATION or animated_sprite.frame != ATTACK_HIT_FRAME:
-		return
-	var target := RoomUtil.get_active_player(get_tree())
-	if target != null and _can_attack():
-		target.take_hit(self)
+	if state == State.SHOOT and animated_sprite.animation == ATTACK_ANIMATION and animated_sprite.frame == SHOOT_FIRE_FRAME:
+		_fire_projectile()
 
 func _on_animation_finished() -> void:
-	if state == State.ATTACK and animated_sprite.animation == ATTACK_ANIMATION:
-		_attack_cooldown_remaining = attack_cooldown
+	if animated_sprite.animation != ATTACK_ANIMATION:
+		return
+	if state == State.ATTACK:
+		_enter_alert()
+	elif state == State.SHOOT:
 		_enter_chase(false)
 
 func _on_screen_exited() -> void:

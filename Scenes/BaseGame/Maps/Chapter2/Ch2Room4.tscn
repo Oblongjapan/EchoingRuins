@@ -23,13 +23,15 @@ tile_set = ExtResource("2_rvy13")
 position = Vector2(81, -10)
 max_enemies = 2
 spawn_delay = 1.0
-min_player_distance_tiles = 10.0
+block_area_size = Vector2(196, 128)
+block_area_offset = Vector2(16, 32)
 
 [node name="EnemySpawner2" parent="." unique_id=900226378 instance=ExtResource("3_veq0r")]
 position = Vector2(340, 135)
 max_enemies = 2
 spawn_delay = 1.0
-min_player_distance_tiles = 10.0
+block_area_size = Vector2(164, 164)
+block_area_offset = Vector2(-54, -54)
 
 [node name="Hazards" type="TileMapLayer" parent="." unique_id=764820446]
 texture_filter = 3

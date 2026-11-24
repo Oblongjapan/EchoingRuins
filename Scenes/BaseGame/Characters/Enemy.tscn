@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://c05lxxcopwc1v" path="res://Scripts/BaseGame/Characters/Enemy.gd" id="1_enemy"]
 [ext_resource type="Texture2D" uid="uid://dvxqmhbhrvtrl" path="res://Assets/Player/spr_green_sprite_animation-Sheet.png" id="2_sheet"]
+[ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Projectiles/EnemyProjectile.tscn" id="3_projectile"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_shoot1"]
 atlas = ExtResource("2_sheet")
@@ -101,9 +102,13 @@ height = 10.0
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_platform"]
 size = Vector2(20, 4)
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_contact"]
+size = Vector2(12, 16)
+
 [node name="Enemy" type="CharacterBody2D" unique_id=1948767208]
 collision_mask = 2
 script = ExtResource("1_enemy")
+projectile_scene = ExtResource("3_projectile")
 
 [node name="StateIndicator" type="ColorRect" parent="." unique_id=825433343]
 visible = false
@@ -126,6 +131,14 @@ autoplay = "Walking"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=348982715]
 shape = SubResource("CapsuleShape2D_enemy")
+
+[node name="ContactHitbox" type="Area2D" parent="."]
+collision_layer = 0
+collision_mask = 1
+monitoring = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ContactHitbox"]
+shape = SubResource("RectangleShape2D_contact")
 
 [node name="FreezePlatform" type="StaticBody2D" parent="." unique_id=900786895]
 collision_layer = 8

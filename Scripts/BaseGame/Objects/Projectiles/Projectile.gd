@@ -73,7 +73,8 @@ func _on_body_entered(body: Node2D) -> void:
 	_hit_target(body)
 
 func _on_area_entered(area: Area2D) -> void:
-	if _is_ladder_area(area):
+	# Checkpoints are only triggers; they must never stop a projectile.
+	if area is Checkpoint or _is_ladder_area(area):
 		return
 	_hit_target(area)
 
@@ -85,6 +86,10 @@ func _is_ladder_area(area: Area2D) -> bool:
 
 func _hit_target(target: Node) -> void:
 	if is_queued_for_deletion() or target == _source:
+		return
+	if target.is_in_group("enemy_projectile"):
+		target.queue_free()
+		queue_free()
 		return
 	if target.is_in_group("player") or target.is_in_group("projectile"):
 		return

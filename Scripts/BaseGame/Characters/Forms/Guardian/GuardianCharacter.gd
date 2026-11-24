@@ -3,6 +3,10 @@ extends "res://Scripts/BaseGame/Characters/PlayerCharacter.gd"
 const SHIELD_TOSS_SCENE := preload("res://Scenes/BaseGame/Objects/Projectiles/ShieldToss.tscn")
 const BLOCK_OFFSET := Vector2(11.0, -5.0)
 const BLOCK_OVERHEAD_OFFSET := Vector2(0.0, -14.0)
+## Fall speed multiplier while holding the shield overhead in a downward Updraft.
+const KITE_DOWNDRAFT_FALL_MULTIPLIER := 1.5
+## How long a Shift Cancelled Guardian keeps blocking after the player shapeshifts away.
+const SHIFT_CANCEL_BLOCK_SECONDS := 3.0
 
 @export_group("Abilities")
 @export var can_block := true
@@ -52,12 +56,26 @@ func try_take_hit(source: Node = null) -> bool:
 
 func _is_blocking_enemy_attack(source: Node) -> bool:
 	var attacker := source as Node2D
-	if not blocking or attacker == null or not attacker.is_in_group("enemy") or _is_shield_overhead():
+	if not blocking or attacker == null or not (attacker.is_in_group("enemy") or attacker.is_in_group("enemy_projectile")) or _is_shield_overhead():
 		return false
 	return (attacker.global_position.x - get_center().x) * block_facing >= 0.0
 
 func _is_shield_overhead() -> bool:
 	return can_kite and get_climb_input() > DIRECTION_INPUT_THRESHOLD
+
+# Blocking can keep going after a Shapeshift, holding the same stance and walking the way it was.
+func is_shift_cancellable() -> bool:
+	return blocking
+
+func _get_lingering_input_state() -> Dictionary:
+	return {
+		"axis": get_input_axis(),
+		"climb": get_climb_input(),
+		"action": true,
+	}
+
+func _get_lingering_duration() -> float:
+	return SHIFT_CANCEL_BLOCK_SECONDS
 
 func _ready() -> void:
 	super._ready()
@@ -88,14 +106,25 @@ func _before_move(_delta: float) -> void:
 			_shield_toss()
 
 func _get_gravity_scale() -> float:
-	if can_shield_float and velocity.y > 0.0 and is_action_held():
-		return super() * slow_fall_multiplier
-	return super()
+	return super() * _get_shield_float_fall_multiplier()
 
 func _get_max_fall_speed() -> float:
-	if can_shield_float and velocity.y > 0.0 and is_action_held():
-		return super() * slow_fall_multiplier
-	return super()
+	return super() * _get_shield_float_fall_multiplier()
+
+# The shield held overhead slows a fall, but in a downward Updraft it catches the draft and speeds the fall instead.
+func _get_shield_float_fall_multiplier() -> float:
+	if not can_shield_float or velocity.y <= 0.0 or not is_action_held():
+		return 1.0
+	return KITE_DOWNDRAFT_FALL_MULTIPLIER if is_in_downdraft() else slow_fall_multiplier
+
+func _is_side_draft_slowdown_negated() -> bool:
+	return blocking
+
+# The Kite Block Stance's overhead shield blocks a downward Updraft above it.
+func get_downdraft_blocker() -> CollisionObject2D:
+	if blocking and _is_shield_overhead():
+		return block_body
+	return null
 
 # Holding the shield overhead (Kite Block Stance, or the shield raised while airborne) lets an Updraft carry the Guardian up.
 func _get_updraft_float_speed() -> float:

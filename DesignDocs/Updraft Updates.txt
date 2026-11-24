@@ -1,0 +1,24 @@
+Updraft Updates:
+
+Chapter 5 uses lots of the existing Updraft objects, but needs functionality for variants rotated to have the push go in the other direction, as well as polishing the Updraft gameplay mechanic.
+
+Updraft Variants:
+
+- Updraft as it is currently implemented is the correct behaviour for Updraft objects with 0 rotation.
+- With [-90, 90, or 270] degrees of rotation, if should not have an effect on the player's vertical movement, but only their horizontal movement. Moving with the draft increases the player's horizontal movement speed by 1.5x, or when moving against the draft, cut's the player's movement speed in half.
+	- In addition to the horizontal movement speed modifier, the player will also be pushed back or forward by a small or large amount. The small amount should be small enough that the player is able to walk against the current and gain some ground. The large amount should exactly negate the player's walking speed with the draft speed cut.
+	- The small pushback is applied when the player is in the last 3 tiles away from the source of the Updraft. Any distance closer to the Updraft source should result in the larger pushback that prevents the player from gaining ground.
+	- The Guardian's shield pose should negate the movement debuff on itself, but the pushback should still apply enough to prevent the slow block stance walk of the Guardian from gaining ground against the sideways Updraft.
+- With 180 degrees of rotation, the draft will push the player downward. It should function as the inverse of the basic Updraft. Hampering upward movement and increasing fall speed. The Guardian's Kite would make it fall faster, not slower.
+	- The Guardian's Kite Block Stance can use its upward facing block hitbox to negate the effect of the downward Updraft below it. This should allow the player to record the Guardian blocking the fan so that the Scout can jump through the draft path without being pushed down by it.
+
+Room Transitions:
+- The path between some rooms in Chapter 5 involves the player riding an Updraft to the level above, but the camera does not shift between levels unless the player lands on a platform. I would like to have the camera also shift to the next level when airborne in an upward or downward Updraft.
+
+Extra Guardian Shield Interactions:
+- Upward or Downward updrafts should slightly shifts the travel path of the Shield Toss up or down, but not too much.
+- Sideways Updrafts have no affect on a Tossed Shield. It faces no pushback or speed modifier changes.
+	- If another Robot Form is standing on the Shield Tossed into the sideways draft, the robot will maintain the momentum from the shield. They still take the pushback from the draft, but as long as they hold forward, they negate the strong pushback so they can hold their position on the shield as it flies against the draft.
+- If the player records a Time Shift of the Guardian Tossing the Shield through an Updraft, the Shield and its Hitbox will only follow the Updraft altered path if the Updraft remains on. If the player turns off the Updraft after the recording, playing it back results in the Shield Toss not being affected by the Updraft. 
+	- The same is true for holding a Kite Block Stance. The playback should only result in the recorded Guardian's shield lifting through the updraft if the Updraft is still on. 
+- Ensure that the Shield's display location and platform collision are consistent during Time Shift playback. The player will need to use the Scout to ride the recorded Guardian Shield Tosses through areas that will have Updrafts be turned on or off between recording and playback of the Shield Toss.

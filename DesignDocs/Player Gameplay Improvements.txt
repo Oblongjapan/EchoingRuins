@@ -1,0 +1,24 @@
+Player Gameplay Improvements:
+
+Warrior Form:
+- Warrior's [X] Special (Slash Combo) should have a slightly longer startup before the first strike, and a much shorter forward movement on the second strike.
+	- This should result in poorly placed Slash Combos missing the second slash on a 2 health enemy, allowing the enemy to strike the Warrior before the 3rd slash hits them.
+
+Shift Cancel Mechanics:
+Shift Cancelling is the mechanic that allows the player to Shapeshift right after starting one robot form's action, then switching to the next form but allowing the 'Shaft Cancelled' attack to finish playing out. This is currently implemented with the Guardian's Shield Toss, which allows the player to switch to Scout to ride the Tossed Shield. In addition to Shield Toss, the following actions should be 'Shift Cancellable'.
+- The player should also be able to Shift Cancel the following moves to perform followups with another Robot Form.
+	- Warrior's Down+[Z] Hammer Smash should allow the player to tag to the next form while the Warrior remains on screen until the Hammer Smash finishes.
+	- Warrior's [X] Slash Combo should allow the player to tag to the next form while the Warrior remains on screen until the whole 3 part slash combo is completed.
+		- If an enemy hits the lingering Warrior as it does the Slash Combo, the form disappears without completing the attack.
+	- Gurdian's hold [Z] (Block Stance [normal or Kite version]) should allow the player to tag to the next character while the Blocking Guardian remains on screen for an additional 3 seconds holding the Block Stance version it was using when tagged out. If the player was inputting left or right in addition to the Block stance, the lingering Guardian should keep movinbg in that direction during the 3 second shift cancel window.
+
+- All of the 'Shift Cancel'able actions listed above (including Shield Toss) should only be able to be activated if the player has the 'Shift Cancel' upgrade unlocked. The current upgrade system has not been implemented yet, but we'll need to set up a switch so that the ability to let these actions keep running after a Shapeshift should be locked behind the upgrade.
+
+
+Shift Jump: 
+- Another Upgrade that will be turned off by default once the Upgrade System has been implemented. For now let the player do it as long as they have more than 1 form to Shapeshift between.
+- While in the Scout form, if the player presses Shift in the air to Shapeshift, in addition to the Shapeshift the player will perform an Air Jump that goes slightly less than 1 additional tile upwards. This should not be too useful for puzzles, it is mainly to give the player more air time so they can use airborne actions for the Robot Form they just Shapeshifted into.
+
+
+Shapeshift:
+- As a general improvement to Shapeshift (Changing Robot Forms with [shift] key), I would like rapid double tapping of [shift] to allow the player to Shape Shift twice to quickly cycle through forms. Currently there is a speed of double tapping shift that is too fast to register as two Shapeshifts. In order to get 2 Shapeshifts in 1 jump, the player must leave a gap in their Shapeshifts that leaves little time to do the air action.

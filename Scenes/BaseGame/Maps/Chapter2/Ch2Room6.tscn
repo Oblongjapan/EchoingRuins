@@ -34,7 +34,10 @@ script = ExtResource("5_cckvc")
 position = Vector2(154, 21)
 max_enemies = 1
 spawn_delay = 1.0
-min_player_distance_tiles = 0.0
+block_area_size = Vector2(0, 0)
+use_force_area = true
+force_area_size = Vector2(164, 32)
+force_area_offset = Vector2(-74, 108)
 
 [node name="Collectible" parent="." unique_id=1770885146 instance=ExtResource("7_a2tdt")]
 position = Vector2(24, 8)

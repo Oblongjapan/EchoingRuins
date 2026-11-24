@@ -151,6 +151,6 @@ link_id = &"39"
 [node name="Updraft" parent="." unique_id=1311438942 instance=ExtResource("6_gjhbf")]
 position = Vector2(96, -8)
 rotation = 3.1415927
-length_tiles = 20
+length_tiles = 17
 width_tiles = 4
 link_id = &"39"

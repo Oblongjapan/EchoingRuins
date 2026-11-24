@@ -14,6 +14,15 @@ const UPDRAFT_FALL_MULTIPLIER := 0.5
 const UPDRAFT_JUMP_HEIGHT_MULTIPLIER := 1.5
 ## How quickly a character floating in an Updraft reaches its float speed.
 const UPDRAFT_FLOAT_ACCELERATION := 300.0
+## In a downward Updraft the inverse applies: gravity is scaled by this while rising (jumps reach less height)...
+const DOWNDRAFT_RISE_GRAVITY_MULTIPLIER := UPDRAFT_JUMP_HEIGHT_MULTIPLIER
+## ...and by this while falling.
+const DOWNDRAFT_FALL_MULTIPLIER := 1.0 / UPDRAFT_FALL_MULTIPLIER
+## In a sideways Updraft, walking speed is scaled by this with the current and by the other against it.
+const SIDE_DRAFT_WITH_SPEED_MULTIPLIER := 1.5
+const SIDE_DRAFT_AGAINST_SPEED_MULTIPLIER := 0.5
+## The weak pushback of a sideways Updraft, as a fraction of the strong pushback that cancels out walking against it.
+const SIDE_DRAFT_WEAK_PUSH_FRACTION := 0.5
 
 @export var character_name: String = "Default"
 
@@ -123,6 +132,10 @@ var _terrain_collision_ignored := false
 var _climbing_ladder: Node2D
 var _top_collision_bypass_ladder: Node2D
 var _updraft_physics_frame := -2
+var _downdraft_physics_frame := -2
+var _side_draft_physics_frame := -2
+var _side_draft_direction := 0.0
+var _side_draft_strong_push := false
 
 # Time Shift: set recording_buffer to capture this player's inputs, or set replaying
 # with replay_frames (before adding to the tree) to play recorded inputs back instead of the keyboard.
@@ -138,6 +151,14 @@ var scripted_axis := NAN
 var carried_object: Carryable
 ## Process frame of the last pick up or drop; stops one interact press from dropping and re-grabbing.
 var carry_changed_frame := -1
+## True for a Shift Cancelled form: the player shapeshifted away mid-action, so this character plays the action out
+## beside the active one on frozen inputs, then disappears. Any hit ends it early.
+var lingering := false
+var _lingering_input_state: Dictionary = {}
+var _lingering_time_left := 0.0
+## While true the keyboard's [Z] action is ignored (a queued action is waiting for the last Shapeshift).
+var action_input_blocked := false
+var _action_buffered := false
 
 func _ready() -> void:
 	add_to_group("player")
@@ -162,6 +183,38 @@ func is_shoot_animation_active() -> bool:
 ## True while the character is in the middle of a melee attack (bosses defer to it on contact).
 func is_attacking() -> bool:
 	return false
+
+## True while the character is in an action that can keep playing out after the player shapeshifts away (Shift Cancel).
+func is_shift_cancellable() -> bool:
+	return false
+
+## True in the air; climbing a ladder doesn't count.
+func is_airborne() -> bool:
+	return not is_on_floor() and not _is_ladder_climbing
+
+## Keeps this character playing out its current action after the player shapeshifts away.
+func begin_lingering() -> void:
+	lingering = true
+	_lingering_input_state = _get_lingering_input_state()
+	_lingering_time_left = _get_lingering_duration()
+
+## Lets the next physics frame see a fresh [Z] action press, as if the key had just been hit.
+func buffer_action() -> void:
+	_action_buffered = true
+
+func end_lingering() -> void:
+	lingering = false
+	set_physics_process(false)
+	drop_carried()
+	queue_free()
+
+# The inputs a lingering character keeps holding.
+func _get_lingering_input_state() -> Dictionary:
+	return {}
+
+# Seconds a lingering character stays before disappearing. 0 means until its action finishes.
+func _get_lingering_duration() -> float:
+	return 0.0
 
 func launch_away_from(incoming_direction: Vector2) -> void:
 	var entry_direction := incoming_direction.normalized()
@@ -213,6 +266,9 @@ func take_hit(source: Node = null) -> void:
 	try_take_hit(source)
 
 func try_take_hit(_source: Node = null) -> bool:
+	if lingering:
+		end_lingering()
+		return true
 	if replaying:
 		return false
 	var game := get_tree().get_first_node_in_group("game")
@@ -303,6 +359,11 @@ func _get_shield_jump_boost() -> float:
 	return 0.0
 
 func _physics_process(delta: float) -> void:
+	if lingering and _lingering_time_left > 0.0:
+		_lingering_time_left -= delta
+		if _lingering_time_left <= 0.0:
+			end_lingering()
+			return
 	if not _update_input():
 		return
 	_before_move(delta)
@@ -311,6 +372,9 @@ func _physics_process(delta: float) -> void:
 # Latches this frame's inputs: live from the keyboard, or from the recording when replaying.
 # Returns false once a replay has run out of frames (the ghost removes itself).
 func _update_input() -> bool:
+	if lingering:
+		input_state = _lingering_input_state
+		return true
 	if replaying:
 		if replay_index >= replay_frames.size():
 			queue_free()
@@ -322,12 +386,21 @@ func _update_input() -> bool:
 		input_state = {"axis": scripted_axis}
 		return true
 
+	var action_held := Input.is_action_pressed("action")
+	var action_just := Input.is_action_just_pressed("action")
+	if action_input_blocked:
+		action_held = false
+		action_just = false
+	if _action_buffered:
+		_action_buffered = false
+		action_held = true
+		action_just = true
 	input_state = {
 		"axis": Input.get_axis("ui_left", "ui_right"),
 		"jump": Input.is_action_just_pressed("jump"),
 		"climb": Input.get_axis("ui_down", "ui_up"),
-		"action": Input.is_action_pressed("action"),
-		"action_just": Input.is_action_just_pressed("action"),
+		"action": action_held,
+		"action_just": action_just,
 		"special_just": Input.is_action_just_pressed("special"),
 	}
 	if is_recording:
@@ -453,21 +526,73 @@ func _fire_projectile(facing: int, aim: Vector2) -> void:
 	_projectile_cooldown_remaining = projectile_cooldown
 
 func _get_gravity_scale() -> float:
-	if velocity.y > 0.0 and is_in_updraft():
+	if is_in_updraft() and velocity.y > 0.0:
 		return gravity_scale * UPDRAFT_FALL_MULTIPLIER
+	if is_in_downdraft():
+		return gravity_scale * (DOWNDRAFT_FALL_MULTIPLIER if velocity.y > 0.0 else DOWNDRAFT_RISE_GRAVITY_MULTIPLIER)
 	return gravity_scale
 
 func _get_max_fall_speed() -> float:
 	if velocity.y > 0.0 and is_in_updraft():
 		return max_fall_speed * UPDRAFT_FALL_MULTIPLIER
+	if velocity.y > 0.0 and is_in_downdraft():
+		return max_fall_speed * DOWNDRAFT_FALL_MULTIPLIER
 	return max_fall_speed
 
-## Called every physics frame by an Updraft the character is standing in.
-func apply_updraft() -> void:
-	_updraft_physics_frame = Engine.get_physics_frames()
+## Called every physics frame by an Updraft the character is standing in. `direction` is where it blows.
+## `strong_push` is set far enough into a sideways current that it cancels out walking against it.
+func apply_updraft(direction := Vector2.UP, strong_push := false) -> void:
+	var frame := Engine.get_physics_frames()
+	if direction.x != 0.0:
+		if _side_draft_physics_frame != frame:
+			_side_draft_strong_push = false
+		_side_draft_physics_frame = frame
+		_side_draft_direction = signf(direction.x)
+		_side_draft_strong_push = _side_draft_strong_push or strong_push
+	elif direction.y > 0.0:
+		_downdraft_physics_frame = frame
+	else:
+		_updraft_physics_frame = frame
 
+## True inside an upward Updraft.
 func is_in_updraft() -> bool:
 	return Engine.get_physics_frames() - _updraft_physics_frame <= 1
+
+func is_in_downdraft() -> bool:
+	return Engine.get_physics_frames() - _downdraft_physics_frame <= 1
+
+func is_in_side_draft() -> bool:
+	return Engine.get_physics_frames() - _side_draft_physics_frame <= 1
+
+## Inside an Updraft that blows up or down, which carries the character through the air.
+func is_in_vertical_draft() -> bool:
+	return is_in_updraft() or is_in_downdraft()
+
+## A body that holds back a downward Updraft while it is active (the Guardian's overhead Kite shield).
+func get_downdraft_blocker() -> CollisionObject2D:
+	return null
+
+# Forms that can brace against a sideways Updraft don't walk slower against it.
+func _is_side_draft_slowdown_negated() -> bool:
+	return false
+
+# Walk speed scale from a sideways Updraft for walking in `direction`.
+func _get_side_draft_speed_multiplier(direction: float) -> float:
+	if not is_in_side_draft() or direction == 0.0:
+		return 1.0
+	if signf(direction) == _side_draft_direction:
+		return SIDE_DRAFT_WITH_SPEED_MULTIPLIER
+	return 1.0 if _is_side_draft_slowdown_negated() else SIDE_DRAFT_AGAINST_SPEED_MULTIPLIER
+
+# Horizontal speed a sideways Updraft adds. Its strong push exactly cancels walking against it (including a
+# braced form's walk); the weak push, near the end of the current, is small enough to walk against.
+func _get_side_draft_pushback() -> float:
+	if not is_in_side_draft():
+		return 0.0
+	var negated := _is_side_draft_slowdown_negated()
+	var against_speed := walk_speed * speed_multiplier * (1.0 if negated else SIDE_DRAFT_AGAINST_SPEED_MULTIPLIER)
+	var strong := _side_draft_strong_push or negated
+	return _side_draft_direction * against_speed * (1.0 if strong else SIDE_DRAFT_WEAK_PUSH_FRACTION)
 
 # Scales an upward launch speed (negative is up) so a jump reaches more height while in an Updraft.
 func _scale_jump_velocity(launch_velocity: float) -> float:
@@ -705,12 +830,14 @@ func _move(delta: float) -> void:
 	elif horizontal_movement_override:
 		velocity.x = horizontal_velocity_override
 	elif direction:
-		velocity.x = direction * walk_speed * speed_multiplier + air_boost
+		velocity.x = direction * walk_speed * speed_multiplier * _get_side_draft_speed_multiplier(direction) + air_boost
 		if not facing_locked and not _shoot_animation_active:
 			set_facing(-1 if direction < 0 else 1)
 	else:
 		velocity.x = air_boost
 
+	if not climbing and not horizontal_movement_override:
+		velocity.x += _get_side_draft_pushback()
 	if climbing and side_input == 0.0:
 		var ladder_center_x := ladder.to_global(Vector2(8.0, 0.0)).x
 		global_position.x += ladder_center_x - collision_shape.global_position.x
