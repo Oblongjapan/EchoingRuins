@@ -384,7 +384,7 @@ color = Color(0.2, 0.8, 1, 0.25)
 polygon = PackedVector2Array(1164, 1264, 1356, 1264, 1356, 1776, 780, 1776, 780, 1264, 972, 1264, 972, 1024, 572, 1024, 572, 848, 780, 848, 780, 688, 1164, 688)
 
 [node name="HoleChapter3" type="Polygon2D" parent="CameraBounds" unique_id=1735202206]
-position = Vector2(443, 951)
+position = Vector2(-1, 0)
 color = Color(1, 0.2, 0.2, 0.25)
 polygon = PackedVector2Array(972, 1376, 1164, 1376, 1164, 1584, 972, 1584)
 
@@ -399,8 +399,9 @@ color = Color(0.2, 0.8, 1, 0.25)
 polygon = PackedVector2Array(1356, -160, 1356, 368, 972, 368, 972, 688, 779.02545, 683, 780.00006, 639, 591.8985, 642, 592.8731, 286, 780.00006, 288, 780, -160)
 
 [node name="HoleChapter5" type="Polygon2D" parent="CameraBounds" unique_id=1735202209]
+position = Vector2(-6.1035156e-05, 0)
 color = Color(1, 0.2, 0.2, 0.25)
-polygon = PackedVector2Array(1148, 32, 1148, 192, 972, 192, 972, 32)
+polygon = PackedVector2Array(1148, 32, 1148, 192, 988.00006, 193, 989.00006, 111, 988.00006, 30)
 
 [node name="Chapter6" type="Polygon2D" parent="CameraBounds" unique_id=1735202210]
 color = Color(0.2, 0.8, 1, 0.25)
