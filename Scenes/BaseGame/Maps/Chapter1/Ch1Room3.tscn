@@ -4,7 +4,10 @@
 [ext_resource type="TileSet" uid="uid://bl4viyt00eueh" path="res://Assets/Objects/Gooppipes.tres" id="3_85h5a"]
 [ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Collectibles/Collectible.tscn" id="5_hpk6j"]
 [ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Interactables/UnlockRobot.tscn" id="6_7h785"]
+[ext_resource type="Texture2D" uid="uid://dt72tlakd2bb0" path="res://Assets/Tilemaps/Objects/Collectibles/Lore Collectible4.png" id="6_phqpe"]
 [ext_resource type="PackedScene" uid="uid://c5br88a61xqkr" path="res://Scenes/BaseGame/Objects/Interactables/Barrier.tscn" id="7_85h5a"]
+[ext_resource type="Texture2D" uid="uid://oqtwwsh25eo" path="res://Assets/Tilemaps/Objects/Collectibles/Lore Collectible6.png" id="7_813wj"]
+[ext_resource type="Texture2D" uid="uid://mmbos1jwr554" path="res://Assets/Tilemaps/Objects/Collectibles/Lore Collectible5.png" id="7_tm82s"]
 [ext_resource type="PackedScene" uid="uid://dc7m00jaxjbp3" path="res://Scenes/BaseGame/Objects/Carryables/Carryable.tscn" id="10_iysy8"]
 [ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Interactables/KeyDoor.tscn" id="11_phqpe"]
 [ext_resource type="Texture2D" uid="uid://cem17jvm2c0u5" path="res://Assets/Tilemaps/Terrain/Barrier.png" id="barrier_sprite"]
@@ -32,13 +35,30 @@ tile_set = ExtResource("3_85h5a")
 script = ExtResource("lightning_script")
 
 [node name="Collectible" parent="." unique_id=17593290 instance=ExtResource("5_hpk6j")]
+texture_filter = 3
 position = Vector2(51, 153)
+sprite_texture = ExtResource("6_phqpe")
+sprite_vframes = 9
+sprite_animated = true
+sprite_frame_durations = Array[float]([1.0, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1])
 
 [node name="Collectible2" parent="." unique_id=1259019165 instance=ExtResource("5_hpk6j")]
-position = Vector2(441, 34)
+texture_filter = 3
+position = Vector2(447, 41)
+sprite_texture = ExtResource("7_813wj")
+sprite_vframes = 6
+sprite_animated = true
+sprite_frame_durations = Array[float]([0.2, 0.2, 0.2, 0.2, 0.2, 0.2])
+auto_collect = true
 
 [node name="Collectible3" parent="." unique_id=1212923008 instance=ExtResource("5_hpk6j")]
-position = Vector2(487, 241)
+texture_filter = 1
+position = Vector2(488, 250)
+sprite_texture = ExtResource("7_tm82s")
+sprite_vframes = 13
+sprite_animated = true
+sprite_frame_durations = Array[float]([0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1])
+auto_collect = true
 
 [node name="UnlockRobot" parent="." unique_id=1420323067 instance=ExtResource("6_7h785")]
 position = Vector2(264, 482)
