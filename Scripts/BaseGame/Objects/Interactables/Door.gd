@@ -16,7 +16,8 @@ const OPEN_SOUND := "res://Audio/SFX/Door opening.wav"
 	set(value):
 		door_sprite = value
 		queue_redraw()
-@export var speed := 40.0
+@export var opening_speed := 60.0
+@export var closing_speed := 30.0
 @export_range(0.0, 2.0, 0.05) var opening_delay := 0.25
 # Switches with the same link_id open this door.
 @export var link_id: StringName = &""
@@ -105,6 +106,7 @@ func _physics_process(delta: float) -> void:
 			_opening_delay_remaining = maxf(_opening_delay_remaining - delta, 0.0)
 			if _opening_delay_remaining > 0.0:
 				return
+	var speed := opening_speed if target > _offset else closing_speed
 	var new_offset := move_toward(_offset, target, speed * delta)
 	if new_offset == _offset:
 		_last_motion_direction = 0.0

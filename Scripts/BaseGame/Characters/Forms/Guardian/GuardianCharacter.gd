@@ -33,6 +33,8 @@ const SHIFT_CANCEL_BLOCK_SECONDS := 3.0
 @onready var held_shield: Sprite2D = $HeldShield
 @onready var block_body: AnimatableBody2D = $BlockBody
 @onready var block_shape: CollisionShape2D = $BlockBody/CollisionShape2D
+# The overhead shield is a one-way platform so the Scout can jump up through it, like a tossed shield.
+@onready var overhead_shape: CollisionShape2D = $BlockBody/OverheadShape
 @onready var block_area: Area2D = $BlockArea
 
 var blocking := false
@@ -176,6 +178,7 @@ func _set_blocking(active: bool) -> void:
 	walk_animation_scale = block_walk_animation_speed if active else 1.0
 	held_shield.visible = active
 	block_shape.disabled = not active
+	overhead_shape.disabled = true
 	block_area.monitoring = active
 	if raise_tween:
 		raise_tween.kill()
@@ -203,8 +206,10 @@ func _update_block_position() -> void:
 		block_body.position = block_position
 		block_area.position = block_position
 		held_shield.rotation_degrees = 90.0
-		block_body.rotation_degrees = 90.0
+		block_body.rotation = 0.0
 		block_area.rotation_degrees = 90.0
+		block_shape.disabled = true
+		overhead_shape.disabled = false
 	else:
 		var block_position := collision_shape.position + Vector2(BLOCK_OFFSET.x * block_facing, BLOCK_OFFSET.y)
 		held_shield.position = block_position
@@ -213,6 +218,8 @@ func _update_block_position() -> void:
 		held_shield.rotation = 0.0
 		block_body.rotation = 0.0
 		block_area.rotation = 0.0
+		block_shape.disabled = false
+		overhead_shape.disabled = true
 
 func _on_block_contact(target: Node2D) -> void:
 	if target.is_in_group("projectile"):

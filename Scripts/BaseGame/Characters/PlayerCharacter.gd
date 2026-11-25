@@ -93,6 +93,8 @@ const LANDING_RAY_LENGTH := 4096.0
 const LANDING_EARLY_MARGIN := 0.03
 # Ignores the tiny downward speed gravity adds on the ground so standing doesn't trigger it.
 const JUMP_ANIMATION_MIN_SPEED := 40.0
+# A jump pressed this soon after walking off a ledge still counts as a ground jump.
+const JUMP_COYOTE_TIME := 0.07
 
 @onready var animated_sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var collision_shape: CollisionShape2D = $CollisionShape2D
@@ -109,6 +111,7 @@ var _jump_pending := false
 var _jump_active := false
 var _jump_windup_remaining := 0.0
 var _jump_start_remaining := 0.0
+var _coyote_time_remaining := 0.0
 var _landing_animation_started := false
 var _landing_contact_remaining := 0.0
 var horizontal_movement_override := false
@@ -673,6 +676,7 @@ func _launch_jump() -> void:
 	air_boost = _get_shield_jump_boost()
 	velocity.y = _scale_jump_velocity(jump_velocity)
 	_jump_active = true
+	_coyote_time_remaining = 0.0
 	_jump_start_remaining = 0.0
 	if animated_sprite.sprite_frames.has_animation(JUMP_START_ANIMATION):
 		_jump_start_remaining = _get_animation_duration(JUMP_START_ANIMATION)
@@ -802,6 +806,12 @@ func _move(delta: float) -> void:
 
 	var direction := 0.0
 	var did_jump := false
+	if is_on_floor():
+		_coyote_time_remaining = JUMP_COYOTE_TIME
+	elif _jump_active or climbing or velocity.y < 0.0:
+		_coyote_time_remaining = 0.0
+	else:
+		_coyote_time_remaining = maxf(0.0, _coyote_time_remaining - delta)
 	if _jump_pending:
 		if input_locked or not is_on_floor():
 			_jump_pending = false
@@ -812,8 +822,14 @@ func _move(delta: float) -> void:
 				_jump_pending = false
 				_launch_jump()
 				did_jump = true
-	elif not input_locked and can_jump and not jump_locked and is_jump_just_pressed() and is_on_floor():
-		if _begin_jump():
+	elif not input_locked and can_jump and not jump_locked and is_jump_just_pressed():
+		if is_on_floor():
+			if _begin_jump():
+				did_jump = true
+		elif _coyote_time_remaining > 0.0:
+			# Just walked off a ledge: jump right away, skipping any windup that needs the floor.
+			_landing_contact_remaining = 0.0
+			_launch_jump()
 			did_jump = true
 	if not input_locked and can_move:
 		direction = get_input_axis()

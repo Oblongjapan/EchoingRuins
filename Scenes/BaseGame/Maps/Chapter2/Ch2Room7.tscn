@@ -48,7 +48,8 @@ scale = Vector2(3.982818, 1)
 stretch_sprite = true
 height_tiles = 12
 door_sprite = ExtResource("8_5524y")
-speed = 0.25
+opening_speed = 0.25
+closing_speed = 0.25
 opening_delay = &""
 link_id = Vector2(0, 0)
 
