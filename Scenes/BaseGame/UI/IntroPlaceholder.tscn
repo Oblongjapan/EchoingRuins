@@ -3,12 +3,17 @@
 [ext_resource type="Script" uid="uid://co8n4btmhj27j" path="res://Scripts/BaseGame/UI/IntroPlaceholder.gd" id="1_script"]
 [ext_resource type="Theme" uid="uid://d222jy22fkcmw" path="res://Assets/Tilemaps/UI/Button Theme.tres" id="2_theme"]
 [ext_resource type="Texture2D" uid="uid://co2nijo3k7vpm" path="res://Assets/Tilemaps/Intro Cinematic/Space sun and earthetc..png" id="3_3rhu6"]
+[ext_resource type="Texture2D" uid="uid://dag8cegjvg2pw" path="res://Assets/Tilemaps/Intro Cinematic/Small scanner ICon.png" id="4_5gigb"]
+[ext_resource type="Texture2D" uid="uid://cw4bnv1q0kfjp" path="res://Assets/Tilemaps/UI/In Game Text Box.png" id="4_q6wyh"]
 [ext_resource type="Texture2D" uid="uid://bdauprjqx4nhp" path="res://Assets/Tilemaps/Intro Cinematic/Spaceship.png" id="4_tr8lc"]
+[ext_resource type="Texture2D" uid="uid://sukotdyjfiet" path="res://Assets/Tilemaps/Intro Cinematic/Intro Alien Icon.png" id="5_knm56"]
+[ext_resource type="Texture2D" uid="uid://rtffolp2wdg3" path="res://Assets/Tilemaps/UI/Chapter reveal.png" id="5_q6wyh"]
+[ext_resource type="FontFile" uid="uid://csabjox63clyu" path="res://Assets/Fonts/AGoblinAppears-o2aV.ttf" id="7_jbgv3"]
+[ext_resource type="Texture2D" uid="uid://dp7enahnav3ei" path="res://Assets/Tilemaps/Intro Cinematic/Cinematic Fadeout.png" id="10_cra3x"]
 
 [sub_resource type="Animation" id="Animation_5gigb"]
 resource_name = "Galaxy"
-length = 18.333334
-loop_mode = 1
+length = 49.604057
 tracks/0/type = "value"
 tracks/0/imported = false
 tracks/0/enabled = true
@@ -28,10 +33,10 @@ tracks/1/path = NodePath("Background:frame")
 tracks/1/interp = 1
 tracks/1/loop_wrap = true
 tracks/1/keys = {
-"times": PackedFloat32Array(0, 0.13333334, 0.26666668, 0.4, 0.53333336, 0.6666667, 0.8, 0.93333334, 1.0666666, 1.2, 1.3333333, 1.4666667, 1.5680081, 1.7013414, 1.8346747, 1.968008, 2.1013415, 2.2346747, 2.3680081, 2.5013413, 2.6346745, 2.7680082, 2.9013414, 3.0346746, 3.214864, 3.3481975, 3.4815307, 3.614864, 3.7481973, 3.8815308, 4.014864, 4.148197, 4.2815304, 4.414864, 4.5481973, 4.681531, 4.8036275, 4.9369607, 5.0702944, 5.2036276, 5.336961, 5.470294, 5.6036277, 5.736961, 5.870294, 6, 6.133333, 6.266667, 6.405958, 6.5392914, 6.672625, 6.7917023, 6.9250355, 7.058369, 7.187254, 7.320587, 7.453921, 7.5802975, 7.7136307, 7.8469644, 8.002001, 8.135334, 8.268667, 8.400821, 8.534154, 8.667488, 8.812717, 8.946051, 9.079384, 9.199137, 9.33247, 9.465803, 9.604495, 9.737828, 9.871161, 9.990239, 10.123572, 10.256906, 10.392185, 10.525518, 10.658852, 10.771391, 10.904724, 11.038057, 11.17348, 11.306813, 11.440146, 11.577273, 11.710607, 11.84394, 11.953211, 12.086544, 12.219877, 12.352031, 12.4762535, 12.609587, 12.74292, 12.852191, 12.985524, 13.118857, 13.251011, 13.362293, 13.495626, 13.62896, 13.738231, 13.871564, 14.004897, 14.137051, 14.274443, 14.407776, 14.533334, 14.65038, 14.783713, 14.917047, 15.0492, 15.166667, 15.300915, 15.434248, 15.559806, 15.676852, 15.810185, 15.943519, 16.075672, 16.193138, 16.31431, 16.447643, 16.5732, 16.690247, 16.823582, 16.956913, 17.089067, 17.206535, 17.329367, 17.4627, 17.588257, 17.705303, 17.838638, 17.97197, 18.104124, 18.221592),
-"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"times": PackedFloat32Array(0, 0.13333334, 0.26666668, 0.4, 0.53333336, 0.6666667, 0.8, 0.93333334, 1.0666666, 1.2, 1.3333333, 1.4666667, 1.5680081, 1.7013414, 1.8346747, 1.968008, 2.1013415, 2.2346747, 2.3680081, 2.5013413, 2.6346745, 2.7680082, 2.9013414, 3.0346746, 3.214864, 3.3481975, 3.4815307, 3.614864, 3.7481973, 3.8815308, 4.014864, 4.148197, 4.2815304, 4.414864, 4.5481973, 4.681531, 4.8036275, 4.9369607, 5.0702944, 5.2036276, 5.336961, 5.470294, 5.6036277, 5.736961, 5.870294, 6, 6.133333, 6.266667, 6.405958, 6.5392914, 6.672625, 6.7917023, 6.9250355, 7.058369, 7.187254, 7.320587, 7.453921, 7.5802975, 7.7136307, 7.8469644, 8.002001, 8.135334, 8.268667, 8.400821, 8.534154, 8.667488, 8.812717, 8.946051, 9.079384, 9.199137, 9.33247, 9.465803, 9.604495, 9.737828, 9.871161, 9.990239, 10.123572, 10.256906, 10.392185, 10.525518, 10.658852, 10.771391, 10.904724, 11.038057, 11.17348, 11.306813, 11.440146, 11.577273, 11.710607, 11.84394, 11.953211, 12.086544, 12.219877, 12.352031, 12.4762535, 12.609587, 12.74292, 12.852191, 12.985524, 13.118857, 13.251011, 13.362293, 13.495626, 13.62896, 13.738231, 13.871564, 14.004897, 14.137051, 14.274443, 14.407776, 14.533334, 14.65038, 14.783713, 14.917047, 15.0492, 15.177885, 15.300915, 15.434248, 15.559806, 15.676852, 15.810185, 15.943519, 16.075672, 16.188347, 16.31431, 16.447643, 16.5732, 16.690247, 16.823582, 16.956913, 17.089067, 17.204674, 17.329367, 17.4627, 17.588257, 17.705303, 17.838638, 17.97197, 18.104124, 18.221592, 18.339409, 18.472742, 18.5983, 18.715347, 18.848679, 18.982014, 19.114166, 19.242851, 19.365881, 19.499214, 19.624771, 19.741817, 19.875153, 20.008484, 20.140638, 20.253313, 20.379276, 20.51261, 20.638166, 20.755213, 20.888548, 21.02188, 21.154034, 21.26964, 21.394333, 21.527666, 21.653223, 21.77027, 21.903605, 22.036936, 22.16909, 22.286558, 22.396923, 22.530256, 22.655813, 22.77286, 22.906195, 23.039526, 23.17168, 23.300365, 23.423395, 23.556728, 23.682287, 23.799334, 23.932665, 24.066, 24.198153, 24.310827, 24.43679, 24.570124, 24.69568, 24.812727, 24.946062, 25.079393, 25.211548, 25.327154, 25.451847, 25.58518, 25.710737, 25.827784, 25.961119, 26.09445, 26.226604, 26.344072, 26.468403, 26.601736, 26.727295, 26.844341, 26.977673, 27.111008, 27.24316, 27.371845, 27.494875, 27.628208, 27.753765, 27.870811, 28.004147, 28.137478, 28.269632, 28.382307, 28.50827, 28.641603, 28.76716, 28.884207, 29.017542, 29.150873, 29.283028, 29.398634, 29.523327, 29.65666, 29.782217, 29.899263, 30.032598, 30.16593, 30.298084, 30.415552, 30.53345, 30.666782, 30.792341, 30.909388, 31.042719, 31.176054, 31.308207, 31.436892, 31.559921, 31.693254, 31.818811, 31.935858, 32.06919, 32.202522, 32.33468, 32.447357, 32.57332, 32.70665, 32.832207, 32.949257, 33.08259, 33.21592, 33.348076, 33.463684, 33.58837, 33.72171, 33.847267, 33.96431, 34.09765, 34.23098, 34.36313, 34.4806, 34.598724, 34.732063, 34.865395, 34.997543, 35.115013, 35.221157, 35.35449, 35.486637, 35.604107, 35.722233, 35.85557, 35.988903, 36.12105, 36.23852, 36.355, 36.48833, 36.62048, 36.73795, 36.856075, 36.989414, 37.122746, 37.254894, 37.372364, 37.48054, 37.613873, 37.74602, 37.86349, 37.981617, 38.114956, 38.248287, 38.380436, 38.497906, 38.596935, 38.730267, 38.862415, 38.979885, 39.09801, 39.23135, 39.36468, 39.49683, 39.6143, 39.730206, 39.863537, 39.995686, 40.113155, 40.23128, 40.36462, 40.49795, 40.6301, 40.74757, 40.871002, 41.004333, 41.136482, 41.253952, 41.372078, 41.505417, 41.63875, 41.770897, 41.888367, 41.993492, 42.126823, 42.258972, 42.376442, 42.494568, 42.627907, 42.76124, 42.893387, 43.010857, 43.13734, 43.27067, 43.40282, 43.52029, 43.638416, 43.771755, 43.905087, 44.037235, 44.154705, 44.265263, 44.398594, 44.530743, 44.648212, 44.76634, 44.899677, 45.03301, 45.165157, 45.282627, 45.387756, 45.521088, 45.653236, 45.770706, 45.888832, 46.02217, 46.155502, 46.28765, 46.40512, 46.50415, 46.63748, 46.76963, 46.8871, 47.005226, 47.138565, 47.271896, 47.404045, 47.521515, 47.62054, 47.753872, 47.88602, 48.00349),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
 "update": 1,
-"values": [0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 3, 4, 5, 3, 4, 5, 3, 4, 5, 3, 4, 5, 3, 4, 5, 3, 4, 5, 3, 4, 5, 6, 7, 8, 6, 7, 8, 6, 7, 8, 6, 7, 8, 6, 7, 8, 6, 7, 8, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 9, 10, 11, 12, 13, 14, 15, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 22, 16, 17, 18, 19, 20, 21, 22, 22, 16, 17, 18, 19, 20, 21, 22, 22, 16, 17, 18, 19, 20, 21, 22, 22]
+"values": [0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2, 3, 4, 5, 3, 4, 5, 3, 4, 5, 3, 4, 5, 3, 4, 5, 3, 4, 5, 3, 4, 5, 6, 7, 8, 6, 7, 8, 6, 7, 8, 6, 7, 8, 6, 7, 8, 6, 7, 8, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 9, 10, 11, 12, 13, 14, 15, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 18, 16, 17, 18, 19, 20, 21, 22, 20, 16, 17, 18, 19, 20, 21, 22, 19, 16, 17, 18, 19, 20, 21, 22, 16, 16, 17, 18, 19, 20, 21, 22, 18, 16, 17, 18, 19, 20, 21, 22, 20, 16, 17, 18, 19, 20, 21, 22, 19, 16, 17, 18, 19, 20, 21, 22, 16, 16, 17, 18, 19, 20, 21, 22, 18, 16, 17, 18, 19, 20, 21, 22, 20, 16, 17, 18, 19, 20, 21, 22, 19, 16, 17, 18, 19, 20, 21, 22, 16, 16, 17, 18, 19, 20, 21, 22, 18, 16, 17, 18, 19, 20, 21, 22, 20, 16, 17, 18, 19, 20, 21, 22, 19, 16, 17, 18, 19, 20, 21, 22, 16, 16, 17, 18, 19, 20, 21, 22, 18, 16, 17, 18, 19, 20, 21, 22, 20, 16, 17, 18, 19, 20, 21, 22, 19, 16, 17, 18, 19, 20, 21, 22, 16, 19, 20, 21, 22, 16, 20, 21, 22, 16, 19, 20, 21, 22, 16, 20, 21, 22, 16, 19, 20, 21, 22, 16, 20, 21, 22, 16, 19, 20, 21, 22, 16, 20, 21, 22, 16, 19, 20, 21, 22, 16, 20, 21, 22, 16, 19, 20, 21, 22, 16, 20, 21, 22, 16, 19, 20, 21, 22, 16, 20, 21, 22, 16, 19, 20, 21, 22, 16, 20, 21, 22, 16, 19, 20, 21, 22, 16, 20, 21, 22, 16, 19, 20, 21, 22, 16, 20, 21, 22, 16, 19, 20, 21, 22, 16, 20, 21, 22, 16, 19, 20, 21, 22, 16, 20, 21, 22, 16]
 }
 tracks/2/type = "value"
 tracks/2/imported = false
@@ -40,7 +45,7 @@ tracks/2/path = NodePath("Spaceship:position")
 tracks/2/interp = 1
 tracks/2/loop_wrap = true
 tracks/2/keys = {
-"times": PackedFloat32Array(-0.06666666, -0.03333333, 0, 1, 3.000692, 4.866667, 15.5, 16.316118, 17.733334, 18.304232),
+"times": PackedFloat32Array(-0.06666666, -0.03333333, 0, 1, 3.000692, 4.866667, 45.223553, 46.03967, 47.456882, 48.027782),
 "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
 "update": 0,
 "values": [Vector2(-26, 38), Vector2(14.661255, 55.20284), Vector2(-14, 47), Vector2(12.4475975, 61.02524), Vector2(75, 86), Vector2(96, 93), Vector2(96, 93), Vector2(97, 80), Vector2(99, 68), Vector2(102, 64)]
@@ -52,10 +57,226 @@ tracks/3/path = NodePath("Spaceship:frame")
 tracks/3/interp = 1
 tracks/3/loop_wrap = true
 tracks/3/keys = {
-"times": PackedFloat32Array(0, 5.1189375, 11.57743, 11.735053, 14.275779, 15.004953, 16.316118, 17.7, 18.066668),
-"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1),
+"times": PackedFloat32Array(0, 6.133333, 11.566667, 14.275779, 44.1167, 45.427868, 46.81175, 47.178417),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1),
 "update": 1,
-"values": [0, 1, 1, 2, 3, 3, 4, 5, 6]
+"values": [0, 1, 2, 3, 3, 4, 5, 6]
+}
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Label:text")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0, 10.023609, 18.11964, 22.025412, 26.021782, 30.011074, 33.9962, 38.041016, 42.069344),
+"transitions": PackedFloat32Array(1.8025013, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 1,
+"values": ["Galaxy: MW-X08 ", "P l a n e t : 3
+L a s t  V i s i t : 1000 Y e a r s
+L a s t K n o w n  I n h a b i t a n t s: 
+I n t e l l i g e n t  L i f e ", "H m m.  I  s h o u l d 
+b e   a b l e   t o  d e t e c t
+s i g n s   o f   l i f e  
+f r o m  h e r e.", "I t's   o n l y 
+d e t e c t ing 
+t e c h n o l o g y.  
+S t r a n g e...", "O u r  s i m u l a t i o n s  a l l     
+ p r e d i c t e d   t h a t  t h e 
+ s p e c i e s   w o u l d   s t i l l  
+ b e   t h  r i v i n g.", " W a s   t h e r e   a   t h r e a t   t h a t   w e   m i s s e d ?", "P e r h a p s   t h i s   c o u l d       b e   a   C o d e   O m e g a .", "E i t h e r  w a y,  my                     d i r e c t i v e   i s   c l e a r .", "I  m u s t  i n v e s t i g a t e  any  p o t e n t i a l  t h r e a t   t o   t h e  u n i v e r s e."]
+}
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("Label:visible")
+tracks/5/interp = 1
+tracks/5/loop_wrap = true
+tracks/5/keys = {
+"times": PackedFloat32Array(0.0666666, 46.09767),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [true, false]
+}
+tracks/6/type = "value"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath("Scanner:texture")
+tracks/6/interp = 1
+tracks/6/loop_wrap = true
+tracks/6/keys = {
+"times": PackedFloat32Array(10.001909),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [ExtResource("4_5gigb")]
+}
+tracks/7/type = "value"
+tracks/7/imported = false
+tracks/7/enabled = true
+tracks/7/path = NodePath("Scanner:position")
+tracks/7/interp = 1
+tracks/7/loop_wrap = true
+tracks/7/keys = {
+"times": PackedFloat32Array(0, 8.666667, 9.1, 9.5, 10, 45.413563, 47.942905),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(-16, 73), Vector2(-28, 83), Vector2(132, 95), Vector2(102, 58), Vector2(107, 81), Vector2(107, 81), Vector2(101, 68)]
+}
+tracks/8/type = "value"
+tracks/8/imported = false
+tracks/8/enabled = true
+tracks/8/path = NodePath("Scanner:scale")
+tracks/8/interp = 1
+tracks/8/loop_wrap = true
+tracks/8/keys = {
+"times": PackedFloat32Array(0, 8.576007, 11.437708, 11.466666, 14.259524, 14.276675, 45.399654, 47.937653),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(1, 1), Vector2(1, 1), Vector2(1, 1), Vector2(2, 2), Vector2(2, 2), Vector2(10, 10), Vector2(10, 10), Vector2(0.5, 0.5)]
+}
+tracks/9/type = "value"
+tracks/9/imported = false
+tracks/9/enabled = true
+tracks/9/path = NodePath("TextureRect:scale")
+tracks/9/interp = 1
+tracks/9/loop_wrap = true
+tracks/9/keys = {
+"times": PackedFloat32Array(0, 9.986929, 9.99051, 14.206237, 18.116524, 18.123238),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(0.47821507, 0.47821507), Vector2(0.47821507, 0.47821507), Vector2(0.54, 0.54), Vector2(0.54, 0.54), Vector2(0.54, 0.54), Vector2(0.7608082, 0.54)]
+}
+tracks/10/type = "value"
+tracks/10/imported = false
+tracks/10/enabled = true
+tracks/10/path = NodePath("TextureRect:texture")
+tracks/10/interp = 1
+tracks/10/loop_wrap = true
+tracks/10/keys = {
+"times": PackedFloat32Array(0, 9.99051),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [ExtResource("5_q6wyh"), ExtResource("4_q6wyh")]
+}
+tracks/11/type = "value"
+tracks/11/imported = false
+tracks/11/enabled = true
+tracks/11/path = NodePath("TextureRect:position")
+tracks/11/interp = 1
+tracks/11/loop_wrap = true
+tracks/11/keys = {
+"times": PackedFloat32Array(0, 9.987931, 9.99051, 14.190298, 18.116526, 18.123238),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(52.000004, 3.0000007), Vector2(52.000004, 3.0000007), Vector2(51.000004, 6.0000005), Vector2(51.000004, 6.0000005), Vector2(51.000004, 6.0000005), Vector2(41.000004, 115.00001)]
+}
+tracks/12/type = "value"
+tracks/12/imported = false
+tracks/12/enabled = true
+tracks/12/path = NodePath("TextureRect/Icon:position")
+tracks/12/interp = 1
+tracks/12/loop_wrap = true
+tracks/12/keys = {
+"times": PackedFloat32Array(18.123238),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(6.571953, 7.4073935)]
+}
+tracks/13/type = "value"
+tracks/13/imported = false
+tracks/13/enabled = true
+tracks/13/path = NodePath("Label:position")
+tracks/13/interp = 1
+tracks/13/loop_wrap = true
+tracks/13/keys = {
+"times": PackedFloat32Array(0, 9.993275, 9.996466, 17.911896, 18.105215, 18.114292, 47.98951),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector2(66, 10), Vector2(66, 10), Vector2(60.999996, 10), Vector2(63, 10), Vector2(60.999996, 10), Vector2(73, 119), Vector2(73, 119)]
+}
+tracks/14/type = "value"
+tracks/14/imported = false
+tracks/14/enabled = true
+tracks/14/path = NodePath("TextureRect/Icon:visible")
+tracks/14/interp = 1
+tracks/14/loop_wrap = true
+tracks/14/keys = {
+"times": PackedFloat32Array(0, 18.123491, 46.249535),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 1,
+"values": [false, true, false]
+}
+tracks/15/type = "value"
+tracks/15/imported = false
+tracks/15/enabled = true
+tracks/15/path = NodePath("Label:custom_maximum_size")
+tracks/15/interp = 1
+tracks/15/loop_wrap = true
+tracks/15/keys = {
+"times": PackedFloat32Array(10.020247, 18.11613, 18.122986),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Vector2(75, 36), Vector2(75, 30), Vector2(56, 30)]
+}
+tracks/16/type = "value"
+tracks/16/imported = false
+tracks/16/enabled = true
+tracks/16/path = NodePath("Label:theme_override_font_sizes/font_size")
+tracks/16/interp = 1
+tracks/16/loop_wrap = true
+tracks/16/keys = {
+"times": PackedFloat32Array(-0.28423575, 0, 9.988699, 18.096073, 18.120996, 47.973713),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1),
+"update": 1,
+"values": [2, 3, 2, 6, 2, 3]
+}
+tracks/17/type = "value"
+tracks/17/imported = false
+tracks/17/enabled = true
+tracks/17/path = NodePath("TextureRect:visible")
+tracks/17/interp = 1
+tracks/17/loop_wrap = true
+tracks/17/keys = {
+"times": PackedFloat32Array(0.004647985, 46.03559),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [true, false]
+}
+tracks/18/type = "value"
+tracks/18/imported = false
+tracks/18/enabled = true
+tracks/18/path = NodePath("Label:theme_override_fonts/font")
+tracks/18/interp = 1
+tracks/18/loop_wrap = true
+tracks/18/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [ExtResource("7_jbgv3")]
+}
+tracks/19/type = "value"
+tracks/19/imported = false
+tracks/19/enabled = true
+tracks/19/path = NodePath("Fadeout:frame")
+tracks/19/interp = 1
+tracks/19/loop_wrap = true
+tracks/19/keys = {
+"times": PackedFloat32Array(48.352, 48.524303, 48.706974, 48.9481, 49.174614, 49.391525),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1),
+"update": 1,
+"values": [0, 1, 2, 3, 4, 4]
+}
+tracks/20/type = "value"
+tracks/20/imported = false
+tracks/20/enabled = true
+tracks/20/path = NodePath("Fadeout:visible")
+tracks/20/interp = 1
+tracks/20/loop_wrap = true
+tracks/20/keys = {
+"times": PackedFloat32Array(0, 48.34925),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [false, true]
 }
 
 [sub_resource type="Animation" id="Animation_q6wyh"]
@@ -108,6 +329,210 @@ tracks/3/keys = {
 "update": 1,
 "values": [1]
 }
+tracks/4/type = "value"
+tracks/4/imported = false
+tracks/4/enabled = true
+tracks/4/path = NodePath("Label:text")
+tracks/4/interp = 1
+tracks/4/loop_wrap = true
+tracks/4/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [""]
+}
+tracks/5/type = "value"
+tracks/5/imported = false
+tracks/5/enabled = true
+tracks/5/path = NodePath("Label:visible")
+tracks/5/interp = 1
+tracks/5/loop_wrap = true
+tracks/5/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+tracks/6/type = "value"
+tracks/6/imported = false
+tracks/6/enabled = true
+tracks/6/path = NodePath("Scanner:texture")
+tracks/6/interp = 1
+tracks/6/loop_wrap = true
+tracks/6/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [ExtResource("4_5gigb")]
+}
+tracks/7/type = "value"
+tracks/7/imported = false
+tracks/7/enabled = true
+tracks/7/path = NodePath("Scanner:position")
+tracks/7/interp = 1
+tracks/7/loop_wrap = true
+tracks/7/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(-28, 83)]
+}
+tracks/8/type = "value"
+tracks/8/imported = false
+tracks/8/enabled = true
+tracks/8/path = NodePath("Scanner:scale")
+tracks/8/interp = 1
+tracks/8/loop_wrap = true
+tracks/8/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(1, 1)]
+}
+tracks/9/type = "value"
+tracks/9/imported = false
+tracks/9/enabled = true
+tracks/9/path = NodePath("TextureRect:scale")
+tracks/9/interp = 1
+tracks/9/loop_wrap = true
+tracks/9/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(0.5736584, 0.5736584)]
+}
+tracks/10/type = "value"
+tracks/10/imported = false
+tracks/10/enabled = true
+tracks/10/path = NodePath("TextureRect:texture")
+tracks/10/interp = 1
+tracks/10/loop_wrap = true
+tracks/10/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [ExtResource("4_q6wyh")]
+}
+tracks/11/type = "value"
+tracks/11/imported = false
+tracks/11/enabled = true
+tracks/11/path = NodePath("TextureRect:position")
+tracks/11/interp = 1
+tracks/11/loop_wrap = true
+tracks/11/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(51.000004, 6.0000005)]
+}
+tracks/12/type = "value"
+tracks/12/imported = false
+tracks/12/enabled = true
+tracks/12/path = NodePath("TextureRect/Icon:position")
+tracks/12/interp = 1
+tracks/12/loop_wrap = true
+tracks/12/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(6.571953, 7.4073935)]
+}
+tracks/13/type = "value"
+tracks/13/imported = false
+tracks/13/enabled = true
+tracks/13/path = NodePath("Label:position")
+tracks/13/interp = 1
+tracks/13/loop_wrap = true
+tracks/13/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(67, 119.000015)]
+}
+tracks/14/type = "value"
+tracks/14/imported = false
+tracks/14/enabled = true
+tracks/14/path = NodePath("TextureRect/Icon:visible")
+tracks/14/interp = 1
+tracks/14/loop_wrap = true
+tracks/14/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
+tracks/15/type = "value"
+tracks/15/imported = false
+tracks/15/enabled = true
+tracks/15/path = NodePath("Label:custom_maximum_size")
+tracks/15/interp = 1
+tracks/15/loop_wrap = true
+tracks/15/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(54, 24)]
+}
+tracks/16/type = "value"
+tracks/16/imported = false
+tracks/16/enabled = true
+tracks/16/path = NodePath("Label:theme_override_font_sizes/font_size")
+tracks/16/interp = 1
+tracks/16/loop_wrap = true
+tracks/16/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [4]
+}
+tracks/17/type = "value"
+tracks/17/imported = false
+tracks/17/enabled = true
+tracks/17/path = NodePath("TextureRect:visible")
+tracks/17/interp = 1
+tracks/17/loop_wrap = true
+tracks/17/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [true]
+}
+tracks/18/type = "value"
+tracks/18/imported = false
+tracks/18/enabled = true
+tracks/18/path = NodePath("Label:theme_override_fonts/font")
+tracks/18/interp = 1
+tracks/18/loop_wrap = true
+tracks/18/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [ExtResource("7_jbgv3")]
+}
+tracks/19/type = "value"
+tracks/19/imported = false
+tracks/19/enabled = true
+tracks/19/path = NodePath("Fadeout:frame")
+tracks/19/interp = 1
+tracks/19/loop_wrap = true
+tracks/19/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [0]
+}
+tracks/20/type = "value"
+tracks/20/imported = false
+tracks/20/enabled = true
+tracks/20/path = NodePath("Fadeout:visible")
+tracks/20/interp = 1
+tracks/20/loop_wrap = true
+tracks/20/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [true]
+}
 
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_knm56"]
 _data = {
@@ -132,6 +557,7 @@ texture = ExtResource("3_3rhu6")
 hframes = 23
 
 [node name="SkipHint" type="Label" parent="." unique_id=240718653]
+visible = false
 layout_mode = 0
 anchor_top = 1.0
 anchor_right = 1.0
@@ -144,6 +570,27 @@ text = "PRESS Z / PAD X TO SKIP"
 horizontal_alignment = 1
 vertical_alignment = 1
 
+[node name="TextureRect" type="TextureRect" parent="." unique_id=1473635016]
+layout_mode = 0
+offset_left = 51.000004
+offset_top = 6.0000005
+offset_right = 163.00012
+offset_bottom = 54.000023
+scale = Vector2(0.5736584, 0.5736584)
+texture = ExtResource("4_q6wyh")
+stretch_mode = 4
+
+[node name="Icon" type="TextureRect" parent="TextureRect" unique_id=1500862148]
+visible = false
+layout_mode = 0
+offset_left = 6.571953
+offset_top = 7.4073935
+offset_right = 46.571953
+offset_bottom = 47.407394
+scale = Vector2(1.5578247, 2.1208892)
+texture = ExtResource("5_knm56")
+stretch_mode = 2
+
 [node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1007185703]
 libraries/ = SubResource("AnimationLibrary_knm56")
 autoplay = &"Galaxy"
@@ -153,3 +600,28 @@ position = Vector2(-26, 38)
 texture = ExtResource("4_tr8lc")
 hframes = 7
 frame = 1
+
+[node name="Scanner" type="Sprite2D" parent="." unique_id=1805930798]
+position = Vector2(-28, 83)
+texture = ExtResource("4_5gigb")
+
+[node name="Label" type="Label" parent="." unique_id=2064504410]
+visible = false
+custom_maximum_size = Vector2(54, 24)
+layout_mode = 0
+offset_left = 67.0
+offset_top = 119.000015
+offset_right = 123.0
+offset_bottom = 149.00002
+scale = Vector2(0.70414144, 0.70414144)
+theme = ExtResource("2_theme")
+theme_override_constants/line_spacing = 4
+theme_override_fonts/font = ExtResource("7_jbgv3")
+theme_override_font_sizes/font_size = 4
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="Fadeout" type="Sprite2D" parent="." unique_id=1633423822]
+position = Vector2(81, 75)
+texture = ExtResource("10_cra3x")
+hframes = 5
