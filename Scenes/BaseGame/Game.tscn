@@ -111,7 +111,7 @@ tile_map_data = PackedByteArray("AAAAAAAAAAABAAEAAAAAAAEAAAABAAEAAAAAAAIAAAABAAE
 tile_set = SubResource("TileSet_mx3nr")
 
 [node name="Start" type="Node2D" parent="." unique_id=991565061]
-position = Vector2(78, 124)
+position = Vector2(39, 135)
 script = ExtResource("9_chapter")
 chapter_title = "Start"
 
