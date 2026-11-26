@@ -2,8 +2,8 @@
 
 [ext_resource type="Script" uid="uid://biy7d7ke67ajc" path="res://Scripts/BaseGame/UI/MainMenu.gd" id="1_script"]
 [ext_resource type="Theme" uid="uid://d222jy22fkcmw" path="res://Assets/Tilemaps/UI/Button Theme.tres" id="2_theme"]
-[ext_resource type="FontFile" uid="uid://csx73tmwjgypi" path="res://Assets/Fonts/CsMurphySemipixelRegularDemo-1jdev.otf" id="3_gfap4"]
 [ext_resource type="Texture2D" uid="uid://co2nijo3k7vpm" path="res://Assets/Tilemaps/Intro Cinematic/Space sun and earthetc..png" id="3_hjfo2"]
+[ext_resource type="FontFile" uid="uid://btu3eobvvbmoc" path="res://Assets/Fonts/AqueneHalfpixelTopDemo-nAzlV.otf" id="4_hjfo2"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_m0wjq"]
 atlas = ExtResource("3_hjfo2")
@@ -40,10 +40,13 @@ animations = [{
 }]
 
 [sub_resource type="LabelSettings" id="LabelSettings_fk41o"]
-font = ExtResource("3_gfap4")
-font_size = 23
-font_color = Color(0.5882353, 0.56078434, 0.4745098, 1)
-shadow_color = Color(0.32915837, 0.3291584, 0.3291584, 0.8117647)
+font = ExtResource("4_hjfo2")
+font_size = 17
+font_color = Color(0.81960785, 0.84705883, 1, 1)
+outline_size = 2
+outline_color = Color(0, 0, 0, 1)
+shadow_size = 2
+shadow_color = Color(0.17254902, 0.003921569, 0.28235295, 1)
 
 [node name="MainMenu" type="Control" unique_id=1991714672]
 texture_filter = 1
@@ -61,15 +64,15 @@ position = Vector2(80, 72)
 sprite_frames = SubResource("SpriteFrames_y8xgx")
 animation = &"Background"
 autoplay = "Background"
-frame_progress = 0.91468835
+frame_progress = 0.69558096
 
 [node name="CenterContainer" type="CenterContainer" parent="." unique_id=1828596582]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = -10.0
-offset_bottom = -10.0
+offset_top = -8.0
+offset_bottom = -8.0
 grow_horizontal = 2
 grow_vertical = 2
 
