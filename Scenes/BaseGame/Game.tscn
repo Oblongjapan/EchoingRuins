@@ -184,7 +184,11 @@ trigger_size = Vector2(48, 8)
 link_id = &"22"
 
 [node name="Checkpoint3" parent="Chapter2" unique_id=278148549 instance=ExtResource("10_checkpoint")]
-position = Vector2(-77.025635, -661.23566)
+position = Vector2(-67.025635, -770.23566)
+trigger_size = Vector2(8, 32)
+respawn_offset = Vector2(12, 16)
+link_id = &"24"
+extra_link_ids = Array[StringName]([&"25", &"26"])
 
 [node name="SpawnPoint" type="Marker2D" parent="Chapter2" unique_id=717695069]
 position = Vector2(306.97437, -5.2356567)

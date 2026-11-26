@@ -23,6 +23,7 @@ func _draw() -> void:
 		draw_texture_rect(door_sprite, Rect2(0, 0, TILE_SIZE, height_tiles * TILE_SIZE), false)
 
 func _ready() -> void:
+	start_open = false
 	super._ready()
 	if not Engine.is_editor_hint():
 		add_to_group(BARRIER_GROUP)

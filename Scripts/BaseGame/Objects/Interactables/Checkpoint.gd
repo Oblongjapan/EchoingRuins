@@ -20,6 +20,8 @@ signal activated
 ## Doors, FireThrowers and Updrafts with this link ID stay solved once this checkpoint is reached, for example
 ## a door opened by a switch puzzle stays open when backtracking.
 @export var link_id: StringName = &""
+## Extra link IDs that stay solved once this checkpoint is reached, in addition to link_id.
+@export var extra_link_ids: Array[StringName] = []
 
 var reached := false
 
@@ -35,11 +37,23 @@ func get_respawn_position() -> Vector2:
 ## Marks the checkpoint as reached and applies its linked puzzle state.
 func reach() -> void:
 	reached = true
-	if link_id != &"":
-		for target in get_tree().get_nodes_in_group(Door.LINK_GROUP_PREFIX + link_id):
-			if target.has_method("set_checkpoint_completed"):
-				target.set_checkpoint_completed()
+	var targets: Array[Node] = []
+	for id in _get_link_ids():
+		for target in get_tree().get_nodes_in_group(Door.LINK_GROUP_PREFIX + id):
+			if not targets.has(target):
+				targets.append(target)
+	for target in targets:
+		if target.has_method("set_checkpoint_completed"):
+			target.set_checkpoint_completed()
 	activated.emit()
+
+# link_id plus extra_link_ids, without blanks or duplicates.
+func _get_link_ids() -> Array[StringName]:
+	var ids: Array[StringName] = []
+	for id in [link_id] + extra_link_ids:
+		if id != &"" and not ids.has(id):
+			ids.append(id)
+	return ids
 
 func _on_body_entered(body: Node2D) -> void:
 	if body is PlayerCharacter and not body.replaying:
