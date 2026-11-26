@@ -1,0 +1,19 @@
+[remap]
+
+importer="mp3"
+type="AudioStreamMP3"
+uid="uid://b10sm8me7v7u0"
+path="res://.godot/imported/Furnace Room.mp3-7bec5e13eba6a4091109446e1b0d7645.mp3str"
+
+[deps]
+
+source_file="res://Audio/Music/Furnace Room.mp3"
+dest_files=["res://.godot/imported/Furnace Room.mp3-7bec5e13eba6a4091109446e1b0d7645.mp3str"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

@@ -46,7 +46,7 @@ tracks/2/interp = 1
 tracks/2/loop_wrap = true
 tracks/2/keys = {
 "times": PackedFloat32Array(-0.06666666, -0.03333333, 0, 1, 3.000692, 4.866667, 45.223553, 46.03967, 47.456882, 48.027782),
-"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"transitions": PackedFloat32Array(1, 1, 1, 3.863748, 0.27739242, 1, 1, 1, 1, 1),
 "update": 0,
 "values": [Vector2(-26, 38), Vector2(14.661255, 55.20284), Vector2(-14, 47), Vector2(12.4475975, 61.02524), Vector2(75, 86), Vector2(96, 93), Vector2(96, 93), Vector2(97, 80), Vector2(99, 68), Vector2(102, 64)]
 }
@@ -69,14 +69,14 @@ tracks/4/path = NodePath("Label:text")
 tracks/4/interp = 1
 tracks/4/loop_wrap = true
 tracks/4/keys = {
-"times": PackedFloat32Array(0, 10.023609, 18.11964, 22.025412, 26.021782, 30.011074, 33.9962, 38.041016, 42.069344),
-"transitions": PackedFloat32Array(1.8025013, 1, 1, 1, 1, 1, 1, 1, 1),
+"times": PackedFloat32Array(0, 10.023609, 18.11964, 22.025412, 26.021782, 30.011074, 33.9962, 37.93706, 42.069344),
+"transitions": PackedFloat32Array(1.5691671, 1, 1, 1, 1, 1, 1, 1, 1),
 "update": 1,
-"values": ["Galaxy: MW-X08 ", "P l a n e t : 3
+"values": ["G a l a x y : M W - X 0 8 ", "P l a n e t : 3
 L a s t  V i s i t : 1000 Y e a r s
 L a s t K n o w n  I n h a b i t a n t s: 
-I n t e l l i g e n t  L i f e ", "H m m.  I  s h o u l d 
-b e   a b l e   t o  d e t e c t
+I n t e l l i g e n t  L i f e ", "H m m.  I  s h o u l d  
+b e   a b l e   t o  d e t e c t 
 s i g n s   o f   l i f e  
 f r o m  h e r e.", "I t's   o n l y 
 d e t e c t ing 
@@ -84,7 +84,9 @@ t e c h n o l o g y.
 S t r a n g e...", "O u r  s i m u l a t i o n s  a l l     
  p r e d i c t e d   t h a t  t h e 
  s p e c i e s   w o u l d   s t i l l  
- b e   t h  r i v i n g.", " W a s   t h e r e   a   t h r e a t   t h a t   w e   m i s s e d ?", "P e r h a p s   t h i s   c o u l d       b e   a   C o d e   O m e g a .", "E i t h e r  w a y,  my                     d i r e c t i v e   i s   c l e a r .", "I  m u s t  i n v e s t i g a t e  any  p o t e n t i a l  t h r e a t   t o   t h e  u n i v e r s e."]
+ b e   t h r i v i n g.", " W a s   t h e r e   a   t h r e a t   t h a t   w e   m i s s e d ?", "P e r h a p s   t h i s   c o u l d 
+b e   a   C o d e   O m e g a .", "E i t h e r  w a y,  my 
+d i r e c t i v e   i s   c l e a r .", "I  m u s t  i n v e s t i g a t e  any  p o t e n t i a l  t h r e a t   t o   t h e  u n i v e r s e."]
 }
 tracks/5/type = "value"
 tracks/5/imported = false
@@ -118,7 +120,7 @@ tracks/7/interp = 1
 tracks/7/loop_wrap = true
 tracks/7/keys = {
 "times": PackedFloat32Array(0, 8.666667, 9.1, 9.5, 10, 45.413563, 47.942905),
-"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1),
+"transitions": PackedFloat32Array(1, 0.5946034, 2.1435485, 0.3922917, 1, 1, 1),
 "update": 0,
 "values": [Vector2(-16, 73), Vector2(-28, 83), Vector2(132, 95), Vector2(102, 58), Vector2(107, 81), Vector2(107, 81), Vector2(101, 68)]
 }
@@ -189,10 +191,10 @@ tracks/13/path = NodePath("Label:position")
 tracks/13/interp = 1
 tracks/13/loop_wrap = true
 tracks/13/keys = {
-"times": PackedFloat32Array(0, 9.993275, 9.996466, 17.911896, 18.105215, 18.114292, 47.98951),
-"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1),
+"times": PackedFloat32Array(0, 9.978307, 9.993275, 9.996466, 17.911896, 18.105215, 18.114292, 22.023552, 22.025316, 26.021482, 26.021875, 47.98951),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
 "update": 0,
-"values": [Vector2(66, 10), Vector2(66, 10), Vector2(60.999996, 10), Vector2(63, 10), Vector2(60.999996, 10), Vector2(73, 119), Vector2(73, 119)]
+"values": [Vector2(60, 10), Vector2(60, 10), Vector2(66, 10), Vector2(60.999996, 10), Vector2(63, 10), Vector2(60.999996, 10), Vector2(73, 119), Vector2(73, 119), Vector2(80, 119), Vector2(80, 119), Vector2(73, 119), Vector2(73, 119)]
 }
 tracks/14/type = "value"
 tracks/14/imported = false
@@ -278,9 +280,21 @@ tracks/20/keys = {
 "update": 1,
 "values": [false, true]
 }
+tracks/21/type = "value"
+tracks/21/imported = false
+tracks/21/enabled = true
+tracks/21/path = NodePath("SkipHint:visible")
+tracks/21/interp = 1
+tracks/21/loop_wrap = true
+tracks/21/keys = {
+"times": PackedFloat32Array(-0.18653135, 49.574116),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [false, true]
+}
 
 [sub_resource type="Animation" id="Animation_q6wyh"]
-length = 0.001
+length = 79.73574
 tracks/0/type = "value"
 tracks/0/imported = false
 tracks/0/enabled = true
@@ -533,6 +547,18 @@ tracks/20/keys = {
 "update": 1,
 "values": [true]
 }
+tracks/21/type = "value"
+tracks/21/imported = false
+tracks/21/enabled = true
+tracks/21/path = NodePath("SkipHint:visible")
+tracks/21/interp = 1
+tracks/21/loop_wrap = true
+tracks/21/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [false]
+}
 
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_knm56"]
 _data = {
@@ -558,15 +584,17 @@ hframes = 23
 
 [node name="SkipHint" type="Label" parent="." unique_id=240718653]
 visible = false
-layout_mode = 0
+z_index = 2
+layout_mode = 1
+anchors_preset = 12
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = -18.0
-offset_bottom = -4.0
+offset_top = -80.0
+offset_bottom = -66.0
 grow_horizontal = 2
 grow_vertical = 0
-text = "PRESS Z / PAD X TO SKIP"
+text = "PRESS Z / PAD X TO CONTINUE"
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -574,7 +602,7 @@ vertical_alignment = 1
 layout_mode = 0
 offset_left = 51.000004
 offset_top = 6.0000005
-offset_right = 163.00012
+offset_right = 163.00015
 offset_bottom = 54.000023
 scale = Vector2(0.5736584, 0.5736584)
 texture = ExtResource("4_q6wyh")
@@ -622,6 +650,6 @@ horizontal_alignment = 1
 autowrap_mode = 2
 
 [node name="Fadeout" type="Sprite2D" parent="." unique_id=1633423822]
-position = Vector2(81, 75)
+position = Vector2(80, 72)
 texture = ExtResource("10_cra3x")
 hframes = 5

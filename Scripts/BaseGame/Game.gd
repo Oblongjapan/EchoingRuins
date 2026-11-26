@@ -43,9 +43,13 @@ var _death_chapter: Chapter
 var _visit_timer := 0.0
 var _camera_lock_polygon: Polygon2D
 var _chapter_camera_bounds: Node2D
+## Camera bounds polygons (global coordinates) of the chapters that have their own music, keyed by chapter name.
+var _music_areas := {}
 
 func _ready() -> void:
 	add_to_group("game")
+	_collect_music_areas()
+	Music.set_area(&"")
 	Music.play_regular_music()
 	damage_audio = AudioStreamPlayer.new()
 	damage_audio.stream = TAKE_DAMAGE_SOUND
@@ -79,10 +83,30 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	damage_cooldown = maxf(0.0, damage_cooldown - delta)
+	_update_area_music()
 	_visit_timer -= delta
 	if _visit_timer <= 0.0:
 		_visit_timer = ROOM_VISIT_INTERVAL
 		update_visited_rooms()
+
+func _collect_music_areas() -> void:
+	for area_name: StringName in Music.AREA_NAMES:
+		var polygon := get_node_or_null(NodePath("CameraBounds/%s" % area_name)) as Polygon2D
+		if polygon != null:
+			_music_areas[area_name] = polygon.global_transform * polygon.polygon
+
+## Plays the music of the camera bounds polygon the player is inside, and the default BGM outside all of them.
+func _update_area_music() -> void:
+	var player := get_active_player()
+	if player == null:
+		return
+	var point := player.get_center()
+	var current := &""
+	for area_name: StringName in _music_areas:
+		if Geometry2D.is_point_in_polygon(point, _music_areas[area_name]):
+			current = area_name
+			break
+	Music.set_area(current)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_R:

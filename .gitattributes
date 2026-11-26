@@ -1,0 +1,1 @@
+Release[[:space:]]Build/index.apple-touch-icon.zip filter=lfs diff=lfs merge=lfs -text
