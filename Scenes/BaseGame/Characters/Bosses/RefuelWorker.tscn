@@ -2,6 +2,255 @@
 
 [ext_resource type="PackedScene" path="res://Scenes/BaseGame/Characters/Enemy.tscn" id="1_enemy"]
 [ext_resource type="Script" path="res://Scripts/BaseGame/Characters/Bosses/RefuelWorker.gd" id="2_worker"]
+[ext_resource type="Texture2D" path="res://Assets/Tilemaps/Objects/NPCs/WorkerBot Moving +Idle.png" id="3_moving"]
+[ext_resource type="Texture2D" path="res://Assets/Tilemaps/Objects/NPCs/WorkerBot Valveturn.png" id="4_valve"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_m0"]
+atlas = ExtResource("3_moving")
+region = Rect2(0, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_m1"]
+atlas = ExtResource("3_moving")
+region = Rect2(16, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_m2"]
+atlas = ExtResource("3_moving")
+region = Rect2(32, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_m3"]
+atlas = ExtResource("3_moving")
+region = Rect2(48, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_m4"]
+atlas = ExtResource("3_moving")
+region = Rect2(64, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_m5"]
+atlas = ExtResource("3_moving")
+region = Rect2(80, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_m6"]
+atlas = ExtResource("3_moving")
+region = Rect2(96, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_m7"]
+atlas = ExtResource("3_moving")
+region = Rect2(112, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_m8"]
+atlas = ExtResource("3_moving")
+region = Rect2(128, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_m9"]
+atlas = ExtResource("3_moving")
+region = Rect2(144, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_m10"]
+atlas = ExtResource("3_moving")
+region = Rect2(160, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_m11"]
+atlas = ExtResource("3_moving")
+region = Rect2(176, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_m12"]
+atlas = ExtResource("3_moving")
+region = Rect2(192, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_m13"]
+atlas = ExtResource("3_moving")
+region = Rect2(208, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_m14"]
+atlas = ExtResource("3_moving")
+region = Rect2(224, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_m15"]
+atlas = ExtResource("3_moving")
+region = Rect2(240, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_m16"]
+atlas = ExtResource("3_moving")
+region = Rect2(256, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_m17"]
+atlas = ExtResource("3_moving")
+region = Rect2(272, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_m18"]
+atlas = ExtResource("3_moving")
+region = Rect2(288, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_m19"]
+atlas = ExtResource("3_moving")
+region = Rect2(304, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_m20"]
+atlas = ExtResource("3_moving")
+region = Rect2(320, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_m21"]
+atlas = ExtResource("3_moving")
+region = Rect2(336, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_m22"]
+atlas = ExtResource("3_moving")
+region = Rect2(352, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_m23"]
+atlas = ExtResource("3_moving")
+region = Rect2(368, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_m24"]
+atlas = ExtResource("3_moving")
+region = Rect2(384, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_m25"]
+atlas = ExtResource("3_moving")
+region = Rect2(400, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_m26"]
+atlas = ExtResource("3_moving")
+region = Rect2(416, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_m27"]
+atlas = ExtResource("3_moving")
+region = Rect2(432, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_m28"]
+atlas = ExtResource("3_moving")
+region = Rect2(448, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_m29"]
+atlas = ExtResource("3_moving")
+region = Rect2(464, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_v0"]
+atlas = ExtResource("4_valve")
+region = Rect2(0, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_v1"]
+atlas = ExtResource("4_valve")
+region = Rect2(16, 0, 16, 16)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_worker"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_m0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_m1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_m2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_m3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_m4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_m5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_m6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_m7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_m8")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_m9")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_m10")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_m11")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_m12")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_m13")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_m14")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_m15")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_m16")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_m17")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_m18")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_m19")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_m20")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_m21")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_m22")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_m23")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_m24")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_m25")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_m26")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_m27")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_m28")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_m29")
+}],
+"loop": true,
+"name": &"Walking",
+"speed": 7.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_v0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_v1")
+}],
+"loop": true,
+"name": &"Valveturn",
+"speed": 5.0
+}]
 
 [node name="RefuelWorker" instance=ExtResource("1_enemy")]
 script = ExtResource("2_worker")
+
+[node name="StateIndicator" parent="." index="0"]
+offset_left = -8.0
+offset_right = 8.0
+
+[node name="AnimatedSprite2D" parent="." index="1"]
+modulate = Color(1, 1, 1, 1)
+position = Vector2(0, -3)
+sprite_frames = SubResource("SpriteFrames_worker")
+animation = &"Walking"

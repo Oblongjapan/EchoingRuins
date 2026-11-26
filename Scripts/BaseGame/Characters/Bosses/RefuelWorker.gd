@@ -9,8 +9,9 @@ signal finished(worker: RefuelWorker, refueled: bool)
 enum Phase { ARRIVING, WORKING, DONE }
 
 const WORK_PURPLE := Color(0.6, 0.2, 0.8, 0.7)
-const BAR_HEIGHT := 24.0
-const BAR_BOTTOM := 4.0
+const VALVE_ANIMATION := &"Valveturn"
+const BAR_HEIGHT := 16.0
+const BAR_BOTTOM := 5.0
 const SLOWED_SPEED := 0.5
 
 ## Seconds of work needed before the Fuel Stack is added. A projectile hit doubles it.
@@ -30,7 +31,7 @@ func setup(target_x: float) -> void:
 	_target_x = target_x
 	_exit_x = global_position.x
 	_set_direction(signf(target_x - global_position.x))
-	_play(WALK_ANIMATION, chase_animation_speed)
+	_play(WALK_ANIMATION, 1.0)
 
 func _physics_process(delta: float) -> void:
 	_ignore_players()
@@ -77,7 +78,7 @@ func repel(_direction_x: float) -> void:
 func _begin_work() -> void:
 	_phase = Phase.WORKING
 	velocity = Vector2.ZERO
-	_play(IDLE_ANIMATION, 1.0)
+	_play(VALVE_ANIMATION, SLOWED_SPEED if _slowed else 1.0)
 	indicator.color = WORK_PURPLE
 	_update_bar()
 	indicator.visible = true
@@ -114,7 +115,7 @@ func _start_leaving() -> void:
 	remove_from_group("enemy")
 	indicator.visible = false
 	_set_direction(signf(_exit_x - global_position.x))
-	_play(WALK_ANIMATION, chase_animation_speed)
+	_play(WALK_ANIMATION, 1.0)
 
 func _walk_away(delta: float) -> void:
 	var offset := _exit_x - global_position.x

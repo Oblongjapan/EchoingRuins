@@ -64,7 +64,7 @@ position = Vector2(80, 72)
 sprite_frames = SubResource("SpriteFrames_y8xgx")
 animation = &"Background"
 autoplay = "Background"
-frame_progress = 0.69558096
+frame_progress = 0.22290713
 
 [node name="CenterContainer" type="CenterContainer" parent="." unique_id=1828596582]
 layout_mode = 1
@@ -82,6 +82,7 @@ layout_mode = 2
 theme_override_constants/separation = 0
 
 [node name="Title" type="Label" parent="CenterContainer/VBox" unique_id=1895450137]
+texture_filter = 3
 layout_mode = 2
 text = "Echoing Ruins"
 label_settings = SubResource("LabelSettings_fk41o")
