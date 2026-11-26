@@ -3,10 +3,46 @@
 [ext_resource type="Script" uid="uid://biy7d7ke67ajc" path="res://Scripts/BaseGame/UI/MainMenu.gd" id="1_script"]
 [ext_resource type="Theme" uid="uid://d222jy22fkcmw" path="res://Assets/Tilemaps/UI/Button Theme.tres" id="2_theme"]
 [ext_resource type="FontFile" uid="uid://csx73tmwjgypi" path="res://Assets/Fonts/CsMurphySemipixelRegularDemo-1jdev.otf" id="3_gfap4"]
+[ext_resource type="Texture2D" uid="uid://co2nijo3k7vpm" path="res://Assets/Tilemaps/Intro Cinematic/Space sun and earthetc..png" id="3_hjfo2"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_m0wjq"]
+atlas = ExtResource("3_hjfo2")
+region = Rect2(0, 0, 160, 144)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_63nsk"]
+atlas = ExtResource("3_hjfo2")
+region = Rect2(160, 0, 160, 144)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5uowr"]
+atlas = ExtResource("3_hjfo2")
+region = Rect2(320, 0, 160, 144)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_y8xgx"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_m0wjq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_63nsk")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5uowr")
+}],
+"loop": 2,
+"name": &"Background",
+"speed": 9.0
+}, {
+"frames": [],
+"loop": 1,
+"name": &"default",
+"speed": 5.0
+}]
 
 [sub_resource type="LabelSettings" id="LabelSettings_fk41o"]
 font = ExtResource("3_gfap4")
-font_color = Color(0.627451, 0.627451, 0.54509807, 1)
+font_size = 23
+font_color = Color(0.5882353, 0.56078434, 0.4745098, 1)
 shadow_color = Color(0.32915837, 0.3291584, 0.3291584, 0.8117647)
 
 [node name="MainMenu" type="Control" unique_id=1991714672]
@@ -20,44 +56,27 @@ grow_vertical = 2
 theme = ExtResource("2_theme")
 script = ExtResource("1_script")
 
-[node name="Background" type="ColorRect" parent="." unique_id=1615805141]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-color = Color(0.035, 0.055, 0.09, 1)
-
-[node name="TopAccent" type="ColorRect" parent="." unique_id=105544449]
-layout_mode = 0
-offset_right = 160.0
-offset_bottom = 2.0
-mouse_filter = 2
-color = Color(0.17, 0.65, 0.66, 1)
-
-[node name="BottomAccent" type="ColorRect" parent="." unique_id=1219774122]
-layout_mode = 0
-anchor_top = 1.0
-anchor_bottom = 1.0
-offset_top = -2.0
-offset_right = 160.0
-mouse_filter = 2
-color = Color(0.17, 0.65, 0.66, 1)
+[node name="Background" type="AnimatedSprite2D" parent="." unique_id=1993690568]
+position = Vector2(80, 72)
+sprite_frames = SubResource("SpriteFrames_y8xgx")
+animation = &"Background"
+autoplay = "Background"
+frame_progress = 0.91468835
 
 [node name="CenterContainer" type="CenterContainer" parent="." unique_id=1828596582]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_top = -10.0
+offset_bottom = -10.0
 grow_horizontal = 2
 grow_vertical = 2
 
 [node name="VBox" type="VBoxContainer" parent="CenterContainer" unique_id=316021569]
 custom_minimum_size = Vector2(112, 0)
 layout_mode = 2
-theme_override_constants/separation = 2
+theme_override_constants/separation = 0
 
 [node name="Title" type="Label" parent="CenterContainer/VBox" unique_id=1895450137]
 layout_mode = 2
