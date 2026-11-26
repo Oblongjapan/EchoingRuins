@@ -20,6 +20,8 @@ const HANDS_FULL_HOLD_TIME := 1.0
 const HANDS_FULL_FADE_TIME := 0.5
 # A dropped object that falls this far below where it started (into a pit) returns there.
 const FALL_RESET_DISTANCE := 1000.0
+# Seconds the object takes to glide back to where it started.
+const RETURN_HOME_TIME := 0.8
 
 @export var item: CarryableItem:
 	set(value):
@@ -30,6 +32,14 @@ const FALL_RESET_DISTANCE := 1000.0
 ## Dropped beside a KeyDoor with the same link_id, this unlocks it.
 @export var link_id: StringName = &""
 @export var hands_full_text := "My hands are full.."
+## When true, a Scout touching the object picks it up without pressing interact. Other forms are ignored
+## (and see no "hands full" label) unless they press interact. After it is dropped or returned, the Scout
+## has to leave the object before it can auto pick it up again. While carried, it also unlocks a matching
+## KeyDoor the Scout touches without pressing interact.
+@export var auto_interact := false
+## While carried, the object glides back to where it started once every switch using its link_id has
+## deactivated (for example, when a timed Switch runs out). Needs a link_id.
+@export var return_home_on_link_release := false
 
 var _carrier: PlayerCharacter
 var _players: Array[Node2D] = []
@@ -44,6 +54,10 @@ var _default_mask := 0
 var _default_z_index := 0
 var _default_z_relative := true
 var _hands_full_tween: Tween
+var _return_tween: Tween
+var _active_switches := 0
+var _auto_interact_blocked := false
+var _auto_interact_grace_frame := 0
 
 @onready var _sprite: Sprite2D = $Sprite2D
 @onready var _body_shape: CollisionShape2D = $CollisionShape2D
@@ -64,6 +78,8 @@ func _ready() -> void:
 	_default_z_relative = z_as_relative
 	_prompt.set("action", interact_action)
 	_hands_full_label.text = hands_full_text
+	if return_home_on_link_release and link_id != &"":
+		add_to_group(Door.LINK_GROUP_PREFIX + link_id)
 	_interact_area.body_entered.connect(_on_body_entered)
 	_interact_area.body_exited.connect(_on_body_exited)
 
@@ -86,6 +102,8 @@ func _process(delta: float) -> void:
 			_update_carried(delta)
 		if Input.is_action_just_pressed(interact_action):
 			_interact()
+		if auto_interact:
+			_auto_interact()
 	# The prompt and label stay upright and unscaled however the object itself is rotated.
 	_overlay.global_transform = Transform2D(0.0, global_position)
 
@@ -103,23 +121,46 @@ func drop() -> void:
 	if is_instance_valid(_carrier):
 		center = _carrier.get_center()
 		facing = _carrier.get_facing()
-		_carrier.carried_object = null
-		_carrier.carry_changed_frame = Engine.get_process_frames()
-	_carrier = null
-	z_as_relative = _default_z_relative
-	z_index = _default_z_index
-	_sprite.modulate = Color.WHITE
-	collision_mask = _default_mask
+	_release()
 	_place_in_front(center, facing)
 	velocity = Vector2.ZERO
 	_falling = true
-	_interact_area.set_deferred("monitoring", true)
 	dropped.emit()
 	if link_id == &"":
 		return
 	for door: KeyDoor in get_tree().get_nodes_in_group("key_door"):
 		if door.try_unlock(self):
 			return
+
+
+## Detaches from the carrier and glides back to where it started.
+func return_home() -> void:
+	if _carrier == null:
+		return
+	_release()
+	velocity = Vector2.ZERO
+	_falling = false
+	# Nothing can collide with or pick up the object until it is back.
+	collision_mask = 0
+	_interact_area.set_deferred("monitoring", false)
+	_players.clear()
+	_update_prompt()
+	dropped.emit()
+	if _return_tween != null:
+		_return_tween.kill()
+	_return_tween = create_tween()
+	_return_tween.tween_property(self, "global_position", _home_position, RETURN_HOME_TIME).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	await _return_tween.finished
+	collision_mask = _default_mask
+	_interact_area.monitoring = true
+
+
+## Called by Switches with this object's link_id. Once every active switch has released, a carried
+## object returns home.
+func set_switch_pressed(pressed: bool) -> void:
+	_active_switches = maxi(_active_switches + (1 if pressed else -1), 0)
+	if _active_switches == 0 and not pressed:
+		return_home()
 
 
 ## Glides to `target` (global) and stops being a usable object; used when it unlocks a KeyDoor.
@@ -133,6 +174,21 @@ func float_to(target: Vector2, duration: float) -> void:
 	var tween := create_tween()
 	tween.tween_property(self, "global_position", target, duration).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	await tween.finished
+
+
+func _release() -> void:
+	if is_instance_valid(_carrier):
+		_carrier.carried_object = null
+		_carrier.carry_changed_frame = Engine.get_process_frames()
+	_carrier = null
+	z_as_relative = _default_z_relative
+	z_index = _default_z_index
+	_sprite.modulate = Color.WHITE
+	collision_mask = _default_mask
+	_auto_interact_blocked = true
+	# Overlaps are only reported again a physics frame or two after monitoring is re-enabled.
+	_auto_interact_grace_frame = Engine.get_physics_frames() + 3
+	_interact_area.set_deferred("monitoring", true)
 
 
 func _pick_up(player: PlayerCharacter) -> void:
@@ -186,6 +242,21 @@ func _update_carried(delta: float) -> void:
 	var carrier_z := _carrier.z_index + _carrier.animated_sprite.z_index
 	z_index = carrier_z + (1 if depth >= 0.0 else -1)
 	_sprite.modulate = BEHIND_MODULATE.lerp(Color.WHITE, (depth + 1.0) / 2.0)
+	if auto_interact:
+		_auto_unlock()
+
+
+# A carried object with auto_interact unlocks a matching KeyDoor its carrier touches, without a drop.
+func _auto_unlock() -> void:
+	if link_id == &"":
+		return
+	for door: KeyDoor in get_tree().get_nodes_in_group("key_door"):
+		if door.can_unlock(self, _last_center):
+			_release()
+			velocity = Vector2.ZERO
+			dropped.emit()
+			door.try_unlock(self, _last_center)
+			return
 
 
 func _interact() -> void:
@@ -203,6 +274,23 @@ func _interact() -> void:
 		elif player.carried_object == null and player.carry_changed_frame != frame:
 			_pick_up(player)
 		return
+
+
+# Only a form that can carry picks the object up, and never one that just let go of it, so dropping it
+# while standing on it doesn't pick it straight back up.
+func _auto_interact() -> void:
+	if _carrier != null:
+		return
+	if _players.is_empty() and Engine.get_physics_frames() >= _auto_interact_grace_frame:
+		_auto_interact_blocked = false
+	if _players.is_empty() or _auto_interact_blocked:
+		return
+	var frame := Engine.get_process_frames()
+	for body in _players:
+		var player := body as PlayerCharacter
+		if is_instance_valid(player) and player.can_carry and player.carried_object == null and player.carry_changed_frame != frame:
+			_pick_up(player)
+			return
 
 
 func _show_hands_full() -> void:

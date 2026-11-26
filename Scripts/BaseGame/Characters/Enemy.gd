@@ -67,6 +67,10 @@ const PROJECTILE_SPAWN_OFFSET := Vector2(10.0, -7.0)
 @onready var contact_hitbox: Area2D = $ContactHitbox
 
 var health := 0
+## Set by spawners before the enemy enters the tree: skip patrolling and start chasing the player.
+var start_chasing := false
+## Set by spawners before the enemy enters the tree: false stops it from ever shooting.
+var can_shoot := true
 var direction := 1.0
 var state := State.PATROL
 var _state_time := 0.0
@@ -96,7 +100,10 @@ func _ready() -> void:
 	_stasis_effect = StasisEffect.new()
 	add_child(_stasis_effect)
 	_set_direction(float(initial_direction))
-	_enter_patrol()
+	if start_chasing:
+		_enter_chase(true)
+	else:
+		_enter_patrol()
 
 func _physics_process(delta: float) -> void:
 	_ignore_players()
@@ -266,7 +273,7 @@ func _enter_alert() -> void:
 	_will_shoot = false
 	if target != null:
 		_face_toward(target)
-		_will_shoot = absf(target.get_center().y - global_position.y) <= SAME_HEIGHT_TOLERANCE and randf() < shoot_chance
+		_will_shoot = can_shoot and absf(target.get_center().y - global_position.y) <= SAME_HEIGHT_TOLERANCE and randf() < shoot_chance
 	_play(IDLE_ANIMATION, 1.0)
 	_flash_indicator(INDICATOR_YELLOW, ALERT_FLASHES, alert_duration)
 

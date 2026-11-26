@@ -96,7 +96,6 @@ icon_alignment = 1
 
 [node name="ContinueButton" type="Button" parent="CenterContainer/VBox" unique_id=362802453]
 layout_mode = 2
-disabled = true
 text = "Continue"
 flat = true
 icon_alignment = 1

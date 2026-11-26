@@ -270,7 +270,8 @@ chapter_title = "Chapter 4"
 show_chapter_reveal = true
 
 [node name="Checkpoint" parent="Chapter4" unique_id=242214574 instance=ExtResource("10_checkpoint")]
-position = Vector2(-159, 173)
+position = Vector2(-170, 177)
+trigger_size = Vector2(8, 32)
 respawn_offset = Vector2(20, 1)
 
 [node name="Checkpoint2" parent="Chapter4" unique_id=1175017182 instance=ExtResource("10_checkpoint")]
