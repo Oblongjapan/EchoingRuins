@@ -370,7 +370,7 @@ follow_speed = 15.0
 
 [node name="Chapter1" type="Polygon2D" parent="CameraBounds" unique_id=1735202203]
 color = Color(0.2, 0.8, 1, 0.25)
-polygon = PackedVector2Array(557, 1170, 12, 1168, 12, 512, 188, 512, 188, 160, -20, 160, -20, -16, 364, -16, 363, -16, 364, 158, 380, 160, 380, 512, 557, 514, 551, 872)
+polygon = PackedVector2Array(557, 1170, 12, 1168, 9, 622, -174, 601, -176, 501, 188, 512, 188, 160, -20, 160, -20, -16, 364, -16, 363, -16, 364, 158, 380, 160, 380, 512, 557, 514, 551, 872)
 
 [node name="Chapter2" type="Polygon2D" parent="CameraBounds" unique_id=1735202204]
 color = Color(0.2, 0.8, 1, 0.25)
@@ -406,5 +406,9 @@ polygon = PackedVector2Array(1148, 32, 1148, 192, 988.00006, 193, 989.00006, 111
 [node name="Chapter6" type="Polygon2D" parent="CameraBounds" unique_id=1735202210]
 color = Color(0.2, 0.8, 1, 0.25)
 polygon = PackedVector2Array(396, 1505, 572, 1505, 572, 1841, 12, 1841, 12, 1505, 188, 1505, 188, 1169, 396, 1169)
+
+[node name="Chapter1Room4" type="Polygon2D" parent="CameraBounds" unique_id=1735202211]
+color = Color(0.2, 0.8, 1, 0.25)
+polygon = PackedVector2Array(-372, 400, -180, 400, -180, 464, 188, 464, 188, 736, 12, 736, 12, 640, -372, 640)
 
 [editable path="Chapter1/Checkpoint3"]
