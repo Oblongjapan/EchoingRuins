@@ -44,9 +44,7 @@ Chapter3:
 Chapter4: 
 - (Chapter4/Room1) is a 2x1 tile room located at [(2,7), and (1,7)]
 - (Chapter4/Room2) is a 1x2 tile room located at [(1,8), and (1,9)]
-- (Chapter4/Room3) is a 2x1 tile room located at [(1,10), and (2,10)]
-- (Chapter4/Room4) is a 2x1 tile room located at [(3,10), and (4,10)]
-- (Chapter4/Room5) is a 2x2 tile room located at [(4,9), (5,9), (4,8), and (5,8)]
+- (Chapter4/Room5) is a 2x2 tile room located at [(2,8), (2,9), (3,8), and (3,9)]
 
 Chapter5: 
 - (Chapter5/Room1) is a 1x2 tile room located at [(10,4), and (10,3)]

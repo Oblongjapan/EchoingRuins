@@ -9,8 +9,10 @@ const LATCHED_TINT := Color(0.6, 1.0, 0.6)
 # A hit switch in toggle mode ignores hits for this long after flipping, so one attack can't flip it twice.
 const TOGGLE_HIT_COOLDOWN_MSEC := 250
 
-## Operates every Door, FireThrower and Updraft with the same link ID while this switch is active.
+## Operates every Door, FireThrower and Updraft with the same link ID (this one or any extra) while this switch is active.
 @export var link_id: StringName = &""
+## Extra link IDs this switch operates in addition to link_id. Give each effect its own ID so a Checkpoint can keep one solved (like a door) without the other (like hazards).
+@export var extra_link_ids: Array[StringName] = []
 @export var hit_to_activate := false:
 	set(value):
 		hit_to_activate = value
@@ -47,8 +49,9 @@ func _ready() -> void:
 		_trigger_audio.stream = load(TRIGGER_SOUND)
 		_trigger_audio.bus = &"SFX"
 		add_child(_trigger_audio)
-	if toggle_mode and sync_across_rooms and link_id != &"":
-		add_to_group(SYNC_GROUP_PREFIX + link_id)
+	if toggle_mode and sync_across_rooms:
+		for id in _get_link_ids():
+			add_to_group(SYNC_GROUP_PREFIX + id)
 	if toggle_mode and start_active:
 		# Waits a frame so every linked object has joined its group.
 		_set_pressed.call_deferred(true)
@@ -126,12 +129,28 @@ func _set_pressed(pressed: bool, from_sync := false) -> void:
 	_basic_sprite.modulate = LATCHED_TINT if toggle_mode and _pressed else Color.WHITE
 	if _trigger_audio and not from_sync and (pressed or toggle_mode):
 		_trigger_audio.play()
-	if link_id == &"":
-		return
-	for target in get_tree().get_nodes_in_group(Door.LINK_GROUP_PREFIX + link_id):
+	var ids := _get_link_ids()
+	var targets: Array[Node] = []
+	for id in ids:
+		for target in get_tree().get_nodes_in_group(Door.LINK_GROUP_PREFIX + id):
+			if not targets.has(target):
+				targets.append(target)
+	for target in targets:
 		target.set_switch_pressed(pressed)
 	if from_sync or not toggle_mode or not sync_across_rooms:
 		return
-	for other in get_tree().get_nodes_in_group(SYNC_GROUP_PREFIX + link_id):
-		if other != self:
-			other.sync_pressed(pressed)
+	var others: Array[Node] = []
+	for id in ids:
+		for other in get_tree().get_nodes_in_group(SYNC_GROUP_PREFIX + id):
+			if other != self and not others.has(other):
+				others.append(other)
+	for other in others:
+		other.sync_pressed(pressed)
+
+# link_id plus extra_link_ids, without blanks or duplicates.
+func _get_link_ids() -> Array[StringName]:
+	var ids: Array[StringName] = []
+	for id in [link_id] + extra_link_ids:
+		if id != &"" and not ids.has(id):
+			ids.append(id)
+	return ids

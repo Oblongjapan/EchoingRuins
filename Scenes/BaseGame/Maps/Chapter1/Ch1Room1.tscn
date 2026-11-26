@@ -42,7 +42,8 @@ script = ExtResource("lightning_script")
 position = Vector2(320, 144)
 rotation = 1.5707964
 height_tiles = 16
-speed = 20.0
+opening_speed = 40.0
+closing_speed = 10.0
 opening_delay = 0.1
 link_id = &"11"
 

@@ -78,6 +78,7 @@ var _knockback_origin_x := 0.0
 var _repel_direction := 0.0
 var _indicator_tween: Tween
 var _ignored_players: Array[Node] = []
+var _ignored_frozen_enemies: Array[Enemy] = []
 var _stasis_effect: StasisEffect
 var _sprite_base_modulate := Color.WHITE
 
@@ -99,6 +100,7 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	_ignore_players()
+	_ignore_frozen_enemies()
 	_state_time += delta
 	if not is_on_floor():
 		velocity += get_gravity() * gravity_scale * delta
@@ -384,6 +386,26 @@ func _ignore_players() -> void:
 		_ignored_players.append(player)
 		add_collision_exception_with(player)
 		player.add_collision_exception_with(self)
+
+# Frozen enemies stay hittable (projectiles extend the freeze) but other enemies walk through them.
+func _ignore_frozen_enemies() -> void:
+	for i in range(_ignored_frozen_enemies.size() - 1, -1, -1):
+		var other := _ignored_frozen_enemies[i]
+		if is_instance_valid(other) and other.state == State.FROZEN and state != State.FROZEN:
+			continue
+		_ignored_frozen_enemies.remove_at(i)
+		if is_instance_valid(other):
+			remove_collision_exception_with(other)
+			other.remove_collision_exception_with(self)
+	if state == State.FROZEN:
+		return
+	for node in get_tree().get_nodes_in_group("enemy"):
+		var other := node as Enemy
+		if other == null or other == self or other.state != State.FROZEN or _ignored_frozen_enemies.has(other):
+			continue
+		_ignored_frozen_enemies.append(other)
+		add_collision_exception_with(other)
+		other.add_collision_exception_with(self)
 
 func _show_indicator(color: Color) -> void:
 	_stop_indicator()

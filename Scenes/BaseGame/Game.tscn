@@ -31,8 +31,6 @@
 [ext_resource type="PackedScene" uid="uid://bpkt0yapus05e" path="res://Scenes/BaseGame/Maps/Chapter3/Ch3Room8.tscn" id="21_btbnv"]
 [ext_resource type="PackedScene" uid="uid://duk4tbch1c4i4" path="res://Scenes/BaseGame/Maps/Chapter4/Ch4Room1.tscn" id="23_wg3kc"]
 [ext_resource type="PackedScene" uid="uid://cnxoorgtyiar2" path="res://Scenes/BaseGame/Maps/Chapter4/Ch4Room2.tscn" id="24_btbnv"]
-[ext_resource type="PackedScene" uid="uid://d2kg17p1wjydb" path="res://Scenes/BaseGame/Maps/Chapter4/Ch4Room3.tscn" id="25_qxsiu"]
-[ext_resource type="PackedScene" uid="uid://dddvuamsx6xvb" path="res://Scenes/BaseGame/Maps/Chapter4/Ch4Room4.tscn" id="26_agw7x"]
 [ext_resource type="PackedScene" uid="uid://bkvfmhxmd4dpo" path="res://Scenes/BaseGame/Maps/Chapter4/Ch4Room5.tscn" id="27_8oahn"]
 [ext_resource type="PackedScene" uid="uid://dan2mht76w8g4" path="res://Scenes/BaseGame/Maps/Chapter5/Ch5Room1.tscn" id="28_xtnkp"]
 [ext_resource type="PackedScene" uid="uid://bd4q5fb21wc78" path="res://Scenes/BaseGame/Maps/Chapter5/Ch5Room2.tscn" id="29_mc8ss"]
@@ -96,7 +94,7 @@ pattern_5 = SubResource("TileMapPattern_rajel")
 pattern_6 = SubResource("TileMapPattern_vvhu1")
 pattern_7 = SubResource("TileMapPattern_lbihj")
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_e6drm"]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_o6xb3"]
 resource_local_to_scene = true
 size = Vector2(192, 8)
 
@@ -149,7 +147,7 @@ position = Vector2(267.30908, 81.56366)
 trigger_size = Vector2(192, 8)
 
 [node name="CollisionShape2D" parent="Chapter1/Checkpoint3" index="0"]
-shape = SubResource("RectangleShape2D_e6drm")
+shape = SubResource("RectangleShape2D_o6xb3")
 
 [node name="SpawnPoint" type="Marker2D" parent="Chapter1" unique_id=1354522417]
 position = Vector2(53.309082, -739.43634)
@@ -178,12 +176,19 @@ show_chapter_reveal = true
 [node name="Checkpoint" parent="Chapter2" unique_id=1405518706 instance=ExtResource("10_checkpoint")]
 position = Vector2(44.974365, -0.23565674)
 respawn_offset = Vector2(0, 0.846)
+link_id = &"21"
 
 [node name="Checkpoint2" parent="Chapter2" unique_id=930107107 instance=ExtResource("10_checkpoint")]
-position = Vector2(-375.02563, -318.23566)
+position = Vector2(-359.02563, -316.23566)
+trigger_size = Vector2(48, 8)
+link_id = &"22"
 
 [node name="Checkpoint3" parent="Chapter2" unique_id=278148549 instance=ExtResource("10_checkpoint")]
-position = Vector2(-77.025635, -661.23566)
+position = Vector2(-67.025635, -770.23566)
+trigger_size = Vector2(8, 32)
+respawn_offset = Vector2(12, 16)
+link_id = &"24"
+extra_link_ids = Array[StringName]([&"25", &"26"])
 
 [node name="SpawnPoint" type="Marker2D" parent="Chapter2" unique_id=717695069]
 position = Vector2(306.97437, -5.2356567)
@@ -224,6 +229,7 @@ respawn_offset = Vector2(48, 48)
 position = Vector2(502, 369)
 trigger_size = Vector2(32, 8)
 respawn_offset = Vector2(0, 24)
+link_id = &"32"
 
 [node name="Checkpoint3" parent="Chapter3" unique_id=861797738 instance=ExtResource("10_checkpoint")]
 position = Vector2(174, 945)
@@ -268,10 +274,7 @@ position = Vector2(-159, 173)
 respawn_offset = Vector2(20, 1)
 
 [node name="Checkpoint2" parent="Chapter4" unique_id=1175017182 instance=ExtResource("10_checkpoint")]
-position = Vector2(59, 701)
-
-[node name="Checkpoint3" parent="Chapter4" unique_id=1621451445 instance=ExtResource("10_checkpoint")]
-position = Vector2(398, 257)
+position = Vector2(121, 261)
 
 [node name="SpawnPoint" type="Marker2D" parent="Chapter4" unique_id=1423927107]
 position = Vector2(26, 45)
@@ -282,14 +285,8 @@ position = Vector2(-286, 49)
 [node name="Room2" parent="Chapter4" unique_id=1694341859 instance=ExtResource("24_btbnv")]
 position = Vector2(-286, 225)
 
-[node name="Room3" parent="Chapter4" unique_id=321902586 instance=ExtResource("25_qxsiu")]
-position = Vector2(-270, 577)
-
-[node name="Room4" parent="Chapter4" unique_id=1598401858 instance=ExtResource("26_agw7x")]
-position = Vector2(114, 577)
-
 [node name="Room5" parent="Chapter4" unique_id=707598631 instance=ExtResource("27_8oahn")]
-position = Vector2(194, 241)
+position = Vector2(-78, 241)
 
 [node name="Chapter5" type="Node2D" parent="." unique_id=1454859764]
 position = Vector2(785, 221)
@@ -377,7 +374,7 @@ polygon = PackedVector2Array(557, 1170, 12, 1168, 12, 512, 188, 512, 188, 160, -
 
 [node name="Chapter2" type="Polygon2D" parent="CameraBounds" unique_id=1735202204]
 color = Color(0.2, 0.8, 1, 0.25)
-polygon = PackedVector2Array(-564, 192, -372, 192, -372, 224, -180, 224, -178, 495, 12, 512, 11, 653, -177, 587, -372, 576, -372, 368, -564, 368, -564, 688, -372, 688, -372, 848, 12, 848, 12, 1024, -756, 1024, -756, 384, -948, 384, -948, 160, -756, 160, -756, -160, -564, -160)
+polygon = PackedVector2Array(-564, 192, -372, 192, -372, 224, -180, 224, -178, 495, 12, 512, 12, 618, -372, 576, -372, 368, -564, 368, -564, 688, -372, 688, -372, 848, 12, 848, 12, 1024, -756, 1024, -756, 384, -948, 384, -948, 160, -756, 160, -756, -160, -564, -160)
 
 [node name="Chapter3" type="Polygon2D" parent="CameraBounds" unique_id=1735202205]
 color = Color(0.2, 0.8, 1, 0.25)
@@ -389,8 +386,11 @@ color = Color(1, 0.2, 0.2, 0.25)
 polygon = PackedVector2Array(972, 1376, 1164, 1376, 1164, 1584, 972, 1584)
 
 [node name="Chapter4" type="Polygon2D" parent="CameraBounds" unique_id=1735202207]
+position = Vector2(-326.7563, 260.3636)
+scale = Vector2(0.6771184, 0.7457387)
 color = Color(0.2, 0.8, 1, 0.25)
-polygon = PackedVector2Array(-628, 1200, -820, 1200, -820, 1552, -532, 1552, -532, 1216, -148, 1216, -148, 1552, -228, 1552, -228, 1728, -996, 1728, -996, 1552, -1012, 1552, -1012, 1024, -628, 1024)
+polygon = PackedVector2Array(-442.8968, 1026.6768, -445.84546, 1275.6198, -136.2298, 1277.44, -136.2298, 1328.3961, -136.2298, 1359.238, -137.7042, 1608.6552, -136.22989, 1660.9524, -136.22989, 1733.3636, -1014.95355, 1733.3636, -1010.523, 1555.0171, -1012, 1552, -1012, 1024, -628, 1024)
+uv = PackedVector2Array(-628, 1200, -820, 1200, -820, 1552, -532, 1552, -532, 1216, -148, 1216, -148, 1552, -228, 1552, -228, 1728, -996, 1728, -996, 1552, -1012, 1552, -1012, 1024, -628, 1024)
 
 [node name="Chapter5" type="Polygon2D" parent="CameraBounds" unique_id=1735202208]
 position = Vector2(-35.3125, 0)

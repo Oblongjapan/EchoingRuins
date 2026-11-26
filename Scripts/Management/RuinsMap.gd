@@ -37,9 +37,7 @@ const ROOM_MAP_CELLS := {
 	"Chapter4": {
 		"Room1": [Vector2i(2, 7), Vector2i(1, 7)],
 		"Room2": [Vector2i(1, 8), Vector2i(1, 9)],
-		"Room3": [Vector2i(1, 10), Vector2i(2, 10)],
-		"Room4": [Vector2i(3, 10), Vector2i(4, 10)],
-		"Room5": [Vector2i(4, 9), Vector2i(5, 9), Vector2i(4, 8), Vector2i(5, 8)],
+		"Room5": [Vector2i(2, 8), Vector2i(2, 9), Vector2i(3, 8), Vector2i(3, 9)],
 	},
 	"Chapter5": {
 		"Room1": [Vector2i(10, 4), Vector2i(10, 3)],

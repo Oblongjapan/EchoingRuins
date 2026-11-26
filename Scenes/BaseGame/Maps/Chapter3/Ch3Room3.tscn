@@ -48,9 +48,10 @@ sections = 6
 position = Vector2(160, 80)
 rotation = 1.5707964
 height_tiles = 8
-speed = 10.0
+opening_speed = 10.0
+closing_speed = 10.0
 opening_delay = 0.0
-link_id = &"31"
+link_id = &"32"
 
 [node name="TriggeredFire1" parent="." unique_id=1488404294 instance=ExtResource("7_uvhrt")]
 position = Vector2(1, 24)
@@ -99,6 +100,7 @@ position = Vector2(15, 204)
 [node name="Switch" parent="." unique_id=602230310 instance=ExtResource("9_uvhrt")]
 position = Vector2(128, 16)
 link_id = &"31"
+extra_link_ids = Array[StringName]([&"32"])
 
 [node name="Collectible2" parent="." unique_id=1070314197 instance=ExtResource("8_s012a")]
 position = Vector2(129, 264)
