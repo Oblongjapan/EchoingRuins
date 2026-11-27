@@ -33,8 +33,6 @@ script = ExtResource("lightning_script")
 [node name="Ladder" parent="." unique_id=940584332 instance=ExtResource("5_80hci")]
 position = Vector2(336, 16)
 sections = 11
-link_id = null
-start_open = null
 
 [node name="Ladder2" parent="." unique_id=1330392961 instance=ExtResource("5_80hci")]
 position = Vector2(-16, 48)
@@ -136,3 +134,6 @@ force_area_offset = Vector2(-222, 72)
 spawn_link_id = &"48"
 forced_spawn_count = 2
 forced_spawn_delay_1 = 7.0
+
+[node name="Collectible2" parent="." unique_id=1562592597 instance=ExtResource("10_4077d")]
+position = Vector2(232, 56)

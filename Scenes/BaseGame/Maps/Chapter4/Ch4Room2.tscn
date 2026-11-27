@@ -85,3 +85,6 @@ position = Vector2(128, 92)
 rotation = -1.5707964
 height_tiles = 4
 link_id = &"43"
+
+[node name="Collectible2" parent="." unique_id=1491637791 instance=ExtResource("7_nutv3")]
+position = Vector2(8, 248)
