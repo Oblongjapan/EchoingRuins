@@ -52,3 +52,6 @@ block_area_offset = Vector2(-48, 26)
 use_force_area = true
 force_area_size = Vector2(32, 8)
 force_area_offset = Vector2(-64, 98)
+
+[node name="Collectible2" parent="." unique_id=531026422 instance=ExtResource("6_y65js")]
+position = Vector2(128, 40)

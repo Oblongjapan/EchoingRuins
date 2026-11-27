@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Interactables/KeyDoor.tscn" id="8_eu7ph"]
 [ext_resource type="PackedScene" uid="uid://dc7m00jaxjbp3" path="res://Scenes/BaseGame/Objects/Carryables/Carryable.tscn" id="9_xkfke"]
 [ext_resource type="PackedScene" uid="uid://p5qdcxkjhxyr" path="res://Scenes/BaseGame/Objects/Interactables/Door.tscn" id="10_xkfke"]
+[ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Collectibles/Collectible.tscn" id="11_nrhtl"]
 [ext_resource type="TileSet" uid="uid://b3tpgi4fg85uw" path="res://BGtile_set.tres" id="bg_tileset"]
 [ext_resource type="TileSet" uid="uid://7mkrt23k2ulc" path="res://Assets/Tilemaps/Objects/Hazards/LightningTrap.tres" id="hazard_tiles"]
 [ext_resource type="Script" uid="uid://djrd57of11tgm" path="res://Scripts/BaseGame/Objects/Hazards/LightningTrap.gd" id="lightning_script"]
@@ -33,8 +34,6 @@ script = ExtResource("lightning_script")
 [node name="Ladder" parent="." unique_id=940584332 instance=ExtResource("5_s6juo")]
 position = Vector2(0, 32)
 sections = 7
-link_id = null
-start_open = null
 
 [node name="EnemySpawner" parent="." unique_id=984676484 instance=ExtResource("6_xf8e7")]
 position = Vector2(346, 87)
@@ -50,7 +49,7 @@ forced_spawn_delay_2 = 1.2
 [node name="Switch" parent="." unique_id=602230310 instance=ExtResource("7_n3biy")]
 position = Vector2(112, 80)
 link_id = &"41"
-active_duration = 10.0
+active_duration = 8.0
 timed_step = true
 
 [node name="KeyDoor" parent="." unique_id=839394695 instance=ExtResource("8_eu7ph")]
@@ -67,3 +66,6 @@ return_home_on_link_release = true
 position = Vector2(316, 80)
 height_tiles = 4
 link_id = &"41"
+
+[node name="Collectible" parent="." unique_id=2126929587 instance=ExtResource("11_nrhtl")]
+position = Vector2(169, -2)
