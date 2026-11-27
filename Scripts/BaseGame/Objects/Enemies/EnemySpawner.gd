@@ -50,17 +50,37 @@ const FORCE_AREA_COLOR := Color(0.3, 1.0, 0.4)
 	set(value):
 		force_area_offset = value
 		queue_redraw()
+
+@export_group("Link Spawn")
+## When set, this spawner only spawns when a Switch with this link ID becomes active (after being inactive),
+## or when an AmbushTrigger with this link ID sends a wave, using the settings below. It no longer spawns
+## on its own or at the request of other spawners.
+@export var spawn_link_id: StringName = &""
+## How many enemies one activation produces. The first appears right away and the rest follow after the
+## delays below. Link spawns ignore the Room's enemy limit.
+@export_range(1, 3, 1) var forced_spawn_count := 1
+## Seconds between the 1st and 2nd enemy (when the count is 2 or more).
+@export_range(0.0, 30.0, 0.05, "or_greater") var forced_spawn_delay_1 := 0.5
+## Seconds between the 2nd and 3rd enemy (when the count is 3).
+@export_range(0.0, 30.0, 0.05, "or_greater") var forced_spawn_delay_2 := 0.5
 @export_group("")
 
 # Untyped so enemies freed elsewhere can still be iterated and checked with is_instance_valid().
 var _enemies := []
 var _delay_remaining := 0.0
 var _room: Node2D
+# Enemies of a link spawn that have not appeared yet, and the seconds until the next one.
+var _burst_remaining := 0
+var _burst_timer := 0.0
+var _queued_waves := 0
+var _active_switches := 0
 
 func _ready() -> void:
 	if Engine.is_editor_hint():
 		return
 	add_to_group("enemy_spawner")
+	if spawn_link_id != &"":
+		add_to_group(Door.LINK_GROUP_PREFIX + spawn_link_id)
 	_room = RoomUtil.get_room(self)
 	_delay_remaining = spawn_delay
 
@@ -70,7 +90,8 @@ func _physics_process(delta: float) -> void:
 	var player := RoomUtil.get_active_player(get_tree())
 	if player != null:
 		_cull_stray_enemies(player)
-	if _is_room_full() or player == null or not _is_in_player_room(player):
+	_update_burst(delta, player)
+	if _is_link_spawner() or _is_room_full() or player == null or not _is_in_player_room(player):
 		_delay_remaining = spawn_delay
 		return
 	# The delay keeps running while the player is in this spawner's Block Area (or can see it).
@@ -84,6 +105,69 @@ func _physics_process(delta: float) -> void:
 		spawner._spawn_enemy(player)
 		spawner._delay_remaining = spawn_delay
 		_delay_remaining = spawn_delay
+
+## Called by Switches with this spawner's spawn_link_id. Only an activation from fully inactive spawns.
+func set_switch_pressed(pressed: bool) -> void:
+	var was_active := _active_switches > 0
+	_active_switches = maxi(_active_switches + (1 if pressed else -1), 0)
+	if was_active or _active_switches == 0:
+		return
+	spawn_wave()
+
+## Spawns one wave: forced_spawn_count enemies, spaced by the Link Spawn delays. A wave requested while
+## another is still spawning starts right after it. Used by Switches and AmbushTriggers.
+func spawn_wave() -> void:
+	if enemy_scene == null:
+		return
+	if _burst_remaining > 0:
+		_queued_waves += 1
+		return
+	var player := RoomUtil.get_active_player(get_tree())
+	if player == null or not _is_in_player_room(player):
+		return
+	_start_wave(player)
+
+## True while a wave is still spawning or queued.
+func is_spawning() -> bool:
+	return _burst_remaining > 0 or _queued_waves > 0
+
+func _start_wave(player: PlayerCharacter) -> void:
+	_spawn_enemy(player, true)
+	_burst_remaining = forced_spawn_count - 1
+	_burst_timer = forced_spawn_delay_1
+
+func _is_link_spawner() -> bool:
+	return spawn_link_id != &""
+
+# Spawns the rest of a link spawn, then any waves queued behind it. All of it is dropped if the player
+# leaves the Room.
+func _update_burst(delta: float, player: PlayerCharacter) -> void:
+	if _burst_remaining <= 0:
+		return
+	if player == null or not _is_in_player_room(player):
+		_burst_remaining = 0
+		_queued_waves = 0
+		return
+	_burst_timer -= delta
+	if _burst_timer > 0.0:
+		return
+	_spawn_enemy(player, true)
+	_burst_remaining -= 1
+	# The second gap is the one between the 2nd and 3rd enemy.
+	_burst_timer = forced_spawn_delay_2
+	if _burst_remaining == 0 and _queued_waves > 0:
+		_queued_waves -= 1
+		_start_wave(player)
+
+## Removes every enemy this spawner made (no loot) and cancels enemies it still had queued.
+func clear_enemies() -> void:
+	for enemy in _enemies:
+		if is_instance_valid(enemy) and not enemy.is_queued_for_deletion():
+			enemy.cull()
+	_enemies = []
+	_burst_remaining = 0
+	_queued_waves = 0
+	_delay_remaining = spawn_delay
 
 ## Enemies from this spawner that are still alive.
 func get_enemy_count() -> int:
@@ -131,7 +215,7 @@ func _is_in_player_room(player: PlayerCharacter) -> bool:
 	return _room == null or RoomUtil.get_room_bounds(_room).has_point(player.get_center())
 
 func _can_spawn_at(player: PlayerCharacter) -> bool:
-	if enemy_scene == null:
+	if enemy_scene == null or _is_link_spawner():
 		return false
 	if _is_player_forcing(player):
 		return true
@@ -143,7 +227,7 @@ func _is_player_blocking(player: PlayerCharacter) -> bool:
 	return _area_has_point(block_area_size, block_area_offset, player.get_center())
 
 func _is_player_forcing(player: PlayerCharacter) -> bool:
-	return use_force_area and _area_has_point(force_area_size, force_area_offset, player.get_center())
+	return use_force_area and not _is_link_spawner() and _area_has_point(force_area_size, force_area_offset, player.get_center())
 
 func _area_has_point(size: Vector2, offset: Vector2, point: Vector2) -> bool:
 	return size.x > 0.0 and size.y > 0.0 and Rect2(offset - size * 0.5, size).has_point(to_local(point))
@@ -177,7 +261,7 @@ func _get_visible_rect() -> Rect2:
 	var view := viewport.get_canvas_transform().affine_inverse() * viewport.get_visible_rect()
 	return view.grow(OFFSCREEN_MARGIN)
 
-func _spawn_enemy(player: PlayerCharacter) -> void:
+func _spawn_enemy(player: PlayerCharacter, from_link := false) -> void:
 	var enemy := enemy_scene.instantiate() as CharacterBody2D
 	if enemy == null or not enemy.has_method("is_alive"):
 		push_error("%s: enemy_scene must be an Enemy scene." % name)
@@ -193,6 +277,9 @@ func _spawn_enemy(player: PlayerCharacter) -> void:
 		SpawnDirection.TOWARD_PLAYER:
 			direction = -1 if player.get_center().x < global_position.x else 1
 	enemy.set("initial_direction", direction)
+	if from_link:
+		enemy.set("start_chasing", true)
+		enemy.set("can_shoot", false)
 	get_parent().add_child(enemy)
 	enemy.global_position = global_position
 	enemy.reset_physics_interpolation()

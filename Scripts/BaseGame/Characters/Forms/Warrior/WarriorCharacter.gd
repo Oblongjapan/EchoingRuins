@@ -19,6 +19,8 @@ signal hammer_hit(target: Node)
 @export var hammer_knockback_multiplier := 2.0
 ## Upward launch speed of the Rocket Jump (negative is up). About 1.5 times the Scout's jump height.
 @export var rocket_jump_velocity := -282.0
+## Damage each Slash Combo strike deals to regular enemies (before the frozen damage multiplier).
+@export_range(1, 10, 1) var slash_combo_damage := 2
 @export_group("")
 
 @onready var sword_pivot: Node2D = $SwordPivot
@@ -41,6 +43,7 @@ var lunge_moving := false
 var _previous_movement_locked := false
 var _previous_facing_locked := false
 var _hit_targets: Array[Node] = []
+var _attack_damage := 1
 
 func set_facing(direction: int) -> void:
 	super.set_facing(direction)
@@ -104,6 +107,7 @@ func _start_attack(animation_name: StringName) -> void:
 	facing_locked = true
 	_update_weapon_facing(_locked_facing)
 	_hit_targets.clear()
+	_attack_damage = slash_combo_damage if animation_name == &"SlashCombo" else 1
 	if animation_name == &"Attack":
 		sword_pivot.rotation = 0.0
 		sword.visible = true
@@ -146,7 +150,10 @@ func _hit_enemy(target: Node) -> bool:
 		return false
 	if not _hit_targets.has(target):
 		_hit_targets.append(target)
-		target.take_hit(self)
+		if _attack_damage > 1 and target is Enemy:
+			(target as Enemy).take_damage(_attack_damage, self)
+		else:
+			target.take_hit(self)
 	return true
 
 func _on_animation_finished(_animation_name: StringName) -> void:

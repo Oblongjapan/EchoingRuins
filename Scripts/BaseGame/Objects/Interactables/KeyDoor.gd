@@ -27,16 +27,23 @@ func get_center() -> Vector2:
 
 
 ## Called when `carryable` is dropped. Returns true if it matches and is close enough, in which case the
-## unlock sequence starts.
-func try_unlock(carryable: Carryable) -> bool:
-	if _unlocked or link_id == &"" or carryable.link_id != link_id:
-		return false
-	var local := to_local(carryable.global_position)
-	if not Rect2(Vector2.ZERO, SIZE).grow(unlock_margin).has_point(local):
+## unlock sequence starts. `touch_point` (global) is an extra position, such as the carrier, that also counts.
+func try_unlock(carryable: Carryable, touch_point := Vector2.INF) -> bool:
+	if not can_unlock(carryable, touch_point):
 		return false
 	_unlocked = true
 	_play_unlock(carryable)
 	return true
+
+
+## True if `carryable` matches this door and it, or `touch_point` (global), is beside the door.
+func can_unlock(carryable: Carryable, touch_point := Vector2.INF) -> bool:
+	if _unlocked or link_id == &"" or carryable.link_id != link_id:
+		return false
+	var area := Rect2(Vector2.ZERO, SIZE).grow(unlock_margin)
+	if area.has_point(to_local(carryable.global_position)):
+		return true
+	return touch_point != Vector2.INF and area.has_point(to_local(touch_point))
 
 
 func _play_unlock(carryable: Carryable) -> void:
