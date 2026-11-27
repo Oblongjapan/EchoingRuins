@@ -51,7 +51,7 @@ tile_set = ExtResource("terrain_shared")
 
 [node name="Hazards" type="TileMapLayer" parent="." unique_id=649865838]
 texture_filter = 3
-tile_map_data = PackedByteArray("AAAAAB8ABQAAAAAAAAADAB8ABQAAAAAAAAAEAB8ABQAAAAAAAAAAAA0ABAAAAAAAAAADAA0ABAAAAAAAAAAEAA0ABAAAAAAAAAA=")
+tile_map_data = PackedByteArray("AAADAB8ABQAAAAAAAAAEAB8ABQAAAAAAAAADAA0ABAAAAAAAAAAEAA0ABAAAAAAAAAA=")
 tile_set = ExtResource("hazard_tiles")
 script = ExtResource("lightning_script")
 
