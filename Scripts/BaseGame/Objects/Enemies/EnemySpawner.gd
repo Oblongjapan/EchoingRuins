@@ -53,7 +53,8 @@ const FORCE_AREA_COLOR := Color(0.3, 1.0, 0.4)
 
 @export_group("Link Spawn")
 ## When set, this spawner only spawns when a Switch with this link ID becomes active (after being inactive),
-## using the settings below. It no longer spawns on its own or at the request of other spawners.
+## or when an AmbushTrigger with this link ID sends a wave, using the settings below. It no longer spawns
+## on its own or at the request of other spawners.
 @export var spawn_link_id: StringName = &""
 ## How many enemies one activation produces. The first appears right away and the rest follow after the
 ## delays below. Link spawns ignore the Room's enemy limit.
@@ -71,6 +72,7 @@ var _room: Node2D
 # Enemies of a link spawn that have not appeared yet, and the seconds until the next one.
 var _burst_remaining := 0
 var _burst_timer := 0.0
+var _queued_waves := 0
 var _active_switches := 0
 
 func _ready() -> void:
@@ -108,11 +110,28 @@ func _physics_process(delta: float) -> void:
 func set_switch_pressed(pressed: bool) -> void:
 	var was_active := _active_switches > 0
 	_active_switches = maxi(_active_switches + (1 if pressed else -1), 0)
-	if was_active or _active_switches == 0 or enemy_scene == null:
+	if was_active or _active_switches == 0:
+		return
+	spawn_wave()
+
+## Spawns one wave: forced_spawn_count enemies, spaced by the Link Spawn delays. A wave requested while
+## another is still spawning starts right after it. Used by Switches and AmbushTriggers.
+func spawn_wave() -> void:
+	if enemy_scene == null:
+		return
+	if _burst_remaining > 0:
+		_queued_waves += 1
 		return
 	var player := RoomUtil.get_active_player(get_tree())
 	if player == null or not _is_in_player_room(player):
 		return
+	_start_wave(player)
+
+## True while a wave is still spawning or queued.
+func is_spawning() -> bool:
+	return _burst_remaining > 0 or _queued_waves > 0
+
+func _start_wave(player: PlayerCharacter) -> void:
 	_spawn_enemy(player, true)
 	_burst_remaining = forced_spawn_count - 1
 	_burst_timer = forced_spawn_delay_1
@@ -120,12 +139,14 @@ func set_switch_pressed(pressed: bool) -> void:
 func _is_link_spawner() -> bool:
 	return spawn_link_id != &""
 
-# Spawns the rest of a link spawn. It is dropped if the player leaves the Room.
+# Spawns the rest of a link spawn, then any waves queued behind it. All of it is dropped if the player
+# leaves the Room.
 func _update_burst(delta: float, player: PlayerCharacter) -> void:
 	if _burst_remaining <= 0:
 		return
 	if player == null or not _is_in_player_room(player):
 		_burst_remaining = 0
+		_queued_waves = 0
 		return
 	_burst_timer -= delta
 	if _burst_timer > 0.0:
@@ -134,6 +155,19 @@ func _update_burst(delta: float, player: PlayerCharacter) -> void:
 	_burst_remaining -= 1
 	# The second gap is the one between the 2nd and 3rd enemy.
 	_burst_timer = forced_spawn_delay_2
+	if _burst_remaining == 0 and _queued_waves > 0:
+		_queued_waves -= 1
+		_start_wave(player)
+
+## Removes every enemy this spawner made (no loot) and cancels enemies it still had queued.
+func clear_enemies() -> void:
+	for enemy in _enemies:
+		if is_instance_valid(enemy) and not enemy.is_queued_for_deletion():
+			enemy.cull()
+	_enemies = []
+	_burst_remaining = 0
+	_queued_waves = 0
+	_delay_remaining = spawn_delay
 
 ## Enemies from this spawner that are still alive.
 func get_enemy_count() -> int:

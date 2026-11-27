@@ -56,6 +56,7 @@ var _default_z_relative := true
 var _hands_full_tween: Tween
 var _return_tween: Tween
 var _active_switches := 0
+var _used := false
 var _auto_interact_blocked := false
 var _auto_interact_grace_frame := 0
 
@@ -73,6 +74,7 @@ func _ready() -> void:
 	if Engine.is_editor_hint():
 		return
 	_home_position = global_position
+	add_to_group("carryable")
 	_default_mask = collision_mask
 	_default_z_index = z_index
 	_default_z_relative = z_as_relative
@@ -163,8 +165,27 @@ func set_switch_pressed(pressed: bool) -> void:
 		return_home()
 
 
+## Puts the object back where it started, unless it was already used up on a KeyDoor. Used on respawn.
+func reset_to_home() -> void:
+	if _used or is_queued_for_deletion():
+		return
+	if _return_tween != null:
+		_return_tween.kill()
+	if _carrier != null:
+		_release()
+	collision_mask = _default_mask
+	velocity = Vector2.ZERO
+	_falling = false
+	global_position = _home_position
+	reset_physics_interpolation()
+	_players.clear()
+	_interact_area.set_deferred("monitoring", true)
+	_update_prompt()
+
+
 ## Glides to `target` (global) and stops being a usable object; used when it unlocks a KeyDoor.
 func float_to(target: Vector2, duration: float) -> void:
+	_used = true
 	_falling = false
 	velocity = Vector2.ZERO
 	collision_mask = 0

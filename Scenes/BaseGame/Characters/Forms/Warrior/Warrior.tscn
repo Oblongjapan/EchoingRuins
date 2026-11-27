@@ -269,7 +269,7 @@ tracks/3/path = NodePath(".:lunge_moving")
 tracks/3/interp = 1
 tracks/3/loop_wrap = true
 tracks/3/keys = {
-"times": PackedFloat32Array(0, 0.63, 0.87, 1.48, 1.56, 2.4966667, 2.7366667),
+"times": PackedFloat32Array(0, 0.63, 0.8333333, 1.48, 1.6, 2.4966667, 2.7366667),
 "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1),
 "update": 1,
 "values": [false, true, false, true, false, true, false]
@@ -318,6 +318,7 @@ can_rocket_jump = true
 lunge_speed = 110.0
 hammer_knockback_multiplier = 2.0
 rocket_jump_velocity = -282.0
+slash_combo_damage = 2
 character_name = "Warrior"
 can_jump = false
 can_carry = false
@@ -340,6 +341,7 @@ position = Vector2(54.999996, 123.99999)
 rotation = -1.0
 
 [node name="Sword" type="Sprite2D" parent="SwordPivot" index="0" unique_id=2144109635]
+visible = false
 texture_filter = 1
 position = Vector2(6.0099335, 1.9699711)
 texture = ExtResource("4_u3gve")
@@ -347,6 +349,7 @@ texture = ExtResource("4_u3gve")
 [node name="SwordHitbox" type="Area2D" parent="SwordPivot" index="1" unique_id=1703240671]
 position = Vector2(3.81465e-06, -1.907379e-08)
 collision_layer = 0
+monitoring = false
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="SwordPivot/SwordHitbox" index="0" unique_id=1127443977]
 position = Vector2(8.009899, 1.9599669)

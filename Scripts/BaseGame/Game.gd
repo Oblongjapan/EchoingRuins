@@ -13,6 +13,9 @@ const ROOM_VISIT_INTERVAL := 0.2
 const ROOM_VISIT_MARGIN := 8.0
 ## Defeating the boss in this Chapter reveals the extra sections on the Ruins Map.
 const MAP_PROGRESS_CHAPTER := &"Chapter3"
+## Seconds to fade to black before, and back in after, the player is put at a checkpoint.
+const RESPAWN_FADE_OUT_TIME := 0.25
+const RESPAWN_FADE_IN_TIME := 0.3
 
 signal chapter_changed(chapter: Chapter)
 ## Emitted whenever the player is put back at a checkpoint or spawn point.
@@ -45,9 +48,14 @@ var _camera_lock_polygon: Polygon2D
 var _chapter_camera_bounds: Node2D
 ## Camera bounds polygons (global coordinates) of the chapters that have their own music, keyed by chapter name.
 var _music_areas := {}
+var _fade_rect: ColorRect
+var _fade_tween: Tween
+var _respawning := false
+var _first_spawn_done := false
 
 func _ready() -> void:
 	add_to_group("game")
+	_create_fade_layer()
 	_collect_music_areas()
 	Music.set_area(&"")
 	Music.play_regular_music()
@@ -80,6 +88,16 @@ func _ready() -> void:
 	_watch_progress_boss()
 	_set_chapter(chapters[0])
 	respawn()
+
+func _create_fade_layer() -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 100
+	add_child(layer)
+	_fade_rect = ColorRect.new()
+	_fade_rect.color = Color(0.0, 0.0, 0.0, 0.0)
+	_fade_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_fade_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(_fade_rect)
 
 func _physics_process(delta: float) -> void:
 	damage_cooldown = maxf(0.0, damage_cooldown - delta)
@@ -154,14 +172,42 @@ func update_visited_rooms() -> void:
 		visited_rooms[RuinsMap.room_key(room)] = true
 
 func _respawn_at(spawn_position: Vector2) -> void:
+	if _respawning:
+		return
+	_respawning = true
+	if _first_spawn_done:
+		await _fade_screen(1.0, RESPAWN_FADE_OUT_TIME)
+	_first_spawn_done = true
 	_death_chapter = null
 	is_dying = false
 	death_sequence += 1
 	character_manager.respawn_at(spawn_position)
+	_reset_level_state()
 	health = MAX_HEALTH
 	hud.set_health(health, MAX_HEALTH)
 	damage_cooldown = 0.0
 	player_respawned.emit()
+	_respawning = false
+	_fade_screen(0.0, RESPAWN_FADE_IN_TIME)
+
+# Brings the world back to its starting state while the screen is black: spawned enemies and their
+# projectiles disappear, and keys that haven't been used up return to where they started.
+func _reset_level_state() -> void:
+	for spawner in get_tree().get_nodes_in_group("enemy_spawner"):
+		spawner.clear_enemies()
+	for projectile in get_tree().get_nodes_in_group("enemy_projectile"):
+		projectile.queue_free()
+	for carryable in get_tree().get_nodes_in_group("carryable"):
+		carryable.reset_to_home()
+	for trigger in get_tree().get_nodes_in_group("ambush_trigger"):
+		trigger.reset()
+
+func _fade_screen(alpha: float, duration: float) -> void:
+	if _fade_tween != null:
+		_fade_tween.kill()
+	_fade_tween = create_tween()
+	_fade_tween.tween_property(_fade_rect, "color:a", alpha, duration)
+	await _fade_tween.finished
 
 func _get_respawn_position(chapter: Chapter) -> Vector2:
 	var checkpoint := _latest_checkpoint_by_chapter.get(chapter) as Checkpoint
@@ -228,7 +274,7 @@ func add_camera_bounds(polygon: PackedVector2Array, bounds_name: StringName = &"
 	camera.refresh_bounds()
 
 func take_player_hit(player: PlayerCharacter, source: Node = null) -> bool:
-	if is_dying or player != character_manager.active_player or damage_cooldown > 0.0:
+	if is_dying or _respawning or player != character_manager.active_player or damage_cooldown > 0.0:
 		return false
 	player.apply_damage_feedback(source)
 	damage_audio.play()
@@ -241,7 +287,7 @@ func take_player_hit(player: PlayerCharacter, source: Node = null) -> bool:
 
 ## Kills the active player outright, whatever their health (bottomless pits, instant-kill traps).
 func kill_player(player: PlayerCharacter) -> void:
-	if is_dying or player != character_manager.active_player:
+	if is_dying or _respawning or player != character_manager.active_player:
 		return
 	health = 0
 	hud.set_health(health, MAX_HEALTH)

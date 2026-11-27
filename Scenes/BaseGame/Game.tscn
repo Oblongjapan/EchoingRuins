@@ -272,10 +272,13 @@ show_chapter_reveal = true
 [node name="Checkpoint" parent="Chapter4" unique_id=242214574 instance=ExtResource("10_checkpoint")]
 position = Vector2(-170, 177)
 trigger_size = Vector2(8, 32)
-respawn_offset = Vector2(20, 1)
+respawn_offset = Vector2(0, 1)
+link_id = &"41"
 
 [node name="Checkpoint2" parent="Chapter4" unique_id=1175017182 instance=ExtResource("10_checkpoint")]
-position = Vector2(121, 261)
+position = Vector2(94, 257)
+trigger_size = Vector2(8, 32)
+link_id = &"47"
 
 [node name="SpawnPoint" type="Marker2D" parent="Chapter4" unique_id=1423927107]
 position = Vector2(26, 45)
@@ -387,10 +390,10 @@ color = Color(1, 0.2, 0.2, 0.25)
 polygon = PackedVector2Array(972, 1376, 1164, 1376, 1164, 1584, 972, 1584)
 
 [node name="Chapter4" type="Polygon2D" parent="CameraBounds" unique_id=1735202207]
-position = Vector2(-326.7563, 260.3636)
-scale = Vector2(0.6771184, 0.7457387)
+position = Vector2(-324.74088, 260.3636)
+scale = Vector2(0.69191265, 0.7457387)
 color = Color(0.2, 0.8, 1, 0.25)
-polygon = PackedVector2Array(-442.8968, 1026.6768, -445.84546, 1275.6198, -136.2298, 1277.44, -136.2298, 1328.3961, -136.2298, 1359.238, -137.7042, 1608.6552, -136.22989, 1660.9524, -136.22989, 1733.3636, -1014.95355, 1733.3636, -1010.523, 1555.0171, -1012, 1552, -1012, 1024, -628, 1024)
+polygon = PackedVector2Array(-444.07217, 1011.9315, -445.84546, 1275.6198, -136.2298, 1277.44, -136.2298, 1328.3961, -136.2298, 1359.238, -137.7042, 1608.6552, -136.22989, 1660.9524, -136.22989, 1733.3636, -1014.95355, 1733.3636, -1010.523, 1555.0171, -1012, 1552, -1012, 1024, -631.95715, 1010.5906)
 uv = PackedVector2Array(-628, 1200, -820, 1200, -820, 1552, -532, 1552, -532, 1216, -148, 1216, -148, 1552, -228, 1552, -228, 1728, -996, 1728, -996, 1552, -1012, 1552, -1012, 1024, -628, 1024)
 
 [node name="Chapter5" type="Polygon2D" parent="CameraBounds" unique_id=1735202208]
