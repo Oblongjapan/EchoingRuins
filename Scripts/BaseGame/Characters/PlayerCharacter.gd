@@ -5,6 +5,8 @@ const TERRAIN_COLLISION_LAYER := 2
 const ENEMY_PLATFORM_COLLISION_LAYER := 4
 ## Platforms that can be stood on and jumped up through. Scouts can drop through them.
 const ONE_WAY_PLATFORM_COLLISION_LAYER := 5
+## Blocks players and enemies but not projectiles (see PeepholeCollision).
+const PEEPHOLE_COLLISION_LAYER := 6
 ## How far up or down a stick or d-pad must be held to count as a direction in a move (Z + down, X + up...).
 const DIRECTION_INPUT_THRESHOLD := 0.5
 const CLIMBING_Z_INDEX := 1
@@ -23,6 +25,13 @@ const SIDE_DRAFT_WITH_SPEED_MULTIPLIER := 1.5
 const SIDE_DRAFT_AGAINST_SPEED_MULTIPLIER := 0.5
 ## The weak pushback of a sideways Updraft, as a fraction of the strong pushback that cancels out walking against it.
 const SIDE_DRAFT_WEAK_PUSH_FRACTION := 0.5
+## A High Power Updraft doubles every one of the effects above (a bonus of 1.5x becomes 2x, half the fall speed becomes a quarter...).
+const HIGH_POWER_FACTOR := 2.0
+const UPDRAFT_HIGH_POWER_FALL_MULTIPLIER := UPDRAFT_FALL_MULTIPLIER / HIGH_POWER_FACTOR
+const UPDRAFT_HIGH_POWER_JUMP_HEIGHT_MULTIPLIER := 1.0 + (UPDRAFT_JUMP_HEIGHT_MULTIPLIER - 1.0) * HIGH_POWER_FACTOR
+const DOWNDRAFT_HIGH_POWER_RISE_GRAVITY_MULTIPLIER := UPDRAFT_HIGH_POWER_JUMP_HEIGHT_MULTIPLIER
+const DOWNDRAFT_HIGH_POWER_FALL_MULTIPLIER := DOWNDRAFT_FALL_MULTIPLIER * HIGH_POWER_FACTOR
+const SIDE_DRAFT_HIGH_POWER_WITH_SPEED_MULTIPLIER := 1.0 + (SIDE_DRAFT_WITH_SPEED_MULTIPLIER - 1.0) * HIGH_POWER_FACTOR
 
 @export var character_name: String = "Default"
 
@@ -147,6 +156,9 @@ var _downdraft_physics_frame := -2
 var _side_draft_physics_frame := -2
 var _side_draft_direction := 0.0
 var _side_draft_strong_push := false
+var _updraft_high_power := false
+var _downdraft_high_power := false
+var _side_draft_high_power := false
 
 # Time Shift: set recording_buffer to capture this player's inputs, or set replaying
 # with replay_frames (before adding to the tree) to play recorded inputs back instead of the keyboard.
@@ -179,6 +191,7 @@ func _ready() -> void:
 	set_collision_mask_value(TERRAIN_COLLISION_LAYER, true)
 	set_collision_mask_value(ENEMY_PLATFORM_COLLISION_LAYER, true)
 	set_collision_mask_value(ONE_WAY_PLATFORM_COLLISION_LAYER, true)
+	set_collision_mask_value(PEEPHOLE_COLLISION_LAYER, true)
 	animated_sprite.frame_changed.connect(_on_animated_sprite_frame_changed)
 	animated_sprite.animation_finished.connect(_on_animated_sprite_animation_finished)
 	animated_sprite.animation_looped.connect(_on_animated_sprite_animation_looped)
@@ -549,32 +562,50 @@ func _fire_projectile(facing: int, aim: Vector2) -> void:
 
 func _get_gravity_scale() -> float:
 	if is_in_updraft() and velocity.y > 0.0:
-		return gravity_scale * UPDRAFT_FALL_MULTIPLIER
+		return gravity_scale * _get_updraft_fall_multiplier()
 	if is_in_downdraft():
-		return gravity_scale * (DOWNDRAFT_FALL_MULTIPLIER if velocity.y > 0.0 else DOWNDRAFT_RISE_GRAVITY_MULTIPLIER)
+		if velocity.y > 0.0:
+			return gravity_scale * _get_downdraft_fall_multiplier()
+		var rise_multiplier := DOWNDRAFT_HIGH_POWER_RISE_GRAVITY_MULTIPLIER if _downdraft_high_power else DOWNDRAFT_RISE_GRAVITY_MULTIPLIER
+		return gravity_scale * rise_multiplier
 	return gravity_scale
 
 func _get_max_fall_speed() -> float:
 	if velocity.y > 0.0 and is_in_updraft():
-		return max_fall_speed * UPDRAFT_FALL_MULTIPLIER
+		return max_fall_speed * _get_updraft_fall_multiplier()
 	if velocity.y > 0.0 and is_in_downdraft():
-		return max_fall_speed * DOWNDRAFT_FALL_MULTIPLIER
+		return max_fall_speed * _get_downdraft_fall_multiplier()
 	return max_fall_speed
+
+func _get_updraft_fall_multiplier() -> float:
+	return UPDRAFT_HIGH_POWER_FALL_MULTIPLIER if _updraft_high_power else UPDRAFT_FALL_MULTIPLIER
+
+func _get_downdraft_fall_multiplier() -> float:
+	return DOWNDRAFT_HIGH_POWER_FALL_MULTIPLIER if _downdraft_high_power else DOWNDRAFT_FALL_MULTIPLIER
 
 ## Called every physics frame by an Updraft the character is standing in. `direction` is where it blows.
 ## `strong_push` is set far enough into a sideways current that it cancels out walking against it.
-func apply_updraft(direction := Vector2.UP, strong_push := false) -> void:
+## `high_power` doubles the current's effects; in a sideways current it pushes back even against walking.
+func apply_updraft(direction := Vector2.UP, strong_push := false, high_power := false) -> void:
 	var frame := Engine.get_physics_frames()
 	if direction.x != 0.0:
 		if _side_draft_physics_frame != frame:
 			_side_draft_strong_push = false
+			_side_draft_high_power = false
 		_side_draft_physics_frame = frame
 		_side_draft_direction = signf(direction.x)
 		_side_draft_strong_push = _side_draft_strong_push or strong_push
+		_side_draft_high_power = _side_draft_high_power or high_power
 	elif direction.y > 0.0:
+		if _downdraft_physics_frame != frame:
+			_downdraft_high_power = false
 		_downdraft_physics_frame = frame
+		_downdraft_high_power = _downdraft_high_power or high_power
 	else:
+		if _updraft_physics_frame != frame:
+			_updraft_high_power = false
 		_updraft_physics_frame = frame
+		_updraft_high_power = _updraft_high_power or high_power
 
 ## True inside an upward Updraft.
 func is_in_updraft() -> bool:
@@ -603,23 +634,27 @@ func _get_side_draft_speed_multiplier(direction: float) -> float:
 	if not is_in_side_draft() or direction == 0.0:
 		return 1.0
 	if signf(direction) == _side_draft_direction:
-		return SIDE_DRAFT_WITH_SPEED_MULTIPLIER
+		return SIDE_DRAFT_HIGH_POWER_WITH_SPEED_MULTIPLIER if _side_draft_high_power else SIDE_DRAFT_WITH_SPEED_MULTIPLIER
 	return 1.0 if _is_side_draft_slowdown_negated() else SIDE_DRAFT_AGAINST_SPEED_MULTIPLIER
 
 # Horizontal speed a sideways Updraft adds. Its strong push exactly cancels walking against it (including a
 # braced form's walk); the weak push, near the end of the current, is small enough to walk against.
+# A High Power current always pushes at double the strong push, so walking against it still drifts backward.
 func _get_side_draft_pushback() -> float:
 	if not is_in_side_draft():
 		return 0.0
 	var negated := _is_side_draft_slowdown_negated()
 	var against_speed := walk_speed * speed_multiplier * (1.0 if negated else SIDE_DRAFT_AGAINST_SPEED_MULTIPLIER)
+	if _side_draft_high_power:
+		return _side_draft_direction * against_speed * HIGH_POWER_FACTOR
 	var strong := _side_draft_strong_push or negated
 	return _side_draft_direction * against_speed * (1.0 if strong else SIDE_DRAFT_WEAK_PUSH_FRACTION)
 
 # Scales an upward launch speed (negative is up) so a jump reaches more height while in an Updraft.
 func _scale_jump_velocity(launch_velocity: float) -> float:
 	if is_in_updraft():
-		return launch_velocity * sqrt(UPDRAFT_JUMP_HEIGHT_MULTIPLIER)
+		var height_multiplier := UPDRAFT_HIGH_POWER_JUMP_HEIGHT_MULTIPLIER if _updraft_high_power else UPDRAFT_JUMP_HEIGHT_MULTIPLIER
+		return launch_velocity * sqrt(height_multiplier)
 	return launch_velocity
 
 # Upward speed an Updraft carries this character at, or 0 when it only slows their fall.
@@ -790,6 +825,8 @@ func _move(delta: float) -> void:
 		keep_bottom_collision = bool(ladder.call("is_point_in_bottom_half", player_feet))
 	var ignore_terrain := (climbing or _is_bypassing_top_collision()) and not keep_bottom_collision
 	var float_speed := _get_updraft_float_speed() if is_in_updraft() else 0.0
+	if _updraft_high_power:
+		float_speed *= HIGH_POWER_FACTOR
 	if _is_ladder_climbing and not climbing:
 		velocity.y = 0.0
 	_set_ladder_state(climbing, ignore_terrain)

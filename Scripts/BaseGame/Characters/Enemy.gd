@@ -91,6 +91,7 @@ func _ready() -> void:
 	set_collision_mask_value(ENEMY_COLLISION_LAYER, true)
 	set_collision_mask_value(TERRAIN_COLLISION_LAYER, true)
 	set_collision_mask_value(ONE_WAY_PLATFORM_COLLISION_LAYER, true)
+	set_collision_mask_value(PlayerCharacter.PEEPHOLE_COLLISION_LAYER, true)
 	health = max_health
 	animated_sprite.animation_finished.connect(_on_animation_finished)
 	animated_sprite.frame_changed.connect(_on_frame_changed)
