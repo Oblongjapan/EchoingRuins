@@ -33,6 +33,10 @@ const SIDE_DRAFT_WEAK_PUSH_FRACTION := 0.5
 @export var walk_speed := 100.0
 ## Vertical speed while climbing a ladder.
 @export var climb_speed := 50.0
+## Animation used on a ladder by forms with a dedicated climbing sprite.
+@export var climb_animation: StringName = &""
+## Offset to align the climbing sprite with the character's feet.
+@export var climb_animation_offset := Vector2.ZERO
 ## Multiplier on the project gravity.
 @export var gravity_scale := 1.0
 ## Terminal fall speed. 0 means uncapped.
@@ -70,6 +74,7 @@ const SIDE_DRAFT_WEAK_PUSH_FRACTION := 0.5
 @export var projectile_animation: StringName = &"fly"
 @export var shoot_animation: StringName = &"Shoot"
 @export_range(0, 100, 1) var projectile_fire_frame := 0
+@export var can_shoot_while_climbing := true
 @export_group("")
 
 const DAMAGE_FLASH_DURATION := 0.6
@@ -130,6 +135,7 @@ var _shoot_projectile_spawned := false
 var _shoot_facing := 1
 var _shoot_aim := Vector2.RIGHT
 var _default_z_index := 0
+var _default_sprite_offset := Vector2.ZERO
 var _is_ladder_climbing := false
 var _terrain_collision_ignored := false
 var _climbing_ladder: Node2D
@@ -167,6 +173,7 @@ func _ready() -> void:
 	add_to_group("player")
 	platform_on_leave = CharacterBody2D.PLATFORM_ON_LEAVE_DO_NOTHING
 	_default_z_index = z_index
+	_default_sprite_offset = animated_sprite.offset
 	set_collision_mask_value(TERRAIN_COLLISION_LAYER, true)
 	set_collision_mask_value(ENEMY_PLATFORM_COLLISION_LAYER, true)
 	set_collision_mask_value(ONE_WAY_PLATFORM_COLLISION_LAYER, true)
@@ -431,9 +438,19 @@ func is_special_just_pressed() -> bool:
 # Hook for form abilities; runs after inputs are latched and before movement.
 func _before_move(delta: float) -> void:
 	_projectile_cooldown_remaining = maxf(_projectile_cooldown_remaining - delta, 0.0)
+	var climb_input := get_climb_input()
+	var starting_ladder_climb := (
+		climb_input != 0.0
+		and get_input_axis() == 0.0
+		and _get_overlapping_ladder(climb_input) != null
+	)
 	if (
 		can_shoot
 		and is_special_just_pressed()
+		and (
+			can_shoot_while_climbing
+			or (not _is_ladder_climbing and not starting_ladder_climb)
+		)
 		and not movement_locked
 		and not _shoot_animation_active
 		and _projectile_cooldown_remaining == 0.0
@@ -862,9 +879,31 @@ func _move(delta: float) -> void:
 	if _shoot_animation_active and animated_sprite.animation != shoot_animation:
 		_shoot_animation_active = false
 
+	var has_climb_animation := (
+		climb_animation != &""
+		and animated_sprite.sprite_frames.has_animation(climb_animation)
+	)
+	animated_sprite.offset = (
+		_default_sprite_offset + climb_animation_offset
+		if climbing and has_climb_animation
+		else _default_sprite_offset
+	)
+	if climbing and has_climb_animation:
+		if climb_moving:
+			if animated_sprite.animation != climb_animation or not animated_sprite.is_playing():
+				animated_sprite.speed_scale = 1.0
+				animated_sprite.play(climb_animation)
+		else:
+			if animated_sprite.animation != climb_animation:
+				animated_sprite.play(climb_animation)
+			animated_sprite.stop()
+			animated_sprite.frame = animated_sprite.sprite_frames.get_frame_count(climb_animation) - 1
+
 	if not movement_locked:
 		var airborne := not is_on_floor() and not climbing
 		if _shoot_animation_active:
+			pass
+		elif climbing and has_climb_animation:
 			pass
 		elif _jump_pending:
 			if animated_sprite.animation != JUMP_ANIMATION:
