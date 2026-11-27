@@ -6,6 +6,7 @@
 [ext_resource type="AudioStream" uid="uid://chuuv2krveyhh" path="res://Audio/SFX/Dying.wav" id="4_omu1r"]
 [ext_resource type="Texture2D" uid="uid://dxgt7vx66q4ap" path="res://Assets/Player/DevWisp.png" id="4_urrb1"]
 [ext_resource type="AudioStream" uid="uid://b6yij5w5567oe" path="res://Audio/SFX/Fire.wav" id="5_s586b"]
+[ext_resource type="Texture2D" uid="uid://b3bjafwnfhsyj" path="res://Assets/Player/Guardian/Guardian pile.png" id="5_y1mvr"]
 [ext_resource type="Script" uid="uid://c2i57cy2pa8l8" path="res://Scripts/Minigame/Cinematics/MinigameCinematic.gd" id="6_cine"]
 
 [sub_resource type="Animation" id="Animation_ekt6t"]
@@ -21,7 +22,7 @@ tracks/0/keys = {
 "times": PackedFloat32Array(0),
 "transitions": PackedFloat32Array(1),
 "update": 1,
-"values": [ExtResource("1_ekt6t")]
+"values": [ExtResource("5_y1mvr")]
 }
 tracks/1/type = "value"
 tracks/1/imported = false
@@ -30,7 +31,7 @@ tracks/1/path = NodePath("Background:frame")
 tracks/1/interp = 1
 tracks/1/loop_wrap = true
 tracks/1/keys = {
-"times": PackedFloat32Array(0, 1, 2, 3.0000002),
+"times": PackedFloat32Array(0, 1.0000001, 2, 3.0000002),
 "transitions": PackedFloat32Array(1, 1, 1, 1),
 "update": 1,
 "values": [0, 1, 2, 3]
@@ -253,6 +254,18 @@ tracks/18/keys = {
 "transitions": PackedFloat32Array(1),
 "update": 0,
 "values": [Color(0.5921569, 0, 0, 1)]
+}
+tracks/19/type = "value"
+tracks/19/imported = false
+tracks/19/enabled = true
+tracks/19/path = NodePath("Background:scale")
+tracks/19/interp = 1
+tracks/19/loop_wrap = true
+tracks/19/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(4.0749636, 4.0749636)]
 }
 
 [sub_resource type="Animation" id="Animation_38qo6"]
@@ -684,6 +697,18 @@ tracks/17/keys = {
 "update": 0,
 "values": [Color(0.5921569, 0, 0, 1)]
 }
+tracks/18/type = "value"
+tracks/18/imported = false
+tracks/18/enabled = true
+tracks/18/path = NodePath("Background:scale")
+tracks/18/interp = 1
+tracks/18/loop_wrap = true
+tracks/18/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(1, 1)]
+}
 
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_urrb1"]
 _data = {
@@ -699,10 +724,9 @@ script = ExtResource("6_cine")
 [node name="Background" type="Sprite2D" parent="." unique_id=1844831212]
 z_index = -5
 texture_filter = 3
+position = Vector2(14.999996, 38)
 texture = ExtResource("1_ekt6t")
 centered = false
-hframes = 3
-vframes = 2
 
 [node name="MinigameHider" type="Sprite2D" parent="." unique_id=1099553542]
 visible = false
@@ -776,7 +800,6 @@ offset_bottom = 144.0
 color = Color(0, 0, 0, 1)
 
 [node name="AudioStreamPlayer2D" type="AudioStreamPlayer2D" parent="." unique_id=248452222]
-bus = &"SFX"
 
 [node name="DebugStarter" type="Node2D" parent="." unique_id=989583765]
 

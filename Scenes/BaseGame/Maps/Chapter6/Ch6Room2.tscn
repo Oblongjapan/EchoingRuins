@@ -252,13 +252,13 @@ texture_filter = 3
 position = Vector2(480, 256)
 sprite_frames = SubResource("SpriteFrames_y8xgx")
 autoplay = "default"
-frame_progress = 0.35305947
+frame_progress = 0.17053863
 
 [node name="AnimatedSprite2D2" type="AnimatedSprite2D" parent="." unique_id=729901575]
 texture_filter = 3
 position = Vector2(48, 256)
 sprite_frames = SubResource("SpriteFrames_y8xgx")
 autoplay = "default"
-frame_progress = 0.585273
+frame_progress = 0.40275273
 
 [editable path="BossFightTrigger"]

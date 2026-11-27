@@ -99,7 +99,7 @@ const LANDING_EARLY_MARGIN := 0.03
 # Ignores the tiny downward speed gravity adds on the ground so standing doesn't trigger it.
 const JUMP_ANIMATION_MIN_SPEED := 40.0
 # A jump pressed this soon after walking off a ledge still counts as a ground jump.
-const JUMP_COYOTE_TIME := 0.07
+const JUMP_COYOTE_TIME := 0.2
 
 @onready var animated_sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var collision_shape: CollisionShape2D = $CollisionShape2D
@@ -109,6 +109,8 @@ var movement_locked := false
 var jump_locked := false
 var facing_locked := false
 var idle_animation := &"idle"
+var walk_animation := &"Walking"
+var fall_animation := FALL_ANIMATION
 var walk_animation_scale := 1.0
 var speed_multiplier := 1.0
 var air_boost := 0.0
@@ -738,7 +740,7 @@ func _update_air_animation(delta: float, just_launched: bool) -> void:
 			_landing_animation_started = true
 			animated_sprite.play(LANDING_ANIMATION)
 			return
-	_play_air_animation(FALL_ANIMATION)
+	_play_air_animation(fall_animation)
 
 func _move(delta: float) -> void:
 	var input_locked := movement_locked or _shoot_animation_active
@@ -920,8 +922,8 @@ func _move(delta: float) -> void:
 		elif direction != 0.0 or (horizontal_movement_override and velocity.x != 0.0):
 			if is_on_floor():
 				animated_sprite.speed_scale = walk_animation_scale
-				animated_sprite.play("Walking")
-		elif is_on_floor() or animated_sprite.animation == &"Walking":
+				animated_sprite.play(walk_animation)
+		elif is_on_floor() or animated_sprite.animation == walk_animation:
 			# Hard stop: no input means idle immediately, even if the floor check flickers.
 			animated_sprite.speed_scale = 1.0
 			animated_sprite.play(idle_animation)

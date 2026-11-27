@@ -74,8 +74,12 @@ func make_tile_sprite(point: Vector2) -> Sprite2D:
 	var cell := _background.local_to_map(_background.to_local(point))
 	if not _tile_art.has(cell):
 		return null
-	var source := _background.tile_set.get_source(_fill_source) as TileSetAtlasSource
-	var atlas_coords: Vector2i = _tile_art[cell]
+	var tile_art: Dictionary = _tile_art[cell]
+	var source_id: int = tile_art["source_id"]
+	var atlas_coords: Vector2i = tile_art["atlas_coords"]
+	if source_id == _fill_source and atlas_coords == _fill_atlas:
+		return null
+	var source := _background.tile_set.get_source(source_id) as TileSetAtlasSource
 	var region_size: Vector2i = source.texture_region_size
 	var atlas := AtlasTexture.new()
 	atlas.atlas = source.texture
@@ -100,14 +104,16 @@ func _get_markers(path: String) -> Array[Node2D]:
 func _take_course_out_of_background() -> void:
 	var counts := {}
 	for cell in _background.get_used_cells():
+		var source_id := _background.get_cell_source_id(cell)
 		var atlas := _background.get_cell_atlas_coords(cell)
-		counts[atlas] = int(counts.get(atlas, 0)) + 1
+		var tile_key := Vector3i(source_id, atlas.x, atlas.y)
+		counts[tile_key] = int(counts.get(tile_key, 0)) + 1
 	var most := 0
-	for atlas: Vector2i in counts:
-		if int(counts[atlas]) > most:
-			most = int(counts[atlas])
-			_fill_atlas = atlas
-	_fill_source = _background.get_cell_source_id(_background.get_used_cells()[0])
+	for tile_key: Vector3i in counts:
+		if int(counts[tile_key]) > most:
+			most = int(counts[tile_key])
+			_fill_source = tile_key.x
+			_fill_atlas = Vector2i(tile_key.y, tile_key.z)
 
 	var rects: Array[Rect2] = []
 	for path in COURSE_NODES:
@@ -121,9 +127,13 @@ func _take_course_out_of_background() -> void:
 		for x in range(first.x, last.x + 1):
 			for y in range(first.y, last.y + 1):
 				var cell := Vector2i(x, y)
-				if _background.get_cell_source_id(cell) == -1:
+				var source_id := _background.get_cell_source_id(cell)
+				if source_id == -1:
 					continue
-				_tile_art[cell] = _background.get_cell_atlas_coords(cell)
+				_tile_art[cell] = {
+					"source_id": source_id,
+					"atlas_coords": _background.get_cell_atlas_coords(cell),
+				}
 				_background.set_cell(cell, _fill_source, _fill_atlas)
 
 func _add_kill_zone(center: Vector2) -> void:

@@ -5,7 +5,7 @@ const HOLD_END := 1.5
 const THROW_END := 3.0
 const RETURN_END := 3.5
 const START_OFFSET := Vector2(11.0, -5.0)
-const HOLD_OFFSET := Vector2 (0.0, -12.0)
+const HOLD_OFFSET := Vector2 (-6.0, -14.0)
 const OVERHEAD_OFFSET := Vector2(0.0, -14.0)
 const THROW_DISTANCE := 88.0
 const JUMP_BOOST := 60.0
@@ -43,8 +43,16 @@ func _ready() -> void:
 	hitbox.monitoring = false
 
 # Call after adding to the tree. origin is the thrower's center. angle_degrees tilts the throw up (positive) or down.
-func setup(origin: Vector2, facing: int, owner_player: Node = null, angle_degrees := 0.0) -> void:
+func setup(
+	origin: Vector2,
+	facing: int,
+	owner_player: Node = null,
+	angle_degrees := 0.0,
+	shield_texture: Texture2D = null,
+) -> void:
 	thrower = owner_player
+	if shield_texture != null:
+		sprite.texture = shield_texture
 	last_anchor = origin
 	thrower_center = origin
 	start_pos = get_start_position(origin, facing)
@@ -69,7 +77,8 @@ func setup_held_overhead(origin: Vector2, owner_player: Node) -> void:
 	hold_pos = origin + OVERHEAD_OFFSET
 	logical_pos = hold_pos
 	global_position = hold_pos
-	sprite.rotation_degrees = 90.0
+	# The Guardian's sprite sheet already draws the shield held overhead.
+	sprite.visible = false
 	platform_shape.disabled = false
 	held_overhead = true
 	reset_physics_interpolation()

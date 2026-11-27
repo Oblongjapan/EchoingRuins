@@ -81,7 +81,7 @@ func _play_unlock() -> void:
 	_unlocked = true
 	_players.clear()
 	_update_prompt()
-	_sprite.modulate = Color.WHITE
+	_sprite.hide()
 	_add_playable_form()
 	unlocked.emit(get_form_name())
 

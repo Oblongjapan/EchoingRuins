@@ -93,7 +93,7 @@ func _ready() -> void:
 	add_child(_startup_fill)
 
 	_course = MajObstacleCourse.new()
-	add_child(_course)
+	_room.add_child(_course)
 	_course.setup(_room)
 
 # Projectiles don't affect MAJ: no slow and no bigger damage.

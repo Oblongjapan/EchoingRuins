@@ -58,7 +58,7 @@ var blocked := false
 var _room: BossPitRoom
 var _manager: Node
 var _walls: Array[Wall] = []
-var _carpet_sprites: Array[Sprite2D] = []
+var _carpet_sprites: Array[Node2D] = []
 var _carpet_marker: Node2D
 var _carpet_rect := Rect2()
 var _carpet_y := 0.0
@@ -105,6 +105,8 @@ func setup(room: BossPitRoom) -> void:
 	var game := get_tree().get_first_node_in_group("game")
 	if game != null:
 		_manager = game.get("character_manager")
+		if game.has_signal("player_respawned") and not game.is_connected("player_respawned", _on_player_respawned):
+			game.connect("player_respawned", _on_player_respawned)
 	var boss_x := room.get_shape_rect(BOSS_PATH).get_center().x
 	for path in WALL_PATHS:
 		var rect := room.get_shape_rect(path)
@@ -137,6 +139,10 @@ func clear() -> void:
 		wall.body.visible = false
 		wall.shape.set_deferred("disabled", true)
 	_carpet_marker.visible = false
+
+func _on_player_respawned() -> void:
+	clear()
+	queue_free()
 
 func is_active() -> bool:
 	return state != State.IDLE
@@ -266,11 +272,14 @@ func _build_carpet(rect: Rect2) -> void:
 	_carpet_marker = Node2D.new()
 	add_child(_carpet_marker)
 	for i in roundi(_carpet_max_length / TILE_SIZE):
-		var sprite := _room.make_tile_sprite(rect.position + Vector2(TILE_SIZE * 0.5, TILE_SIZE * 0.5))
-		if sprite == null:
-			sprite = _make_fallback_sprite(CARPET_COLOR)
-		_carpet_marker.add_child(sprite)
-		_carpet_sprites.append(sprite)
+		var tile := Node2D.new()
+		tile.add_child(_make_fallback_sprite(CARPET_COLOR))
+		var tile_center := rect.position + Vector2((i + 0.5) * TILE_SIZE, TILE_SIZE * 0.5)
+		var art := _room.make_tile_sprite(tile_center)
+		if art != null:
+			tile.add_child(art)
+		_carpet_marker.add_child(tile)
+		_carpet_sprites.append(tile)
 
 # The trail runs from the back of the FirstWall toward MAJ, and ends where the course began.
 func _update_carpet() -> void:
@@ -307,11 +316,13 @@ func _build_wall_body(wall: Wall, rect: Rect2) -> void:
 	for column in roundi(rect.size.x / TILE_SIZE):
 		for row in roundi(rect.size.y / TILE_SIZE):
 			var offset := Vector2(column, row) * TILE_SIZE
+			var backing := _make_fallback_sprite(Color(0.5, 0.5, 0.6))
+			backing.position = offset - rect.size * 0.5
+			body.add_child(backing)
 			var sprite := _room.make_tile_sprite(rect.position + offset + Vector2(TILE_SIZE, TILE_SIZE) * 0.5)
-			if sprite == null:
-				sprite = _make_fallback_sprite(Color(0.5, 0.5, 0.6))
-			sprite.position = offset - rect.size * 0.5
-			body.add_child(sprite)
+			if sprite != null:
+				sprite.position = offset - rect.size * 0.5
+				body.add_child(sprite)
 	add_child(body)
 	body.global_position = rect.get_center()
 	wall.body = body

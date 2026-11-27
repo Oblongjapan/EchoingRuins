@@ -1,0 +1,33 @@
+[gd_scene format=3 uid="uid://3ut8gyehh22w"]
+
+[ext_resource type="Script" uid="uid://canodsi80iv0y" path="res://Scripts/BaseGame/Characters/Forms/Guardian/HeldShield.gd" id="1_script"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_forward"]
+size = Vector2(3, 12)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_overhead"]
+size = Vector2(12, 3)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_contact"]
+size = Vector2(5, 12)
+
+[node name="HeldShield" type="AnimatableBody2D" unique_id=636722852]
+sync_to_physics = false
+script = ExtResource("1_script")
+
+[node name="ForwardShape" type="CollisionShape2D" parent="." unique_id=2106684526]
+shape = SubResource("RectangleShape2D_forward")
+disabled = true
+
+[node name="OverheadShape" type="CollisionShape2D" parent="." unique_id=413184728]
+shape = SubResource("RectangleShape2D_overhead")
+disabled = true
+one_way_collision = true
+one_way_collision_margin = 2.0
+
+[node name="ContactArea" type="Area2D" parent="." unique_id=551520633]
+monitoring = false
+monitorable = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ContactArea" unique_id=619971894]
+shape = SubResource("RectangleShape2D_contact")

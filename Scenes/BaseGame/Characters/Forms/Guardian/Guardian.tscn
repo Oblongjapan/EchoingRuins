@@ -2,87 +2,38 @@
 
 [ext_resource type="PackedScene" uid="uid://ctasgwl2d0v68" path="res://Scenes/BaseGame/Characters/Forms/Alien/Alien.tscn" id="1_63s8d"]
 [ext_resource type="Script" uid="uid://bghddo6b3iqit" path="res://Scripts/BaseGame/Characters/Forms/Guardian/GuardianCharacter.gd" id="2_qoow5"]
-[ext_resource type="Texture2D" uid="uid://cde4p8vadnybg" path="res://Assets/Player/Dev Guardian Idle.png" id="3_qyacm"]
-[ext_resource type="Texture2D" uid="uid://co251u2ebatkc" path="res://Assets/Player/Dev Guardian Walking.png" id="4_jtr8f"]
-[ext_resource type="Texture2D" uid="uid://b5rt0o5kjtkie" path="res://Assets/Player/ShieldToss.png" id="4_lyk8v"]
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_j6gv0"]
-atlas = ExtResource("3_qyacm")
-region = Rect2(16, 0, 16, 16)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_clelo"]
-atlas = ExtResource("4_jtr8f")
-region = Rect2(16, 0, 16, 16)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_np7yf"]
-atlas = ExtResource("4_jtr8f")
-region = Rect2(32, 0, 16, 16)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_5xu4l"]
-atlas = ExtResource("3_qyacm")
-region = Rect2(0, 0, 16, 16)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_5tgi5"]
-atlas = ExtResource("3_qyacm")
-region = Rect2(16, 0, 16, 16)
-
-[sub_resource type="SpriteFrames" id="SpriteFrames_guardian"]
-animations = [{
-"frames": [{
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_j6gv0")
-}],
-"loop": 0,
-"name": &"Block",
-"speed": 5.0
-}, {
-"frames": [{
-"duration": 1.2,
-"texture": SubResource("AtlasTexture_clelo")
-}, {
-"duration": 1.2,
-"texture": SubResource("AtlasTexture_np7yf")
-}],
-"loop": 1,
-"name": &"Walking",
-"speed": 5.0
-}, {
-"frames": [{
-"duration": 1.5,
-"texture": SubResource("AtlasTexture_5xu4l")
-}, {
-"duration": 1.6,
-"texture": SubResource("AtlasTexture_5tgi5")
-}],
-"loop": 1,
-"name": &"idle",
-"speed": 5.0
-}]
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_block"]
-size = Vector2(3, 12)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_overhead"]
-size = Vector2(12, 3)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_block_area"]
-size = Vector2(5, 12)
+[ext_resource type="SpriteFrames" uid="uid://boe3mumgtvmji" path="res://Assets/Player/Guardian/GuardianDefaultShield.tres" id="3_default"]
+[ext_resource type="SpriteFrames" uid="uid://dd1u5py6lrk0y" path="res://Assets/Player/Guardian/GuardianKiteShield.tres" id="4_kite"]
+[ext_resource type="SpriteFrames" uid="uid://uhlv5602ib4c" path="res://Assets/Player/Guardian/GuardianNoShield.tres" id="5_noshield"]
+[ext_resource type="PackedScene" uid="uid://3ut8gyehh22w" path="res://Scenes/BaseGame/Characters/Forms/Guardian/HeldShield.tscn" id="6_shield"]
+[ext_resource type="Texture2D" path="res://Assets/Player/Guardian/GuardianDefaultShieldToss.tres" id="7_default_toss"]
+[ext_resource type="Texture2D" path="res://Assets/Player/Guardian/GuardianKiteShieldToss.tres" id="8_kite_toss"]
 
 [node name="Guardian" unique_id=1246225368 instance=ExtResource("1_63s8d")]
 script = ExtResource("2_qoow5")
+kite_shield_enabled = true
+default_shield_frames = ExtResource("3_default")
+kite_shield_frames = ExtResource("4_kite")
+no_shield_frames = ExtResource("5_noshield")
+default_shield_toss_texture = ExtResource("7_default_toss")
+kite_shield_toss_texture = ExtResource("8_kite_toss")
 can_block = true
 can_shield_toss = true
+can_angled_toss = true
+angled_toss_degrees = 30.0
+can_kite = true
 can_shield_float = true
 slow_fall_multiplier = 0.25
-block_raise_time = 0.08
+updraft_float_speed = 40.0
 block_move_speed_multiplier = 0.1
 block_walk_animation_speed = 0.4
 character_name = "Guardian"
-can_carry = false
 walk_speed = 75.0
+climb_animation = &"Climb"
 max_fall_speed = 200.0
 can_jump = false
 jump_velocity = -50.0
+can_carry = false
 
 [node name="Camera2D" type="Camera2D" parent="." index="0" unique_id=620526276]
 position = Vector2(52, 79)
@@ -91,35 +42,15 @@ position_smoothing_enabled = true
 position_smoothing_speed = 15.0
 
 [node name="AnimatedSprite2D" parent="." index="1" unique_id=830255144]
-position = Vector2(51, 130)
-sprite_frames = SubResource("SpriteFrames_guardian")
-autoplay = ""
-frame_progress = 0.0
+position = Vector2(51, 120)
+scale = Vector2(1.15, 1.15)
+sprite_frames = ExtResource("3_default")
+animation = &"Toss"
+autoplay = "Idle"
+frame_progress = 0.95577544
 
-[node name="HeldShield" type="Sprite2D" parent="." index="2" unique_id=1694980905]
-visible = false
-texture_filter = 1
-position = Vector2(51, 124.5)
-texture = ExtResource("4_lyk8v")
+[node name="HeldShield" parent="." index="2" unique_id=1233877146 instance=ExtResource("6_shield")]
+position = Vector2(51, 122)
 
-[node name="BlockBody" type="AnimatableBody2D" parent="." index="3" unique_id=594324964]
-position = Vector2(51, 124.5)
-sync_to_physics = false
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="BlockBody" index="0" unique_id=140585302]
-shape = SubResource("RectangleShape2D_block")
-disabled = true
-
-[node name="OverheadShape" type="CollisionShape2D" parent="BlockBody" index="1"]
-shape = SubResource("RectangleShape2D_overhead")
-disabled = true
-one_way_collision = true
-one_way_collision_margin = 2.0
-
-[node name="BlockArea" type="Area2D" parent="." index="4" unique_id=1156238143]
-position = Vector2(51, 124.5)
-monitoring = false
-monitorable = false
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="BlockArea" index="0" unique_id=1006988981]
-shape = SubResource("RectangleShape2D_block_area")
+[node name="CollisionShape2D" parent="." index="3" unique_id=1483321874]
+scale = Vector2(1.9700491, 1.068464)
