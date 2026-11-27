@@ -53,4 +53,5 @@ position = Vector2(160, 136)
 form = 2
 
 [node name="Collectible" parent="." unique_id=93692681 instance=ExtResource("7_rilva")]
-position = Vector2(-16, 9)
+position = Vector2(-18, 25)
+auto_collect = true
