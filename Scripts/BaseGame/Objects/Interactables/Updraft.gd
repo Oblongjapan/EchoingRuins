@@ -7,7 +7,8 @@ extends Node2D
 ## - 0 degrees: players inside fall twice as slowly, jump 1.5x as high, and a Guardian holding their shield
 ##   overhead floats upward.
 ## - 180 degrees: the inverse. Players fall faster and jump lower, and a Guardian's Kite makes it fall even faster.
-##   A Guardian in Kite Block Stance blocks the current with its overhead shield.
+##   A Guardian in Kite Block Stance blocks the columns of current beneath their overhead shield, and so does
+##   a Shield Toss flying through it: anything directly beneath such a shield is not affected by the current.
 ## - 90 / -90 / 270 degrees: a sideways wind. Walking with it is 1.5x faster, against it half as fast, and
 ##   it pushes players along (see PlayerCharacter.apply_updraft()).
 ##
@@ -19,6 +20,8 @@ const TILE_SIZE := 16
 const WEAK_PUSH_TILES := 3
 ## How fast (pixels per second) a Shield Toss drifts while inside an upward or downward current.
 const SHIELD_DRIFT_SPEED := 20.0
+## A column a flying Shield Toss has passed stays blocked this many seconds, so jumping in behind the shield is forgiving.
+const SHIELD_SHADE_LINGER := 0.4
 const EDGE_INSET := 2.0  # the current is a little narrower than its tiles so it doesn't snag on side walls
 const GROWTH_SPEED := 320.0  # how fast the current extends, in pixels per second
 const PLAYER_COLLISION_MASK := 1
@@ -62,6 +65,11 @@ enum SwitchMode {
 @export_group("")
 
 var _length := 0.0  # pixels of current out, measured from the top of the vent
+# Parts of a downward current held back by shields: Vector3(across_min, across_max, along_start), in the
+# current's own coordinates (see _current_coordinates()). The air is blocked from along_start onward.
+var _shades: Array[Vector3] = []
+# Columns a Shield Toss recently covered: column index -> Vector2(along_start, seconds left).
+var _lingering := {}
 var _switches_pressed := 0
 var _checkpoint_completed := false
 var _anim_time := 0.0
@@ -108,6 +116,7 @@ func _physics_process(delta: float) -> void:
 		target = _open_length(get_world_2d().direct_space_state)
 	_length = minf(_length, target)
 	_length = move_toward(_length, target, GROWTH_SPEED * delta)
+	_shades = _find_shades(delta)
 	if _length >= 1.0:
 		_lift_players(get_world_2d().direct_space_state)
 	var drawing := _length > 0.0
@@ -152,7 +161,7 @@ func _open_length(space: PhysicsDirectSpaceState2D) -> float:
 	var max_length := float(length_tiles * TILE_SIZE)
 	var direction := get_direction()
 	_cast_shape.size = Vector2(_width() - EDGE_INSET, 0.5)
-	_cast.exclude = _character_exclusions(direction.y > 0.0)
+	_cast.exclude = _character_exclusions()
 	_cast.transform = Transform2D(global_rotation, _top_of_vent() - direction * (_cast_shape.size.y / 2.0))
 	_cast.motion = direction * max_length
 	var fractions := space.cast_motion(_cast)
@@ -160,21 +169,94 @@ func _open_length(space: PhysicsDirectSpaceState2D) -> float:
 		return max_length
 	return fractions[0] * max_length
 
-# Characters (and the shields they hold) ride the current instead of blocking it. A downward current is
-# the exception for a Guardian's overhead Kite shield, which holds it back.
-func _character_exclusions(kite_blocks: bool) -> Array[RID]:
+# Characters (and the shields they hold) ride the current instead of blocking it. Shields held back a downward
+# current only in the columns beneath them (see _find_shades()), not along its whole width.
+func _character_exclusions() -> Array[RID]:
 	var rids: Array[RID] = []
 	for group in [&"player", &"enemy", &"shield_toss"]:
 		for node in get_tree().get_nodes_in_group(group):
-			var blocker: CollisionObject2D = null
-			if kite_blocks and node is PlayerCharacter:
-				blocker = (node as PlayerCharacter).get_downdraft_blocker()
 			if node is CollisionObject2D:
 				rids.append(node.get_rid())
 			for child in node.find_children("*", "CollisionObject2D", true, false):
-				if child != blocker:
-					rids.append((child as CollisionObject2D).get_rid())
+				rids.append((child as CollisionObject2D).get_rid())
 	return rids
+
+# The columns of a downward current that shields block: a Guardian's overhead Kite shield and any Shield Toss
+# that is in the air or stuck in a wall. Everything beneath such a shield is shielded from the air.
+func _find_shades(delta: float) -> Array[Vector3]:
+	var found: Array[Vector3] = []
+	if get_direction().y <= 0.0 or _length < 1.0:
+		_lingering.clear()
+		return found
+	var blockers: Array[Node] = []
+	for node in get_tree().get_nodes_in_group(&"player"):
+		var blocker := (node as PlayerCharacter).get_downdraft_blocker()
+		if blocker != null:
+			blockers.append(blocker)
+	for toss in get_tree().get_nodes_in_group(&"shield_toss"):
+		if not toss.held_overhead:
+			blockers.append(toss)
+	var half_width := (_width() - EDGE_INSET) / 2.0
+	var full_half_width := _width() / 2.0
+	var covered := {}
+	for body in blockers:
+		for child in body.get_children():
+			var shape_node := child as CollisionShape2D
+			if shape_node == null or shape_node.disabled or shape_node.shape == null:
+				continue
+			var rect: Rect2 = shape_node.global_transform * shape_node.shape.get_rect()
+			var low := Vector2(INF, INF)
+			var high := Vector2(-INF, -INF)
+			for corner in [rect.position, Vector2(rect.end.x, rect.position.y), rect.end, Vector2(rect.position.x, rect.end.y)]:
+				var coordinates := _current_coordinates(corner)
+				low = low.min(coordinates)
+				high = high.max(coordinates)
+			if high.x < 0.0 or low.x > _length or high.y < -half_width or low.y > half_width:
+				continue
+			# A shield blocks every whole tile-wide column it overlaps, even by a sliver.
+			var first_column := clampi(floori((low.y + full_half_width) / TILE_SIZE), 0, width_tiles - 1)
+			var last_column := clampi(ceili((high.y + full_half_width) / TILE_SIZE) - 1, 0, width_tiles - 1)
+			var along := maxf(low.x, 0.0)
+			found.append(Vector3(
+				-full_half_width + first_column * TILE_SIZE,
+				-full_half_width + (last_column + 1) * TILE_SIZE,
+				along,
+			))
+			if body.is_in_group(&"shield_toss"):
+				for column in range(first_column, last_column + 1):
+					covered[column] = true
+					_lingering[column] = Vector2(along, SHIELD_SHADE_LINGER)
+	# Columns a Shield Toss has just left stay blocked for a moment.
+	for column: int in _lingering.keys():
+		if covered.has(column):
+			continue
+		var held: Vector2 = _lingering[column]
+		held.y -= delta
+		if held.y <= 0.0:
+			_lingering.erase(column)
+			continue
+		_lingering[column] = held
+		found.append(Vector3(
+			-full_half_width + column * TILE_SIZE,
+			-full_half_width + (column + 1) * TILE_SIZE,
+			held.x,
+		))
+	return found
+
+# Whether a point given in current coordinates sits beneath a shield.
+func _is_shaded(coordinates: Vector2) -> bool:
+	for shade in _shades:
+		if coordinates.y >= shade.x and coordinates.y <= shade.y and coordinates.x >= shade.z:
+			return true
+	return false
+
+# How far the current reaches at a position across it, once shields have cut it short.
+func _length_at(across: float, full_length: float) -> float:
+	var result := full_length
+	for shade in _shades:
+		if across >= shade.x and across <= shade.y:
+			result = minf(result, shade.z)
+	return result
 
 func _lift_players(space: PhysicsDirectSpaceState2D) -> void:
 	var direction := get_direction()
@@ -186,7 +268,10 @@ func _lift_players(space: PhysicsDirectSpaceState2D) -> void:
 	for hit in space.intersect_shape(_overlap, 32):
 		var player := hit["collider"] as PlayerCharacter
 		if player != null:
-			var strong_push := _current_coordinates(player.get_center()).x <= strong_zone_end
+			var coordinates := _current_coordinates(player.get_center())
+			if _is_shaded(coordinates):
+				continue
+			var strong_push := coordinates.x <= strong_zone_end
 			player.apply_updraft(direction, strong_push, high_power)
 
 func _draw() -> void:
@@ -200,18 +285,33 @@ func _draw() -> void:
 		return
 	var top := -TILE_SIZE / 2.0 - length
 	var column := Rect2(-width / 2.0 + EDGE_INSET / 2.0, top, width - EDGE_INSET, length)
-	draw_rect(column, AIR_COLOR)
 	if Engine.is_editor_hint():
+		draw_rect(column, AIR_COLOR)
 		draw_rect(column, PREVIEW_OUTLINE_COLOR, false)
 		return
+	# Shields cut the current short in the columns beneath them, so it is drawn in pieces.
+	var cuts: Array[float] = [column.position.x, column.end.x]
+	for shade in _shades:
+		for edge in [shade.x, shade.y]:
+			if edge > column.position.x and edge < column.end.x:
+				cuts.append(edge)
+	cuts.sort()
+	for i in cuts.size() - 1:
+		var piece_length := _length_at((cuts[i] + cuts[i + 1]) / 2.0, length)
+		if piece_length >= 1.0 and cuts[i + 1] > cuts[i]:
+			draw_rect(Rect2(cuts[i], -TILE_SIZE / 2.0 - piece_length, cuts[i + 1] - cuts[i], piece_length), AIR_COLOR)
 	# Streaks drift up the column and fade out as they near the top.
 	var streak_count := width_tiles * 3
 	for i in streak_count:
 		var x := column.position.x + (i + 0.5) * column.size.x / streak_count
-		var travel := fposmod(_anim_time * STREAK_SPEED * (2.0 if high_power else 1.0) + i * STREAK_SPACING, length + STREAK_LENGTH)
+		var streak_length := _length_at(x, length)
+		if streak_length < 1.0:
+			continue
+		var streak_top := -TILE_SIZE / 2.0 - streak_length
+		var travel := fposmod(_anim_time * STREAK_SPEED * (2.0 if high_power else 1.0) + i * STREAK_SPACING, streak_length + STREAK_LENGTH)
 		var bottom := -TILE_SIZE / 2.0 - travel
-		var from_y := clampf(bottom, top, -TILE_SIZE / 2.0)
-		var to_y := clampf(bottom - STREAK_LENGTH, top, -TILE_SIZE / 2.0)
+		var from_y := clampf(bottom, streak_top, -TILE_SIZE / 2.0)
+		var to_y := clampf(bottom - STREAK_LENGTH, streak_top, -TILE_SIZE / 2.0)
 		var color := STREAK_COLOR
-		color.a *= 1.0 - travel / (length + STREAK_LENGTH)
+		color.a *= 1.0 - travel / (streak_length + STREAK_LENGTH)
 		draw_line(Vector2(x, from_y), Vector2(x, to_y), color)
