@@ -135,8 +135,9 @@ chapter_title = "GAIA Ruins"
 show_chapter_reveal = true
 
 [node name="Checkpoint" parent="Chapter1" unique_id=15237720 instance=ExtResource("10_checkpoint")]
-position = Vector2(206.30908, -738.43634)
-respawn_offset = Vector2(0, -8)
+position = Vector2(259.30908, -694.43634)
+trigger_size = Vector2(64, 8)
+respawn_offset = Vector2(-4, 64)
 
 [node name="Checkpoint2" parent="Chapter1" unique_id=1419275751 instance=ExtResource("10_checkpoint")]
 position = Vector2(216.30908, -290.43634)

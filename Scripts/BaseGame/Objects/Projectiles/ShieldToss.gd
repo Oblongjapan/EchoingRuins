@@ -226,10 +226,17 @@ func _find_obstacle(target: Vector2) -> Dictionary:
 	if not obstacle_cast.is_colliding():
 		return {}
 	var hit_enemy := false
+	var blocked := false
 	for i in obstacle_cast.get_collision_count():
+		# Only surfaces facing the throw block it, so a wall behind the Guardian can't catch the shield.
+		if obstacle_cast.get_collision_normal(i).dot(motion) >= 0.0:
+			continue
+		blocked = true
 		var collider := obstacle_cast.get_collider(i)
 		if collider is Node and collider.is_in_group("enemy"):
 			hit_enemy = true
+	if not blocked:
+		return {}
 	return {
 		"travel": motion * obstacle_cast.get_closest_collision_safe_fraction(),
 		"hit_enemy": hit_enemy,

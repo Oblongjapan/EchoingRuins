@@ -9,6 +9,10 @@
 [ext_resource type="Texture2D" path="res://Assets/Player/Guardian/GuardianDefaultShieldToss.tres" id="7_default_toss"]
 [ext_resource type="Texture2D" path="res://Assets/Player/Guardian/GuardianKiteShieldToss.tres" id="8_kite_toss"]
 
+[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_guardian"]
+radius = 5.9
+height = 11.8
+
 [node name="Guardian" unique_id=1246225368 instance=ExtResource("1_63s8d")]
 script = ExtResource("2_qoow5")
 kite_shield_enabled = true
@@ -53,4 +57,5 @@ frame_progress = 0.95577544
 position = Vector2(51, 122)
 
 [node name="CollisionShape2D" parent="." index="3" unique_id=1483321874]
-scale = Vector2(1.9700491, 1.068464)
+position = Vector2(51, 132.5)
+shape = SubResource("CapsuleShape2D_guardian")

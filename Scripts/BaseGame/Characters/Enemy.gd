@@ -7,7 +7,7 @@ extends CharacterBody2D
 
 signal defeated(enemy: Enemy)
 
-enum State { PATROL, ALERT, CHASE, ATTACK, FROZEN, KNOCKBACK, REPELLED, DYING, SHOOT }
+enum State { PATROL, ALERT, CHASE, ATTACK, FROZEN, KNOCKBACK, DYING, SHOOT }
 enum Direction { LEFT = -1, RIGHT = 1 }
 
 const TILE_SIZE := 16.0
@@ -19,7 +19,6 @@ const PLATFORM_STAND_TOLERANCE := 4.0
 const ALERT_FLASHES := 4
 const HURT_FLASH_DURATION := 0.25
 const DEATH_DURATION := 1.0
-const REPEL_SPEED := 90.0
 const INDICATOR_YELLOW := Color(1.0, 0.9, 0.1, 0.7)
 const INDICATOR_ORANGE := Color(1.0, 0.5, 0.0, 0.7)
 const INDICATOR_RED := Color(1.0, 0.0, 0.0, 0.7)
@@ -79,7 +78,6 @@ var _will_shoot := false
 var _knockback_direction := 1.0
 var _knockback_scale := 1.0
 var _knockback_origin_x := 0.0
-var _repel_direction := 0.0
 var _indicator_tween: Tween
 var _ignored_players: Array[Node] = []
 var _ignored_frozen_enemies: Array[Enemy] = []
@@ -95,9 +93,6 @@ func _ready() -> void:
 	health = max_health
 	animated_sprite.animation_finished.connect(_on_animation_finished)
 	animated_sprite.frame_changed.connect(_on_frame_changed)
-	var notifier := VisibleOnScreenNotifier2D.new()
-	add_child(notifier)
-	notifier.screen_exited.connect(_on_screen_exited)
 	_stasis_effect = StasisEffect.new()
 	add_child(_stasis_effect)
 	_set_direction(float(initial_direction))
@@ -135,8 +130,6 @@ func _physics_process(delta: float) -> void:
 				_end_freeze()
 		State.KNOCKBACK:
 			velocity.x = _knockback_direction * knockback_speed
-		State.REPELLED:
-			velocity.x = _repel_direction * REPEL_SPEED
 		State.DYING:
 			if _state_time >= DEATH_DURATION:
 				queue_free()
@@ -158,13 +151,10 @@ func _physics_process(delta: float) -> void:
 func is_alive() -> bool:
 	return state != State.DYING
 
-## Called by the Guardian's shield: run away from the shield until off screen.
+## Called by the Guardian's shield: a walking enemy turns away from it, as if it had hit a wall.
 func repel(direction_x: float) -> void:
-	if state == State.DYING or state == State.FROZEN:
-		return
-	_repel_direction = direction_x
-	_enter_state(State.REPELLED)
-	_stop_indicator()
+	if (state == State.PATROL or state == State.CHASE) and direction_x != 0.0:
+		_set_direction(signf(direction_x))
 
 ## Melee and other direct hits (Warrior attack, shield toss, fire): damage plus knockback.
 func take_hit(source: Node = null) -> void:
@@ -219,6 +209,10 @@ func _get_knockback_scale(source: Node) -> float:
 	return 1.0
 
 func _get_knockback_direction(source: Node) -> float:
+	# A Shield Toss hits on the way back too, so its own position says nothing about which way is away
+	# from the player: always push enemies away from whoever threw it.
+	if source != null and source.is_in_group("shield_toss") and is_instance_valid(source.get("thrower")):
+		source = source.get("thrower")
 	var source_2d := source as Node2D
 	if source_2d != null:
 		# Characters' origin isn't their body center, so prefer get_center() when available.
@@ -379,10 +373,6 @@ func _on_animation_finished() -> void:
 		_enter_alert()
 	elif state == State.SHOOT:
 		_enter_chase(false)
-
-func _on_screen_exited() -> void:
-	if state == State.REPELLED:
-		cull()
 
 # Enemies walk through players (and replayed recordings) instead of being blocked by them,
 # while their body still counts as a hit target for weapons.

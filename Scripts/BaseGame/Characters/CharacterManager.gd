@@ -2,7 +2,7 @@ extends Node2D
 
 ## Emitted when the active character or the loadout changes (shapeshifting, debug loadout edits).
 signal character_changed(loadout: Array[String], active_id: String)
-## Emitted when a Time Shift recording is saved or consumed, with the ids of the Characters that have one saved.
+## Emitted when a Time Shift recording is saved or replaced, with the ids of the Characters that have one saved.
 signal recordings_changed(recorded_ids: Array[String])
 ## Emitted every frame the right shift button is held, from 0 to 1 as the Shift Order menu gets close. 0 means cleared.
 signal shift_hold_progress(progress: float)
@@ -93,6 +93,7 @@ func _physics_process(_delta: float) -> void:
 			_end_recording()
 		else:
 			recording_hud.update_progress(recording_frames.size(), max_frames)
+	_update_echo_visibility()
 	_update_camera_position()
 
 func _process(delta: float) -> void:
@@ -271,13 +272,48 @@ func _end_recording() -> void:
 	recording_trail = []
 	recording_sprite = null
 
+## Deletes every Time Shift recording, including one still being recorded, and resets the HUD that shows them.
+## Replays that are already playing finish on their own.
+func clear_recordings() -> void:
+	if recording_id != "":
+		recording_hud.stop()
+		if is_instance_valid(active_player):
+			active_player.is_recording = false
+		recording_sprite.free()
+		recording_id = ""
+		recording_frames = []
+		recording_start = {}
+		recording_trail = []
+		recording_sprite = null
+	for character_id: String in recordings.keys():
+		var echo: Variant = recordings[character_id]["echo"]
+		if is_instance_valid(echo):
+			(echo as RecordingEcho).queue_free()
+	recordings.clear()
+	_notify_recordings()
+
 # The collision-free, glitched loop that previews a saved recording; the real replay only happens on the Scout's Time Shift.
 func _make_echo() -> RecordingEcho:
 	var echo := Node2D.new()
 	echo.set_script(RECORDING_ECHO_SCRIPT)
+	echo.visible = not _is_playback_active()
 	add_child(echo)
 	(echo as RecordingEcho).setup(recording_sprite, recording_sprite_offset, recording_trail, RECORDING_ECHO_MATERIAL)
 	return echo as RecordingEcho
+
+func _is_playback_active() -> bool:
+	for player in _get_players():
+		if player.replaying:
+			return true
+	return false
+
+# The previews sit right on top of the replay they preview, so they stay hidden until it ends.
+func _update_echo_visibility() -> void:
+	var visible_echoes := not _is_playback_active()
+	for recording: Dictionary in recordings.values():
+		var echo: Variant = recording["echo"]
+		if is_instance_valid(echo):
+			(echo as RecordingEcho).visible = visible_echoes
 
 ## Where each Time Shift recording will replay from: the one being recorded right now, if any, and every
 ## saved one. Each is a Dictionary with at least "position" (the character's origin), "center" and "velocity".
@@ -313,13 +349,21 @@ func _notify_recordings() -> void:
 		recorded_ids.append(character_id)
 	recordings_changed.emit(recorded_ids)
 
-# The Scout's Time Shift: spawns a replaying Warrior and/or Guardian for each saved recording, consuming them.
+# The Scout's Time Shift: spawns a replaying Warrior and/or Guardian for each saved recording. Recordings stay saved,
+# so a replay that is still running is replaced by a fresh one.
 func _play_recordings() -> void:
 	for character_id in recordings.keys():
+		_remove_ghosts_of(character_id)
 		_spawn_ghost(character_id, recordings[character_id])
-	for character_id in recordings.keys():
-		_clear_recording(character_id)
 	_ignore_ghost_collisions()
+	_update_echo_visibility()
+
+func _remove_ghosts_of(character_id: String) -> void:
+	var scene_path := (CHARACTER_SCENES[character_id] as PackedScene).resource_path
+	for player in _get_players():
+		if player.replaying and player.scene_file_path == scene_path:
+			_remove_shield_tosses_of(player)
+			player.queue_free()
 
 func _spawn_ghost(character_id: String, recording: Dictionary) -> void:
 	var ghost := (CHARACTER_SCENES[character_id] as PackedScene).instantiate() as PlayerCharacter
@@ -333,6 +377,7 @@ func _spawn_ghost(character_id: String, recording: Dictionary) -> void:
 	ghost.set_facing(recording["facing"])
 	ghost.global_position = recording["position"]
 	ghost.velocity = recording["velocity"]
+	ghost.reset_physics_interpolation()
 	ghost.set_physics_process(not debug_menu.panel.visible)
 
 # Replaying characters pass through the other characters; they still collide with the world and each other's shields.
@@ -449,6 +494,7 @@ func respawn_at(spawn_center: Vector2) -> void:
 	_replace_player(loadout[current_character_index], spawn_center, Vector2.ZERO, false)
 	# The character's origin is offset from its body, so align the body itself.
 	active_player.global_position += spawn_center - active_player.get_center()
+	active_player.reset_physics_interpolation()
 	_update_camera_position(true)
 	camera.snap_to_target()
 
@@ -486,8 +532,11 @@ func _replace_player(
 		if player.lingering and player.scene_file_path == character_scene.resource_path:
 			player.end_lingering()
 	var facing := 1
-	if is_instance_valid(active_player):
-		facing = active_player.get_facing()
+	var previous_player: PlayerCharacter = active_player if is_instance_valid(active_player) else null
+	var previous_center_x := 0.0
+	if previous_player != null:
+		previous_center_x = previous_player.get_center().x
+		facing = previous_player.get_facing()
 		active_player.drop_carried()
 		if shapeshifting and Economy.shift_cancel_unlocked and active_player.is_shift_cancellable():
 			_remove_cameras(active_player)
@@ -501,7 +550,13 @@ func _replace_player(
 	player_container.add_child(active_player)
 	active_player.set_facing(facing)
 	active_player.global_position = spawn_global_position
+	if shapeshifting and previous_player != null:
+		# Forms' bodies sit slightly differently, so keep the body where the last form's was.
+		active_player.global_position.x += previous_center_x - active_player.get_center().x
+		active_player.inherit_draft_state(previous_player)
 	active_player.velocity = inherited_velocity
 	active_player.action_input_blocked = _action_queued
 	active_player.set_physics_process(not debug_menu.panel.visible)
+	# Teleporting a new node would otherwise interpolate it in from the origin.
+	active_player.reset_physics_interpolation()
 	_ignore_ghost_collisions()

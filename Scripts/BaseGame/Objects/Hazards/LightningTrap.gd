@@ -4,6 +4,8 @@ const GoopPipes := preload("res://Scripts/BaseGame/Objects/Hazards/GoopPipes.gd"
 
 const PLAYER_COLLISION_MASK := 1
 
+var _areas: Array[Area2D] = []
+
 func _ready() -> void:
 	if Engine.is_editor_hint():
 		return
@@ -16,6 +18,12 @@ func _ready() -> void:
 	var goop_pipes := GoopPipes.new()
 	goop_pipes.name = "GoopPipes"
 	add_child(goop_pipes)
+
+# A player standing still in a trap isn't re-entering it, so hit whoever is still inside once the cooldown ends.
+func _physics_process(_delta: float) -> void:
+	for area in _areas:
+		for body in area.get_overlapping_bodies():
+			_on_body_entered(body, area)
 
 func _add_collision_area(cell: Vector2i) -> void:
 	var area := Area2D.new()
@@ -32,6 +40,7 @@ func _add_collision_area(cell: Vector2i) -> void:
 	area.add_child(collision)
 	area.body_entered.connect(_on_body_entered.bind(area))
 	add_child(area)
+	_areas.append(area)
 
 func _on_body_entered(body: Node2D, source: Area2D) -> void:
 	var player := body as PlayerCharacter

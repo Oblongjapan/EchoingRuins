@@ -20,6 +20,8 @@ const TOSS_RELEASE_START_FRAME := 4
 const TOSS_RELEASE_FRAME_COUNT := 2
 const FLOAT_ANIMATION := &"Float"
 const HURT_ANIMATION := &"Hurt"
+# Animations that draw the shield held above the head.
+const OVERHEAD_SPRITE_ANIMATIONS: Array[StringName] = [FLOAT_ANIMATION, OVERHEAD_ANIMATION, OVERHEAD_WALK_ANIMATION]
 
 @export_group("Shield")
 ## Turns on once the Guardian boss is beaten: the Kite Shield replaces the Default Shield for the rest of the game
@@ -92,6 +94,17 @@ func _is_shield_overhead() -> bool:
 func is_shift_cancellable() -> bool:
 	return blocking
 
+# A hit during the toss's startup interrupts it. Once the shield has been thrown, it carries on.
+func apply_damage_feedback(source: Node = null) -> void:
+	super.apply_damage_feedback(source)
+	for toss in _get_own_tosses():
+		if toss != overhead_shield and toss.elapsed < toss.HOLD_END:
+			toss.queue_free()
+	if _toss_movement_lock_active and _get_active_toss() == null:
+		_toss_animation_remaining = 0.0
+		_toss_release_animation_started = false
+		_restore_toss_movement_lock()
+
 func _get_lingering_input_state() -> Dictionary:
 	return {
 		"axis": get_input_axis(),
@@ -149,6 +162,9 @@ func _move(delta: float) -> void:
 	# Rising in an Updraft or hovering at a low speed isn't a fall, so the base animations don't cover it.
 	if fall_animation == FLOAT_ANIMATION and is_airborne():
 		_play_air_animation(FLOAT_ANIMATION)
+	elif fall_animation == FALL_ANIMATION and is_airborne() and OVERHEAD_SPRITE_ANIMATIONS.has(animated_sprite.animation):
+		# Slow falls don't switch animations by themselves, which would leave the shield drawn overhead.
+		_play_air_animation(FALL_ANIMATION)
 
 # Picks the sprite sheet and the animations the base character plays for standing, walking and falling.
 func _update_animations() -> void:
@@ -303,6 +319,8 @@ func _show_overhead_shield() -> void:
 
 func _hide_overhead_shield() -> void:
 	if is_instance_valid(overhead_shield):
+		# Freed at the end of the frame; the platform shouldn't linger until then.
+		overhead_shield.platform_shape.disabled = true
 		overhead_shield.queue_free()
 	overhead_shield = null
 
