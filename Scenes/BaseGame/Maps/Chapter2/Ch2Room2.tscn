@@ -4,6 +4,7 @@
 [ext_resource type="TileSet" uid="uid://b5p0ovw0nhw7c" path="res://Terrains.tres" id="2_eekdo"]
 [ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Enemies/EnemySpawner.tscn" id="4_vafi6"]
 [ext_resource type="PackedScene" uid="uid://p5qdcxkjhxyr" path="res://Scenes/BaseGame/Objects/Interactables/Door.tscn" id="7_2n0vg"]
+[ext_resource type="Texture2D" uid="uid://cem17jvm2c0u5" path="res://Assets/Tilemaps/Terrain/Barrier.png" id="7_230lw"]
 [ext_resource type="PackedScene" uid="uid://c5br88a61xqkr" path="res://Scenes/BaseGame/Objects/Interactables/Barrier.tscn" id="7_y04q8"]
 [ext_resource type="Texture2D" uid="uid://53e5iq7ahum" path="res://Assets/Tilemaps/Objects/Doors/Fire Door.png" id="8_gjbca"]
 [ext_resource type="PackedScene" uid="uid://dnej86nyl6187" path="res://Scenes/BaseGame/Objects/Interactables/Switch.tscn" id="9_gjbca"]
@@ -11,6 +12,9 @@
 [ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Interactables/UnblockerMagnet.tscn" id="11_84jx1"]
 [ext_resource type="TileSet" uid="uid://7mkrt23k2ulc" path="res://Assets/Tilemaps/Objects/Hazards/LightningTrap.tres" id="hazard_tiles"]
 [ext_resource type="Script" uid="uid://djrd57of11tgm" path="res://Scripts/BaseGame/Objects/Hazards/LightningTrap.gd" id="lightning_script"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_1oheg"]
+size = Vector2(4, 32)
 
 [node name="MapSection" type="Node2D" unique_id=1430627421]
 
@@ -48,10 +52,20 @@ texture_filter = 3
 tile_set = ExtResource("hazard_tiles")
 script = ExtResource("lightning_script")
 
-[node name="Barrier" parent="." unique_id=1747239242 instance=ExtResource("7_y04q8")]
-position = Vector2(68, 272)
-scale = Vector2(2, 1)
+[node name="Barrier2" parent="." unique_id=335371345 instance=ExtResource("7_y04q8")]
+modulate = Color(1, 1, 1, 1)
+position = Vector2(64.00001, 272)
+scale = Vector2(3.982818, 1)
+stretch_sprite = true
 height_tiles = 8
+door_sprite = ExtResource("7_230lw")
+opening_speed = 0.25
+closing_speed = 0.25
+opening_delay = 0.0
+
+[node name="CollisionShape2D" parent="Barrier2" index="0" unique_id=580186623]
+position = Vector2(2, 16)
+shape = SubResource("RectangleShape2D_1oheg")
 
 [node name="Door" parent="." unique_id=71259409 instance=ExtResource("7_2n0vg")]
 rotation = -1.5707964
@@ -73,3 +87,5 @@ position = Vector2(344, 88)
 
 [node name="UnblockerMagnet" parent="." unique_id=1848355155 instance=ExtResource("11_84jx1")]
 position = Vector2(56, 12)
+
+[editable path="Barrier2"]

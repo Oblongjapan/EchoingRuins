@@ -13,6 +13,9 @@ const FLOOR_PROBE_DOWN := 3.0
 
 var _drop_through_remaining := 0.0
 
+func enable_debug_upgrades() -> void:
+	can_drop_through = true
+
 func _before_move(delta: float) -> void:
 	_update_drop_through(delta)
 	super._before_move(delta)

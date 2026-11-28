@@ -10,6 +10,8 @@ signal contacted(target: Node2D)
 @onready var overhead_shape: CollisionShape2D = $OverheadShape
 @onready var contact_area: Area2D = $ContactArea
 
+var _active := false
+
 func _ready() -> void:
 	contact_area.body_entered.connect(contacted.emit)
 	contact_area.area_entered.connect(contacted.emit)
@@ -17,6 +19,7 @@ func _ready() -> void:
 
 ## Raises or lowers the shield. A raised shield still needs place() to pick the forward or overhead stance.
 func set_active(active: bool) -> void:
+	_active = active
 	contact_area.monitoring = active
 	forward_shape.disabled = true
 	overhead_shape.disabled = true
@@ -27,5 +30,5 @@ func set_active(active: bool) -> void:
 func place(local_position: Vector2, overhead: bool) -> void:
 	position = local_position
 	contact_area.rotation_degrees = 90.0 if overhead else 0.0
-	forward_shape.disabled = overhead
-	overhead_shape.disabled = not overhead
+	forward_shape.disabled = not _active or overhead
+	overhead_shape.disabled = not _active or not overhead

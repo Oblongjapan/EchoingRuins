@@ -13,6 +13,8 @@ const MAX_LOADOUT_SIZE := 3
 const CAMERA_OFFSET := Vector2(52, 79)
 const ALIEN_ID := "alien"
 const SCOUT_ID := "scout"
+const WARRIOR_ID := "warrior"
+const GUARDIAN_ID := "guardian"
 const TIME_SHIFT_SECONDS := 5.0
 ## How long the right shift button is held to open the Shift Order menu instead of shifting.
 const SHIFT_ORDER_HOLD_SECONDS := .5
@@ -70,6 +72,7 @@ var _shift_jump_used := false
 # A [Z] press made during a Shift Jump's Shapeshifts, performed by the character the last Shapeshift ends on.
 var _action_queued := false
 var _shift_hold_time := 0.0
+var _debug_upgrades_enabled := false
 
 func _ready() -> void:
 	recording_hud = CanvasLayer.new()
@@ -130,6 +133,9 @@ func _input(event: InputEvent) -> void:
 	var key_event := event as InputEventKey
 	if key_event.keycode == KEY_TAB:
 		_toggle_debug_menu()
+		get_viewport().set_input_as_handled()
+	elif key_event.keycode == KEY_3:
+		_enable_all_debug_content()
 		get_viewport().set_input_as_handled()
 	elif key_event.keycode == KEY_ESCAPE and debug_menu.panel.visible:
 		_set_debug_menu_open(false)
@@ -197,6 +203,19 @@ func _set_debug_menu_open(open: bool) -> void:
 	debug_menu.panel.visible = open
 	for player in _get_players():
 		player.set_physics_process(not open)
+
+func _enable_all_debug_content() -> void:
+	_debug_upgrades_enabled = true
+	for form: String in ["SCOUT", "WARRIOR", "GUARDIAN"]:
+		Economy.set_form_unlocked(form, true)
+	Economy.shift_cancel_unlocked = true
+	Economy.shift_jump_unlocked = true
+	var all_characters: Array[String] = [SCOUT_ID, WARRIOR_ID, GUARDIAN_ID]
+	_on_loadout_changed(all_characters)
+	if is_instance_valid(active_player):
+		active_player.enable_debug_upgrades()
+	debug_menu.set_loadout(loadout)
+	debug_menu.set_all_checkpoints_enabled(true)
 
 func _get_players() -> Array[PlayerCharacter]:
 	var players: Array[PlayerCharacter] = []
@@ -525,6 +544,8 @@ func _replace_player(
 	if new_player == null:
 		push_error("Character scene did not instantiate a PlayerCharacter: %s" % character_id)
 		return
+	if _debug_upgrades_enabled:
+		new_player.enable_debug_upgrades()
 
 	_end_recording()
 	# Shapeshifting back into a form that is still finishing a Shift Cancelled action replaces that leftover.
@@ -551,7 +572,7 @@ func _replace_player(
 	active_player.set_facing(facing)
 	active_player.global_position = spawn_global_position
 	if shapeshifting and previous_player != null:
-		# Forms' bodies sit slightly differently, so keep the body where the last form's was.
+		# Preserve horizontal body alignment if a form has a different local collider offset.
 		active_player.global_position.x += previous_center_x - active_player.get_center().x
 		active_player.inherit_draft_state(previous_player)
 	active_player.velocity = inherited_velocity

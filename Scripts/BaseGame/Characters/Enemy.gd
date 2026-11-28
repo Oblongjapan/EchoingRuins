@@ -19,6 +19,7 @@ const PLATFORM_STAND_TOLERANCE := 4.0
 const ALERT_FLASHES := 4
 const HURT_FLASH_DURATION := 0.25
 const DEATH_DURATION := 1.0
+const TAKE_DAMAGE_SOUND: AudioStream = preload("res://Audio/SFX/TakeDamage.mp3")
 const INDICATOR_YELLOW := Color(1.0, 0.9, 0.1, 0.7)
 const INDICATOR_ORANGE := Color(1.0, 0.5, 0.0, 0.7)
 const INDICATOR_RED := Color(1.0, 0.0, 0.0, 0.7)
@@ -65,6 +66,7 @@ const PROJECTILE_SPAWN_OFFSET := Vector2(10.0, -7.0)
 @onready var platform_shape: CollisionShape2D = $FreezePlatform/CollisionShape2D
 @onready var contact_hitbox: Area2D = $ContactHitbox
 
+var _damage_audio: AudioStreamPlayer2D
 var health := 0
 ## Set by spawners before the enemy enters the tree: skip patrolling and start chasing the player.
 var start_chasing := false
@@ -95,6 +97,10 @@ func _ready() -> void:
 	animated_sprite.frame_changed.connect(_on_frame_changed)
 	_stasis_effect = StasisEffect.new()
 	add_child(_stasis_effect)
+	_damage_audio = AudioStreamPlayer2D.new()
+	_damage_audio.stream = TAKE_DAMAGE_SOUND
+	_damage_audio.bus = &"SFX"
+	add_child(_damage_audio)
 	_set_direction(float(initial_direction))
 	if start_chasing:
 		_enter_chase(true)
@@ -178,6 +184,7 @@ func _drop_loot() -> void:
 func _take_projectile_hit() -> void:
 	if state == State.DYING:
 		return
+	_play_damage_sound()
 	if state == State.FROZEN:
 		# Projectiles never hurt; hitting a frozen enemy again just restarts the freeze.
 		_state_time = 0.0
@@ -190,6 +197,7 @@ func _take_melee_damage(amount: int, source: Node) -> void:
 	# Hits during knockback or the death sequence are ignored so one swing can't chain.
 	if state == State.DYING or state == State.KNOCKBACK:
 		return
+	_play_damage_sound()
 	var multiplier := frozen_damage_multiplier if state == State.FROZEN else 1
 	health -= maxi(amount, 0) * multiplier
 	if health <= 0:
@@ -201,6 +209,9 @@ func _take_melee_damage(amount: int, source: Node) -> void:
 	_enter_state(State.KNOCKBACK)
 	animated_sprite.play()
 	_pulse_indicator(INDICATOR_ORANGE, HURT_FLASH_DURATION)
+
+func _play_damage_sound() -> void:
+	_damage_audio.play()
 
 func _get_knockback_scale(source: Node) -> float:
 	# Sources with heavier hits (the Warrior's hammer) expose a knockback_multiplier.

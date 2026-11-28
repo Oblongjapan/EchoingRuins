@@ -18,6 +18,8 @@ const INACTIVE_MODULATE := Color(0.5, 0.5, 0.5)
 @export var form := Form.SCOUT
 ## 0 skips the Minigame; N plays the Minigame's 'Puzzle[N]' and has to be solved first.
 @export_range(0, 99, 1) var puzzle_number := 0
+## Optional replacement texture; empty keeps the texture set on the scene's Sprite2D.
+@export var sprite_texture: Texture2D
 
 var _players: Array[Node2D] = []
 var _running := false
@@ -28,6 +30,8 @@ var _unlocked := false
 
 
 func _ready() -> void:
+	if sprite_texture != null:
+		_sprite.texture = sprite_texture
 	_sprite.modulate = INACTIVE_MODULATE
 	body_entered.connect(_on_body_entered)
 	body_exited.connect(_on_body_exited)
@@ -81,7 +85,7 @@ func _play_unlock() -> void:
 	_unlocked = true
 	_players.clear()
 	_update_prompt()
-	_sprite.hide()
+	_sprite.queue_free()
 	_add_playable_form()
 	unlocked.emit(get_form_name())
 

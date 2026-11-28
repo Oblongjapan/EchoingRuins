@@ -62,9 +62,11 @@ func is_alive() -> bool:
 
 # Any hit that isn't a projectile destroys the worker.
 func take_hit(_source: Node = null) -> void:
+	_play_damage_sound()
 	_destroy()
 
 func take_damage(_amount: int, source: Node = null) -> void:
+	_play_damage_sound()
 	if source != null and source.is_in_group("projectile"):
 		_slowed = true
 		animated_sprite.speed_scale = SLOWED_SPEED

@@ -3,10 +3,6 @@
 [ext_resource type="PackedScene" uid="uid://ctasgwl2d0v68" path="res://Scenes/BaseGame/Characters/Forms/Alien/Alien.tscn" id="1_alien"]
 [ext_resource type="Script" uid="uid://c84mt82iu4y8w" path="res://Scripts/BaseGame/Characters/Forms/Scout/ScoutCharacter.gd" id="2_scout"]
 
-[sub_resource type="CapsuleShape2D" id="CapsuleShape2D_oick3"]
-radius = 6.5
-height = 15.0
-
 [node name="Scout" unique_id=1909100927 instance=ExtResource("1_alien")]
 script = ExtResource("2_scout")
 can_drop_through = true
@@ -19,8 +15,7 @@ frame = 0
 frame_progress = 0.12414286
 
 [node name="CollisionShape2D" parent="." index="1" unique_id=1483321874]
-position = Vector2(51.5, 130.5)
-shape = SubResource("CapsuleShape2D_oick3")
+position = Vector2(51, 133)
 
 [node name="Projectile" parent="." index="2" unique_id=1716521885]
 visible = true

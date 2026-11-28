@@ -1,6 +1,7 @@
 [gd_resource type="SpriteFrames" format=3 uid="uid://boe3mumgtvmji"]
 
 [ext_resource type="Texture2D" uid="uid://bwrxh126xjqms" path="res://Assets/Player/Guardian/Guardian deflaultShield.png" id="1_sheet"]
+[ext_resource type="Texture2D" uid="uid://cvorlpwm4rroc" path="res://Assets/Player/Guardian/Guardian noShield.png" id="2_bhfs0"]
 
 [sub_resource type="AtlasTexture" id="Atlas_21"]
 atlas = ExtResource("1_sheet")
@@ -22,24 +23,24 @@ region = Rect2(0, 288, 32, 32)
 atlas = ExtResource("1_sheet")
 region = Rect2(32, 288, 32, 32)
 
-[sub_resource type="AtlasTexture" id="Atlas_30"]
-atlas = ExtResource("1_sheet")
+[sub_resource type="AtlasTexture" id="AtlasTexture_jl4k7"]
+atlas = ExtResource("2_bhfs0")
 region = Rect2(0, 224, 32, 32)
 
-[sub_resource type="AtlasTexture" id="Atlas_31"]
-atlas = ExtResource("1_sheet")
+[sub_resource type="AtlasTexture" id="AtlasTexture_8khc0"]
+atlas = ExtResource("2_bhfs0")
 region = Rect2(0, 256, 32, 32)
 
-[sub_resource type="AtlasTexture" id="Atlas_32"]
-atlas = ExtResource("1_sheet")
+[sub_resource type="AtlasTexture" id="AtlasTexture_jo53t"]
+atlas = ExtResource("2_bhfs0")
 region = Rect2(32, 256, 32, 32)
 
-[sub_resource type="AtlasTexture" id="Atlas_33"]
-atlas = ExtResource("1_sheet")
+[sub_resource type="AtlasTexture" id="AtlasTexture_xv2l0"]
+atlas = ExtResource("2_bhfs0")
 region = Rect2(64, 256, 32, 32)
 
-[sub_resource type="AtlasTexture" id="Atlas_34"]
-atlas = ExtResource("1_sheet")
+[sub_resource type="AtlasTexture" id="AtlasTexture_u6aht"]
+atlas = ExtResource("2_bhfs0")
 region = Rect2(96, 256, 32, 32)
 
 [sub_resource type="AtlasTexture" id="Atlas_37"]
@@ -188,7 +189,7 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("Atlas_30")
+"texture": SubResource("AtlasTexture_jl4k7")
 }],
 "loop": 1,
 "name": &"Fall",
@@ -196,16 +197,16 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("Atlas_31")
+"texture": SubResource("AtlasTexture_8khc0")
 }, {
 "duration": 1.0,
-"texture": SubResource("Atlas_32")
+"texture": SubResource("AtlasTexture_jo53t")
 }, {
 "duration": 1.0,
-"texture": SubResource("Atlas_33")
+"texture": SubResource("AtlasTexture_xv2l0")
 }, {
 "duration": 1.0,
-"texture": SubResource("Atlas_34")
+"texture": SubResource("AtlasTexture_u6aht")
 }],
 "loop": 1,
 "name": &"Float",

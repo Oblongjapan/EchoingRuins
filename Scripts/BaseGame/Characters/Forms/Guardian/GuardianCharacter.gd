@@ -72,6 +72,14 @@ var _toss_release_animation_started := false
 var _toss_movement_lock_active := false
 var _toss_previous_movement_locked := false
 
+func enable_debug_upgrades() -> void:
+	kite_shield_enabled = true
+	can_block = true
+	can_shield_toss = true
+	can_angled_toss = true
+	can_kite = true
+	can_shield_float = true
+
 # The raised shield stops enemy attacks coming from the side it faces. An overhead shield doesn't.
 func take_hit(source: Node = null) -> void:
 	try_take_hit(source)

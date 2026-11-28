@@ -102,6 +102,7 @@ func _create_fade_layer() -> void:
 
 func _physics_process(delta: float) -> void:
 	damage_cooldown = maxf(0.0, damage_cooldown - delta)
+	_update_current_chapter()
 	_update_current_room()
 	_update_area_music()
 	_visit_timer -= delta
@@ -120,12 +121,15 @@ func _update_area_music() -> void:
 	var player := get_active_player()
 	if player == null:
 		return
-	var point := player.get_center()
 	var current := &""
-	for area_name: StringName in _music_areas:
-		if Geometry2D.is_point_in_polygon(point, _music_areas[area_name]):
-			current = area_name
-			break
+	if current_chapter != null and Music.AREA_NAMES.has(current_chapter.name):
+		current = current_chapter.name
+	else:
+		var point := player.get_center()
+		for area_name: StringName in _music_areas:
+			if Geometry2D.is_point_in_polygon(point, _music_areas[area_name]):
+				current = area_name
+				break
 	Music.set_area(current)
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -163,6 +167,14 @@ func get_chapter_at(point: Vector2) -> Chapter:
 			closest = distance
 			result = chapter
 	return result if closest <= CHAPTER_LOOKUP_MARGIN else null
+
+func _update_current_chapter() -> void:
+	var player := get_active_player()
+	if player == null:
+		return
+	var chapter := get_chapter_at(player.get_center())
+	if chapter != null and chapter != current_chapter:
+		_set_chapter(chapter)
 
 ## Time Shift recordings only last for the Room they were made in.
 func _update_current_room() -> void:
@@ -330,9 +342,11 @@ func _on_checkpoint_reached(chapter: Chapter, checkpoint: Checkpoint) -> void:
 	# Checkpoints only move the game's current chapter forward.
 	if chapters.find(chapter) > chapters.find(current_chapter):
 		_set_chapter(chapter)
-		if chapter.show_chapter_reveal:
-			chapter_reveal.show_chapter(chapter.chapter_title)
 
 func _set_chapter(chapter: Chapter) -> void:
+	if chapter == current_chapter:
+		return
 	current_chapter = chapter
 	chapter_changed.emit(chapter)
+	if chapter.show_chapter_reveal:
+		chapter_reveal.show_chapter(chapter.chapter_title)
