@@ -374,7 +374,7 @@ follow_speed = 15.0
 
 [node name="Chapter1" type="Polygon2D" parent="CameraBounds" unique_id=1735202203]
 color = Color(0.2, 0.8, 1, 0.25)
-polygon = PackedVector2Array(557, 1168, 45, 1168, 44, 1123, 44, 998, 44, 928, 44, 625, 28, 625, 28, 608, -116, 608, -116, 592, -163, 592, -163, 576, -176, 576, -176, 496, -5, 497, -4, 512, 44, 512, 44, 528, 220, 528, 220, 465, 188, 465, 188, 160, -20, 160, -20, -16, 364, -16, 363, -16, 364, 158, 380, 160, 380, 512, 556, 512)
+polygon = PackedVector2Array(557, 1168, 45, 1168, 44, 1123, 44, 998, 44, 928, 44, 625, 28, 625, 28, 608, -116, 608, -116, 592, -163, 592, -163, 576, -176, 576, -176, 496, -5, 497, -4, 512, 44, 512, 44, 528, 220, 528, 220, 465, 188, 465, 188, 160, -20, 160, -20, -16, 364, -16, 363, -16, 364, 160, 380, 160, 380, 512, 556, 512)
 
 [node name="Chapter2" type="Polygon2D" parent="CameraBounds" unique_id=1735202204]
 color = Color(0.2, 0.8, 1, 0.25)
@@ -382,12 +382,12 @@ polygon = PackedVector2Array(-564, 192, -372, 192, -372, 224, -180, 224, -178, 4
 
 [node name="Chapter3" type="Polygon2D" parent="CameraBounds" unique_id=1735202205]
 color = Color(0.2, 0.8, 1, 0.25)
-polygon = PackedVector2Array(1164, 1264, 1356, 1264, 1356, 1776, 780, 1776, 780, 1264, 972, 1264, 972, 1024, 572, 1024, 572, 848, 780, 848, 780, 688, 1164, 688)
+polygon = PackedVector2Array(1164, 1264, 1164, 1776, 780, 1776, 780, 1264, 972, 1264, 972, 1024, 572, 1024, 572, 848, 780, 848, 780, 688, 1164, 688)
 
 [node name="HoleChapter3" type="Polygon2D" parent="CameraBounds" unique_id=1735202206]
 position = Vector2(-1, 0)
 color = Color(1, 0.2, 0.2, 0.25)
-polygon = PackedVector2Array(972, 1376, 1164, 1376, 1164, 1584, 972, 1584)
+polygon = PackedVector2Array(973, 1376, 1165, 1376, 1165, 1584, 973, 1584)
 
 [node name="Chapter4" type="Polygon2D" parent="CameraBounds" unique_id=1735202207]
 position = Vector2(-324.74088, 260.3636)
@@ -405,7 +405,7 @@ polygon = PackedVector2Array(1356, -160, 1356, 368, 972, 368, 972, 688, 779.0254
 [node name="HoleChapter5" type="Polygon2D" parent="CameraBounds" unique_id=1735202209]
 position = Vector2(-6.1035156e-05, 0)
 color = Color(1, 0.2, 0.2, 0.25)
-polygon = PackedVector2Array(1148, 32, 1148, 192, 988.00006, 193, 989.00006, 111, 988.00006, 30)
+polygon = PackedVector2Array(1148, 32, 1148, 192, 988.00006, 192, 989.00006, 111, 988.00006, 32)
 
 [node name="Chapter6" type="Polygon2D" parent="CameraBounds" unique_id=1735202210]
 color = Color(0.2, 0.8, 1, 0.25)

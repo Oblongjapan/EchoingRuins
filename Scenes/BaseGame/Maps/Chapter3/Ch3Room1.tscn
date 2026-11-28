@@ -4,8 +4,9 @@
 [ext_resource type="TileSet" uid="uid://b5p0ovw0nhw7c" path="res://Terrains.tres" id="2_vnaux"]
 [ext_resource type="Script" uid="uid://djrd57of11tgm" path="res://Scripts/BaseGame/Objects/Hazards/LightningTrap.gd" id="4_lightning"]
 [ext_resource type="PackedScene" uid="uid://vrxyb0yclnb8" path="res://Scenes/BaseGame/Objects/Interactables/FireThrower.tscn" id="5_wx7u0"]
-[ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Interactables/UnlockRobot.tscn" id="6_rilva"]
+[ext_resource type="PackedScene" uid="uid://dsd7gtk3nr6st" path="res://Scenes/BaseGame/Objects/Interactables/UnlockRobot.tscn" id="6_rilva"]
 [ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Collectibles/Collectible.tscn" id="7_rilva"]
+[ext_resource type="Texture2D" uid="uid://b3bjafwnfhsyj" path="res://Assets/Player/Guardian/Guardian pile.png" id="8_guardian_pile"]
 [ext_resource type="TileSet" uid="uid://7mkrt23k2ulc" path="res://Assets/Tilemaps/Objects/Hazards/LightningTrap.tres" id="hazard_tiles"]
 
 [node name="MapSection" type="Node2D" unique_id=1430627421]
@@ -51,6 +52,7 @@ cooldown_time = 0.0
 [node name="UnlockRobot" parent="." unique_id=724078316 instance=ExtResource("6_rilva")]
 position = Vector2(160, 136)
 form = 2
+sprite_texture = ExtResource("8_guardian_pile")
 
 [node name="Collectible" parent="." unique_id=93692681 instance=ExtResource("7_rilva")]
 position = Vector2(-18, 25)

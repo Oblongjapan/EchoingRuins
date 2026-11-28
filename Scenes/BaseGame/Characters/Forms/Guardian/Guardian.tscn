@@ -45,9 +45,10 @@ position_smoothing_speed = 15.0
 position = Vector2(51, 120)
 scale = Vector2(1.15, 1.15)
 sprite_frames = ExtResource("3_default")
-animation = &"Toss"
+animation = &"Fall"
 autoplay = "Idle"
-frame_progress = 0.95577544
+frame = 0
+frame_progress = 0.0
 
 [node name="HeldShield" parent="." index="2" unique_id=1233877146 instance=ExtResource("6_shield")]
 position = Vector2(51, 122)

@@ -45,6 +45,12 @@ var _previous_facing_locked := false
 var _hit_targets: Array[Node] = []
 var _attack_damage := 1
 
+func enable_debug_upgrades() -> void:
+	can_slash = true
+	can_slash_combo = true
+	can_hammer_smash = true
+	can_rocket_jump = true
+
 func set_facing(direction: int) -> void:
 	super.set_facing(direction)
 	if is_node_ready():

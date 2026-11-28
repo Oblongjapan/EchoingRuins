@@ -33,9 +33,14 @@ func _ready() -> void:
 	_update_menu()
 
 func _on_checkpoints_toggled() -> void:
-	all_checkpoints_enabled = not all_checkpoints_enabled
+	set_all_checkpoints_enabled(not all_checkpoints_enabled)
+
+func set_all_checkpoints_enabled(enabled: bool) -> void:
+	if all_checkpoints_enabled == enabled:
+		return
+	all_checkpoints_enabled = enabled
 	_update_menu()
-	all_checkpoints_toggled.emit(all_checkpoints_enabled)
+	all_checkpoints_toggled.emit(enabled)
 
 func set_loadout(characters: Array[String]) -> void:
 	selected_characters = characters.duplicate()

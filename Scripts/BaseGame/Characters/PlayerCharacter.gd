@@ -200,6 +200,9 @@ func is_attacking() -> bool:
 func is_shift_cancellable() -> bool:
 	return false
 
+func enable_debug_upgrades() -> void:
+	pass
+
 ## True in the air; climbing a ladder doesn't count.
 func is_airborne() -> bool:
 	return not is_on_floor() and not _is_ladder_climbing
