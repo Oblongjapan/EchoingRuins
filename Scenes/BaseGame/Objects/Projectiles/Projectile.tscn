@@ -23,6 +23,7 @@ radius = 2.0
 
 [node name="Projectile" type="Area2D" unique_id=1716521885]
 z_index = 2
+position = Vector2(0, 3.2431297)
 collision_layer = 0
 collision_mask = 3
 script = ExtResource("1_p73ou")
@@ -35,6 +36,6 @@ sprite_frames = SubResource("SpriteFrames_projectile")
 animation = &"fly"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1632207947]
-position = Vector2(0.64698315, 0)
+position = Vector2(0.43077374, 0.108104706)
 scale = Vector2(0.7303053, 1.6644369)
 shape = SubResource("CircleShape2D_projectile")

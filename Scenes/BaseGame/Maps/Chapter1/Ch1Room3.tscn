@@ -3,12 +3,13 @@
 [ext_resource type="TileSet" uid="uid://b3tpgi4fg85uw" path="res://BGtile_set.tres" id="1_4kj2n"]
 [ext_resource type="TileSet" uid="uid://bl4viyt00eueh" path="res://Assets/Objects/Gooppipes.tres" id="3_85h5a"]
 [ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Collectibles/Collectible.tscn" id="5_hpk6j"]
-[ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Interactables/UnlockRobot.tscn" id="6_7h785"]
+[ext_resource type="PackedScene" uid="uid://dsd7gtk3nr6st" path="res://Scenes/BaseGame/Objects/Interactables/UnlockRobot.tscn" id="6_7h785"]
 [ext_resource type="Texture2D" uid="uid://dt72tlakd2bb0" path="res://Assets/Tilemaps/Objects/Collectibles/Lore Collectible4.png" id="6_phqpe"]
 [ext_resource type="PackedScene" uid="uid://c5br88a61xqkr" path="res://Scenes/BaseGame/Objects/Interactables/Barrier.tscn" id="7_85h5a"]
 [ext_resource type="Texture2D" uid="uid://oqtwwsh25eo" path="res://Assets/Tilemaps/Objects/Collectibles/Lore Collectible6.png" id="7_813wj"]
 [ext_resource type="Texture2D" uid="uid://mmbos1jwr554" path="res://Assets/Tilemaps/Objects/Collectibles/Lore Collectible5.png" id="7_tm82s"]
 [ext_resource type="PackedScene" uid="uid://dc7m00jaxjbp3" path="res://Scenes/BaseGame/Objects/Carryables/Carryable.tscn" id="10_iysy8"]
+[ext_resource type="Texture2D" uid="uid://ce857wbc6ri2t" path="res://Assets/Player/SCout/Scout pile.png" id="10_vccdw"]
 [ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Interactables/KeyDoor.tscn" id="11_phqpe"]
 [ext_resource type="Texture2D" uid="uid://cem17jvm2c0u5" path="res://Assets/Tilemaps/Terrain/Barrier.png" id="barrier_sprite"]
 [ext_resource type="Texture2D" uid="uid://cc5pdceow4yy3" path="res://Assets/Tilemaps/Terrain/Fire Barrier.png" id="fire_barrier_sprite"]
@@ -61,7 +62,8 @@ sprite_frame_durations = Array[float]([0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0
 auto_collect = true
 
 [node name="UnlockRobot" parent="." unique_id=1420323067 instance=ExtResource("6_7h785")]
-position = Vector2(264, 482)
+position = Vector2(264, 488)
+sprite_texture = ExtResource("10_vccdw")
 
 [node name="Barrier" parent="." unique_id=190039126 instance=ExtResource("7_85h5a")]
 modulate = Color(1, 1, 1, 1)
@@ -88,8 +90,6 @@ opening_delay = 0.0
 [node name="Carryable" parent="." unique_id=1612209503 instance=ExtResource("10_iysy8")]
 position = Vector2(456, 104)
 link_id = &"11"
-auto_interact = null
-return_home_on_link_release = null
 
 [node name="KeyDoor" parent="." unique_id=1125591321 instance=ExtResource("11_phqpe")]
 position = Vector2(48, 432)
