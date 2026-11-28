@@ -14,6 +14,73 @@
 [ext_resource type="Texture2D" uid="uid://cc5pdceow4yy3" path="res://Assets/Tilemaps/Terrain/Fire Barrier.png" id="fire_barrier_sprite"]
 [ext_resource type="Script" uid="uid://djrd57of11tgm" path="res://Scripts/BaseGame/Objects/Hazards/LightningTrap.gd" id="lightning_script"]
 [ext_resource type="TileSet" uid="uid://b5p0ovw0nhw7c" path="res://Terrains.tres" id="terrain_shared"]
+[ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Interactables/StoryTrigger.tscn" id="story_trigger"]
+[ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Interactables/FinalChoice.tscn" id="final_choice"]
+[ext_resource type="Script" path="res://Scripts/BaseGame/Story/StoryText.gd" id="story_text"]
+[ext_resource type="Script" path="res://Scripts/BaseGame/Story/MultiEndingCutscene.gd" id="multi_ending_cutscene"]
+
+[sub_resource type="Resource" id="Resource_scout_1"]
+script = ExtResource("story_text")
+text = "Alien placeholder dialogue 1"
+
+[sub_resource type="Resource" id="Resource_scout_2"]
+script = ExtResource("story_text")
+speaker = 1
+text = "Scout placeholder dialogue 1"
+
+[sub_resource type="Resource" id="Resource_scout_3"]
+script = ExtResource("story_text")
+text = "Alien placeholder dialogue 2"
+
+[sub_resource type="Resource" id="Resource_scout_4"]
+script = ExtResource("story_text")
+speaker = 1
+text = "Scout placeholder dialogue 2"
+
+[sub_resource type="Resource" id="Resource_scout_5"]
+script = ExtResource("story_text")
+text = "Alien placeholder dialogue 3"
+
+[sub_resource type="Resource" id="Resource_scout_6"]
+script = ExtResource("story_text")
+speaker = 1
+text = "Scout placeholder dialogue 3"
+
+[sub_resource type="Resource" id="Resource_multi_1"]
+script = ExtResource("story_text")
+text = "Multi ending placeholder dialogue 1 (Alien)"
+
+[sub_resource type="Resource" id="Resource_multi_2"]
+script = ExtResource("story_text")
+speaker = 1
+text = "Multi ending placeholder dialogue 2 (Scout)"
+
+[sub_resource type="Resource" id="Resource_multi_3"]
+script = ExtResource("story_text")
+speaker = 2
+text = "Multi ending placeholder dialogue 3 (Warrior)"
+
+[sub_resource type="Resource" id="Resource_multi_4"]
+script = ExtResource("story_text")
+speaker = 3
+text = "Multi ending placeholder dialogue 4 (Guardian)"
+
+[sub_resource type="Resource" id="Resource_multi_5"]
+script = ExtResource("story_text")
+text = "Multi ending placeholder dialogue 5 (Alien)"
+
+[sub_resource type="Resource" id="Resource_multi_6"]
+script = ExtResource("story_text")
+speaker = 1
+text = "Multi ending placeholder dialogue 6 (Scout)"
+
+[sub_resource type="Resource" id="Resource_multi_details"]
+script = ExtResource("story_text")
+frame = 1
+text = "placeholder multi ending details"
+
+[sub_resource type="Resource" id="Resource_multi_ending_cutscene"]
+script = ExtResource("multi_ending_cutscene")
 
 [node name="MapSection" type="Node2D" unique_id=1430627421]
 
@@ -94,3 +161,28 @@ return_home_on_link_release = null
 [node name="KeyDoor" parent="." unique_id=1125591321 instance=ExtResource("11_phqpe")]
 position = Vector2(48, 432)
 link_id = &"11"
+
+[node name="StoryTriggerScoutUnlocked" parent="." instance=ExtResource("story_trigger")]
+position = Vector2(264, 482)
+link_id = 72
+texts = Array[ExtResource("story_text")]([SubResource("Resource_scout_1"), SubResource("Resource_scout_2"), SubResource("Resource_scout_3"), SubResource("Resource_scout_4"), SubResource("Resource_scout_5"), SubResource("Resource_scout_6")])
+
+[node name="StoryTriggerMultiEndingCutscene" parent="." instance=ExtResource("story_trigger")]
+position = Vector2(264, 456)
+link_id = 77
+texts = Array[ExtResource("story_text")]([SubResource("Resource_multi_1"), SubResource("Resource_multi_2"), SubResource("Resource_multi_3"), SubResource("Resource_multi_4"), SubResource("Resource_multi_5"), SubResource("Resource_multi_6")])
+use_cutscene = true
+cutscene = SubResource("Resource_multi_ending_cutscene")
+link_id_on_complete = 78
+
+[node name="StoryTriggerMultiEndingDetails" parent="." instance=ExtResource("story_trigger")]
+position = Vector2(264, 456)
+link_id = 78
+texts = Array[ExtResource("story_text")]([SubResource("Resource_multi_details")])
+link_id_on_complete = 79
+
+[node name="FinalChoice" parent="." instance=ExtResource("final_choice") node_paths=PackedStringArray("terrain")]
+position = Vector2(216, 480)
+area_size = Vector2(24, 32)
+terrain = NodePath("../Terrain")
+tiles_removed_on_confirm = Array[Vector2i]([Vector2i(15, 31), Vector2i(16, 31), Vector2i(17, 31), Vector2i(14, 38), Vector2i(15, 38), Vector2i(16, 38), Vector2i(17, 38), Vector2i(18, 38), Vector2i(15, 39), Vector2i(16, 39), Vector2i(17, 39)])

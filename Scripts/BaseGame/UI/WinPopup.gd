@@ -1,11 +1,12 @@
 extends CanvasLayer
 ## The message shown when the final boss is beaten. It keeps working while the game is paused and
-## emits `dismissed` when the player presses its button.
+## emits `dismissed` once it has been up for DISPLAY_SECONDS.
 
 signal dismissed
 
 const MESSAGE := "You Win. The End. Thanks for Playing."
 const MESSAGE_WIDTH := 112.0
+const DISPLAY_SECONDS := 5.0
 
 func _ready() -> void:
 	layer = 40
@@ -37,8 +38,4 @@ func _ready() -> void:
 	label.custom_minimum_size.x = MESSAGE_WIDTH
 	box.add_child(label)
 
-	var button := Button.new()
-	button.text = "OK"
-	button.pressed.connect(func() -> void: dismissed.emit())
-	box.add_child(button)
-	button.grab_focus()
+	get_tree().create_timer(DISPLAY_SECONDS).timeout.connect(func() -> void: dismissed.emit())

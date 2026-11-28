@@ -5,6 +5,9 @@ signal restart_checkpoint_requested
 signal quick_travel_requested(checkpoint: Checkpoint)
 
 const RUINS_MAP_SCENE: PackedScene = preload("res://Scenes/Management/RuinsMap.tscn")
+const INPUT_BLOCKER_SCRIPT := preload("res://Scripts/BaseGame/UI/InputBlocker.gd")
+## Seconds between the steps of the scripted Quick Travel.
+const SCRIPTED_STEP_TIME := 0.5
 
 @onready var map_button: Button = $Root/VBoxContainer/Map
 @onready var shift_order_button: Button = $Root/VBoxContainer/ShiftOrder
@@ -33,6 +36,7 @@ func _ready() -> void:
 	restart_button.pressed.connect(_on_restart_checkpoint_pressed)
 	quick_travel_button.pressed.connect(_open_ruins_map.bind(true))
 	exit_button.pressed.connect(_on_exit_pressed)
+	_update_quick_travel_button()
 
 func _unhandled_input(event: InputEvent) -> void:
 	if _ruins_map != null or _hud != null or event.is_echo():
@@ -59,6 +63,7 @@ func is_open() -> bool:
 func open() -> void:
 	_is_open = true
 	get_tree().paused = true
+	_update_quick_travel_button()
 	_set_menu_visible(true)
 	map_button.grab_focus()
 
@@ -102,6 +107,39 @@ func _on_travel_requested(checkpoint: Checkpoint) -> void:
 	_ruins_map = null
 	close()
 	quick_travel_requested.emit(checkpoint)
+
+# Quick Travel stays hidden until the story unlocks it (the debug menu's unlocked checkpoints also show it).
+func _update_quick_travel_button() -> void:
+	var game := get_tree().get_first_node_in_group("game") as Game
+	quick_travel_button.visible = Story.quick_travel_unlocked or (game != null and game.all_checkpoints_unlocked)
+
+## Quick Travel to a checkpoint without the player's hands on it, for the story: the inputs are locked while the
+## menu opens, moves down to Quick Travel, opens it, picks the checkpoint and confirms the travel. Returns once the
+## travel has been requested (the game then fades out and back in at the checkpoint).
+func play_scripted_quick_travel(checkpoint: Checkpoint) -> void:
+	var blocker := INPUT_BLOCKER_SCRIPT.new()
+	add_child(blocker)
+	open()
+	await _wait_scripted_step()
+	for button: Button in [map_button, shift_order_button, restart_button, quick_travel_button]:
+		button.grab_focus()
+		await _wait_scripted_step()
+	quick_travel_button.pressed.emit()
+	await _wait_scripted_step()
+	var travelling := false
+	if is_instance_valid(_ruins_map):
+		travelling = await _ruins_map.play_scripted_travel(checkpoint, SCRIPTED_STEP_TIME)
+	blocker.queue_free()
+	if not travelling:
+		# The checkpoint isn't on the map: skip the map and travel anyway.
+		if is_instance_valid(_ruins_map):
+			_ruins_map.queue_free()
+			_ruins_map = null
+		close()
+		quick_travel_requested.emit(checkpoint)
+
+func _wait_scripted_step() -> void:
+	await get_tree().create_timer(SCRIPTED_STEP_TIME).timeout
 
 ## Hides the menu and lets the player reorder the character cards on the HUD until they back out.
 func _open_shift_order() -> void:

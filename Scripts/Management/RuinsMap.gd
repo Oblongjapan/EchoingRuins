@@ -78,6 +78,8 @@ const CHECKPOINT_COLOR := Color(0.2, 0.5, 1.0, 0.6)
 const HIGHLIGHT_FLASH_SPEED := 6.0
 const HIGHLIGHT_MIN_ALPHA := 0.15
 const HIGHLIGHT_MAX_ALPHA := 0.75
+# Upper limit of selection steps a scripted Quick Travel takes before it jumps straight to the checkpoint.
+const MAX_SCRIPTED_STEPS := 24
 
 @onready var tile_map_layer: TileMapLayer = $Frame/Background/TileMapLayer
 @onready var map_background: ColorRect = $Frame/Background
@@ -344,6 +346,32 @@ func _confirm_travel() -> void:
 	var checkpoint := _pending_checkpoint
 	_hide_confirm_prompt()
 	travel_requested.emit(checkpoint)
+
+## Quick Travel for the story: moves the selection over to the checkpoint's tile one step at a time, shows the
+## confirmation and confirms it, as if the player had. Returns false (doing nothing) if the checkpoint isn't on the map.
+func play_scripted_travel(checkpoint: Checkpoint, step_time: float) -> bool:
+	var target := Vector2i(-1, -1)
+	for cell: Vector2i in _checkpoints_by_cell:
+		if (_checkpoints_by_cell[cell] as Array).has(checkpoint):
+			target = cell
+	if not _quick_travel or target == Vector2i(-1, -1):
+		return false
+	var steps := 0
+	while _selected_cell != target and steps < MAX_SCRIPTED_STEPS:
+		steps += 1
+		await get_tree().create_timer(step_time).timeout
+		var offset := target - _selected_cell
+		var direction := Vector2i(signi(offset.x), 0) if absi(offset.x) >= absi(offset.y) else Vector2i(0, signi(offset.y))
+		var previous := _selected_cell
+		_move_selection(direction)
+		if _selected_cell == previous:
+			_select_cell(target)
+	_select_cell(target)
+	await get_tree().create_timer(step_time).timeout
+	_show_confirm_prompt(checkpoint)
+	await get_tree().create_timer(step_time).timeout
+	_confirm_travel()
+	return true
 
 static func room_key(room: Node2D) -> String:
 	return "%s/%s" % [room.get_parent().name, room.name]

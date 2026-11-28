@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/BaseGame/Objects/Interactables/FinalChoice.gd" id="1_choice"]
+[ext_resource type="PackedScene" uid="uid://b6w61ei7ikvdm" path="res://Scenes/BaseGame/UI/InteractPrompt.tscn" id="2_prompt"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_choice"]
+resource_local_to_scene = true
+size = Vector2(16, 24)
+
+[node name="FinalChoice" type="Area2D"]
+collision_layer = 0
+collision_mask = 1
+script = ExtResource("1_choice")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("RectangleShape2D_choice")
+
+[node name="InteractPrompt" parent="." instance=ExtResource("2_prompt")]

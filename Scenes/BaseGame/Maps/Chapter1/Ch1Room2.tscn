@@ -10,6 +10,8 @@
 [ext_resource type="PackedScene" uid="uid://bq86u2h8qwusi" path="res://Scenes/BaseGame/Objects/Interactables/Ladder.tscn" id="7_78di2"]
 [ext_resource type="Texture2D" uid="uid://bgxpw1ukefsg1" path="res://Assets/Tilemaps/Objects/Collectibles/Lore Collectible.png" id="8_dm5hv"]
 [ext_resource type="Texture2D" uid="uid://3mvpy4bcctlj" path="res://Assets/Tilemaps/Objects/Collectibles/Lore Collectible3.png" id="9_dm5hv"]
+[ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Interactables/StoryTrigger.tscn" id="story_trigger"]
+[ext_resource type="Script" path="res://Scripts/BaseGame/Story/StoryText.gd" id="story_text"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_background"]
 texture = ExtResource("1_62ll8")
@@ -38,6 +40,16 @@ texture = ExtResource("2_p56ps")
 sources/0 = SubResource("TileSetAtlasSource_background")
 sources/1 = SubResource("TileSetAtlasSource_2u4wh")
 
+[sub_resource type="Resource" id="Resource_first_tutorial"]
+script = ExtResource("story_text")
+frame = 1
+text = "Tutorial placeholder 1"
+
+[sub_resource type="Resource" id="Resource_second_tutorial"]
+script = ExtResource("story_text")
+frame = 1
+text = "Second tutorial placeholder"
+
 [node name="MapSection" type="Node2D" unique_id=1430627421]
 
 [node name="Background" type="TileMapLayer" parent="." unique_id=1049655259]
@@ -53,7 +65,7 @@ tile_set = ExtResource("3_u0stu")
 
 [node name="Hazards" type="TileMapLayer" parent="." unique_id=247345475]
 texture_filter = 3
-tile_map_data = PackedByteArray("AAAFAAEAAAAAAAEAAAAOAAEAAAAAAAEAAAAFAAAAAAAAAAAAAAAOAAAAAAAAAAAAAAATAAwAAAAAAAAAAFASAAwAAAAAAAAAAFARAAwAAAAAAAAAAFAQAAwAAAAAAAAAAFAPAAwAAAAAAAAAAFAOAAwAAAACAAEAAAANAAwAAAAAAAAAAFAMAAwAAAAAAAAAAFALAAwAAAAAAAAAAFAKAAwAAAACAAAAAAAKAA0AAAAAAAAAAAAKAA4AAAAAAAEAAAADABkAAAAAAAEAAAADABgAAAADAAAAAAACABgAAAAAAAAAAFABABgAAAAAAAAAAFAAABgAAAAAAAAAAFADAAwAAAADAAAAAAAAAAwAAAAAAAAAAFABAAwAAAAAAAAAAFACAAwAAAAAAAAAAFADAA0AAAABAAAAAAADAA4AAAABAAAAAAADAA8AAAABAAAAAAADABAAAAABAAAAAAADABEAAAAAAAEAABAOAA0AAAAAAAEAAAA=")
+tile_map_data = PackedByteArray("AAAOAAEAAAAAAAEAAAAOAAAAAAAAAAAAAAATAAwAAAAAAAAAAFASAAwAAAAAAAAAAFARAAwAAAAAAAAAAFAQAAwAAAAAAAAAAFAPAAwAAAAAAAAAAFAOAAwAAAACAAEAAAANAAwAAAAAAAAAAFAMAAwAAAAAAAAAAFALAAwAAAAAAAAAAFAKAAwAAAACAAAAAAAKAA0AAAAAAAAAAAAKAA4AAAAAAAEAAAADABkAAAAAAAEAAAADABgAAAADAAAAAAACABgAAAAAAAAAAFABABgAAAAAAAAAAFAAABgAAAAAAAAAAFADAAwAAAADAAAAAAAAAAwAAAAAAAAAAFABAAwAAAAAAAAAAFACAAwAAAAAAAAAAFADAA0AAAABAAAAAAADAA4AAAABAAAAAAADAA8AAAABAAAAAAADABAAAAABAAAAAAADABEAAAAAAAEAABAOAA0AAAAAAAEAAAAEAAAAAAAAAAAAAAAEAAEAAAAAAAEAAAA=")
 tile_set = ExtResource("4_wkn7k")
 script = ExtResource("5_vu3c7")
 
@@ -89,3 +101,13 @@ auto_collect = true
 [node name="Ladder" parent="." unique_id=940584332 instance=ExtResource("7_78di2")]
 position = Vector2(144, 160)
 sections = 7
+
+[node name="StoryTriggerFirstCollectible" parent="." instance=ExtResource("story_trigger")]
+position = Vector2(55, 155)
+link_id = 70
+texts = Array[ExtResource("story_text")]([SubResource("Resource_first_tutorial")])
+
+[node name="StoryTriggerSecondCollectible" parent="." instance=ExtResource("story_trigger")]
+position = Vector2(105, -7)
+link_id = 71
+texts = Array[ExtResource("story_text")]([SubResource("Resource_second_tutorial")])

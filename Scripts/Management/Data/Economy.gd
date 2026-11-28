@@ -3,15 +3,26 @@ extends Node
 ## Keys match ManagementData.stock. Wisps are not tracked here. Totals are saved to disk on change.
 
 signal changed(key: String, amount: int)
+## Emitted when Collectibles, Workers or the story's Robot Forms change. GlobalTriggers listen to it.
+signal story_changed
 
 const KEYS := ["frames", "parts", "circuits", "ichor"]
 const CAPS := {"frames": 99, "parts": 999, "circuits": 999, "ichor": 999}
+## Robot Forms the story unlocks. The + forms are the ones that unlock the directional Action and Special.
+const STORY_FORMS := ["SCOUT", "WARRIOR", "GUARDIAN", "WARRIOR_PLUS", "GUARDIAN_PLUS"]
+const FORM_WARRIOR_PLUS := "WARRIOR_PLUS"
+const FORM_GUARDIAN_PLUS := "GUARDIAN_PLUS"
 const SAVE_PATH := "user://economy.cfg"
 const SAVE_SECTION := "totals"
 
 var _totals := {}
 ## Robot forms unlocked in Management Mode ("SCOUT", "WARRIOR", "GUARDIAN"). Kept for this run only, like the Management data.
 var _forms_unlocked := {}
+## The story's progress for this run: Collectibles gathered, Workers freed (the Generic UnlockWorker stations) and the
+## Robot Forms unlocked in the platforming game (see STORY_FORMS).
+var collectibles_gathered := 0
+var workers_unlocked := 0
+var _story_forms := {}
 ## Upgrade switches. Both stay on until the Upgrade System can unlock them (they will default to off then).
 ## Shift Cancel: actions started before a Shapeshift (Shield Toss, Slash Combo, Hammer Smash, Block Stance) keep playing out.
 var shift_cancel_unlocked := true
@@ -39,6 +50,35 @@ func is_form_unlocked(form: String) -> bool:
 
 func set_form_unlocked(form: String, unlocked: bool) -> void:
 	_forms_unlocked[form] = unlocked
+
+
+func add_collectible() -> void:
+	collectibles_gathered += 1
+	story_changed.emit()
+
+
+func add_worker() -> void:
+	workers_unlocked += 1
+	story_changed.emit()
+
+
+func is_story_form_unlocked(form: String) -> bool:
+	return _story_forms.get(form, false)
+
+
+func set_story_form_unlocked(form: String, unlocked := true) -> void:
+	if is_story_form_unlocked(form) == unlocked:
+		return
+	_story_forms[form] = unlocked
+	story_changed.emit()
+
+
+## Starts the story's progress over (a New Game). The currency totals aren't touched.
+func reset_story_progress() -> void:
+	collectibles_gathered = 0
+	workers_unlocked = 0
+	_story_forms.clear()
+	story_changed.emit()
 
 
 ## Returns how much was actually added (less than amount if the cap was hit).

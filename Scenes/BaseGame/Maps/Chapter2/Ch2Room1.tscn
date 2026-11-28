@@ -10,6 +10,35 @@
 [ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Interactables/UnblockerMagnet.tscn" id="10_645ne"]
 [ext_resource type="TileSet" uid="uid://7mkrt23k2ulc" path="res://Assets/Tilemaps/Objects/Hazards/LightningTrap.tres" id="hazard_tiles"]
 [ext_resource type="Script" uid="uid://djrd57of11tgm" path="res://Scripts/BaseGame/Objects/Hazards/LightningTrap.gd" id="lightning_script"]
+[ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Interactables/StoryTrigger.tscn" id="story_trigger"]
+[ext_resource type="Script" path="res://Scripts/BaseGame/Story/StoryText.gd" id="story_text"]
+
+[sub_resource type="Resource" id="Resource_warrior_1"]
+script = ExtResource("story_text")
+text = "Alien placeholder dialogue 1"
+
+[sub_resource type="Resource" id="Resource_warrior_2"]
+script = ExtResource("story_text")
+speaker = 2
+text = "Warrior placeholder dialogue 1"
+
+[sub_resource type="Resource" id="Resource_warrior_3"]
+script = ExtResource("story_text")
+text = "Alien placeholder dialogue 2"
+
+[sub_resource type="Resource" id="Resource_warrior_4"]
+script = ExtResource("story_text")
+speaker = 2
+text = "Warrior placeholder dialogue 2"
+
+[sub_resource type="Resource" id="Resource_warrior_5"]
+script = ExtResource("story_text")
+text = "Alien placeholder dialogue 3"
+
+[sub_resource type="Resource" id="Resource_warrior_6"]
+script = ExtResource("story_text")
+speaker = 2
+text = "Warrior placeholder dialogue 3"
 
 [node name="MapSection" type="Node2D" unique_id=1430627421]
 
@@ -49,3 +78,8 @@ form = 1
 
 [node name="UnblockerMagnet" parent="." unique_id=820596914 instance=ExtResource("10_645ne")]
 position = Vector2(76, 132)
+
+[node name="StoryTriggerWarriorUnlocked" parent="." instance=ExtResource("story_trigger")]
+position = Vector2(202, 130)
+link_id = 73
+texts = Array[ExtResource("story_text")]([SubResource("Resource_warrior_1"), SubResource("Resource_warrior_2"), SubResource("Resource_warrior_3"), SubResource("Resource_warrior_4"), SubResource("Resource_warrior_5"), SubResource("Resource_warrior_6")])

@@ -52,6 +52,7 @@ var _music_areas := {}
 var _fade_rect: ColorRect
 var _fade_tween: Tween
 var _respawning := false
+var _fading := false
 var _first_spawn_done := false
 
 func _ready() -> void:
@@ -235,9 +236,36 @@ func _reset_level_state() -> void:
 func _fade_screen(alpha: float, duration: float) -> void:
 	if _fade_tween != null:
 		_fade_tween.kill()
+	_fading = true
 	_fade_tween = create_tween()
 	_fade_tween.tween_property(_fade_rect, "color:a", alpha, duration)
 	await _fade_tween.finished
+	_fading = false
+
+## True while the player is being put at a checkpoint and the screen is still fading out or back in.
+func is_screen_transitioning() -> bool:
+	return _respawning or _fading
+
+## The checkpoint standing in a Room of the Ruins Map (like "Chapter1" / "Room3"), or null if it has none.
+func get_checkpoint_in_room(chapter_name: StringName, room_name: StringName) -> Checkpoint:
+	var room := get_node_or_null(NodePath("%s/%s" % [chapter_name, room_name])) as Node2D
+	if room == null:
+		return null
+	for checkpoint in checkpoints:
+		if RuinsMap.find_room_at(chapters, checkpoint.global_position, RuinsMap.CHECKPOINT_ROOM_MARGIN) == room:
+			return checkpoint
+	return null
+
+## Quick Travel without the player's hands on it: the pause menu opens by itself, goes to Quick Travel, picks the
+## checkpoint of the Room and travels there. The inputs are locked meanwhile. Returns once the travel has been requested.
+func start_scripted_quick_travel(chapter_name: StringName, room_name: StringName) -> void:
+	var checkpoint := get_checkpoint_in_room(chapter_name, room_name)
+	if checkpoint == null:
+		push_error("No checkpoint found in %s/%s for the Quick Travel." % [chapter_name, room_name])
+		return
+	# The checkpoint has to be reached to show up in the Quick Travel map.
+	checkpoint.reach()
+	await pause_menu.play_scripted_quick_travel(checkpoint)
 
 func _get_respawn_position(chapter: Chapter) -> Vector2:
 	var checkpoint := _latest_checkpoint_by_chapter.get(chapter) as Checkpoint

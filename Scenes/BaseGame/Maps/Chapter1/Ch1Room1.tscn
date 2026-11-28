@@ -20,6 +20,7 @@ sprite_texture = ExtResource("2_rs11a")
 sprite_vframes = 9
 sprite_animated = true
 sprite_frame_durations = Array[float]([0.3, 0.3, 0.05, 0.3, 0.1, 0.1, 0.1, 0.1, 0.4])
+counts_toward_story = false
 
 [node name="Background" type="TileMapLayer" parent="." unique_id=1049655259]
 z_index = -1

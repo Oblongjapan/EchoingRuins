@@ -27,6 +27,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _on_new_game_pressed() -> void:
 	Music.play_ui_sfx()
+	Story.reset()
 	get_tree().change_scene_to_file(INTRO_SCENE)
 
 # Placeholder until save data exists: start the game directly, skipping the intro.
