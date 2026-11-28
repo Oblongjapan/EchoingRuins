@@ -1,0 +1,177 @@
+[gd_resource type="SpriteFrames" format=3 uid="uid://csycqo0cbxgyi"]
+
+[ext_resource type="Texture2D" uid="uid://b3dju6ld0qori" path="res://Assets/Player/SCout/Scout spritesheet.png" id="1_sheet"]
+
+[sub_resource type="AtlasTexture" id="Climb_0"]
+atlas = ExtResource("1_sheet")
+region = Rect2(0, 192, 32, 32)
+
+[sub_resource type="AtlasTexture" id="Climb_1"]
+atlas = ExtResource("1_sheet")
+region = Rect2(32, 192, 32, 32)
+
+[sub_resource type="AtlasTexture" id="Fall_0"]
+atlas = ExtResource("1_sheet")
+region = Rect2(0, 160, 32, 32)
+
+[sub_resource type="AtlasTexture" id="Icon_0"]
+atlas = ExtResource("1_sheet")
+region = Rect2(0, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="Jump_3"]
+atlas = ExtResource("1_sheet")
+region = Rect2(96, 96, 32, 32)
+
+[sub_resource type="AtlasTexture" id="Jump_0"]
+atlas = ExtResource("1_sheet")
+region = Rect2(0, 96, 32, 32)
+
+[sub_resource type="AtlasTexture" id="Jump_1"]
+atlas = ExtResource("1_sheet")
+region = Rect2(32, 96, 32, 32)
+
+[sub_resource type="AtlasTexture" id="Jump_2"]
+atlas = ExtResource("1_sheet")
+region = Rect2(64, 96, 32, 32)
+
+[sub_resource type="AtlasTexture" id="Shoot_0"]
+atlas = ExtResource("1_sheet")
+region = Rect2(0, 128, 32, 32)
+
+[sub_resource type="AtlasTexture" id="ShootAngled_0"]
+atlas = ExtResource("1_sheet")
+region = Rect2(32, 128, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7m1r2"]
+atlas = ExtResource("1_sheet")
+region = Rect2(0, 64, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_136in"]
+atlas = ExtResource("1_sheet")
+region = Rect2(32, 64, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_62pet"]
+atlas = ExtResource("1_sheet")
+region = Rect2(64, 64, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3d34t"]
+atlas = ExtResource("1_sheet")
+region = Rect2(96, 64, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_i217r"]
+atlas = ExtResource("1_sheet")
+region = Rect2(128, 64, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0axtq"]
+atlas = ExtResource("1_sheet")
+region = Rect2(160, 64, 32, 32)
+
+[sub_resource type="AtlasTexture" id="Idle_0"]
+atlas = ExtResource("1_sheet")
+region = Rect2(0, 32, 32, 32)
+
+[sub_resource type="AtlasTexture" id="Idle_1"]
+atlas = ExtResource("1_sheet")
+region = Rect2(32, 32, 32, 32)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Climb_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Climb_1")
+}],
+"loop": 1,
+"name": &"Climb",
+"speed": 4.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Fall_0")
+}],
+"loop": 1,
+"name": &"Fall",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Icon_0")
+}],
+"loop": 1,
+"name": &"Icon",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Jump_3")
+}],
+"loop": 1,
+"name": &"JumpReturn",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Jump_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Jump_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Jump_2")
+}],
+"loop": 1,
+"name": &"JumpRise",
+"speed": 7.0
+}, {
+"frames": [{
+"duration": 1.5,
+"texture": SubResource("Shoot_0")
+}],
+"loop": 0,
+"name": &"Shoot",
+"speed": 4.0
+}, {
+"frames": [{
+"duration": 3.0,
+"texture": SubResource("ShootAngled_0")
+}],
+"loop": 0,
+"name": &"ShootAngled",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.1,
+"texture": SubResource("AtlasTexture_7m1r2")
+}, {
+"duration": 0.7,
+"texture": SubResource("AtlasTexture_136in")
+}, {
+"duration": 0.5,
+"texture": SubResource("AtlasTexture_62pet")
+}, {
+"duration": 1.1,
+"texture": SubResource("AtlasTexture_3d34t")
+}, {
+"duration": 0.7,
+"texture": SubResource("AtlasTexture_i217r")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_0axtq")
+}],
+"loop": 1,
+"name": &"Walking",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Idle_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Idle_1")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 4.0
+}]

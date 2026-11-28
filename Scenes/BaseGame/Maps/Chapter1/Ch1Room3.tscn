@@ -9,6 +9,7 @@
 [ext_resource type="Texture2D" uid="uid://oqtwwsh25eo" path="res://Assets/Tilemaps/Objects/Collectibles/Lore Collectible6.png" id="7_813wj"]
 [ext_resource type="Texture2D" uid="uid://mmbos1jwr554" path="res://Assets/Tilemaps/Objects/Collectibles/Lore Collectible5.png" id="7_tm82s"]
 [ext_resource type="PackedScene" uid="uid://dc7m00jaxjbp3" path="res://Scenes/BaseGame/Objects/Carryables/Carryable.tscn" id="10_iysy8"]
+[ext_resource type="Texture2D" uid="uid://ce857wbc6ri2t" path="res://Assets/Player/SCout/Scout pile.png" id="10_vccdw"]
 [ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Interactables/KeyDoor.tscn" id="11_phqpe"]
 [ext_resource type="Script" uid="uid://4oc6r248bpex" path="res://Scripts/BaseGame/Story/StoryCutsceneActor.gd" id="17_n8v47"]
 [ext_resource type="Script" uid="uid://c8a551igv6p8t" path="res://Scripts/BaseGame/Story/StoryCutsceneMove.gd" id="18_d4gs2"]
@@ -155,7 +156,8 @@ sprite_frame_durations = Array[float]([0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0
 auto_collect = true
 
 [node name="UnlockRobot" parent="." unique_id=1420323067 instance=ExtResource("6_7h785")]
-position = Vector2(264, 482)
+position = Vector2(264, 488)
+sprite_texture = ExtResource("10_vccdw")
 
 [node name="Barrier" parent="." unique_id=190039126 instance=ExtResource("7_85h5a")]
 modulate = Color(1, 1, 1, 1)

@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" uid="uid://dnej86nyl6187" path="res://Scenes/BaseGame/Objects/Interactables/Switch.tscn" id="5_lduyx"]
 [ext_resource type="PackedScene" uid="uid://dsd7gtk3nr6st" path="res://Scenes/BaseGame/Objects/Interactables/UnlockRobot.tscn" id="8_se80q"]
 [ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Interactables/UnblockerMagnet.tscn" id="10_645ne"]
+[ext_resource type="Texture2D" uid="uid://bsod4qy335pwk" path="res://Assets/Player/Warrior/Warrior pile.png" id="10_k4n6r"]
 [ext_resource type="TileSet" uid="uid://7mkrt23k2ulc" path="res://Assets/Tilemaps/Objects/Hazards/LightningTrap.tres" id="hazard_tiles"]
 [ext_resource type="Script" uid="uid://djrd57of11tgm" path="res://Scripts/BaseGame/Objects/Hazards/LightningTrap.gd" id="lightning_script"]
 [ext_resource type="Script" uid="uid://b4q07cqagdixh" path="res://Scripts/BaseGame/Story/StoryText.gd" id="story_text"]
@@ -81,6 +82,7 @@ script = ExtResource("lightning_script")
 [node name="UnlockRobot" parent="." unique_id=559729657 instance=ExtResource("8_se80q")]
 position = Vector2(202, 130)
 form = 1
+sprite_texture = ExtResource("10_k4n6r")
 
 [node name="UnblockerMagnet" parent="." unique_id=820596914 instance=ExtResource("10_645ne")]
 position = Vector2(76, 132)

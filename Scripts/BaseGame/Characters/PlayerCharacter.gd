@@ -82,11 +82,13 @@ const SIDE_DRAFT_HIGH_POWER_WITH_SPEED_MULTIPLIER := 1.0 + (SIDE_DRAFT_WITH_SPEE
 @export_range(0.0, 10.0, 0.05) var projectile_cooldown := 0.35
 @export_range(0.1, 30.0, 0.1) var projectile_lifetime := 3.0
 @export var projectile_spawn_offset := Vector2(12.0, 3.0)
+@export var angled_projectile_spawn_offset := Vector2(12.0, 3.0)
 @export_flags_2d_physics var projectile_collision_mask := 3
 @export var projectile_hits_enemies := true
 @export var projectile_hits_switches := true
 @export var projectile_animation: StringName = &"fly"
 @export var shoot_animation: StringName = &"Shoot"
+@export var angled_shoot_animation: StringName = &""
 @export_range(0, 100, 1) var projectile_fire_frame := 0
 @export var can_shoot_while_climbing := true
 @export_group("")
@@ -105,6 +107,7 @@ const DEATH_ANIMATION_DURATION := 0.8
 const JUMP_ANIMATION := &"Jump"
 const JUMP_START_ANIMATION := &"JumpStart"
 const JUMP_RISE_ANIMATION := &"JumpRise"
+const JUMP_RETURN_ANIMATION := &"JumpReturn"
 const FALL_ANIMATION := &"Fall"
 const LANDING_ANIMATION := &"Land"
 const LANDING_CONTACT_ANIMATION := &"LandContact"
@@ -148,6 +151,7 @@ var _burning_flames: Node2D
 var _projectile_cooldown_remaining := 0.0
 var _shoot_animation_active := false
 var _shoot_projectile_spawned := false
+var _active_shoot_animation: StringName
 var _shoot_facing := 1
 var _shoot_aim := Vector2.RIGHT
 var _default_z_index := 0
@@ -487,17 +491,21 @@ func _before_move(delta: float) -> void:
 
 func _start_shoot_animation() -> void:
 	var sprite_frames := animated_sprite.sprite_frames
-	if not sprite_frames.has_animation(shoot_animation):
-		push_error("%s has no shoot animation named '%s'." % [name, shoot_animation])
+	var angled_shot := can_angled_shot and get_climb_input() < -DIRECTION_INPUT_THRESHOLD
+	_active_shoot_animation = (
+		angled_shoot_animation if angled_shot and angled_shoot_animation != &"" else shoot_animation
+	)
+	if not sprite_frames.has_animation(_active_shoot_animation):
+		push_error("%s has no shoot animation named '%s'." % [name, _active_shoot_animation])
 		return
-	if sprite_frames.get_frame_count(shoot_animation) <= projectile_fire_frame:
+	if sprite_frames.get_frame_count(_active_shoot_animation) <= projectile_fire_frame:
 		push_error(
 			"%s shoot animation '%s' does not contain frame %d."
-			% [name, shoot_animation, projectile_fire_frame + 1]
+			% [name, _active_shoot_animation, projectile_fire_frame + 1]
 		)
 		return
-	if sprite_frames.get_animation_speed(shoot_animation) <= 0.0:
-		push_error("%s shoot animation '%s' has no playback speed." % [name, shoot_animation])
+	if sprite_frames.get_animation_speed(_active_shoot_animation) <= 0.0:
+		push_error("%s shoot animation '%s' has no playback speed." % [name, _active_shoot_animation])
 		return
 
 	_shoot_animation_active = true
@@ -508,17 +516,17 @@ func _start_shoot_animation() -> void:
 		_shoot_facing = -1 if input_direction < 0.0 else 1
 		set_facing(_shoot_facing)
 	_shoot_aim = Vector2(_shoot_facing, 0.0)
-	if can_angled_shot and get_climb_input() < -DIRECTION_INPUT_THRESHOLD:
+	if angled_shot:
 		_shoot_aim = Vector2(_shoot_facing, 1.0 if not is_on_floor() else -1.0).normalized()
 	animated_sprite.stop()
-	animated_sprite.play(shoot_animation)
+	animated_sprite.play(_active_shoot_animation)
 	_on_animated_sprite_frame_changed()
 
 func _on_animated_sprite_frame_changed() -> void:
 	if (
 		not _shoot_animation_active
 		or _shoot_projectile_spawned
-		or animated_sprite.animation != shoot_animation
+		or animated_sprite.animation != _active_shoot_animation
 		or animated_sprite.frame != projectile_fire_frame
 	):
 		return
@@ -526,11 +534,11 @@ func _on_animated_sprite_frame_changed() -> void:
 	_fire_projectile(_shoot_facing, _shoot_aim)
 
 func _on_animated_sprite_animation_finished() -> void:
-	if _shoot_animation_active and animated_sprite.animation == shoot_animation:
+	if _shoot_animation_active and animated_sprite.animation == _active_shoot_animation:
 		_shoot_animation_active = false
 
 func _on_animated_sprite_animation_looped() -> void:
-	if _shoot_animation_active and animated_sprite.animation == shoot_animation:
+	if _shoot_animation_active and animated_sprite.animation == _active_shoot_animation:
 		_shoot_animation_active = false
 		animated_sprite.stop()
 
@@ -566,9 +574,10 @@ func _fire_projectile(facing: int, aim: Vector2) -> void:
 		projectile_animation,
 		aim,
 	)
+	var spawn_offset := angled_projectile_spawn_offset if not is_zero_approx(aim.y) else projectile_spawn_offset
 	projectile.position = projectile_parent.to_local(
 		animated_sprite.global_position
-		+ Vector2(projectile_spawn_offset.x * facing, projectile_spawn_offset.y)
+		+ Vector2(spawn_offset.x * facing, spawn_offset.y)
 	)
 	projectile_parent.add_child(projectile)
 	_projectile_cooldown_remaining = projectile_cooldown
@@ -801,7 +810,10 @@ func _update_air_animation(delta: float, just_launched: bool) -> void:
 			_landing_animation_started = true
 			animated_sprite.play(LANDING_ANIMATION)
 			return
-	_play_air_animation(fall_animation)
+	if _jump_active and frames.has_animation(JUMP_RETURN_ANIMATION):
+		_play_air_animation(JUMP_RETURN_ANIMATION)
+	else:
+		_play_air_animation(fall_animation)
 
 func _move(delta: float) -> void:
 	var input_locked := movement_locked or _shoot_animation_active
@@ -950,7 +962,7 @@ func _move(delta: float) -> void:
 		global_position.x += ladder_center_x - collision_shape.global_position.x
 		velocity.x = 0.0
 
-	if _shoot_animation_active and animated_sprite.animation != shoot_animation:
+	if _shoot_animation_active and animated_sprite.animation != _active_shoot_animation:
 		_shoot_animation_active = false
 
 	var has_climb_animation := (

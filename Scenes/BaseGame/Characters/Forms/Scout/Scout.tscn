@@ -1,21 +1,23 @@
 [gd_scene format=3 uid="uid://dn5t86ur7ywkp"]
 
 [ext_resource type="PackedScene" uid="uid://ctasgwl2d0v68" path="res://Scenes/BaseGame/Characters/Forms/Alien/Alien.tscn" id="1_alien"]
-[ext_resource type="Script" uid="uid://c84mt82iu4y8w" path="res://Scripts/BaseGame/Characters/Forms/Scout/ScoutCharacter.gd" id="2_scout"]
+[ext_resource type="SpriteFrames" uid="uid://csycqo0cbxgyi" path="res://Assets/Player/SCout/ScoutSpriteFrames.tres" id="3_scout_frames"]
 
 [node name="Scout" unique_id=1909100927 instance=ExtResource("1_alien")]
-script = ExtResource("2_scout")
-can_drop_through = true
-drop_through_time = 0.25
 character_name = "Scout"
 jump_velocity = -230.0
+projectile_spawn_offset = Vector2(12, 10)
+angled_projectile_spawn_offset = Vector2(12, 4.355)
+angled_shoot_animation = &"ShootAngled"
 
 [node name="AnimatedSprite2D" parent="." index="0" unique_id=830255144]
-frame = 0
-frame_progress = 0.12414286
-
-[node name="CollisionShape2D" parent="." index="1" unique_id=1483321874]
-position = Vector2(51, 133)
+position = Vector2(51.000004, 119)
+scale = Vector2(1.2, 1.2)
+sprite_frames = ExtResource("3_scout_frames")
+animation = &"JumpRise"
+frame = 2
+frame_progress = 0.5369629
 
 [node name="Projectile" parent="." index="2" unique_id=1716521885]
 visible = true
+position = Vector2(64, 125)

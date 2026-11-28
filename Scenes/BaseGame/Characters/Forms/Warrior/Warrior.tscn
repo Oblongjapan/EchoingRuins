@@ -51,7 +51,7 @@ tracks/2/path = NodePath("SwordPivot/SwordHitbox:monitoring")
 tracks/2/interp = 1
 tracks/2/loop_wrap = true
 tracks/2/keys = {
-"times": PackedFloat32Array(0, 0.1875, 0.4375),
+"times": PackedFloat32Array(0, 0.0625, 0.4375),
 "transitions": PackedFloat32Array(1, 1, 1),
 "update": 1,
 "values": [false, true, false]
@@ -237,7 +237,7 @@ tracks/3/path = NodePath("SwordPivot/LungeHitbox1:monitoring")
 tracks/3/interp = 1
 tracks/3/loop_wrap = true
 tracks/3/keys = {
-"times": PackedFloat32Array(0, 0.7636364, 0.9454545),
+"times": PackedFloat32Array(0, 0.5818182, 0.9454545),
 "transitions": PackedFloat32Array(1, 1, 1),
 "update": 1,
 "values": [false, true, false]
@@ -249,7 +249,7 @@ tracks/4/path = NodePath("SwordPivot/LungeHitbox2:monitoring")
 tracks/4/interp = 1
 tracks/4/loop_wrap = true
 tracks/4/keys = {
-"times": PackedFloat32Array(0, 1.6136364, 1.7954545),
+"times": PackedFloat32Array(0, 1.4318182, 1.7954545),
 "transitions": PackedFloat32Array(1, 1, 1),
 "update": 1,
 "values": [false, true, false]
@@ -261,7 +261,7 @@ tracks/5/path = NodePath("SwordPivot/LungeHitbox3:monitoring")
 tracks/5/interp = 1
 tracks/5/loop_wrap = true
 tracks/5/keys = {
-"times": PackedFloat32Array(0, 2.357576, 2.969415),
+"times": PackedFloat32Array(0, 2.2666667, 2.969415),
 "transitions": PackedFloat32Array(1, 1, 1),
 "update": 1,
 "values": [false, true, false]
