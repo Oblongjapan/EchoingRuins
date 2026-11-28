@@ -35,7 +35,8 @@ Time Shift: Record and Replay
 
 - Warrior and Guardian can record their actions. While controlling one of them, press Left Shift (controller left shoulder) to start recording.
 - Move, jump, and use abilities during the recording. The recording can last up to five seconds; press Left Shift again to stop earlier.
-- A saved recording appears as a looping glitch echo and is marked on that character's HUD card.
+- A saved recording appears as a looping glitch echo and is marked on that character's HUD card. The echoes are hidden while a replay is playing.
+- Moving to a different Room deletes all saved recordings.
 - Switch to the Scout and press Left Shift to replay all saved recordings at once. The recorded characters repeat their movements and abilities.
-- Replaying consumes the saved recordings. Record them again before using Time Shift another time.
+- Replaying does not use up the saved recordings. Press Left Shift as the Scout again to replay them, or record a character again to replace its recording.
 - If you switch characters before a recording ends, it is saved at that point.

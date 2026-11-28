@@ -11,6 +11,11 @@ enum SpawnDirection { TOWARD_PLAYER, LEFT, RIGHT }
 const OFFSCREEN_MARGIN := 24.0
 const BLOCK_AREA_COLOR := Color(1.0, 0.3, 0.3)
 const FORCE_AREA_COLOR := Color(0.3, 1.0, 0.4)
+# Enemies spawn at least this many pixels apart (about the width of one), trying this many offsets on each side.
+const SPAWN_SPACING := 2.0
+const SPAWN_OFFSET_STEPS := 6
+const SPAWN_WALL_MARGIN := 4.0
+const TERRAIN_COLLISION_MASK := 2  # layer 2 (bit value 2)
 
 @export var enemy_scene: PackedScene
 ## The most enemies that can be alive at once in this spawner's Room, shared by all of its spawners.
@@ -261,6 +266,30 @@ func _get_visible_rect() -> Rect2:
 	var view := viewport.get_canvas_transform().affine_inverse() * viewport.get_visible_rect()
 	return view.grow(OFFSCREEN_MARGIN)
 
+## Enemies that spawn at the same point would overlap and block each other, so each one appears at the closest
+## horizontal offset (0, then alternating right and left) that no other enemy is standing near and no wall is in the way.
+func _get_free_spawn_offset() -> float:
+	var enemies := get_tree().get_nodes_in_group("enemy")
+	var space := get_world_2d().direct_space_state
+	for step in SPAWN_OFFSET_STEPS + 1:
+		var side_count := ceili(step / 2.0)
+		var offset := 0.0 if step == 0 else side_count * SPAWN_SPACING * (1.0 if step % 2 == 1 else -1.0)
+		if _is_spawn_offset_blocked(enemies, space, offset):
+			continue
+		return offset
+	return 0.0
+
+func _is_spawn_offset_blocked(enemies: Array[Node], space: PhysicsDirectSpaceState2D, offset: float) -> bool:
+	var point := global_position + Vector2(offset, 0.0)
+	for node in enemies:
+		var other := node as Node2D
+		if other != null and absf(other.global_position.x - point.x) < SPAWN_SPACING and absf(other.global_position.y - point.y) < SPAWN_SPACING:
+			return true
+	if offset == 0.0:
+		return false
+	var wall_check := PhysicsRayQueryParameters2D.create(global_position, point + Vector2(signf(offset) * SPAWN_WALL_MARGIN, 0.0), TERRAIN_COLLISION_MASK)
+	return not space.intersect_ray(wall_check).is_empty()
+
 func _spawn_enemy(player: PlayerCharacter, from_link := false) -> void:
 	var enemy := enemy_scene.instantiate() as CharacterBody2D
 	if enemy == null or not enemy.has_method("is_alive"):
@@ -280,8 +309,9 @@ func _spawn_enemy(player: PlayerCharacter, from_link := false) -> void:
 	if from_link:
 		enemy.set("start_chasing", true)
 		enemy.set("can_shoot", false)
+	var spawn_offset := _get_free_spawn_offset()
 	get_parent().add_child(enemy)
-	enemy.global_position = global_position
+	enemy.global_position = global_position + Vector2(spawn_offset, 0.0)
 	enemy.reset_physics_interpolation()
 	_enemies.append(enemy)
 

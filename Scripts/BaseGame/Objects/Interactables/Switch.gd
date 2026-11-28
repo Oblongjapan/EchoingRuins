@@ -13,6 +13,7 @@ const TOGGLE_HIT_COOLDOWN_MSEC := 250
 @export var link_id: StringName = &""
 ## Extra link IDs this switch operates in addition to link_id. Give each effect its own ID so a Checkpoint can keep one solved (like a door) without the other (like hazards).
 @export var extra_link_ids: Array[StringName] = []
+## Off: the switch is pressed by a player, Shield Toss or enemy standing on it. On: it is pressed by hitting it instead.
 @export var hit_to_activate := false:
 	set(value):
 		hit_to_activate = value
@@ -31,7 +32,7 @@ const TOGGLE_HIT_COOLDOWN_MSEC := 250
 @export var sync_across_rooms := false
 @export_group("")
 
-var _bodies := 0
+var _triggers: Array[Node2D] = []
 var _pressed := false
 var _next_toggle_msec := 0
 var _trigger_audio: AudioStreamPlayer2D
@@ -86,30 +87,31 @@ func _update_variant() -> void:
 		_basic_shape.set_deferred("disabled", not show_basic)
 
 func _is_trigger(body: Node) -> bool:
-	return body.is_in_group("player") or body.is_in_group("shield_toss")
+	return body.is_in_group("player") or body.is_in_group("shield_toss") or body.is_in_group("enemy")
 
 func _on_body_entered(body: Node2D) -> void:
-	if not _is_trigger(body):
+	if not _is_trigger(body) or _triggers.has(body):
 		return
-	_bodies += 1
+	_triggers.append(body)
 	if not toggle_mode:
 		if _active_timer != null:
 			_active_timer.stop()
 		_set_pressed(true)
-	elif _bodies == 1:
+	elif _triggers.size() == 1:
 		_set_pressed(not _pressed)
 
 func _on_body_exited(body: Node2D) -> void:
-	if not _is_trigger(body):
+	# Not re-checked with _is_trigger(): a defeated enemy has already left its group by the time it leaves the switch.
+	if not _triggers.has(body):
 		return
-	_bodies = maxi(_bodies - 1, 0)
+	_triggers.erase(body)
 	if toggle_mode:
 		return
 	if _active_timer != null:
-		if _bodies == 0:
+		if _triggers.is_empty():
 			_active_timer.start(active_duration)
 	else:
-		_set_pressed(_bodies > 0)
+		_set_pressed(not _triggers.is_empty())
 
 # Called by a player's active attack hitbox, whatever the character.
 func take_hit(_attacker: Node) -> void:

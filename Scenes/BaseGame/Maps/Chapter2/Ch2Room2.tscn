@@ -8,6 +8,7 @@
 [ext_resource type="Texture2D" uid="uid://53e5iq7ahum" path="res://Assets/Tilemaps/Objects/Doors/Fire Door.png" id="8_gjbca"]
 [ext_resource type="PackedScene" uid="uid://dnej86nyl6187" path="res://Scenes/BaseGame/Objects/Interactables/Switch.tscn" id="9_gjbca"]
 [ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Collectibles/Collectible.tscn" id="10_jig2c"]
+[ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Interactables/UnblockerMagnet.tscn" id="11_84jx1"]
 [ext_resource type="TileSet" uid="uid://7mkrt23k2ulc" path="res://Assets/Tilemaps/Objects/Hazards/LightningTrap.tres" id="hazard_tiles"]
 [ext_resource type="Script" uid="uid://djrd57of11tgm" path="res://Scripts/BaseGame/Objects/Hazards/LightningTrap.gd" id="lightning_script"]
 
@@ -69,3 +70,6 @@ position = Vector2(15, 152)
 
 [node name="Collectible2" parent="." unique_id=789363552 instance=ExtResource("10_jig2c")]
 position = Vector2(344, 88)
+
+[node name="UnblockerMagnet" parent="." unique_id=1848355155 instance=ExtResource("11_84jx1")]
+position = Vector2(56, 12)

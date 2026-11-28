@@ -19,3 +19,8 @@ Switches and ForceSwitches currently only stay active for a set period of time. 
 
 Updrafts:
 I would like to create new Objects called Updrafts that can be placed in Rooms, and are either in an ON or OFF state controlled by certain switches. These updrafts create an upward air current that the Level Designer can set the length of similar to how FireThrowers work. As long as no Collision blocks the Updraft, the air current is formed up to its maximum length. While in this area, the player has a special property applied to them. They fall twice as slowly, and the height of any jump actions is modified by 1.5x. While the Guardian is holding their shield above their head in the Kite Block Stance, the air current causes them to slowly float upward while inside the air current. 
+
+More Needs:
+
+- Enemies should be able to trigger Switches that are not 'Hit to Activate' when they walk over them. In Ch5Room3, there is a 'Switch2' that clears the path for the player, but also spawns an enemy on a track that that will eventually run over the switch, clearing the path. The player must use projectiles to delay the enemies long enough to clear the puzzle before the enemies reach the bottom and trigger the switch by walking over it. This will toggle back on the obstacles that block progression.
+- Updraft Objects should have an export variable for 'High Power' that will double the movement effect of the Updraft. When used on a sideways Updraft, even if moving against the draft, the player is pushed backwards.

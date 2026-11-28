@@ -14,6 +14,15 @@ static func get_room(node: Node) -> Node2D:
 		current = current.get_parent()
 	return null
 
+## The first Room whose area contains a global point, or null in between Rooms.
+static func find_room_at(chapters: Array[Chapter], point: Vector2) -> Node2D:
+	for chapter in chapters:
+		for child in chapter.get_children():
+			var room := child as Node2D
+			if room != null and get_room_bounds(room).has_point(point):
+				return room
+	return null
+
 ## The Room's area in global coordinates. Empty if the Room has no tiles.
 static func get_room_bounds(room: Node2D) -> Rect2:
 	if room.has_meta(BOUNDS_META):

@@ -138,6 +138,9 @@ func _apply_contact_damage() -> void:
 		player.take_hit(self)
 
 func _get_knockback_direction(source: Node, fallback: float) -> float:
+	# A returning Shield Toss is on the player's side of the boss; push away from whoever threw it.
+	if source != null and source.is_in_group("shield_toss") and is_instance_valid(source.get("thrower")):
+		source = source.get("thrower")
 	var source_2d := source as Node2D
 	if source_2d != null:
 		var source_x := source_2d.global_position.x

@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Interactables/UnlockRobot.tscn" id="9_xcr8h"]
 [ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Collectibles/Collectible.tscn" id="10_4077d"]
 [ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Interactables/AmbushTrigger.tscn" id="11_4077d"]
+[ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Interactables/UnblockerMagnet.tscn" id="12_0cvru"]
 [ext_resource type="TileSet" uid="uid://b3tpgi4fg85uw" path="res://BGtile_set.tres" id="bg_tileset"]
 [ext_resource type="TileSet" uid="uid://7mkrt23k2ulc" path="res://Assets/Tilemaps/Objects/Hazards/LightningTrap.tres" id="hazard_tiles"]
 [ext_resource type="Script" uid="uid://djrd57of11tgm" path="res://Scripts/BaseGame/Objects/Hazards/LightningTrap.gd" id="lightning_script"]
@@ -46,8 +47,7 @@ height_tiles = 8
 link_id = &"45"
 
 [node name="Door2" parent="." unique_id=434598825 instance=ExtResource("6_h5tjw")]
-position = Vector2(188, 32)
-rotation = 3.1415927
+position = Vector2(184, 0)
 height_tiles = 8
 link_id = &"46"
 
@@ -94,8 +94,8 @@ spawn_direction = 1
 block_area_size = Vector2(420, 360)
 block_area_offset = Vector2(100, -20)
 use_force_area = true
-force_area_size = Vector2(200, 8)
-force_area_offset = Vector2(182, 52)
+force_area_size = Vector2(180, 8)
+force_area_offset = Vector2(190, 52)
 
 [node name="UnlockRobot" parent="." unique_id=1922894344 instance=ExtResource("9_xcr8h")]
 position = Vector2(104, 34)
@@ -137,3 +137,6 @@ forced_spawn_delay_1 = 7.0
 
 [node name="Collectible2" parent="." unique_id=1562592597 instance=ExtResource("10_4077d")]
 position = Vector2(232, 56)
+
+[node name="UnblockerMagnet" parent="." unique_id=1797829526 instance=ExtResource("12_0cvru")]
+position = Vector2(202, 10)

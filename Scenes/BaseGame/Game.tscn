@@ -109,7 +109,7 @@ tile_map_data = PackedByteArray("AAAAAAAAAAABAAEAAAAAAAEAAAABAAEAAAAAAAIAAAABAAE
 tile_set = SubResource("TileSet_mx3nr")
 
 [node name="Start" type="Node2D" parent="." unique_id=991565061]
-position = Vector2(303, 1188)
+position = Vector2(897, 160)
 script = ExtResource("9_chapter")
 chapter_title = "Start"
 
@@ -135,8 +135,9 @@ chapter_title = "GAIA Ruins"
 show_chapter_reveal = true
 
 [node name="Checkpoint" parent="Chapter1" unique_id=15237720 instance=ExtResource("10_checkpoint")]
-position = Vector2(206.30908, -738.43634)
-respawn_offset = Vector2(0, -8)
+position = Vector2(259.30908, -694.43634)
+trigger_size = Vector2(64, 8)
+respawn_offset = Vector2(-4, 64)
 
 [node name="Checkpoint2" parent="Chapter1" unique_id=1419275751 instance=ExtResource("10_checkpoint")]
 position = Vector2(216.30908, -290.43634)
@@ -303,7 +304,8 @@ position = Vector2(128, 441)
 respawn_offset = Vector2(16, 2)
 
 [node name="Checkpoint2" parent="Chapter5" unique_id=461965577 instance=ExtResource("10_checkpoint")]
-position = Vector2(207, -350)
+position = Vector2(208, -341)
+trigger_size = Vector2(8, 48)
 
 [node name="SpawnPoint" type="Marker2D" parent="Chapter5" unique_id=299599522]
 position = Vector2(144, 443)

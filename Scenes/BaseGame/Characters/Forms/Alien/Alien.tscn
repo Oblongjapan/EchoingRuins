@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://ctasgwl2d0v68"]
 
-[ext_resource type="Script" uid="uid://gyfk8bc378dq" path="res://Scripts/BaseGame/Characters/PlayerCharacter.gd" id="1_preu4"]
+[ext_resource type="Script" uid="uid://c84mt82iu4y8w" path="res://Scripts/BaseGame/Characters/Forms/Scout/ScoutCharacter.gd" id="1_preu4"]
 [ext_resource type="Texture2D" uid="uid://dvxqmhbhrvtrl" path="res://Assets/Player/spr_green_sprite_animation-Sheet.png" id="2_k76b2"]
 [ext_resource type="PackedScene" uid="uid://deqsvux7t81w8" path="res://Scenes/BaseGame/Objects/Projectiles/Projectile.tscn" id="2_lm24m"]
 [ext_resource type="Texture2D" path="res://Assets/Player/Alien Climb.png" id="3_climb"]
