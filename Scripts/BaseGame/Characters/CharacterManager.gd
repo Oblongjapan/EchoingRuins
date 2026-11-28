@@ -572,7 +572,7 @@ func _replace_player(
 	active_player.set_facing(facing)
 	active_player.global_position = spawn_global_position
 	if shapeshifting and previous_player != null:
-		# Forms' bodies sit slightly differently, so keep the body where the last form's was.
+		# Preserve horizontal body alignment if a form has a different local collider offset.
 		active_player.global_position.x += previous_center_x - active_player.get_center().x
 		active_player.inherit_draft_state(previous_player)
 	active_player.velocity = inherited_velocity

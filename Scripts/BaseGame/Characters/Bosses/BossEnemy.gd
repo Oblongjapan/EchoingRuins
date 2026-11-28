@@ -20,6 +20,7 @@ const TILE_SIZE := 16.0
 const TERRAIN_COLLISION_LAYER := 2
 const ONE_WAY_PLATFORM_COLLISION_LAYER := 5
 const HURT_FLASH_DURATION := 0.25
+const TAKE_DAMAGE_SOUND: AudioStream = preload("res://Audio/SFX/TakeDamage.mp3")
 const INDICATOR_ORANGE := Color(1.0, 0.5, 0.0, 0.7)
 const INDICATOR_RED := Color(1.0, 0.0, 0.0, 0.7)
 const SLOWED_MODULATE := Color(0.6, 0.8, 1.0)
@@ -42,6 +43,7 @@ const SLOWED_MODULATE := Color(0.6, 0.8, 1.0)
 @onready var indicator: ColorRect = $StateIndicator
 @onready var contact_hitbox: Area2D = $ContactHitbox
 
+var _damage_audio: AudioStreamPlayer2D
 var health := 0
 var in_combat := false
 var is_defeated := false
@@ -64,6 +66,10 @@ func _ready() -> void:
 	set_collision_mask_value(TERRAIN_COLLISION_LAYER, true)
 	set_collision_mask_value(ONE_WAY_PLATFORM_COLLISION_LAYER, true)
 	health = max_health
+	_damage_audio = AudioStreamPlayer2D.new()
+	_damage_audio.stream = TAKE_DAMAGE_SOUND
+	_damage_audio.bus = &"SFX"
+	add_child(_damage_audio)
 
 ## Starts the fight: from now on the boss is always performing one of its behavior patterns.
 func begin_combat() -> void:
@@ -83,6 +89,7 @@ func take_hit(source: Node = null) -> void:
 func take_damage(amount: int, source: Node = null) -> void:
 	if source != null and source.is_in_group("projectile"):
 		if not is_defeated:
+			_damage_audio.play()
 			_slow_remaining = slow_duration
 			time_scale = slow_time_scale
 			animated_sprite.modulate = SLOWED_MODULATE
@@ -115,6 +122,7 @@ func _tick_slow(delta: float) -> void:
 func _receive_damage(amount: int, source: Node) -> void:
 	if not in_combat or is_defeated:
 		return
+	_damage_audio.play()
 	health -= amount * (slowed_damage_multiplier if is_slowed() else 1)
 	if health <= 0:
 		health = 0

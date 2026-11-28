@@ -4,6 +4,12 @@ class_name WarriorCharacter
 ## Emitted for everything the Hammer Smash touches (breakable walls will listen for this).
 signal hammer_hit(target: Node)
 
+const IDLE_ANIMATION := &"idle"
+const WALKING_ANIMATION := &"Walking"
+const ATTACK_ANIMATION := &"Attack"
+const LUNGE_ANIMATION := &"Lunge"
+const HURT_ANIMATION := &"Hurt"
+
 @export_group("Abilities")
 ## Action [Z]: a single sword slash.
 @export var can_slash := true
@@ -26,6 +32,11 @@ signal hammer_hit(target: Node)
 @onready var sword_pivot: Node2D = $SwordPivot
 @onready var sword: Sprite2D = $SwordPivot/Sword
 @onready var sword_hitbox: Area2D = $SwordPivot/SwordHitbox
+@onready var lunge_hitboxes: Array[Area2D] = [
+	$SwordPivot/LungeHitbox1,
+	$SwordPivot/LungeHitbox2,
+	$SwordPivot/LungeHitbox3,
+]
 # Mirrors the hammer for facing left; the pivot inside it swings.
 @onready var hammer_facing: Node2D = $HammerFacing
 @onready var hammer_pivot: Node2D = $HammerFacing/HammerPivot
@@ -45,6 +56,10 @@ var _previous_facing_locked := false
 var _hit_targets: Array[Node] = []
 var _attack_active := false
 var _attack_damage := 1
+var _slash_combo_strike_index := 0
+var _lunge_segment_end_frame := -1
+# The sprite animation (Attack or Lunge) playing for the current sword attack, or empty when the usual ones apply.
+var _attack_sprite_animation := &""
 
 func enable_debug_upgrades() -> void:
 	can_slash = true
@@ -63,9 +78,19 @@ func is_attacking() -> bool:
 # Getting hit knocks the Warrior out of a Slash Combo.
 func apply_damage_feedback(source: Node = null) -> void:
 	super.apply_damage_feedback(source)
-	if animation_player.is_playing() and animation_player.current_animation == &"SlashCombo":
+	_attack_sprite_animation = &""
+	if animation_player.is_playing():
+		var interrupted_animation := animation_player.current_animation
 		animation_player.stop()
-		_on_animation_finished(&"SlashCombo")
+		_on_animation_finished(interrupted_animation)
+	elif _attack_active:
+		_on_animation_finished(&"")
+	else:
+		sword_hitbox.set_deferred("monitoring", false)
+		for hitbox in lunge_hitboxes:
+			hitbox.set_deferred("monitoring", false)
+		hammer_hitbox.set_deferred("monitoring", false)
+		blast_area.set_deferred("monitoring", false)
 
 # Only the long moves can outlast the Warrior's time on screen.
 func is_shift_cancellable() -> bool:
@@ -82,6 +107,10 @@ func _ready() -> void:
 	sword_hitbox.add_to_group("weapon_hitbox")
 	sword_hitbox.body_entered.connect(_on_sword_contact)
 	sword_hitbox.area_entered.connect(_on_sword_contact)
+	for hitbox in lunge_hitboxes:
+		hitbox.add_to_group("weapon_hitbox")
+		hitbox.body_entered.connect(_on_sword_contact)
+		hitbox.area_entered.connect(_on_sword_contact)
 	hammer_hitbox.add_to_group("weapon_hitbox")
 	hammer_hitbox.body_entered.connect(_on_hammer_contact)
 	hammer_hitbox.area_entered.connect(_on_hammer_contact)
@@ -89,11 +118,79 @@ func _ready() -> void:
 	blast_area.body_entered.connect(_on_sword_contact)
 	blast_area.area_entered.connect(_on_sword_contact)
 	animation_player.animation_finished.connect(_on_animation_finished)
+	animated_sprite.frame_changed.connect(_on_attack_sprite_frame_changed)
+	animated_sprite.animation_finished.connect(_on_attack_sprite_finished)
 	sword.visible = false
 	hammer.visible = false
 	sword_hitbox.monitoring = false
+	for hitbox in lunge_hitboxes:
+		hitbox.monitoring = false
 	hammer_hitbox.monitoring = false
 	blast_area.monitoring = false
+
+func _move(delta: float) -> void:
+	var hurt := knockback_remaining > 0.0
+	_update_animations(hurt)
+	super._move(delta)
+	if hurt and animated_sprite.animation != HURT_ANIMATION:
+		animated_sprite.speed_scale = 1.0
+		animated_sprite.play(HURT_ANIMATION)
+
+# Picks the animations the base character plays for standing, walking and falling. While a sword attack's sprite
+# animation is playing it takes all three over, so the base keeps it going instead of restarting it.
+func _update_animations(hurt: bool) -> void:
+	var idle := IDLE_ANIMATION
+	var walk := WALKING_ANIMATION
+	var fall := FALL_ANIMATION
+	if hurt:
+		idle = HURT_ANIMATION
+		walk = HURT_ANIMATION
+		fall = HURT_ANIMATION
+	elif _attack_sprite_animation != &"":
+		if animated_sprite.animation == _attack_sprite_animation:
+			idle = _attack_sprite_animation
+			walk = _attack_sprite_animation
+			fall = _attack_sprite_animation
+		else:
+			# Something else (like climbing) took over the sprite.
+			_attack_sprite_animation = &""
+	idle_animation = idle
+	walk_animation = walk
+	fall_animation = fall
+
+func _play_attack_sprite(animation_name: StringName, start_frame: int = 0) -> void:
+	_attack_sprite_animation = animation_name
+	animated_sprite.speed_scale = 1.0
+	animated_sprite.play(animation_name)
+	animated_sprite.set_frame_and_progress(start_frame, 0.0)
+
+# The Slash Combo waits in the first Lunge frame until its next strike.
+func _hold_lunge_ready_pose() -> void:
+	_play_attack_sprite(LUNGE_ANIMATION)
+	animated_sprite.stop()
+	animated_sprite.set_frame_and_progress(0, 0.0)
+
+func _on_attack_sprite_finished() -> void:
+	if animated_sprite.animation != _attack_sprite_animation:
+		return
+	if _attack_sprite_animation == LUNGE_ANIMATION and animation_player.is_playing():
+		_stop_lunge_segment()
+	else:
+		_attack_sprite_animation = &""
+
+func _on_attack_sprite_frame_changed() -> void:
+	if animated_sprite.animation == LUNGE_ANIMATION \
+			and _lunge_segment_end_frame >= 0 \
+			and animated_sprite.frame > _lunge_segment_end_frame:
+		_stop_lunge_segment()
+
+func _stop_lunge_segment() -> void:
+	if _lunge_segment_end_frame < 0:
+		return
+	var end_frame := _lunge_segment_end_frame
+	_lunge_segment_end_frame = -1
+	animated_sprite.stop()
+	animated_sprite.set_frame_and_progress(end_frame, 0.0)
 
 func _before_move(_delta: float) -> void:
 	_release_facing_after_swing()
@@ -132,6 +229,11 @@ func _start_attack(animation_name: StringName) -> void:
 		_previous_movement_locked = movement_locked
 		_previous_facing_locked = facing_locked
 	_attack_active = true
+	sword_hitbox.monitoring = false
+	for hitbox in lunge_hitboxes:
+		hitbox.monitoring = false
+	hammer_hitbox.monitoring = false
+	blast_area.monitoring = false
 	var held_direction := get_input_axis()
 	if can_move and not facing_locked and held_direction != 0.0:
 		set_facing(-1 if held_direction < 0.0 else 1)
@@ -140,19 +242,34 @@ func _start_attack(animation_name: StringName) -> void:
 	_update_weapon_facing(_locked_facing)
 	_hit_targets.clear()
 	_attack_damage = slash_combo_damage if animation_name == &"SlashCombo" else 1
+	if animation_name == &"SlashCombo":
+		_slash_combo_strike_index = 0
+		_lunge_segment_end_frame = -1
 	if animation_name == &"Attack":
 		sword_pivot.rotation = 0.0
 		sword.visible = true
-		sword_hitbox.monitoring = true
 		lunge_moving = true
+		movement_locked = true
+		_play_attack_sprite(ATTACK_ANIMATION)
 	else:
 		movement_locked = true
 		if animation_name == &"HammerSmash":
 			knockback_multiplier = hammer_knockback_multiplier
+		elif animation_name == &"SlashCombo":
+			_hold_lunge_ready_pose()
 	animation_player.play(animation_name)
 
+# Called when a swing begins. Each Slash Combo strike plays the Lunge animation from its start.
 func _begin_swing() -> void:
+	if animation_player.current_animation == &"SlashCombo" and _slash_combo_strike_index >= 3:
+		return
 	_hit_targets.clear()
+	if animation_player.current_animation == &"SlashCombo":
+		var start_frame := _slash_combo_strike_index * 6
+		var end_frame := mini(start_frame + 5, 14)
+		_slash_combo_strike_index += 1
+		_lunge_segment_end_frame = end_frame
+		_play_attack_sprite(LUNGE_ANIMATION, start_frame)
 
 # Called by the RocketJump animation when the hammer lands: the blast hits and the launch frees the Warrior to move.
 func _rocket_launch() -> void:
@@ -160,10 +277,12 @@ func _rocket_launch() -> void:
 	movement_locked = _previous_movement_locked
 
 func _on_sword_contact(target: Node) -> void:
+	if not _attack_active:
+		return
 	_hit_enemy(target)
 
 func _on_hammer_contact(target: Node) -> void:
-	if target.is_in_group("player") or _hit_targets.has(target):
+	if not _attack_active or target.is_in_group("player") or _hit_targets.has(target):
 		return
 	if target.is_in_group("barrier") and target.has_method("take_hit"):
 		_hit_targets.append(target)
@@ -190,9 +309,13 @@ func _hit_enemy(target: Node) -> bool:
 
 func _on_animation_finished(_animation_name: StringName) -> void:
 	_attack_active = false
+	_attack_sprite_animation = &""
+	_lunge_segment_end_frame = -1
 	sword.visible = false
 	hammer.visible = false
 	sword_hitbox.set_deferred("monitoring", false)
+	for hitbox in lunge_hitboxes:
+		hitbox.set_deferred("monitoring", false)
 	hammer_hitbox.set_deferred("monitoring", false)
 	blast_area.set_deferred("monitoring", false)
 	knockback_multiplier = 1.0

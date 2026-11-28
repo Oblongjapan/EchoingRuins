@@ -12,7 +12,7 @@ const BEATS_PER_BAR := 4
 const MENU_INTRO_BARS := 8
 const MENU_LOOP_OFFSET := MENU_INTRO_BARS * BEATS_PER_BAR * 60.0 / MENU_BPM
 ## Camera bounds polygons (named like the Game's chapters) that have their own music.
-const AREA_NAMES: Array[StringName] = [&"Chapter2", &"Chapter3"]
+const AREA_NAMES: Array[StringName] = [&"Chapter2", &"Chapter3", &"Chapter4", &"Chapter5"]
 
 var player: AudioStreamPlayer
 var sfx_player: AudioStreamPlayer
@@ -37,6 +37,8 @@ func _ready() -> void:
 	_menu_track.bar_beats = BEATS_PER_BAR
 	_area_tracks[&"Chapter2"] = _looping(MINING_BGM)
 	_area_tracks[&"Chapter3"] = _looping(FURNACE_BGM)
+	_area_tracks[&"Chapter4"] = _area_tracks[&"Chapter2"]
+	_area_tracks[&"Chapter5"] = _area_tracks[&"Chapter3"]
 	player = AudioStreamPlayer.new()
 	player.stream = _menu_track
 	player.bus = &"BGM"
