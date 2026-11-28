@@ -66,3 +66,4 @@ position = Vector2(104, 114)
 
 [node name="Collectible" parent="." unique_id=1657973577 instance=ExtResource("7_ohjaq")]
 position = Vector2(232, 56)
+auto_collect = true

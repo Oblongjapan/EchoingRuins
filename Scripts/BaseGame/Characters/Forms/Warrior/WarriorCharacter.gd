@@ -43,6 +43,7 @@ var lunge_moving := false
 var _previous_movement_locked := false
 var _previous_facing_locked := false
 var _hit_targets: Array[Node] = []
+var _attack_active := false
 var _attack_damage := 1
 
 func set_facing(direction: int) -> void:
@@ -52,6 +53,13 @@ func set_facing(direction: int) -> void:
 
 func is_attacking() -> bool:
 	return animation_player.is_playing()
+
+# Getting hit knocks the Warrior out of a Slash Combo.
+func apply_damage_feedback(source: Node = null) -> void:
+	super.apply_damage_feedback(source)
+	if animation_player.is_playing() and animation_player.current_animation == &"SlashCombo":
+		animation_player.stop()
+		_on_animation_finished(&"SlashCombo")
 
 # Only the long moves can outlast the Warrior's time on screen.
 func is_shift_cancellable() -> bool:
@@ -82,6 +90,7 @@ func _ready() -> void:
 	blast_area.monitoring = false
 
 func _before_move(_delta: float) -> void:
+	_release_facing_after_swing()
 	if not animation_player.is_playing():
 		var holding_down := get_climb_input() < -DIRECTION_INPUT_THRESHOLD
 		if is_special_just_pressed():
@@ -100,10 +109,27 @@ func _before_move(_delta: float) -> void:
 	horizontal_movement_override = lunge_moving
 	horizontal_velocity_override = _locked_facing * lunge_speed if lunge_moving else 0.0
 
+# Makes sure a finished attack never leaves its locks behind, and lets the Warrior turn again once a slash's
+# sword is away (the rest of the animation is only recovery).
+func _release_facing_after_swing() -> void:
+	if not _attack_active:
+		return
+	if not animation_player.is_playing():
+		_on_animation_finished(animation_player.current_animation)
+	elif animation_player.current_animation == &"Attack" and not sword.visible:
+		facing_locked = _previous_facing_locked
+
 func _start_attack(animation_name: StringName) -> void:
+	# Only the first start of a chain remembers the locks to restore, so a start that lands before the last
+	# attack's cleanup can't save that attack's own locks as the originals.
+	if not _attack_active:
+		_previous_movement_locked = movement_locked
+		_previous_facing_locked = facing_locked
+	_attack_active = true
+	var held_direction := get_input_axis()
+	if can_move and not facing_locked and held_direction != 0.0:
+		set_facing(-1 if held_direction < 0.0 else 1)
 	_locked_facing = get_facing()
-	_previous_movement_locked = movement_locked
-	_previous_facing_locked = facing_locked
 	facing_locked = true
 	_update_weapon_facing(_locked_facing)
 	_hit_targets.clear()
@@ -157,6 +183,7 @@ func _hit_enemy(target: Node) -> bool:
 	return true
 
 func _on_animation_finished(_animation_name: StringName) -> void:
+	_attack_active = false
 	sword.visible = false
 	hammer.visible = false
 	sword_hitbox.set_deferred("monitoring", false)

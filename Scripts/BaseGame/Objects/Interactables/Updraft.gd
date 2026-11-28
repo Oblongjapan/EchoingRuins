@@ -48,6 +48,13 @@ enum SwitchMode {
 	set(value):
 		width_tiles = value
 		queue_redraw()
+## Doubles the current's effect: players fall (or rise, in a downward current) twice as strongly, jump higher,
+## float up twice as fast, and walk faster with a sideways current. A sideways current pushes players backward
+## even while they walk against it.
+@export var high_power := false:
+	set(value):
+		high_power = value
+		queue_redraw()
 @export_group("Switch Link")
 ## Switches with the same link ID turn this updraft on or off. Leave empty for an updraft that is always on.
 @export var link_id: StringName = &""
@@ -138,7 +145,7 @@ func get_shield_drift(point: Vector2) -> Vector2:
 	var coordinates := _current_coordinates(point)
 	if coordinates.x < 0.0 or coordinates.x > _length or absf(coordinates.y) > (_width() - EDGE_INSET) / 2.0:
 		return Vector2.ZERO
-	return direction * SHIELD_DRIFT_SPEED
+	return direction * SHIELD_DRIFT_SPEED * (PlayerCharacter.HIGH_POWER_FACTOR if high_power else 1.0)
 
 # How far (in pixels) the current can blow before something blocks it.
 func _open_length(space: PhysicsDirectSpaceState2D) -> float:
@@ -180,7 +187,7 @@ func _lift_players(space: PhysicsDirectSpaceState2D) -> void:
 		var player := hit["collider"] as PlayerCharacter
 		if player != null:
 			var strong_push := _current_coordinates(player.get_center()).x <= strong_zone_end
-			player.apply_updraft(direction, strong_push)
+			player.apply_updraft(direction, strong_push, high_power)
 
 func _draw() -> void:
 	var width := _width()
@@ -201,7 +208,7 @@ func _draw() -> void:
 	var streak_count := width_tiles * 3
 	for i in streak_count:
 		var x := column.position.x + (i + 0.5) * column.size.x / streak_count
-		var travel := fposmod(_anim_time * STREAK_SPEED + i * STREAK_SPACING, length + STREAK_LENGTH)
+		var travel := fposmod(_anim_time * STREAK_SPEED * (2.0 if high_power else 1.0) + i * STREAK_SPACING, length + STREAK_LENGTH)
 		var bottom := -TILE_SIZE / 2.0 - travel
 		var from_y := clampf(bottom, top, -TILE_SIZE / 2.0)
 		var to_y := clampf(bottom - STREAK_LENGTH, top, -TILE_SIZE / 2.0)

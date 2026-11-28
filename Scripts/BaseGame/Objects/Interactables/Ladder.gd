@@ -92,6 +92,13 @@ func can_player_climb(player: Node2D, climb_input: float) -> bool:
 func is_player_in_climbable_area(player: Node2D) -> bool:
 	return overlapping_players.has(player) or top_input_players.has(player)
 
+## Whether a global point is inside the Ladder's current length.
+func contains_point(point: Vector2) -> bool:
+	var collision_shape := get_node_or_null("CollisionShape2D") as CollisionShape2D
+	if collision_shape == null or collision_shape.shape == null:
+		return false
+	return collision_shape.shape.get_rect().has_point(collision_shape.to_local(point))
+
 func is_point_in_bottom_half(point: Vector2) -> bool:
 	var collision_shape := get_node_or_null("CollisionShape2D") as CollisionShape2D
 	if collision_shape == null or collision_shape.shape == null:

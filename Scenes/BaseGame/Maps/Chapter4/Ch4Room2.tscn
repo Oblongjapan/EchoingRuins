@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Interactables/AmbushTrigger.tscn" id="8_nutv3"]
 [ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Enemies/EnemySpawner.tscn" id="9_33hhj"]
 [ext_resource type="PackedScene" uid="uid://dnej86nyl6187" path="res://Scenes/BaseGame/Objects/Interactables/Switch.tscn" id="10_33hhj"]
+[ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Interactables/UnblockerMagnet.tscn" id="11_grwuu"]
 [ext_resource type="TileSet" uid="uid://b3tpgi4fg85uw" path="res://BGtile_set.tres" id="bg_tileset"]
 [ext_resource type="TileSet" uid="uid://7mkrt23k2ulc" path="res://Assets/Tilemaps/Objects/Hazards/LightningTrap.tres" id="hazard_tiles"]
 [ext_resource type="Script" uid="uid://djrd57of11tgm" path="res://Scripts/BaseGame/Objects/Hazards/LightningTrap.gd" id="lightning_script"]
@@ -88,3 +89,9 @@ link_id = &"43"
 
 [node name="Collectible2" parent="." unique_id=1491637791 instance=ExtResource("7_nutv3")]
 position = Vector2(8, 248)
+
+[node name="UnblockerMagnet" parent="." unique_id=1315641271 instance=ExtResource("11_grwuu")]
+position = Vector2(136, 73)
+
+[node name="UnblockerMagnet2" parent="." unique_id=722646641 instance=ExtResource("11_grwuu")]
+position = Vector2(69, 309)

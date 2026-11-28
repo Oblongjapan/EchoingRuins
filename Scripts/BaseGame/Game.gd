@@ -2,7 +2,7 @@ extends Node2D
 class_name Game
 
 const MAX_HEALTH := 4
-const DAMAGE_COOLDOWN := 2.0
+const DAMAGE_COOLDOWN := 1.0
 const DEATH_RESPAWN_DELAY := 1.2
 const TAKE_DAMAGE_SOUND: AudioStream = preload("res://Audio/SFX/TakeDamage.mp3")
 const DYING_SOUND: AudioStream = preload("res://Audio/SFX/Dying.mp3")
@@ -41,6 +41,7 @@ var death_sequence := 0
 var damage_audio: AudioStreamPlayer
 var dying_audio: AudioStreamPlayer
 var _latest_checkpoint: Checkpoint
+var _current_room: Node2D
 var _latest_checkpoint_by_chapter := {}
 var _death_chapter: Chapter
 var _visit_timer := 0.0
@@ -101,6 +102,7 @@ func _create_fade_layer() -> void:
 
 func _physics_process(delta: float) -> void:
 	damage_cooldown = maxf(0.0, damage_cooldown - delta)
+	_update_current_room()
 	_update_area_music()
 	_visit_timer -= delta
 	if _visit_timer <= 0.0:
@@ -161,6 +163,22 @@ func get_chapter_at(point: Vector2) -> Chapter:
 			closest = distance
 			result = chapter
 	return result if closest <= CHAPTER_LOOKUP_MARGIN else null
+
+## Time Shift recordings only last for the Room they were made in.
+func _update_current_room() -> void:
+	var player := get_active_player()
+	if player == null:
+		return
+	var point := player.get_center()
+	if is_instance_valid(_current_room) and RoomUtil.get_room_bounds(_current_room).has_point(point):
+		return
+	var room := RoomUtil.find_room_at(chapters, point)
+	if room == null or room == _current_room:
+		return
+	var left_a_room := _current_room != null
+	_current_room = room
+	if left_a_room:
+		character_manager.clear_recordings()
 
 ## Records the Ruins Map room the player is standing in.
 func update_visited_rooms() -> void:

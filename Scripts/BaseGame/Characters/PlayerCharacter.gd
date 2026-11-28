@@ -5,9 +5,16 @@ const TERRAIN_COLLISION_LAYER := 2
 const ENEMY_PLATFORM_COLLISION_LAYER := 4
 ## Platforms that can be stood on and jumped up through. Scouts can drop through them.
 const ONE_WAY_PLATFORM_COLLISION_LAYER := 5
+## Blocks players and enemies but not projectiles (see PeepholeCollision).
+const PEEPHOLE_COLLISION_LAYER := 6
 ## How far up or down a stick or d-pad must be held to count as a direction in a move (Z + down, X + up...).
 const DIRECTION_INPUT_THRESHOLD := 0.5
 const CLIMBING_Z_INDEX := 1
+## Time spent in free fall without moving, inside solid collision, before an UnblockerMagnet starts pulling.
+const STUCK_SECONDS := 0.3
+const STUCK_MOVE_EPSILON := 0.25
+## Solid bodies a stuck character is checked against: terrain, plus layer 1 for Doors and other fixed blocks.
+const SOLID_OVERLAP_MASK := 1 | (1 << (TERRAIN_COLLISION_LAYER - 1))
 ## In an Updraft, gravity is scaled by this while falling...
 const UPDRAFT_FALL_MULTIPLIER := 0.5
 ## ...and jumps reach this many times as high (the launch speed is scaled by its square root).
@@ -23,6 +30,13 @@ const SIDE_DRAFT_WITH_SPEED_MULTIPLIER := 1.5
 const SIDE_DRAFT_AGAINST_SPEED_MULTIPLIER := 0.5
 ## The weak pushback of a sideways Updraft, as a fraction of the strong pushback that cancels out walking against it.
 const SIDE_DRAFT_WEAK_PUSH_FRACTION := 0.5
+## A High Power Updraft doubles every one of the effects above (a bonus of 1.5x becomes 2x, half the fall speed becomes a quarter...).
+const HIGH_POWER_FACTOR := 2.0
+const UPDRAFT_HIGH_POWER_FALL_MULTIPLIER := UPDRAFT_FALL_MULTIPLIER / HIGH_POWER_FACTOR
+const UPDRAFT_HIGH_POWER_JUMP_HEIGHT_MULTIPLIER := 1.0 + (UPDRAFT_JUMP_HEIGHT_MULTIPLIER - 1.0) * HIGH_POWER_FACTOR
+const DOWNDRAFT_HIGH_POWER_RISE_GRAVITY_MULTIPLIER := UPDRAFT_HIGH_POWER_JUMP_HEIGHT_MULTIPLIER
+const DOWNDRAFT_HIGH_POWER_FALL_MULTIPLIER := DOWNDRAFT_FALL_MULTIPLIER * HIGH_POWER_FACTOR
+const SIDE_DRAFT_HIGH_POWER_WITH_SPEED_MULTIPLIER := 1.0 + (SIDE_DRAFT_WITH_SPEED_MULTIPLIER - 1.0) * HIGH_POWER_FACTOR
 
 @export var character_name: String = "Default"
 
@@ -143,10 +157,16 @@ var _terrain_collision_ignored := false
 var _climbing_ladder: Node2D
 var _top_collision_bypass_ladder: Node2D
 var _updraft_physics_frame := -2
+var _stuck_time := 0.0
+var _stuck_last_position := Vector2.ZERO
+var _unblock_magnet: UnblockerMagnet
 var _downdraft_physics_frame := -2
 var _side_draft_physics_frame := -2
 var _side_draft_direction := 0.0
 var _side_draft_strong_push := false
+var _updraft_high_power := false
+var _downdraft_high_power := false
+var _side_draft_high_power := false
 
 # Time Shift: set recording_buffer to capture this player's inputs, or set replaying
 # with replay_frames (before adding to the tree) to play recorded inputs back instead of the keyboard.
@@ -179,6 +199,7 @@ func _ready() -> void:
 	set_collision_mask_value(TERRAIN_COLLISION_LAYER, true)
 	set_collision_mask_value(ENEMY_PLATFORM_COLLISION_LAYER, true)
 	set_collision_mask_value(ONE_WAY_PLATFORM_COLLISION_LAYER, true)
+	set_collision_mask_value(PEEPHOLE_COLLISION_LAYER, true)
 	animated_sprite.frame_changed.connect(_on_animated_sprite_frame_changed)
 	animated_sprite.animation_finished.connect(_on_animated_sprite_animation_finished)
 	animated_sprite.animation_looped.connect(_on_animated_sprite_animation_looped)
@@ -371,6 +392,8 @@ func _get_shield_jump_boost() -> float:
 	return 0.0
 
 func _physics_process(delta: float) -> void:
+	if _unblock_magnet != null and _pull_toward_unblock_magnet(delta):
+		return
 	if lingering and _lingering_time_left > 0.0:
 		_lingering_time_left -= delta
 		if _lingering_time_left <= 0.0:
@@ -546,39 +569,70 @@ func _fire_projectile(facing: int, aim: Vector2) -> void:
 	)
 	projectile_parent.add_child(projectile)
 	_projectile_cooldown_remaining = projectile_cooldown
+	drop_carried()
 
 func _get_gravity_scale() -> float:
 	if is_in_updraft() and velocity.y > 0.0:
-		return gravity_scale * UPDRAFT_FALL_MULTIPLIER
+		return gravity_scale * _get_updraft_fall_multiplier()
 	if is_in_downdraft():
-		return gravity_scale * (DOWNDRAFT_FALL_MULTIPLIER if velocity.y > 0.0 else DOWNDRAFT_RISE_GRAVITY_MULTIPLIER)
+		if velocity.y > 0.0:
+			return gravity_scale * _get_downdraft_fall_multiplier()
+		var rise_multiplier := DOWNDRAFT_HIGH_POWER_RISE_GRAVITY_MULTIPLIER if _downdraft_high_power else DOWNDRAFT_RISE_GRAVITY_MULTIPLIER
+		return gravity_scale * rise_multiplier
 	return gravity_scale
 
 func _get_max_fall_speed() -> float:
 	if velocity.y > 0.0 and is_in_updraft():
-		return max_fall_speed * UPDRAFT_FALL_MULTIPLIER
+		return max_fall_speed * _get_updraft_fall_multiplier()
 	if velocity.y > 0.0 and is_in_downdraft():
-		return max_fall_speed * DOWNDRAFT_FALL_MULTIPLIER
+		return max_fall_speed * _get_downdraft_fall_multiplier()
 	return max_fall_speed
+
+func _get_updraft_fall_multiplier() -> float:
+	return UPDRAFT_HIGH_POWER_FALL_MULTIPLIER if _updraft_high_power else UPDRAFT_FALL_MULTIPLIER
+
+func _get_downdraft_fall_multiplier() -> float:
+	return DOWNDRAFT_HIGH_POWER_FALL_MULTIPLIER if _downdraft_high_power else DOWNDRAFT_FALL_MULTIPLIER
 
 ## Called every physics frame by an Updraft the character is standing in. `direction` is where it blows.
 ## `strong_push` is set far enough into a sideways current that it cancels out walking against it.
-func apply_updraft(direction := Vector2.UP, strong_push := false) -> void:
+## `high_power` doubles the current's effects; in a sideways current it pushes back even against walking.
+func apply_updraft(direction := Vector2.UP, strong_push := false, high_power := false) -> void:
 	var frame := Engine.get_physics_frames()
 	if direction.x != 0.0:
 		if _side_draft_physics_frame != frame:
 			_side_draft_strong_push = false
+			_side_draft_high_power = false
 		_side_draft_physics_frame = frame
 		_side_draft_direction = signf(direction.x)
 		_side_draft_strong_push = _side_draft_strong_push or strong_push
+		_side_draft_high_power = _side_draft_high_power or high_power
 	elif direction.y > 0.0:
+		if _downdraft_physics_frame != frame:
+			_downdraft_high_power = false
 		_downdraft_physics_frame = frame
+		_downdraft_high_power = _downdraft_high_power or high_power
 	else:
+		if _updraft_physics_frame != frame:
+			_updraft_high_power = false
 		_updraft_physics_frame = frame
+		_updraft_high_power = _updraft_high_power or high_power
 
 ## True inside an upward Updraft.
 func is_in_updraft() -> bool:
 	return Engine.get_physics_frames() - _updraft_physics_frame <= 1
+
+## Carries over the Updraft `other` is in, so a Shapeshift doesn't spend frames outside the current while the
+## Updraft finds the new body (walking against a sideways current would otherwise gain ground).
+func inherit_draft_state(other: PlayerCharacter) -> void:
+	_updraft_physics_frame = other._updraft_physics_frame
+	_downdraft_physics_frame = other._downdraft_physics_frame
+	_side_draft_physics_frame = other._side_draft_physics_frame
+	_side_draft_direction = other._side_draft_direction
+	_side_draft_strong_push = other._side_draft_strong_push
+	_updraft_high_power = other._updraft_high_power
+	_downdraft_high_power = other._downdraft_high_power
+	_side_draft_high_power = other._side_draft_high_power
 
 func is_in_downdraft() -> bool:
 	return Engine.get_physics_frames() - _downdraft_physics_frame <= 1
@@ -603,23 +657,27 @@ func _get_side_draft_speed_multiplier(direction: float) -> float:
 	if not is_in_side_draft() or direction == 0.0:
 		return 1.0
 	if signf(direction) == _side_draft_direction:
-		return SIDE_DRAFT_WITH_SPEED_MULTIPLIER
+		return SIDE_DRAFT_HIGH_POWER_WITH_SPEED_MULTIPLIER if _side_draft_high_power else SIDE_DRAFT_WITH_SPEED_MULTIPLIER
 	return 1.0 if _is_side_draft_slowdown_negated() else SIDE_DRAFT_AGAINST_SPEED_MULTIPLIER
 
 # Horizontal speed a sideways Updraft adds. Its strong push exactly cancels walking against it (including a
 # braced form's walk); the weak push, near the end of the current, is small enough to walk against.
+# A High Power current always pushes at double the strong push, so walking against it still drifts backward.
 func _get_side_draft_pushback() -> float:
 	if not is_in_side_draft():
 		return 0.0
 	var negated := _is_side_draft_slowdown_negated()
 	var against_speed := walk_speed * speed_multiplier * (1.0 if negated else SIDE_DRAFT_AGAINST_SPEED_MULTIPLIER)
+	if _side_draft_high_power:
+		return _side_draft_direction * against_speed * HIGH_POWER_FACTOR
 	var strong := _side_draft_strong_push or negated
 	return _side_draft_direction * against_speed * (1.0 if strong else SIDE_DRAFT_WEAK_PUSH_FRACTION)
 
 # Scales an upward launch speed (negative is up) so a jump reaches more height while in an Updraft.
 func _scale_jump_velocity(launch_velocity: float) -> float:
 	if is_in_updraft():
-		return launch_velocity * sqrt(UPDRAFT_JUMP_HEIGHT_MULTIPLIER)
+		var height_multiplier := UPDRAFT_HIGH_POWER_JUMP_HEIGHT_MULTIPLIER if _updraft_high_power else UPDRAFT_JUMP_HEIGHT_MULTIPLIER
+		return launch_velocity * sqrt(height_multiplier)
 	return launch_velocity
 
 # Upward speed an Updraft carries this character at, or 0 when it only slows their fall.
@@ -787,9 +845,17 @@ func _move(delta: float) -> void:
 			0.0,
 			collision_shape.shape.get_rect().end.y,
 		))
-		keep_bottom_collision = bool(ladder.call("is_point_in_bottom_half", player_feet))
+		# The bottom end of the Ladder only holds the character back from going further down. Climbing up
+		# is never blocked, nor is going down while another Ladder continues below.
+		keep_bottom_collision = (
+			bool(ladder.call("is_point_in_bottom_half", player_feet))
+			and climb_input <= 0.0
+			and not _is_ladder_continuing_below(ladder, player_feet)
+		)
 	var ignore_terrain := (climbing or _is_bypassing_top_collision()) and not keep_bottom_collision
 	var float_speed := _get_updraft_float_speed() if is_in_updraft() else 0.0
+	if _updraft_high_power:
+		float_speed *= HIGH_POWER_FACTOR
 	if _is_ladder_climbing and not climbing:
 		velocity.y = 0.0
 	_set_ladder_state(climbing, ignore_terrain)
@@ -873,6 +939,9 @@ func _move(delta: float) -> void:
 
 	if not climbing and not horizontal_movement_override:
 		velocity.x += _get_side_draft_pushback()
+	# Terrain is ignored while on a Ladder, so stepping off sideways mustn't carry the character into a wall.
+	if climbing and velocity.x != 0.0 and _overlaps_solid_at(Vector2(velocity.x * delta, 0.0), SOLID_OVERLAP_MASK):
+		velocity.x = 0.0
 	if climbing and side_input == 0.0:
 		var ladder_center_x := ladder.to_global(Vector2(8.0, 0.0)).x
 		global_position.x += ladder_center_x - collision_shape.global_position.x
@@ -929,6 +998,59 @@ func _move(delta: float) -> void:
 			animated_sprite.play(idle_animation)
 
 	move_and_slide()
+	_update_stuck_state(delta)
+
+# Watches for being wedged inside a wall (a closing Door can push the character into one): airborne,
+# not moving, and overlapping solid collision. An UnblockerMagnet in reach then pulls the character out.
+func _update_stuck_state(delta: float) -> void:
+	var moved := global_position.distance_to(_stuck_last_position) > STUCK_MOVE_EPSILON
+	_stuck_last_position = global_position
+	if replaying or lingering or moved or is_on_floor() or _is_ladder_climbing:
+		_stuck_time = 0.0
+		return
+	_stuck_time += delta
+	if _stuck_time < STUCK_SECONDS or not _is_overlapping_solid():
+		return
+	_unblock_magnet = UnblockerMagnet.find_near(get_tree(), get_center())
+	_stuck_time = 0.0
+
+# Moves a stuck character toward its magnet. Returns false once it is free (or the magnet is gone).
+func _pull_toward_unblock_magnet(delta: float) -> bool:
+	var offset := Vector2.ZERO
+	if is_instance_valid(_unblock_magnet):
+		offset = _unblock_magnet.global_position - get_center()
+	if offset.length() < 0.5 or not _is_overlapping_solid():
+		_unblock_magnet = null
+		_stuck_time = 0.0
+		_stuck_last_position = global_position
+		return false
+	velocity = Vector2.ZERO
+	global_position += offset.limit_length(UnblockerMagnet.PULL_SPEED * delta)
+	return true
+
+func _is_overlapping_solid() -> bool:
+	return _overlaps_solid_at(Vector2.ZERO, SOLID_OVERLAP_MASK)
+
+# Whether the body, moved by `motion`, would overlap terrain or Doors. Works while the terrain bit is
+# off the character's own mask (climbing a Ladder).
+func _overlaps_solid_at(motion: Vector2, mask: int) -> bool:
+	var query := PhysicsShapeQueryParameters2D.new()
+	query.shape = collision_shape.shape
+	query.transform = collision_shape.global_transform.translated(motion)
+	query.collision_mask = mask
+	query.exclude = [get_rid()]
+	for hit in get_world_2d().direct_space_state.intersect_shape(query, 8):
+		var collider: Object = hit["collider"]
+		if collider is TileMapLayer or collider is Door or (collider is StaticBody2D and not collider is AnimatableBody2D):
+			return true
+	return false
+
+func _is_ladder_continuing_below(current: Node2D, feet: Vector2) -> bool:
+	var probe := feet + Vector2(0.0, Ladder.SECTION_SIZE / 2.0)
+	for node in get_tree().get_nodes_in_group("ladders"):
+		if node != current and node.has_method("contains_point") and bool(node.call("contains_point", probe)):
+			return true
+	return false
 
 func _get_overlapping_ladder(climb_input: float) -> Node2D:
 	for node in get_tree().get_nodes_in_group("ladders"):

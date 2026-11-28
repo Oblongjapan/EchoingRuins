@@ -6,6 +6,7 @@
 [ext_resource type="TileSet" uid="uid://bl4viyt00eueh" path="res://Assets/Objects/Gooppipes.tres" id="4_xi2a8"]
 [ext_resource type="PackedScene" uid="uid://p5qdcxkjhxyr" path="res://Scenes/BaseGame/Objects/Interactables/Door.tscn" id="6_trov1"]
 [ext_resource type="PackedScene" uid="uid://dnej86nyl6187" path="res://Scenes/BaseGame/Objects/Interactables/Switch.tscn" id="7_xi2a8"]
+[ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Interactables/UnblockerMagnet.tscn" id="9_rs11a"]
 [ext_resource type="Script" uid="uid://djrd57of11tgm" path="res://Scripts/BaseGame/Objects/Hazards/LightningTrap.gd" id="lightning_script"]
 [ext_resource type="TileSet" uid="uid://b5p0ovw0nhw7c" path="res://Terrains.tres" id="terrain_shared"]
 
@@ -50,4 +51,6 @@ link_id = &"11"
 [node name="Switch" parent="." unique_id=602230310 instance=ExtResource("7_xi2a8")]
 position = Vector2(176, 96)
 link_id = &"11"
-timed_step = null
+
+[node name="UnblockerMagnet" parent="." unique_id=919766177 instance=ExtResource("9_rs11a")]
+position = Vector2(263, 155)
