@@ -8,9 +8,97 @@
 [ext_resource type="Texture2D" uid="uid://bi40v4qn56s6b" path="res://Assets/Tilemaps/Terrain/Background Objects/BUbbling Muck.png" id="9_1hkep"]
 [ext_resource type="TileSet" uid="uid://7mkrt23k2ulc" path="res://Assets/Tilemaps/Objects/Hazards/LightningTrap.tres" id="hazard_tiles"]
 [ext_resource type="Script" uid="uid://djrd57of11tgm" path="res://Scripts/BaseGame/Objects/Hazards/LightningTrap.gd" id="lightning_script"]
-[ext_resource type="TileSet" uid="uid://b5p0ovw0nhw7c" path="res://Terrains.tres" id="terrain_shared"]
+[ext_resource type="Script" uid="uid://b4q07cqagdixh" path="res://Scripts/BaseGame/Story/StoryText.gd" id="story_text"]
 [ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Interactables/StoryTrigger.tscn" id="story_trigger"]
-[ext_resource type="Script" path="res://Scripts/BaseGame/Story/StoryText.gd" id="story_text"]
+[ext_resource type="TileSet" uid="uid://b5p0ovw0nhw7c" path="res://Terrains.tres" id="terrain_shared"]
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_background"]
+texture = ExtResource("1_ygqfs")
+0:0/0 = 0
+1:0/0 = 0
+2:0/0 = 0
+3:0/0 = 0
+0:1/0 = 0
+1:1/0 = 0
+0:2/0 = 0
+1:2/0 = 0
+0:3/0 = 0
+1:3/0 = 0
+2:3/0 = 0
+3:3/0 = 0
+2:1/0 = 0
+3:2/0 = 0
+3:1/0 = 0
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_1hkep"]
+texture = ExtResource("3_v5x6y")
+0:0/0 = 0
+2:0/0 = 0
+4:0/0 = 0
+5:0/0 = 0
+1:1/0 = 0
+3:1/0 = 0
+5:1/0 = 0
+0:2/0 = 0
+2:2/0 = 0
+4:2/0 = 0
+5:2/0 = 0
+0:3/0 = 0
+1:3/0 = 0
+2:3/0 = 0
+3:3/0 = 0
+4:3/0 = 0
+5:3/0 = 0
+7:3/0 = 0
+8:3/0 = 0
+0:4/0 = 0
+2:4/0 = 0
+4:4/0 = 0
+6:4/0 = 0
+0:5/0 = 0
+1:5/0 = 0
+2:5/0 = 0
+3:5/0 = 0
+4:5/0 = 0
+5:5/0 = 0
+6:5/0 = 0
+7:5/0 = 0
+0:6/0 = 0
+1:6/0 = 0
+2:6/0 = 0
+3:6/0 = 0
+4:6/0 = 0
+5:6/0 = 0
+6:6/0 = 0
+7:6/0 = 0
+2:7/0 = 0
+5:7/0 = 0
+0:8/0 = 0
+2:8/0 = 0
+5:8/0 = 0
+
+[sub_resource type="TileSet" id="TileSet_background"]
+sources/0 = SubResource("TileSetAtlasSource_background")
+sources/1 = SubResource("TileSetAtlasSource_1hkep")
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_5scpi"]
+size = Vector2(16, 48)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_mikop"]
+size = Vector2(16, 32)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_b3jnh"]
+size = Vector2(16, 32)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_xpud7"]
+size = Vector2(160, 16)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_3oi2h"]
+size = Vector2(16, 16)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_xlv8a"]
+resource_local_to_scene = true
+size = Vector2(400, 240)
 
 [sub_resource type="Resource" id="Resource_confront_intro_1"]
 script = ExtResource("story_text")
@@ -137,94 +225,6 @@ text = "Good Ending Outro - Alien placeholder dialogue 4"
 script = ExtResource("story_text")
 speaker = 4
 text = "Good Ending Outro - MAJ placeholder dialogue 4"
-
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_background"]
-texture = ExtResource("1_ygqfs")
-0:0/0 = 0
-1:0/0 = 0
-2:0/0 = 0
-3:0/0 = 0
-0:1/0 = 0
-1:1/0 = 0
-0:2/0 = 0
-1:2/0 = 0
-0:3/0 = 0
-1:3/0 = 0
-2:3/0 = 0
-3:3/0 = 0
-2:1/0 = 0
-3:2/0 = 0
-3:1/0 = 0
-
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_1hkep"]
-texture = ExtResource("3_v5x6y")
-0:0/0 = 0
-2:0/0 = 0
-4:0/0 = 0
-5:0/0 = 0
-1:1/0 = 0
-3:1/0 = 0
-5:1/0 = 0
-0:2/0 = 0
-2:2/0 = 0
-4:2/0 = 0
-5:2/0 = 0
-0:3/0 = 0
-1:3/0 = 0
-2:3/0 = 0
-3:3/0 = 0
-4:3/0 = 0
-5:3/0 = 0
-7:3/0 = 0
-8:3/0 = 0
-0:4/0 = 0
-2:4/0 = 0
-4:4/0 = 0
-6:4/0 = 0
-0:5/0 = 0
-1:5/0 = 0
-2:5/0 = 0
-3:5/0 = 0
-4:5/0 = 0
-5:5/0 = 0
-6:5/0 = 0
-7:5/0 = 0
-0:6/0 = 0
-1:6/0 = 0
-2:6/0 = 0
-3:6/0 = 0
-4:6/0 = 0
-5:6/0 = 0
-6:6/0 = 0
-7:6/0 = 0
-2:7/0 = 0
-5:7/0 = 0
-0:8/0 = 0
-2:8/0 = 0
-5:8/0 = 0
-
-[sub_resource type="TileSet" id="TileSet_background"]
-sources/0 = SubResource("TileSetAtlasSource_background")
-sources/1 = SubResource("TileSetAtlasSource_1hkep")
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_5scpi"]
-size = Vector2(16, 48)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_mikop"]
-size = Vector2(16, 32)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_b3jnh"]
-size = Vector2(16, 32)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_xpud7"]
-size = Vector2(160, 16)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_3oi2h"]
-size = Vector2(16, 16)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_tq3yy"]
-resource_local_to_scene = true
-size = Vector2(400, 240)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_tq3yy"]
 atlas = ExtResource("9_1hkep")
@@ -368,31 +368,35 @@ intro_story_triggers = Array[NodePath]([NodePath("../StoryTriggerConfrontIntro")
 outro_story_triggers = Array[NodePath]([NodePath("../StoryTriggerConfrontOutro"), NodePath("../StoryTriggerBetterWayOutro")])
 
 [node name="CollisionShape2D" parent="BossFightTrigger" index="0"]
-shape = SubResource("RectangleShape2D_tq3yy")
+shape = SubResource("RectangleShape2D_xlv8a")
 
 [node name="BossSpawnPoint" parent="BossFightTrigger" index="1"]
 position = Vector2(0, -30)
 
-[node name="StoryTriggerConfrontIntro" parent="." instance=ExtResource("story_trigger")]
-position = Vector2(264, 130)
+[node name="StoryTriggerConfrontIntro" parent="." unique_id=1023229059 instance=ExtResource("story_trigger")]
+position = Vector2(265, 147)
+area_size = Vector2(500, 300)
 link_id = 80
 manual_start = true
 texts = Array[ExtResource("story_text")]([SubResource("Resource_confront_intro_1"), SubResource("Resource_confront_intro_2"), SubResource("Resource_confront_intro_3"), SubResource("Resource_confront_intro_4"), SubResource("Resource_confront_intro_5"), SubResource("Resource_confront_intro_6")])
 
-[node name="StoryTriggerBetterWayIntro" parent="." instance=ExtResource("story_trigger")]
+[node name="StoryTriggerBetterWayIntro" parent="." unique_id=2129322492 instance=ExtResource("story_trigger")]
 position = Vector2(264, 130)
+area_size = Vector2(500, 300)
 link_id = 81
 manual_start = true
 texts = Array[ExtResource("story_text")]([SubResource("Resource_better_intro_1"), SubResource("Resource_better_intro_2"), SubResource("Resource_better_intro_3"), SubResource("Resource_better_intro_4"), SubResource("Resource_better_intro_5"), SubResource("Resource_better_intro_6")])
 
-[node name="StoryTriggerConfrontOutro" parent="." instance=ExtResource("story_trigger")]
+[node name="StoryTriggerConfrontOutro" parent="." unique_id=796173459 instance=ExtResource("story_trigger")]
 position = Vector2(264, 130)
+area_size = Vector2(500, 300)
 link_id = 80
 manual_start = true
 texts = Array[ExtResource("story_text")]([SubResource("Resource_confront_outro_1"), SubResource("Resource_confront_outro_2"), SubResource("Resource_confront_outro_3"), SubResource("Resource_confront_outro_4"), SubResource("Resource_confront_outro_5"), SubResource("Resource_confront_outro_6"), SubResource("Resource_confront_outro_7"), SubResource("Resource_confront_outro_8")])
 
-[node name="StoryTriggerBetterWayOutro" parent="." instance=ExtResource("story_trigger")]
+[node name="StoryTriggerBetterWayOutro" parent="." unique_id=387246074 instance=ExtResource("story_trigger")]
 position = Vector2(264, 130)
+area_size = Vector2(500, 300)
 link_id = 81
 manual_start = true
 texts = Array[ExtResource("story_text")]([SubResource("Resource_better_outro_1"), SubResource("Resource_better_outro_2"), SubResource("Resource_better_outro_3"), SubResource("Resource_better_outro_4"), SubResource("Resource_better_outro_5"), SubResource("Resource_better_outro_6"), SubResource("Resource_better_outro_7"), SubResource("Resource_better_outro_8")])

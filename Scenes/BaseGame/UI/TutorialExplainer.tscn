@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://swoy2cc13uw4"]
 
-[ext_resource type="Script" path="res://Scripts/BaseGame/UI/TutorialExplainer.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://iajf3qpsfw2p" path="res://Scripts/BaseGame/UI/TutorialExplainer.gd" id="1_script"]
 [ext_resource type="Theme" uid="uid://d222jy22fkcmw" path="res://Assets/Tilemaps/UI/Button Theme.tres" id="2_emjbf"]
 [ext_resource type="Texture2D" uid="uid://sdlb04hq7l18" path="res://Assets/Tilemaps/UI/Menu Frame.png" id="3_2lky4"]
 
@@ -37,17 +37,15 @@ mouse_filter = 2
 texture = ExtResource("3_2lky4")
 
 [node name="Text" type="Label" parent="Box" unique_id=2043228531]
-custom_maximum_size = Vector2(96, 96)
+custom_maximum_size = Vector2(96, 102)
 layout_mode = 0
 offset_left = 8.0
-offset_top = -24.0
+offset_top = -28.0
 offset_right = 104.0
-offset_bottom = 72.0
+offset_bottom = 74.0
 theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
 theme_override_constants/line_spacing = 0
-theme_override_font_sizes/font_size = 11
-text = "This is the tutorial explainer text.
-It is big and can fit lots of text, even at larger font size. So feel free to witter on about all the fine details about how to use your new tools to solve the puzzles.
-Wow, look at all the text we can fit. Limit 13 Lines"
+theme_override_font_sizes/font_size = 8
+text = "text"
 vertical_alignment = 1
 autowrap_mode = 3

@@ -8,36 +8,9 @@
 [ext_resource type="PackedScene" path="res://Scenes/BaseGame/Characters/Bosses/Guardian1Boss.tscn" id="6_guardian"]
 [ext_resource type="TileSet" uid="uid://7mkrt23k2ulc" path="res://Assets/Tilemaps/Objects/Hazards/LightningTrap.tres" id="hazard_tiles"]
 [ext_resource type="Script" uid="uid://djrd57of11tgm" path="res://Scripts/BaseGame/Objects/Hazards/LightningTrap.gd" id="lightning_script"]
-[ext_resource type="TileSet" uid="uid://b5p0ovw0nhw7c" path="res://Terrains.tres" id="terrain_shared"]
+[ext_resource type="Script" uid="uid://b4q07cqagdixh" path="res://Scripts/BaseGame/Story/StoryText.gd" id="story_text"]
 [ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Interactables/StoryTrigger.tscn" id="story_trigger"]
-[ext_resource type="Script" path="res://Scripts/BaseGame/Story/StoryText.gd" id="story_text"]
-
-[sub_resource type="Resource" id="Resource_guardian_plus_1"]
-script = ExtResource("story_text")
-text = "Alien placeholder dialogue 1"
-
-[sub_resource type="Resource" id="Resource_guardian_plus_2"]
-script = ExtResource("story_text")
-speaker = 3
-text = "Guardian placeholder dialogue 1"
-
-[sub_resource type="Resource" id="Resource_guardian_plus_3"]
-script = ExtResource("story_text")
-text = "Alien placeholder dialogue 2"
-
-[sub_resource type="Resource" id="Resource_guardian_plus_4"]
-script = ExtResource("story_text")
-speaker = 3
-text = "Guardian placeholder dialogue 2"
-
-[sub_resource type="Resource" id="Resource_guardian_plus_5"]
-script = ExtResource("story_text")
-text = "Alien placeholder dialogue 3"
-
-[sub_resource type="Resource" id="Resource_guardian_plus_6"]
-script = ExtResource("story_text")
-speaker = 3
-text = "Guardian placeholder dialogue 3"
+[ext_resource type="TileSet" uid="uid://b5p0ovw0nhw7c" path="res://Terrains.tres" id="terrain_shared"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_background"]
 texture = ExtResource("1_xgvsx")
@@ -208,9 +181,50 @@ texture = ExtResource("3_f5nrt")
 sources/0 = SubResource("TileSetAtlasSource_background")
 sources/1 = SubResource("TileSetAtlasSource_cyqhy")
 
+[sub_resource type="Resource" id="Resource_a8fee"]
+script = ExtResource("story_text")
+speaker = 3
+text = "So you've joined Scout's mutiny as well, Warrior?"
+metadata/_custom_type_script = "uid://b4q07cqagdixh"
+
+[sub_resource type="Resource" id="Resource_67ym1"]
+script = ExtResource("story_text")
+speaker = 3
+text = "Struggle if you will, but you'll never wrest control of Guardian.
+"
+metadata/_custom_type_script = "uid://b4q07cqagdixh"
+
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ydvwy"]
 resource_local_to_scene = true
 size = Vector2(160, 64)
+
+[sub_resource type="Resource" id="Resource_guardian_plus_1"]
+script = ExtResource("story_text")
+speaker = 3
+text = "Scout? Is that you? I didn't expect MAJ to ever reactivate you. "
+
+[sub_resource type="Resource" id="Resource_guardian_plus_2"]
+script = ExtResource("story_text")
+speaker = 3
+text = "Guardian placeholder dialogue 1"
+
+[sub_resource type="Resource" id="Resource_guardian_plus_3"]
+script = ExtResource("story_text")
+text = "I am not the one you call Scout. Not completely. I can explain this better in an area closer to the timeline rupture."
+
+[sub_resource type="Resource" id="Resource_guardian_plus_4"]
+script = ExtResource("story_text")
+speaker = 3
+text = "I don't know what a timeline rupture is, but I can reboot the quick travel and we can zip to the nearest security gate."
+
+[sub_resource type="Resource" id="Resource_guardian_plus_5"]
+script = ExtResource("story_text")
+text = "The rupture felt strongest in the large Atrium in the central area."
+
+[sub_resource type="Resource" id="Resource_guardian_plus_6"]
+script = ExtResource("story_text")
+speaker = 3
+text = "Atrium? You must really not be Scout.. That's the chamber for... The Weapon."
 
 [node name="MapSection" type="Node2D" unique_id=1430627421]
 script = ExtResource("4_bossroom")
@@ -581,6 +595,7 @@ position = Vector2(81, 72)
 position = Vector2(8, 112)
 boss_scene = ExtResource("6_guardian")
 seal_room = true
+intro_dialogue = Array[ExtResource("story_text")]([SubResource("Resource_a8fee"), SubResource("Resource_67ym1")])
 spawn_unlock_station = true
 unlock_station_form = 4
 
@@ -591,7 +606,7 @@ shape = SubResource("RectangleShape2D_ydvwy")
 [node name="BossSpawnPoint" parent="BossFightTrigger" index="1"]
 position = Vector2(73, -37)
 
-[node name="StoryTriggerGuardianPlusUnlocked" parent="." instance=ExtResource("story_trigger")]
+[node name="StoryTriggerGuardianPlusUnlocked" parent="." unique_id=1821734943 instance=ExtResource("story_trigger")]
 position = Vector2(81, 104)
 area_size = Vector2(96, 72)
 link_id = 76

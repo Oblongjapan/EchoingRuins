@@ -8,35 +8,38 @@
 [ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Collectibles/Collectible.tscn" id="7_rilva"]
 [ext_resource type="Texture2D" uid="uid://b3bjafwnfhsyj" path="res://Assets/Player/Guardian/Guardian pile.png" id="8_guardian_pile"]
 [ext_resource type="TileSet" uid="uid://7mkrt23k2ulc" path="res://Assets/Tilemaps/Objects/Hazards/LightningTrap.tres" id="hazard_tiles"]
+[ext_resource type="Script" uid="uid://b4q07cqagdixh" path="res://Scripts/BaseGame/Story/StoryText.gd" id="story_text"]
 [ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Interactables/StoryTrigger.tscn" id="story_trigger"]
-[ext_resource type="Script" path="res://Scripts/BaseGame/Story/StoryText.gd" id="story_text"]
 
 [sub_resource type="Resource" id="Resource_guardian_1"]
 script = ExtResource("story_text")
-text = "Alien placeholder dialogue 1"
+text = "Hmmm. This model seems heavy and slow, but durable. Likely designed with law enforcement or combat support in mind."
 
 [sub_resource type="Resource" id="Resource_guardian_2"]
 script = ExtResource("story_text")
-speaker = 3
-text = "Guardian placeholder dialogue 1"
+text = "The shield seems to have some interesting properties. It could likely be used as a platform, even when thrown."
 
 [sub_resource type="Resource" id="Resource_guardian_3"]
 script = ExtResource("story_text")
-text = "Alien placeholder dialogue 2"
+speaker = 3
+text = "MAJ? Again? Why shut us down in the first place if you keep needing one more favour."
 
 [sub_resource type="Resource" id="Resource_guardian_4"]
 script = ExtResource("story_text")
 speaker = 3
-text = "Guardian placeholder dialogue 2"
+text = "What's with the sub-agent? Can we atleast go find my modified GR-DN? I'm detecting it in the lower levels of the Blast Furnace."
 
 [sub_resource type="Resource" id="Resource_guardian_5"]
 script = ExtResource("story_text")
-text = "Alien placeholder dialogue 3"
+text = "This could be the final piece to puzzle.This 'sub-agent' should help us reach the Lower Blast Furnace. Hopefully its Shield can withstand the flames."
 
 [sub_resource type="Resource" id="Resource_guardian_6"]
 script = ExtResource("story_text")
+frame = 1
 speaker = 3
-text = "Guardian placeholder dialogue 3"
+text = "You now have  3 robot forms. 
+The Guardian's  Block Stance can be used  to guard itself from  the front. The Shield Toss  special can be used  to provide a moving  platform.
+You also  unlocked  the Shift Cancel Upgrade. When  you Shapeshift right after using a slow  special  attack, the  previous  form  will  linger to complete  the action. This  lets  you use two robot forms without setting up a Timeshift."
 
 [node name="MapSection" type="Node2D" unique_id=1430627421]
 
@@ -87,7 +90,7 @@ sprite_texture = ExtResource("8_guardian_pile")
 position = Vector2(-18, 25)
 auto_collect = true
 
-[node name="StoryTriggerGuardianUnlocked" parent="." instance=ExtResource("story_trigger")]
+[node name="StoryTriggerGuardianUnlocked" parent="." unique_id=1781794691 instance=ExtResource("story_trigger")]
 position = Vector2(160, 136)
 link_id = 75
 texts = Array[ExtResource("story_text")]([SubResource("Resource_guardian_1"), SubResource("Resource_guardian_2"), SubResource("Resource_guardian_3"), SubResource("Resource_guardian_4"), SubResource("Resource_guardian_5"), SubResource("Resource_guardian_6")])

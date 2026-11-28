@@ -10,11 +10,28 @@
 [ext_resource type="PackedScene" uid="uid://dnej86nyl6187" path="res://Scenes/BaseGame/Objects/Interactables/Switch.tscn" id="9_gjbca"]
 [ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Collectibles/Collectible.tscn" id="10_jig2c"]
 [ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Interactables/UnblockerMagnet.tscn" id="11_84jx1"]
+[ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Interactables/StoryTrigger.tscn" id="13_fvat3"]
+[ext_resource type="Script" uid="uid://b4q07cqagdixh" path="res://Scripts/BaseGame/Story/StoryText.gd" id="14_kmgr6"]
 [ext_resource type="TileSet" uid="uid://7mkrt23k2ulc" path="res://Assets/Tilemaps/Objects/Hazards/LightningTrap.tres" id="hazard_tiles"]
 [ext_resource type="Script" uid="uid://djrd57of11tgm" path="res://Scripts/BaseGame/Objects/Hazards/LightningTrap.gd" id="lightning_script"]
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_1oheg"]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_eoahl"]
 size = Vector2(4, 32)
+
+[sub_resource type="Resource" id="Resource_n883y"]
+script = ExtResource("14_kmgr6")
+speaker = 4
+text = "Unauthorized access detected. All workers convert to combat mode."
+metadata/_custom_type_script = "uid://b4q07cqagdixh"
+
+[sub_resource type="Resource" id="Resource_s56e6"]
+script = ExtResource("14_kmgr6")
+frame = 1
+text = "Combat
+Enemies that spot you will either charge at you or fire a projectile. 
+Freeze your foes with Stasis Ball or carve them up with the Warrior form.
+The Warrior can do a quick Slash or a slow powerful Slash Combo that strikes in 3 parts."
+metadata/_custom_type_script = "uid://b4q07cqagdixh"
 
 [node name="MapSection" type="Node2D" unique_id=1430627421]
 
@@ -65,7 +82,7 @@ opening_delay = 0.0
 
 [node name="CollisionShape2D" parent="Barrier2" index="0" unique_id=580186623]
 position = Vector2(2, 16)
-shape = SubResource("RectangleShape2D_1oheg")
+shape = SubResource("RectangleShape2D_eoahl")
 
 [node name="Door" parent="." unique_id=71259409 instance=ExtResource("7_2n0vg")]
 rotation = -1.5707964
@@ -87,5 +104,10 @@ position = Vector2(344, 88)
 
 [node name="UnblockerMagnet" parent="." unique_id=1848355155 instance=ExtResource("11_84jx1")]
 position = Vector2(56, 12)
+
+[node name="StoryTrigger" parent="." unique_id=662777490 instance=ExtResource("13_fvat3")]
+position = Vector2(280, 240)
+area_size = Vector2(8, 128)
+texts = Array[ExtResource("14_kmgr6")]([SubResource("Resource_n883y"), SubResource("Resource_s56e6")])
 
 [editable path="Barrier2"]
