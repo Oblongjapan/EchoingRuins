@@ -3,6 +3,12 @@
 [ext_resource type="Texture2D" uid="uid://cdp1s8ne7kmn8" path="res://Assets/Tilemaps/Terrain/Dev Terrain 64x64.png" id="1_yjclk"]
 [ext_resource type="Texture2D" uid="uid://crircuhucteup" path="res://Assets/Tilemaps/Terrain/Background Objects/fan.png" id="2_4xsbq"]
 [ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Interactables/Updraft.tscn" id="6_gjhbf"]
+[ext_resource type="PackedScene" uid="uid://bq86u2h8qwusi" path="res://Scenes/BaseGame/Objects/Interactables/Ladder.tscn" id="7_v8c5h"]
+[ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Collectibles/Collectible.tscn" id="8_nap4l"]
+[ext_resource type="PackedScene" uid="uid://p5qdcxkjhxyr" path="res://Scenes/BaseGame/Objects/Interactables/Door.tscn" id="9_jqf27"]
+[ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Interactables/UnlockRobot.tscn" id="10_058ip"]
+[ext_resource type="PackedScene" uid="uid://dnej86nyl6187" path="res://Scenes/BaseGame/Objects/Interactables/Switch.tscn" id="11_bsi66"]
+[ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Interactables/UnblockerMagnet.tscn" id="12_bsi66"]
 [ext_resource type="TileSet" uid="uid://7mkrt23k2ulc" path="res://Assets/Tilemaps/Objects/Hazards/LightningTrap.tres" id="hazard_tiles"]
 [ext_resource type="Script" uid="uid://djrd57of11tgm" path="res://Scripts/BaseGame/Objects/Hazards/LightningTrap.gd" id="lightning_script"]
 [ext_resource type="TileSet" uid="uid://b5p0ovw0nhw7c" path="res://Terrains.tres" id="terrain_shared"]
@@ -133,7 +139,7 @@ tile_set = SubResource("TileSet_background")
 
 [node name="Terrain" type="TileMapLayer" parent="." unique_id=460704582]
 texture_filter = 3
-tile_map_data = PackedByteArray("AAAKAAkAAQAAAAgAAAAKAAgAAQAEAAgAAAAKAAcAAQACAAYAAAAKAAYAAQAEAAgAAAAKAAUAAQAEAAgAAAAKAAQAAQAEAAgAAAAKAAMAAQAEAAYAAAAKAAIAAQAAAAYAAAAKAAAAAQAEAAgAAAAKAAEAAQAEAAYAAAAAAP//AQACAAYAAAABAP//AQAAAAgAAAACAP//AQACAAgAAAADAP//AQACAAgAAAAJAP//AQAEAAgAAAD/////AQAAAAgAAAAKAP//AQAEAAgAAAAKAAoAAQACAAgAAAAKAAsAAQACAAgAAAAKAAwAAQAAAAYAAAAKAA0AAQAAAAgAAAAKAA4AAQAEAAgAAAAKAA8AAQAAAAAAAAAKABAAAQAAAAAAAGAKABEAAQACAAQAAGAKABIAAQACAAQAAGAKABMAAQACAAQAAGAKABQAAQAHAAEAAAD//xQAAQAHAAEAAAAAABQAAQAFAAEAAAABABQAAQADAAEAAAACABQAAQADAAEAAAADABQAAQADAAEAAAAEABQAAQAHAAEAAAAFABQAAQADAAEAAAAGABQAAQADAAEAAAAHABQAAQABAAEAAAAIABQAAQAHAAEAAAAJABQAAQAFAAEAAAAIAP//AQAEAAgAAAD+/wkAAQADAAMAAAD+/wgAAQADAAMAAAD+/wcAAQADAAMAAAD+/wYAAQADAAMAAAD+/wUAAQAFAAMAAAD+/wQAAQAFAAMAAAD+/wMAAQAFAAMAAAD+/wIAAQADAAMAAAD+/wEAAQAFAAMAAAD+/wAAAQADAAMAAAD+////AQADAAMAAAD+/woAAQABAAMAAAD+/wsAAQABAAMAAAD+/wwAAQADAAMAAAD+/w0AAQADAAMAAAD+/w4AAQAFAAMAAAD+/w8AAQABAAMAAAD+/xAAAQACAAAAAFD+/xQAAQAFAAEAAAALABQAAQAEAAAAAAALABMAAQACAAIAAAALABIAAQAEAAIAAAALABEAAQAEAAIAAAALABAAAQAGAAAAADALAA8AAQABAAEAAAALAA4AAQAEAAgAAAALAA0AAQACAAgAAAALAAwAAQAEAAYAAAALAAsAAQACAAYAAAALAAoAAQAAAAYAAAALAAkAAQAEAAYAAAALAAgAAQAAAAYAAAALAAcAAQACAAgAAAALAAYAAQAAAAYAAAALAAUAAQACAAYAAAALAAQAAQAEAAYAAAALAAMAAQAAAAYAAAALAAIAAQACAAYAAAALAAEAAQAAAAYAAAALAAAAAQAAAAYAAAALAP//AQAEAAgAAAA=")
+tile_map_data = PackedByteArray("AAAKAAkAAQAAAAgAAAAKAAgAAQAEAAgAAAAKAAcAAQACAAYAAAAKAAYAAQAEAAgAAAAKAAUAAQAEAAgAAAAKAAQAAQAEAAgAAAAKAAMAAQAEAAYAAAAKAAIAAQAAAAYAAAAKAAAAAQAEAAgAAAAKAAEAAQAEAAYAAAAAAP//AQACAAYAAAABAP//AQAAAAgAAAACAP//AQACAAgAAAADAP//AQACAAgAAAAJAP//AQAEAAgAAAD/////AQAAAAgAAAAKAP//AQAEAAgAAAAKAAoAAQACAAgAAAAKAAsAAQACAAgAAAAKAAwAAQAAAAYAAAAKAA0AAQAAAAgAAAAKAA4AAQAEAAgAAAAKAA8AAQAAAAAAAAAKABAAAQAAAAAAAGAKABEAAQACAAQAAGAKABIAAQACAAQAAGAKABMAAQACAAQAAGAKABQAAQAHAAEAAAD//xQAAQAHAAEAAAAAABQAAQAFAAEAAAABABQAAQADAAEAAAACABQAAQADAAEAAAADABQAAQADAAEAAAAEABQAAQAHAAEAAAAFABQAAQADAAEAAAAGABQAAQADAAEAAAAHABQAAQABAAEAAAAIABQAAQAHAAEAAAAJABQAAQAFAAEAAAAIAP//AQAEAAgAAAD+/wkAAQADAAMAAAD+/wgAAQADAAMAAAD+/wcAAQADAAMAAAD+/wYAAQADAAMAAAD+/wUAAQAFAAMAAAD+/wQAAQAFAAMAAAD+/wMAAQAFAAMAAAD+/wIAAQADAAMAAAD+/wEAAQAFAAMAAAD+/wAAAQADAAMAAAD+////AQADAAMAAAD+/woAAQABAAMAAAD+/wsAAQABAAMAAAD+/wwAAQADAAMAAAD+/w0AAQADAAMAAAD+/w4AAQAFAAMAAAD+/w8AAQABAAMAAAD+/xAAAQACAAAAAFD+/xQAAQAFAAEAAAALABQAAQAEAAAAAAALABMAAQACAAIAAAALABIAAQAEAAIAAAALABEAAQAEAAIAAAALABAAAQAGAAAAADALAA8AAQABAAEAAAALAA4AAQAEAAgAAAALAA0AAQACAAgAAAALAAwAAQAEAAYAAAALAAsAAQACAAYAAAALAAoAAQAAAAYAAAALAAkAAQAEAAYAAAALAAgAAQAAAAYAAAALAAcAAQACAAgAAAALAAYAAQAAAAYAAAALAAUAAQACAAYAAAALAAQAAQAEAAYAAAALAAMAAQAAAAYAAAALAAIAAQACAAYAAAALAAEAAQAAAAYAAAALAAAAAQAAAAYAAAALAP//AQAEAAgAAAAIAAAAAQACAAgAAAAIAAEAAQAAAAYAAAAJAAEAAQACAAQAAAAIAAIAAQAAAAYAAAAIAAMAAQACAAYAAAAIAAQAAQAEAAYAAAAJAAMAAQACAAQAAAADAAIAAQAEAAgAAAACAAIAAQAEAAgAAAABAAIAAQAEAAgAAAAAAAIAAQACAAgAAAD//wUAAQAEAAgAAAAAAAUAAQAAAAYAAAD//wIAAQAEAAYAAAAAAAkAAQAAAAYAAAD//wkAAQAAAAgAAAABAAUAAQAAAAgAAAABAAkAAQACAAYAAAACAAUAAQACAAgAAAACAAkAAQAAAAgAAAADAAYAAQAAAAYAAAADAAcAAQACAAYAAAADAAgAAQAAAAYAAAACAAsAAQACAAYAAAABAAsAAQACAAYAAAAAAAsAAQAAAAgAAAD//wsAAQAAAAgAAAD//woAAQAEAAYAAAD//wYAAQACAAYAAAD//w8AAQAAAAgAAAAAAA8AAQAEAAgAAAABAA8AAQACAAYAAAACAA8AAQAEAAgAAAADAA8AAQACAAgAAAAAAAoAAQACAAYAAAADAAsAAQAEAAYAAAAIAAUAAQAEAAYAAAAJAAUAAQACAAQAAAAIAAYAAQACAAYAAAAIAAgAAQACAAgAAAAIAAsAAQACAAgAAAAJAAkAAQAAAAQAAAAJAAsAAQACAAQAAAAIAAcAAQAAAAgAAAAJAAcAAQACAAQAAAA=")
 tile_set = ExtResource("terrain_shared")
 
 [node name="Hazards" type="TileMapLayer" parent="." unique_id=1900851813]
@@ -154,3 +160,73 @@ rotation = 3.1415927
 length_tiles = 17
 width_tiles = 4
 link_id = &"39"
+
+[node name="Ladder" parent="." unique_id=940584332 instance=ExtResource("7_v8c5h")]
+position = Vector2(-16, 32)
+sections = 18
+link_id = &"54"
+start_open = true
+
+[node name="Ladder2" parent="." unique_id=1026801269 instance=ExtResource("7_v8c5h")]
+position = Vector2(32, 32)
+sections = 3
+
+[node name="Collectible" parent="." unique_id=2004278028 instance=ExtResource("8_nap4l")]
+position = Vector2(32, 168)
+
+[node name="Door" parent="." unique_id=71259409 instance=ExtResource("9_jqf27")]
+position = Vector2(132, 175.99998)
+rotation = 3.1415927
+height_tiles = 8
+link_id = &"56"
+
+[node name="Door2" parent="." unique_id=35424052 instance=ExtResource("9_jqf27")]
+position = Vector2(136, 175.99998)
+rotation = 3.1415927
+height_tiles = 8
+link_id = &"57"
+
+[node name="Door4" parent="." unique_id=285388306 instance=ExtResource("9_jqf27")]
+position = Vector2(140, 175.99998)
+rotation = 3.1415927
+height_tiles = 8
+link_id = &"55"
+
+[node name="Door3" parent="." unique_id=337902821 instance=ExtResource("9_jqf27")]
+position = Vector2(144, 191.99998)
+rotation = -1.5707964
+height_tiles = 4
+link_id = &"54"
+start_open = true
+
+[node name="UnlockRobot" parent="." unique_id=1385442905 instance=ExtResource("10_058ip")]
+position = Vector2(24, 130)
+
+[node name="Switch" parent="." unique_id=602230310 instance=ExtResource("11_bsi66")]
+position = Vector2(144, 0)
+link_id = &"54"
+toggle_mode = true
+start_active = true
+
+[node name="Switch4" parent="." unique_id=238271385 instance=ExtResource("11_bsi66")]
+position = Vector2(16, 15)
+link_id = &"55"
+
+[node name="Switch2" parent="." unique_id=378854639 instance=ExtResource("11_bsi66")]
+position = Vector2(0, 64)
+link_id = &"56"
+hit_to_activate = true
+
+[node name="Switch3" parent="." unique_id=1648991458 instance=ExtResource("11_bsi66")]
+position = Vector2(16, 64)
+link_id = &"57"
+hit_to_activate = true
+
+[node name="UnblockerMagnet" parent="." unique_id=1872658324 instance=ExtResource("12_bsi66")]
+position = Vector2(115, 119)
+
+[node name="Door8" parent="." unique_id=1019962503 instance=ExtResource("9_jqf27")]
+position = Vector2(48, 155.00002)
+rotation = -1.5707964
+scale = Vector2(2.75, 1)
+height_tiles = 4
