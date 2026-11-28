@@ -28,7 +28,6 @@ text = "What an astounding design. The sleek design and powerful legs."
 
 [sub_resource type="Resource" id="Resource_scout_2"]
 script = ExtResource("story_text")
-speaker = 1
 text = "The condition is immaculate. This shall make a perfect vessel. "
 
 [sub_resource type="Resource" id="Resource_scout_3"]
