@@ -1,0 +1,49 @@
+Playthrough Implementation:
+
+The following changes should be made to enable the full game to be played from start to finish.
+
+- New StoryTrigger Objects should allow Level Designers to place a collision that if the player is in, it fire a story event or tutorial event. Use Export Variables to :
+	- Allow variable area size for the activation area.
+	- Allow a Link ID to be set so that the StoryTrigger can only activate if that Link ID is activated. (will be linked to story based Link IDs turned on through scripts in the Boss Battle encounters, or other custom ways)
+	- Tick box to turn on various forms of text display. The Level Designer should be able to set the type of frame the text is displayed in (DialogueBox.tscn or TutorialExplainer.tscn), who the speaker is (if its a DialogueBox) and what the text string should be. Each StoryTrigger should be able to create an array of up to 8 text displays that play in order when the player clicks through them. Add a slight cooldown between click throughs to prevent accidental double clicks skipping important information.
+	- Tick box to turn on custom blocking for cutscenes, so that different characters are displayed on screen and move to certain locations between click throughs of a series of text displays. The details about the cutscene will be saved in another script and referenced in the StoryTrigger's export variable.
+
+
+Implement the Story structure below by placing StoryTrigger Objects into the Rooms specified in the scripts below. The exact locations of these StoryTriggers will be moved around by Level Designers, so do not focus on exact location in the room to place them. Just ensure they are placed and have the non-area related export variables settings so that they can be used to make the game flow from start to finish as described in the Storyline Script below.
+
+The player's available actions also start partially locked. Each form starts with access to their normal '[Z] Action' and '[X] Special', but the directional variants of them will start locked, and will only be unlocked based on either the Collectibles gathered or defeating certain Bosses.
+
+A GlobalTrigger should be created that has export variables for setting unlock conditions. It will trigger based on the economy and once the player reaches the threshold amount, the Link ID turns on that would fire the individual StoryTriggers' series of text strings.
+	- Export variables should allow LevelDesigners to create an array of unlock conditions and the Link ID that is toggled on once the individual condition is met.
+		- The array should store one of the following types [Collectibles, Robot Forms, Workers]
+	- Link IDs 1-69 are reserved for Level Design triggers. Use Link IDs 70-99 for Story related triggers.
+
+UnlockWorker Objects should be updated to include export variable changes so the type can be selected between [(Scout, Warrior, Guardian, Warrior+, Guardian+, Generic)]
+	- The + variants will grant access to story specific unlocks for that form. (directional variant Action and Special)
+	- The Generic type of Unlock will not add a Robot Form, but a 'Worker' instead, which counts as a separate currency in the GlobalTrigger.
+
+Storyline Script:
+- After the Intro Cinematic, the player is spawned at the Game scene's Start point (located at [90,120])
+- The player is gated to always pick up their first Collectible in Ch1Room2. When it is gathered, the GlobalTrigger will turn on a Link ID that activates Ch1Room2's first StoryTrigger. It should play a single instance of the TutorialExplainer with the text "Tutorial placeholder 1".
+- The second Collectible also must be collected to progress through Ch1Room2. When gather, the GlobalTrigger activates the second StoryTrigger in the room to play a single instance of the TutorialExplainer with the text "Second tutorial placeholder".
+- Once the player unlocks the Scout robot form in Ch1Room3, a series of 6 DialogueBoxes will play with alternating speakers for Alien and Scout. Use placeholder text for the dialogue boxes. Level Designers will add final dialogue in later.
+- Once the player unlocks the Warrior robot form in Ch2Room1, a series of 6 DialogueBoxes will play with alternating speakers for Alien and Warrior. Use placeholder text for the dialogue boxes. Level Designers will add final dialogue in later.
+- In the room where the first boss is located (Ch2Room7), redo how the BossFightTrigger Object's Intro Dialogue export variables to be more like the StoryTrigger, to support different amounts of text strings with the ability to assign a speaker to the text.
+- When the boss is defeated (and finishes landing if its airborne), replace the boss sprite with an UnlockWorker station that has the same unlock functionality as the placeholder implementation for the post boss unlock, except it unlocks Warrior+ instead of Warrior.
+- Once the player unlocks the Warrior+ robot form in Ch2Room7, a series of 6 DialogueBoxes will play with alternating speakers for Alien and Warrior. Use placeholder text for the dialogue boxes. Level Designers will add final dialogue in later.
+- Once the player unlocks the Guardian robot form in Ch3Room1, a series of 6 DialogueBoxes will play with alternating speakers for Alien and Guardian. Use placeholder text for the dialogue boxes. Level Designers will add final dialogue in later.
+- In the room where the second boss is located (Ch3Room8), redo how the BossFightTrigger Object's Intro Dialogue export variables to be more like the StoryTrigger, to support different amounts of text strings with the ability to assign a speaker to the text.
+- When the boss is defeated (and finishes landing if its airborne), replace the boss sprite with an UnlockWorker station that has the same unlock functionality as the placeholder implementation for the post boss unlock, except it unlocks Guardian+ instead of Guardian.
+- Once the player unlocks the Guardian+ robot form in Ch3Room8, a series of 6 DialogueBoxes will play with alternating speakers for Alien and Guardian. Use placeholder text for the dialogue boxes. Level Designers will add final dialogue in later.
+- After the series of dialogue above are clicked through completely the player gains access to the Quick Travel button in the Options menu. The player's inputs are locked while the Pause Menu opens itself, then navigates to the Quick Travel button, opens the Quick Travel, and navigates to the checkpoint in Ch1Room3. The Quick Travel to that room is initiated with the game fading out then back in.
+- When arriving at Ch1Room3, upon fading in, a custom cutscene will play out showing the player will be displayed in Alien form at the terrain tilemap location (15, 30) facing right, Scout form on the platform above (17, 26) facing left, Warrior form (with the shader effect that applies to Timeshift recordings of it) at (13,28) facing right, and Gurdian (Timeshift Shader) at (19,28) facing left. No movement of the sprites occurs, they should just be in those locations while the player clicks through the series of Dialogue that plays in the StoryTrigger in Ch1Room3 that controls the text and cutscene. (Be sure to not use the same StoryTrigger as the event after unlocking the Scout)
+- After the above StoryTrigger completes, an additional StoryTrigger plays that displays a single TutorialExplainer that displays the text 'placeholder multi ending details'.
+- After this last Tutorial Explainer completes, an invisible custom interactible should be placed at (13,30). The player can click to interact with this location to bring up an Instance of the TutorialExplainer with custom display. 
+	- The top 25% of the area should show the text "Freed Workers: X/20" where X is the amount of Workers the player unlocked. 
+	- The main body of the text area (the middle 50% of the Y space of the base TutorialExplainer) should show either ["Contront MAJ without the support of the Robots?" , or "Show MAJ a better way?"] based on if they have less than 20 Workers unlocked. At 20+ the player can "Show MAJ a better way". Default answer should default to 'No' for the Confront version, and 'Yes' for the Better Way version.
+	- The bottom 25% should have buttons for YES and NO. To confirm or cancel initiation of the final chapter.
+- Once the player clicks YES to whatever version of their Confront/BetterWay option, the Ch1Room3 updates its Terrain tilemap to removed the following tiles. [(15,31), (16,31), (17,31), (14,38), (15,38), (16,38), (17,38), (18,38), (15,39), (16,39), (17,39)]. A different story Link ID is triggered based on if the player confirmed Confront or BetterWay. This will affect which StoryTriggers activate when arriving in the MAJ boss room.
+- When arriving in the MAJ boss trigger with with the CONFRONT Link ID active, play the Confront version of the Ch6Room2 StoryTrigger. It should play 6 Dialogue boxes with alternating speakers between Alien and MAJ. They should all have placeholder text, but the first text string should spepcify "Bad Ending Intro". After clicking through the final text box, the boss fight begins.
+- When arriving in the MAJ boss trigger with with the BetterWay Link ID active, play the BetterWay version of the Ch6Room2 StoryTrigger. It should play 6 Dialogue boxes with alternating speakers between Alien and MAJ. They should all have placeholder text, but the first text string should spepcify "Good Ending Intro". After clicking through the final text box, the boss fight begins.
+- When the boss fight is won, play another StoryTrigger with placeholder dialogue for a sequence of 8 dialogue boxes. There should be two different versions, for each Confront/BetterWay to have its own text strings.
+- After the final StoryTrigger ends, play the existing placeholder win message for 5 seconds before returning to main menu.

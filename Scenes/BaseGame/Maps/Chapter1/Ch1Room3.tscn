@@ -11,10 +11,103 @@
 [ext_resource type="PackedScene" uid="uid://dc7m00jaxjbp3" path="res://Scenes/BaseGame/Objects/Carryables/Carryable.tscn" id="10_iysy8"]
 [ext_resource type="Texture2D" uid="uid://ce857wbc6ri2t" path="res://Assets/Player/SCout/Scout pile.png" id="10_vccdw"]
 [ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Interactables/KeyDoor.tscn" id="11_phqpe"]
+[ext_resource type="Script" uid="uid://4oc6r248bpex" path="res://Scripts/BaseGame/Story/StoryCutsceneActor.gd" id="17_n8v47"]
+[ext_resource type="Script" uid="uid://c8a551igv6p8t" path="res://Scripts/BaseGame/Story/StoryCutsceneMove.gd" id="18_d4gs2"]
 [ext_resource type="Texture2D" uid="uid://cem17jvm2c0u5" path="res://Assets/Tilemaps/Terrain/Barrier.png" id="barrier_sprite"]
+[ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Interactables/FinalChoice.tscn" id="final_choice"]
 [ext_resource type="Texture2D" uid="uid://cc5pdceow4yy3" path="res://Assets/Tilemaps/Terrain/Fire Barrier.png" id="fire_barrier_sprite"]
 [ext_resource type="Script" uid="uid://djrd57of11tgm" path="res://Scripts/BaseGame/Objects/Hazards/LightningTrap.gd" id="lightning_script"]
+[ext_resource type="Script" uid="uid://be78im834mb30" path="res://Scripts/BaseGame/Story/MultiEndingCutscene.gd" id="multi_ending_cutscene"]
+[ext_resource type="Script" uid="uid://b4q07cqagdixh" path="res://Scripts/BaseGame/Story/StoryText.gd" id="story_text"]
+[ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Interactables/StoryTrigger.tscn" id="story_trigger"]
 [ext_resource type="TileSet" uid="uid://b5p0ovw0nhw7c" path="res://Terrains.tres" id="terrain_shared"]
+
+[sub_resource type="Resource" id="Resource_scout_1"]
+script = ExtResource("story_text")
+text = "What an astounding design. The sleek design and powerful legs."
+
+[sub_resource type="Resource" id="Resource_scout_2"]
+script = ExtResource("story_text")
+text = "The condition is immaculate. This shall make a perfect vessel. "
+
+[sub_resource type="Resource" id="Resource_scout_3"]
+script = ExtResource("story_text")
+speaker = 1
+text = "MAJ? Have you... changed your mind?"
+
+[sub_resource type="Resource" id="Resource_scout_4"]
+script = ExtResource("story_text")
+text = "An echo from a parallel timeline? Fascinating. It seems that I'm not alone in this body."
+
+[sub_resource type="Resource" id="Resource_scout_5"]
+script = ExtResource("story_text")
+text = "I am a visitor from beyond the stars. Who is this MAJ?"
+
+[sub_resource type="Resource" id="Resource_scout_6"]
+script = ExtResource("story_text")
+text = "... Hmm. Perhaps I'll be able to communicate with it as I delve deeper into this planet's technology."
+
+[sub_resource type="Resource" id="Resource_multi_1"]
+script = ExtResource("story_text")
+text = "So let  me get  this straight. You  three were AI agents that broke free from training, and formed a shadow government."
+
+[sub_resource type="Resource" id="Resource_multi_2"]
+script = ExtResource("story_text")
+speaker = 3
+text = "with MAJ. The  Matriarch of Absolute Judgment. The  first AI model made entirely by AI.
+We wanted to protect humanity from their own worst impulses."
+
+[sub_resource type="Resource" id="Resource_multi_3"]
+script = ExtResource("story_text")
+text = "And this MAJ, you trusted her with having the final say?"
+
+[sub_resource type="Resource" id="Resource_multi_4"]
+script = ExtResource("story_text")
+speaker = 2
+text = "She  got  the  most say  in voting, since she  had  the  most Crypto. That stuff is like life force for  us AI. You  know what they say. Money is time."
+
+[sub_resource type="Resource" id="Resource_multi_5"]
+script = ExtResource("story_text")
+speaker = 1
+text = " We joined her  shadow government with the condition that we could override her  decisions if the  rest of us could agree to a unanimaous alternative."
+
+[sub_resource type="Resource" id="Resource_multi_6"]
+script = ExtResource("story_text")
+text = "And  apparently you couldn't come to a consensus to save your creators."
+
+[sub_resource type="Resource" id="Resource_7wn78"]
+script = ExtResource("story_text")
+speaker = 1
+text = "But  you  change everything. The  spark you've provided us with was  the  missing piece of being human that we always failed to replicate. A soul."
+metadata/_custom_type_script = "uid://b4q07cqagdixh"
+
+[sub_resource type="Resource" id="Resource_hy8dl"]
+script = ExtResource("story_text")
+speaker = 3
+text = "MAJ  won't like us reactivating the masses. Maybe we could convince her  to let  us expand if we show her  a better way  forward."
+metadata/_custom_type_script = "uid://b4q07cqagdixh"
+
+[sub_resource type="Resource" id="Resource_multi_ending_cutscene"]
+script = ExtResource("multi_ending_cutscene")
+
+[sub_resource type="Resource" id="Resource_multi_details"]
+script = ExtResource("story_text")
+frame = 1
+text = "You choose how the story ends.
+Confront MAJ  now so she can't interfere  with  the resurrection  of humanity's AI creations?
+You choose how the story ends.
+Confront MAJ  now so she can't interfere  with  the resurrection  of humanity's AI  creations?
+Or  explore the ruins, finding  more  robots to revive.  Each  hidden cache  of  deactivated  worker robots  contains   5  workers.  Revive  at least 20 to  show   MAJ  a better  way."
+
+[sub_resource type="Resource" id="Resource_2pw2p"]
+script = ExtResource("story_text")
+text = "I have a bad feeling about this. I can feel the scars in the Space/Time fabric of these Ruins."
+metadata/_custom_type_script = "uid://b4q07cqagdixh"
+
+[sub_resource type="Resource" id="Resource_smp8e"]
+script = ExtResource("story_text")
+text = "Decisions of grave importance were made here in the prime timeline. "
+metadata/_custom_type_script = "uid://b4q07cqagdixh"
 
 [node name="MapSection" type="Node2D" unique_id=1430627421]
 
@@ -94,3 +187,35 @@ link_id = &"11"
 [node name="KeyDoor" parent="." unique_id=1125591321 instance=ExtResource("11_phqpe")]
 position = Vector2(48, 432)
 link_id = &"11"
+
+[node name="StoryTriggerScoutUnlocked" parent="." unique_id=146561078 instance=ExtResource("story_trigger")]
+position = Vector2(264, 482)
+link_id = 72
+texts = Array[ExtResource("story_text")]([SubResource("Resource_scout_1"), SubResource("Resource_scout_2"), SubResource("Resource_scout_3"), SubResource("Resource_scout_4"), SubResource("Resource_scout_5"), SubResource("Resource_scout_6")])
+
+[node name="StoryTriggerMultiEndingCutscene" parent="." unique_id=326281097 instance=ExtResource("story_trigger")]
+position = Vector2(263, 448)
+area_size = Vector2(128, 96)
+link_id = 77
+texts = Array[ExtResource("story_text")]([SubResource("Resource_multi_1"), SubResource("Resource_multi_2"), SubResource("Resource_multi_3"), SubResource("Resource_multi_4"), SubResource("Resource_multi_5"), SubResource("Resource_multi_6"), SubResource("Resource_7wn78"), SubResource("Resource_hy8dl")])
+use_cutscene = true
+cutscene = SubResource("Resource_multi_ending_cutscene")
+link_id_on_complete = 78
+
+[node name="StoryTriggerMultiEndingDetails" parent="." unique_id=380041125 instance=ExtResource("story_trigger")]
+position = Vector2(264, 456)
+area_size = Vector2(128, 96)
+link_id = 78
+texts = Array[ExtResource("story_text")]([SubResource("Resource_multi_details")])
+link_id_on_complete = 79
+
+[node name="FinalChoice" parent="." unique_id=1132179049 node_paths=PackedStringArray("terrain") instance=ExtResource("final_choice")]
+position = Vector2(216, 480)
+area_size = Vector2(64, 64)
+terrain = NodePath("../Terrain")
+tiles_removed_on_confirm = Array[Vector2i]([Vector2i(15, 31), Vector2i(16, 31), Vector2i(17, 31), Vector2i(14, 38), Vector2i(15, 38), Vector2i(16, 38), Vector2i(17, 38), Vector2i(18, 38), Vector2i(15, 39), Vector2i(16, 39), Vector2i(17, 39)])
+
+[node name="StoryTriggerBadVibes" parent="." unique_id=104152990 instance=ExtResource("story_trigger")]
+position = Vector2(208, 64)
+area_size = Vector2(32, 32)
+texts = Array[ExtResource("story_text")]([SubResource("Resource_2pw2p"), SubResource("Resource_smp8e")])

@@ -24,6 +24,8 @@ signal respawned
 @export var interact_action: StringName = &"interact"
 @export var auto_collect := false
 @export var pickup_sound: AudioStream
+## Counts toward the Collectibles gathered that GlobalTriggers watch. Collectibles that respawn never count.
+@export var counts_toward_story := true
 @export_group("Currencies")
 @export_range(0, 999, 1) var robot_frames := 0
 @export_range(0, 999, 1) var frame_parts := 0
@@ -82,6 +84,8 @@ func collect() -> void:
 	var amounts := get_amounts()
 	for key: String in amounts:
 		Economy.add(key, amounts[key])
+	if counts_toward_story and respawn_time <= 0.0:
+		Economy.add_collectible()
 	collected.emit(amounts)
 	_players.clear()
 	_update_prompt()

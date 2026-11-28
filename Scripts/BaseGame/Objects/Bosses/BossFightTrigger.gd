@@ -9,12 +9,14 @@ extends Area2D
 ##
 ## A boss can also have a play_intro_movement(player) method, which walks the player into position before the
 ## dialogue (it must emit intro_movement_finished when it is done). MAJ uses it.
+##
+## The intro is a list of texts like a StoryTrigger's, each with its own speaker, followed by any StoryTriggers
+## (with Manual Start) whose Link ID is on, so the story can give a fight a different intro per ending.
 
 signal boss_defeated
 
-const DIALOGUE_SCENE := preload("res://Scenes/BaseGame/UI/DialogueBox.tscn")
 const INPUT_BLOCKER_SCRIPT := preload("res://Scripts/BaseGame/UI/InputBlocker.gd")
-const Frames = preload("res://Scripts/Management/UI/ManagementFrames.gd")
+const UNLOCK_ROBOT_SCENE := preload("res://Scenes/BaseGame/Objects/Interactables/UnlockRobot.tscn")
 ## Physics layer 4: the player collides with it, enemies don't.
 const PLAYER_BLOCK_LAYER := 8
 ## Seconds the camera takes to pan to the middle of the room before the intro dialogue.
@@ -29,8 +31,22 @@ const CAMERA_PAN_TIME := 1.0
 ## Use it with an area that covers the whole room for a boss the player drops in on.
 @export var require_landing := false
 @export_group("Intro Dialogue")
-@export_multiline var alien_text := "Hey there, Buddy. I think you're out of line"
-@export_multiline var boss_text := "Out of Line? THIS IS FARTA!"
+## The texts that play before the fight, in order. Each has a speaker (BOSS is this fight's boss) and can use the
+## DialogueBox or the TutorialExplainer. Leave it empty for no dialogue.
+@export var intro_dialogue: Array[StoryText] = []
+## Seconds after each text appears during which clicks are ignored.
+@export_range(0.0, 2.0, 0.05, "suffix:s") var click_cooldown := StoryPlayer.DEFAULT_CLICK_COOLDOWN
+## StoryTriggers in the Room (with Manual Start) played after the intro texts. The first one whose Link ID is on
+## plays, so list one per version of the intro.
+@export var intro_story_triggers: Array[NodePath] = []
+@export_group("Defeat")
+## Replaces the defeated boss with an UnlockRobot station once it has finished landing. The station plays the
+## unlocking Hack Moment and unlocks the form below.
+@export var spawn_unlock_station := false
+@export var unlock_station_form := UnlockRobot.Form.WARRIOR_PLUS
+## StoryTriggers in the Room (with Manual Start) played after the final blow, for a boss with a story ending (MAJ).
+## The first one whose Link ID is on plays.
+@export var outro_story_triggers: Array[NodePath] = []
 @export_group("")
 
 var _fight_started := false
@@ -70,6 +86,12 @@ func _start_fight() -> void:
 		return
 	_boss = boss
 	boss.connect("defeated", _on_boss_defeated)
+	if boss.has_signal("came_to_rest"):
+		boss.connect("came_to_rest", _on_boss_came_to_rest)
+	if spawn_unlock_station:
+		boss.set("hack_moment_replaced", true)
+	if not outro_story_triggers.is_empty():
+		boss.set("defeat_outro", _play_outro)
 	get_parent().add_child(boss)
 	(boss as Node2D).global_position = ($BossSpawnPoint as Node2D).global_position
 	boss.reset_physics_interpolation()
@@ -95,13 +117,8 @@ func _start_fight() -> void:
 		var focus := RoomUtil.get_room_bounds(room).get_center() if room != null else (boss as Node2D).global_position
 		await (game as Game).pan_camera_to(focus, CAMERA_PAN_TIME)
 
-	var dialogue := DIALOGUE_SCENE.instantiate()
-	add_child(dialogue)
-	await dialogue.play([
-		{"text": alien_text, "speaker": Frames.SPEAKER_ALIEN},
-		{"text": boss_text, "speaker": int(boss.get("speaker_frame"))},
-	])
-	dialogue.queue_free()
+	await StoryPlayer.play(self, intro_dialogue, click_cooldown, boss)
+	await _play_story_trigger(intro_story_triggers)
 	get_tree().paused = false
 	if is_instance_valid(boss):
 		Music.play_boss_music()
@@ -112,6 +129,34 @@ func _on_boss_defeated(_defeated_boss: Node) -> void:
 	_is_boss_defeated = true
 	_release_room()
 	boss_defeated.emit()
+
+# Plays the first available StoryTrigger of a list, and returns once it has finished.
+func _play_story_trigger(paths: Array[NodePath]) -> void:
+	for path in paths:
+		var story_trigger := get_node_or_null(path) as StoryTrigger
+		if story_trigger != null and story_trigger.is_available():
+			await story_trigger.play()
+			return
+
+# A boss with a story ending waits for this after its final blow.
+func _play_outro() -> void:
+	await _play_story_trigger(outro_story_triggers)
+
+# The defeated boss turns into an UnlockRobot station once it has landed.
+func _on_boss_came_to_rest(resting_boss: Node) -> void:
+	if spawn_unlock_station:
+		_replace_boss_with_station.call_deferred(resting_boss)
+
+func _replace_boss_with_station(resting_boss: Node) -> void:
+	if not is_instance_valid(resting_boss):
+		return
+	var station := UNLOCK_ROBOT_SCENE.instantiate() as UnlockRobot
+	station.form = unlock_station_form
+	resting_boss.get_parent().add_child(station)
+	station.global_position = (resting_boss as Node2D).global_position
+	station.use_sprite_of(resting_boss.get("animated_sprite") as AnimatedSprite2D)
+	resting_boss.queue_free()
+	_boss = null
 
 func _trigger_fight() -> void:
 	_fight_started = true

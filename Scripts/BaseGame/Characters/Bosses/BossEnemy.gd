@@ -9,6 +9,8 @@ extends CharacterBody2D
 ## has come to rest) the player can interact with it to play the Hack Moment.
 
 signal defeated(boss: CharacterBody2D)
+## Emitted when a defeated boss has come to rest (it has finished landing), at the moment its Hack Moment would start.
+signal came_to_rest(boss: CharacterBody2D)
 
 const Frames = preload("res://Scripts/Management/UI/ManagementFrames.gd")
 const MINIGAME_SCENE_PATH := "res://Scenes/Minigame/Minigame.tscn"
@@ -60,6 +62,11 @@ var _hack_prompt: Label
 var _hack_players: Array[Node2D] = []
 var _hack_running := false
 var _hack_done := false
+## Set by a BossFightTrigger that replaces the defeated boss with an UnlockRobot station: the boss then skips its own
+## Hack Moment.
+var hack_moment_replaced := false
+## Optional coroutine a boss with a story ending waits for after its defeat (set by the BossFightTrigger).
+var defeat_outro := Callable()
 
 func _ready() -> void:
 	add_to_group("enemy")
@@ -193,6 +200,9 @@ func _enable_hack_interaction() -> void:
 	if _hack_enabled or _hack_done:
 		return
 	_hack_enabled = true
+	came_to_rest.emit(self)
+	if hack_moment_replaced:
+		return
 	# Defeat can happen inside a physics callback, where new collision objects can't be added yet.
 	_create_hack_area.call_deferred()
 

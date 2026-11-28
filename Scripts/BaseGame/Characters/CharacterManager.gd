@@ -208,6 +208,9 @@ func _enable_all_debug_content() -> void:
 	_debug_upgrades_enabled = true
 	for form: String in ["SCOUT", "WARRIOR", "GUARDIAN"]:
 		Economy.set_form_unlocked(form, true)
+	# The directional variants stay locked in the story until their + form is unlocked.
+	Economy.set_story_form_unlocked(Economy.FORM_WARRIOR_PLUS)
+	Economy.set_story_form_unlocked(Economy.FORM_GUARDIAN_PLUS)
 	Economy.shift_cancel_unlocked = true
 	Economy.shift_jump_unlocked = true
 	var all_characters: Array[String] = [SCOUT_ID, WARRIOR_ID, GUARDIAN_ID]

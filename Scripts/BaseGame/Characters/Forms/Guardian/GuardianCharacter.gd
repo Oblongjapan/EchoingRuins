@@ -80,6 +80,12 @@ func enable_debug_upgrades() -> void:
 	can_kite = true
 	can_shield_float = true
 
+# The directional variants (Special + up or down, Action + up) stay locked until the Guardian+ is unlocked in the story.
+func _apply_story_unlocks() -> void:
+	var unlocked := Economy.is_story_form_unlocked(Economy.FORM_GUARDIAN_PLUS)
+	can_angled_toss = unlocked
+	can_kite = unlocked
+
 # The raised shield stops enemy attacks coming from the side it faces. An overhead shield doesn't.
 func take_hit(source: Node = null) -> void:
 	try_take_hit(source)
@@ -125,6 +131,8 @@ func _get_lingering_duration() -> float:
 
 func _ready() -> void:
 	super._ready()
+	_apply_story_unlocks()
+	Economy.story_changed.connect(_apply_story_unlocks)
 	add_collision_exception_with(held_shield)
 	held_shield.contacted.connect(_on_block_contact)
 	_set_blocking(false)

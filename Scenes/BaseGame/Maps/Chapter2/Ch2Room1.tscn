@@ -11,6 +11,41 @@
 [ext_resource type="Texture2D" uid="uid://bsod4qy335pwk" path="res://Assets/Player/Warrior/Warrior pile.png" id="10_k4n6r"]
 [ext_resource type="TileSet" uid="uid://7mkrt23k2ulc" path="res://Assets/Tilemaps/Objects/Hazards/LightningTrap.tres" id="hazard_tiles"]
 [ext_resource type="Script" uid="uid://djrd57of11tgm" path="res://Scripts/BaseGame/Objects/Hazards/LightningTrap.gd" id="lightning_script"]
+[ext_resource type="Script" uid="uid://b4q07cqagdixh" path="res://Scripts/BaseGame/Story/StoryText.gd" id="story_text"]
+[ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Interactables/StoryTrigger.tscn" id="story_trigger"]
+
+[sub_resource type="Resource" id="Resource_warrior_1"]
+script = ExtResource("story_text")
+text = "Hmmm. Another model. These arms seem like they would be quite apt for tool use. Most likely for mining."
+
+[sub_resource type="Resource" id="Resource_warrior_2"]
+script = ExtResource("story_text")
+text = "The legs, however, are less than optimal. I have no affinity with this model, but perhaps I could shift an instance of it from a parallel timeline."
+
+[sub_resource type="Resource" id="Resource_warrior_3"]
+script = ExtResource("story_text")
+speaker = 2
+text = "Need me again already, MAJ? Looks like its a double shift."
+
+[sub_resource type="Resource" id="Resource_warrior_4"]
+script = ExtResource("story_text")
+text = "Another Echo, but the timeline that this one comes from is giving off a dark energy. I have a feeling that the tools used by these robots were tools of war..."
+
+[sub_resource type="Resource" id="Resource_warrior_5"]
+script = ExtResource("story_text")
+speaker = 2
+text = "Hey! Where's my Blast Axe? Are you malfunctioning MAJ? My real body is in the Upper Mines."
+
+[sub_resource type="Resource" id="Resource_warrior_6"]
+script = ExtResource("story_text")
+text = "Finding this 'real body' may be the key to uncovering what was behind this extinction event."
+
+[sub_resource type="Resource" id="Resource_n883y"]
+script = ExtResource("story_text")
+frame = 1
+text = "You can now Shapeshift. Pressing  the Right Shift key (or R1 on Pad)  lets  you cycle through your  available  robot forms.
+You can also  control 2 forms at once  through Timeshift. Pressing  Left  Shift (or L1 on Pad)  in the Warrior form lets  you record up to 5 seconds of actions. While in the Scout form, Timeshift allows you to Playback  any recordings from  other forms.  Use echoes of the warrior to help  the scout."
+metadata/_custom_type_script = "uid://b4q07cqagdixh"
 
 [node name="MapSection" type="Node2D" unique_id=1430627421]
 
@@ -51,3 +86,8 @@ sprite_texture = ExtResource("10_k4n6r")
 
 [node name="UnblockerMagnet" parent="." unique_id=820596914 instance=ExtResource("10_645ne")]
 position = Vector2(76, 132)
+
+[node name="StoryTriggerWarriorUnlocked" parent="." unique_id=1903526177 instance=ExtResource("story_trigger")]
+position = Vector2(202, 130)
+link_id = 73
+texts = Array[ExtResource("story_text")]([SubResource("Resource_warrior_1"), SubResource("Resource_warrior_2"), SubResource("Resource_warrior_3"), SubResource("Resource_warrior_4"), SubResource("Resource_warrior_5"), SubResource("Resource_warrior_6"), SubResource("Resource_n883y")])

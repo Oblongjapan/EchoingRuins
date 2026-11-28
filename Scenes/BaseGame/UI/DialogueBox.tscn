@@ -44,15 +44,16 @@ vframes = 9
 frame = 22
 
 [node name="Text" type="Label" parent="Box" unique_id=2043228531]
+custom_minimum_size = Vector2(62, 36)
 custom_maximum_size = Vector2(62, 36)
 layout_mode = 0
-offset_left = 44.0
-offset_top = 6.0
-offset_right = 106.0
-offset_bottom = 42.0
+offset_left = 42.0
+offset_top = 7.0
+offset_right = 104.0
+offset_bottom = 22.0
 theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
 theme_override_constants/line_spacing = 0
 theme_override_font_sizes/font_size = 6
-text = "Text"
+text = "text"
 vertical_alignment = 1
 autowrap_mode = 3

@@ -88,6 +88,22 @@ func _physics_process(_delta: float) -> void:
 	_show_frame()
 
 
+## A single pose that stays put: where the character stands (its origin) and which way it faces. Used by cutscenes,
+## which build the echo with a one entry trail (see still_trail()) and then reposition it with this.
+func show_still(at: Vector2, flip_h: bool) -> void:
+	trail[0]["position"] = at
+	trail[0]["flip_h"] = flip_h
+	_index = 0
+	_show_frame()
+
+
+## The trail of an echo that only stands in one place.
+static func still_trail(at: Vector2, animation: StringName, flip_h: bool) -> Array[Dictionary]:
+	var sample: Dictionary = {"position": at, "animation": animation, "frame": 0, "flip_h": flip_h, "items": []}
+	var result: Array[Dictionary] = [sample]
+	return result
+
+
 func _show_frame() -> void:
 	if trail.is_empty():
 		return

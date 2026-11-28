@@ -67,6 +67,12 @@ func enable_debug_upgrades() -> void:
 	can_hammer_smash = true
 	can_rocket_jump = true
 
+# The directional variants (Action + down, Special + down) stay locked until the Warrior+ is unlocked in the story.
+func _apply_story_unlocks() -> void:
+	var unlocked := Economy.is_story_form_unlocked(Economy.FORM_WARRIOR_PLUS)
+	can_hammer_smash = unlocked
+	can_rocket_jump = unlocked
+
 func set_facing(direction: int) -> void:
 	super.set_facing(direction)
 	if is_node_ready():
@@ -101,6 +107,8 @@ func is_shift_cancellable() -> bool:
 
 func _ready() -> void:
 	super._ready()
+	_apply_story_unlocks()
+	Economy.story_changed.connect(_apply_story_unlocks)
 	_sword_pivot_right_position = sword_pivot.position
 	_hammer_facing_right_position = hammer_facing.position
 	_update_weapon_facing(get_facing())
@@ -196,16 +204,16 @@ func _before_move(_delta: float) -> void:
 	_release_facing_after_swing()
 	if not animation_player.is_playing():
 		var holding_down := get_climb_input() < -DIRECTION_INPUT_THRESHOLD
+		# A locked directional variant falls back to the plain Action or Special.
 		if is_special_just_pressed():
-			if holding_down:
-				if can_rocket_jump and is_on_floor():
+			if holding_down and can_rocket_jump:
+				if is_on_floor():
 					_start_attack(&"RocketJump")
 			elif can_slash_combo:
 				_start_attack(&"SlashCombo")
 		elif is_action_just_pressed():
-			if holding_down:
-				if can_hammer_smash:
-					_start_attack(&"HammerSmash")
+			if holding_down and can_hammer_smash:
+				_start_attack(&"HammerSmash")
 			elif can_slash:
 				_start_attack(&"Attack")
 

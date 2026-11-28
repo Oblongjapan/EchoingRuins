@@ -1,20 +1,24 @@
 class_name UnlockRobot
 extends Area2D
 ## A deactivated robot the player can interact with to unlock a Robot Form, like a defeated boss's Hack Moment.
-## Place it in a level and pick the Form it unlocks. With a Puzzle Number of 0 only the unlocking cinematic plays.
+## Place it in a level and pick the type it unlocks. With a Puzzle Number of 0 only the unlocking cinematic plays.
 ## Any other number also plays that Minigame puzzle ("Puzzle1", "Puzzle2", ...), and the unlock only happens
-## once the player has solved it. Unlocking makes the Form playable (the Scout upgrades the Alien).
+## once the player has solved it.
+##
+## Scout, Warrior and Guardian make that Robot Form playable (the Scout upgrades the Alien). Warrior+ and Guardian+
+## unlock the directional variants of that form's Action and Special. Generic doesn't add a form: it frees a Worker,
+## which counts as its own currency for GlobalTriggers.
 
 signal unlocked(form: String)
 
-enum Form { SCOUT, WARRIOR, GUARDIAN }
+enum Form { SCOUT, WARRIOR, GUARDIAN, WARRIOR_PLUS, GUARDIAN_PLUS, GENERIC }
 
 const MINIGAME_SCENE_PATH := "res://Scenes/Minigame/Minigame.tscn"
 const INTERACT_ACTION := &"interact"
 const OVERLAY_LAYER := 25
 const INACTIVE_MODULATE := Color(0.5, 0.5, 0.5)
 
-## The Robot Form this robot unlocks.
+## What this robot unlocks.
 @export var form := Form.SCOUT
 ## 0 skips the Minigame; N plays the Minigame's 'Puzzle[N]' and has to be solved first.
 @export_range(0, 99, 1) var puzzle_number := 0
@@ -86,12 +90,31 @@ func _play_unlock() -> void:
 	_players.clear()
 	_update_prompt()
 	_sprite.queue_free()
-	_add_playable_form()
+	_apply_unlock()
 	unlocked.emit(get_form_name())
 
 
-# Adds the Form to the playable loadout (the Scout upgrades the Alien), like the debug menu does.
-func _add_playable_form() -> void:
-	var game := get_tree().get_first_node_in_group("game") as Game
-	if game != null:
-		game.character_manager.unlock_character(get_form_name().to_lower())
+## Makes this robot look like a character: its current sprite frame, facing and placement. A defeated boss's
+## UnlockRobot station uses it to take over the boss's pose.
+func use_sprite_of(source: AnimatedSprite2D) -> void:
+	_sprite.texture = source.sprite_frames.get_frame_texture(source.animation, source.frame)
+	_sprite.texture_filter = source.texture_filter
+	_sprite.flip_h = source.flip_h
+	_sprite.offset = source.offset
+	_sprite.centered = source.centered
+	_sprite.global_transform = source.global_transform
+
+
+# Playable Forms join the loadout (the Scout upgrades the Alien), like the debug menu does. Every unlock is also
+# recorded in the Economy for the GlobalTriggers.
+func _apply_unlock() -> void:
+	match form:
+		Form.GENERIC:
+			Economy.add_worker()
+		Form.WARRIOR_PLUS, Form.GUARDIAN_PLUS:
+			Economy.set_story_form_unlocked(get_form_name())
+		_:
+			var game := get_tree().get_first_node_in_group("game") as Game
+			if game != null:
+				game.character_manager.unlock_character(get_form_name().to_lower())
+			Economy.set_story_form_unlocked(get_form_name())

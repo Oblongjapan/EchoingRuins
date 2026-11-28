@@ -200,6 +200,9 @@ func _on_hack_moment_finished() -> void:
 func _win() -> void:
 	is_defeated = true
 	defeated.emit(self)
+	# The story's ending plays out (if the fight has one) before the win message.
+	if defeat_outro.is_valid():
+		await defeat_outro.call()
 	var popup := WIN_POPUP_SCRIPT.new()
 	get_tree().current_scene.add_child(popup)
 	get_tree().paused = true

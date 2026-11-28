@@ -10,9 +10,49 @@
 [ext_resource type="Script" uid="uid://df54touuttkni" path="res://Scripts/BaseGame/Objects/Bosses/BossDefeatChanges.gd" id="boss_defeat_changes"]
 [ext_resource type="TileSet" uid="uid://7mkrt23k2ulc" path="res://Assets/Tilemaps/Objects/Hazards/LightningTrap.tres" id="hazard_tiles"]
 [ext_resource type="Script" uid="uid://djrd57of11tgm" path="res://Scripts/BaseGame/Objects/Hazards/LightningTrap.gd" id="lightning_script"]
+[ext_resource type="Script" uid="uid://b4q07cqagdixh" path="res://Scripts/BaseGame/Story/StoryText.gd" id="story_text"]
+[ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Interactables/StoryTrigger.tscn" id="story_trigger"]
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_5524y"]
+[sub_resource type="Resource" id="Resource_intro_alien"]
+script = ExtResource("story_text")
+speaker = 2
+text = "Scout! I should have known you were behind these hacks. I can see that deactivation was too generous a compromise. "
+
+[sub_resource type="Resource" id="Resource_intro_boss"]
+script = ExtResource("story_text")
+speaker = 2
+text = "Now I must consider a more... PERMANENT solution."
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_77ixh"]
 size = Vector2(4, 48)
+
+[sub_resource type="Resource" id="Resource_warrior_plus_1"]
+script = ExtResource("story_text")
+speaker = 2
+text = "Thanks for finding my real body, MAJ. And most importantly, my precious Blast Axe."
+
+[sub_resource type="Resource" id="Resource_warrior_plus_2"]
+script = ExtResource("story_text")
+text = "You are welcome, but I am not MAJ. I assume that's who was last inhabiting your 'real body'."
+
+[sub_resource type="Resource" id="Resource_warrior_plus_3"]
+script = ExtResource("story_text")
+speaker = 2
+text = "Awaiting your orders MAJ. Just tell me what to SMASH!"
+
+[sub_resource type="Resource" id="Resource_warrior_plus_4"]
+script = ExtResource("story_text")
+text = "Hmmm. It appears that these Echoes cannot hear me. Further investigation may improve my affinity with the timeline rupture. "
+
+[sub_resource type="Resource" id="Resource_warrior_plus_5"]
+script = ExtResource("story_text")
+text = "There must have been other actors in whatever befell the planet's missing inhabitants."
+
+[sub_resource type="Resource" id="Resource_warrior_plus_6"]
+script = ExtResource("story_text")
+speaker = 1
+text = "Find the Guardian in the Blast Furnace.
+In the south east sector."
 
 [node name="MapSection" type="Node2D" unique_id=1430627421]
 
@@ -34,7 +74,8 @@ sections = 2
 [node name="BossFightTrigger" parent="." unique_id=1581566794 instance=ExtResource("4_yboa1")]
 position = Vector2(26, 176)
 require_landing = true
-boss_text = "Scout! I should have known you were behind these hacks. I can see that deactivation was too generous a compromise. Now I must consider a more... PERMANENT solution."
+intro_dialogue = Array[ExtResource("story_text")]([SubResource("Resource_intro_alien"), SubResource("Resource_intro_boss")])
+spawn_unlock_station = true
 
 [node name="Hazards" type="TileMapLayer" parent="." unique_id=887606854]
 texture_filter = 3
@@ -54,10 +95,16 @@ opening_delay = 0.0
 
 [node name="CollisionShape2D" parent="Barrier" index="0" unique_id=580186623]
 position = Vector2(2, 24)
-shape = SubResource("RectangleShape2D_5524y")
+shape = SubResource("RectangleShape2D_77ixh")
 
 [node name="Collectible" parent="." unique_id=145729937 instance=ExtResource("8_cty2i")]
 position = Vector2(147, 18)
+
+[node name="StoryTriggerWarriorPlusUnlocked" parent="." unique_id=1509907304 instance=ExtResource("story_trigger")]
+position = Vector2(80, 176)
+area_size = Vector2(164, 164)
+link_id = 74
+texts = Array[ExtResource("story_text")]([SubResource("Resource_warrior_plus_1"), SubResource("Resource_warrior_plus_2"), SubResource("Resource_warrior_plus_3"), SubResource("Resource_warrior_plus_4"), SubResource("Resource_warrior_plus_5"), SubResource("Resource_warrior_plus_6")])
 
 [node name="BossDefeatChanges" type="Node" parent="." unique_id=1773152046 node_paths=PackedStringArray("boss_trigger", "terrain", "ladder")]
 script = ExtResource("boss_defeat_changes")
