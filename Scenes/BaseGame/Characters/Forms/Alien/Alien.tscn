@@ -192,8 +192,8 @@ animations = [{
 }]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_k76b2"]
-radius = 3.0
-height = 10.0
+radius = 6.5
+height = 15.0
 
 [node name="Alien" type="CharacterBody2D" unique_id=858057123]
 script = ExtResource("1_preu4")
@@ -218,7 +218,7 @@ frame = 3
 frame_progress = 0.83493817
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1483321874]
-position = Vector2(51, 133)
+position = Vector2(51.5, 130.5)
 shape = SubResource("CapsuleShape2D_k76b2")
 
 [node name="Projectile" parent="." unique_id=1716521885 instance=ExtResource("2_lm24m")]
