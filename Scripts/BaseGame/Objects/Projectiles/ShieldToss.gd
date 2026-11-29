@@ -24,6 +24,7 @@ var last_anchor := Vector2.ZERO
 var thrower_center := Vector2.ZERO
 var travel_dir := 0.0
 var stuck := false
+var stuck_to_course := false
 var strike_pass := 0
 var struck: Array[Node] = []
 var ignored_players: Array[PhysicsBody2D] = []
@@ -38,6 +39,7 @@ func _ready() -> void:
 	add_to_group("shield_toss")
 	set_collision_mask_value(2, true)
 	set_collision_mask_value(5, true)
+	set_collision_mask_value(4, true)
 	obstacle_cast.collision_mask = collision_mask
 	platform_shape.disabled = true
 	hitbox.monitoring = false
@@ -131,7 +133,7 @@ func _physics_process(delta: float) -> void:
 
 	var previous_x := logical_pos.x
 	if elapsed < HOLD_END:
-		_follow_drafted_thrower()
+		_follow_thrower()
 	var pass_index := 0
 	if elapsed < WINDUP_END:
 		var w := elapsed / WINDUP_END
@@ -148,10 +150,11 @@ func _physics_process(delta: float) -> void:
 		var obstacle := _find_obstacle(target)
 		if not obstacle.is_empty():
 			target = logical_pos + obstacle["travel"]
-			if obstacle["hit_enemy"]:
+			if obstacle["hit_enemy"] and not obstacle["course_wall"]:
 				_begin_return()
 			else:
 				stuck = true
+				stuck_to_course = obstacle["course_wall"]
 		logical_pos = target
 		pass_index = 1
 	else:
@@ -181,13 +184,13 @@ func _physics_process(delta: float) -> void:
 func is_stuck() -> bool:
 	return stuck
 
-# While the shield is being raised, a sideways Updraft sliding the thrower along carries the shield with them.
-func _follow_drafted_thrower() -> void:
+# While the shield is being raised, keep its wind-up positions with the thrower.
+func _follow_thrower() -> void:
 	if not is_instance_valid(thrower):
 		return
 	var center: Vector2 = thrower.get_center()
-	if thrower.is_in_side_draft():
-		var shift := center - thrower_center
+	var shift := center - thrower_center
+	if not shift.is_zero_approx():
 		start_pos += shift
 		hold_pos += shift
 		far_pos += shift
@@ -198,7 +201,14 @@ func recall() -> void:
 	if not stuck:
 		return
 	stuck = false
+	stuck_to_course = false
 	_start_return_from_here()
+
+func shift_with_course(delta: Vector2) -> void:
+	if not stuck_to_course:
+		return
+	logical_pos += delta
+	global_position = logical_pos
 
 # The return starts from wherever the shield currently is, draft drift included.
 func _start_return_from_here() -> void:
@@ -227,12 +237,15 @@ func _find_obstacle(target: Vector2) -> Dictionary:
 		return {}
 	var hit_enemy := false
 	var blocked := false
+	var course_wall := false
 	for i in obstacle_cast.get_collision_count():
 		# Only surfaces facing the throw block it, so a wall behind the Guardian can't catch the shield.
 		if obstacle_cast.get_collision_normal(i).dot(motion) >= 0.0:
 			continue
 		blocked = true
 		var collider := obstacle_cast.get_collider(i)
+		if collider is Node and collider.is_in_group("maj_obstacle_course_wall"):
+			course_wall = true
 		if collider is Node and collider.is_in_group("enemy"):
 			hit_enemy = true
 	if not blocked:
@@ -240,6 +253,7 @@ func _find_obstacle(target: Vector2) -> Dictionary:
 	return {
 		"travel": motion * obstacle_cast.get_closest_collision_safe_fraction(),
 		"hit_enemy": hit_enemy,
+		"course_wall": course_wall,
 	}
 # Cuts the throw short: the return starts from wherever the shield currently is.
 func _begin_return() -> void:

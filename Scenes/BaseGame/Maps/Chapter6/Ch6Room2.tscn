@@ -210,6 +210,7 @@ uni ver se..."
 
 [sub_resource type="Resource" id="Resource_confront_outro_3"]
 script = ExtResource("story_text")
+speaker = 1
 text = "I  hav e  a  bad   fee lin g 
 abo ut  thi s... 
 May be   MAJ    was   rig ht..."

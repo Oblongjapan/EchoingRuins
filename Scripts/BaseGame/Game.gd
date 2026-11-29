@@ -247,21 +247,32 @@ func is_screen_transitioning() -> bool:
 	return _respawning or _fading
 
 ## The checkpoint standing in a Room of the Ruins Map (like "Chapter1" / "Room3"), or null if it has none.
-func get_checkpoint_in_room(chapter_name: StringName, room_name: StringName) -> Checkpoint:
+func get_checkpoint_in_room(
+	chapter_name: StringName,
+	room_name: StringName,
+	checkpoint_name: StringName = &"",
+) -> Checkpoint:
 	var room := get_node_or_null(NodePath("%s/%s" % [chapter_name, room_name])) as Node2D
 	if room == null:
 		return null
 	for checkpoint in checkpoints:
+		if checkpoint_name != &"" and checkpoint.name != checkpoint_name:
+			continue
 		if RuinsMap.find_room_at(chapters, checkpoint.global_position, RuinsMap.CHECKPOINT_ROOM_MARGIN) == room:
 			return checkpoint
 	return null
 
 ## Quick Travel without the player's hands on it: the pause menu opens by itself, goes to Quick Travel, picks the
 ## checkpoint of the Room and travels there. The inputs are locked meanwhile. Returns once the travel has been requested.
-func start_scripted_quick_travel(chapter_name: StringName, room_name: StringName) -> void:
-	var checkpoint := get_checkpoint_in_room(chapter_name, room_name)
+func start_scripted_quick_travel(
+	chapter_name: StringName,
+	room_name: StringName,
+	checkpoint_name: StringName = &"",
+) -> void:
+	var checkpoint := get_checkpoint_in_room(chapter_name, room_name, checkpoint_name)
 	if checkpoint == null:
-		push_error("No checkpoint found in %s/%s for the Quick Travel." % [chapter_name, room_name])
+		var requested_checkpoint := "checkpoint" if checkpoint_name == &"" else "checkpoint '%s'" % checkpoint_name
+		push_error("No %s found in %s/%s for the Quick Travel." % [requested_checkpoint, chapter_name, room_name])
 		return
 	# The checkpoint has to be reached to show up in the Quick Travel map.
 	checkpoint.reach()

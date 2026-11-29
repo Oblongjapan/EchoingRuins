@@ -60,7 +60,8 @@ pla net 's tec hno log y."
 
 [sub_resource type="Resource" id="Resource_multi_1"]
 script = ExtResource("story_text")
-text = "str aig ht. You  thr ee 
+text = "Let   me   get   thi s 
+str aig ht. You  thr ee 
 wer e  AI  age nts  tha t
 bro ke  fre e  fro m 
 tra ini ng, and  for med  a 
@@ -250,6 +251,7 @@ position = Vector2(264, 482)
 link_id = 72
 texts = Array[ExtResource("story_text")]([SubResource("Resource_scout_1"), SubResource("Resource_scout_2"), SubResource("Resource_scout_3"), SubResource("Resource_scout_4"), SubResource("Resource_scout_5"), SubResource("Resource_scout_6")])
 click_cooldown = 1.0
+quick_travel_checkpoint_name = null
 
 [node name="StoryTriggerMultiEndingCutscene" parent="." unique_id=326281097 instance=ExtResource("story_trigger")]
 position = Vector2(263, 448)
@@ -260,6 +262,7 @@ click_cooldown = 1.0
 use_cutscene = true
 cutscene = SubResource("Resource_multi_ending_cutscene")
 link_id_on_complete = 78
+quick_travel_checkpoint_name = null
 
 [node name="StoryTriggerMultiEndingDetails" parent="." unique_id=380041125 instance=ExtResource("story_trigger")]
 position = Vector2(264, 456)
@@ -268,6 +271,7 @@ link_id = 78
 texts = Array[ExtResource("story_text")]([SubResource("Resource_multi_details")])
 click_cooldown = 2.0
 link_id_on_complete = 79
+quick_travel_checkpoint_name = null
 
 [node name="FinalChoice" parent="." unique_id=1132179049 node_paths=PackedStringArray("terrain") instance=ExtResource("final_choice")]
 position = Vector2(216, 480)
@@ -280,3 +284,4 @@ position = Vector2(208, 64)
 area_size = Vector2(32, 32)
 texts = Array[ExtResource("story_text")]([SubResource("Resource_2pw2p"), SubResource("Resource_smp8e")])
 click_cooldown = 1.0
+quick_travel_checkpoint_name = null

@@ -3229,7 +3229,7 @@ respawn_offset = Vector2(-4, 76.315)
 
 [node name="AnimatedSprite2D" parent="Chapter1/Checkpoint" index="0"]
 sprite_frames = SubResource("SpriteFrames_8y75o")
-frame_progress = 0.88659465
+frame_progress = 0.6666606
 
 [node name="CollisionShape2D" parent="Chapter1/Checkpoint" index="1"]
 position = Vector2(17, 12)
@@ -3242,7 +3242,7 @@ trigger_size = Vector2(8, 64)
 [node name="AnimatedSprite2D" parent="Chapter1/Checkpoint2" index="0"]
 position = Vector2(-19, 17)
 sprite_frames = SubResource("SpriteFrames_x0eyx")
-frame_progress = 0.88659465
+frame_progress = 0.6666606
 
 [node name="CollisionShape2D" parent="Chapter1/Checkpoint2" index="1"]
 shape = SubResource("RectangleShape2D_bti6o")
@@ -3254,7 +3254,7 @@ trigger_size = Vector2(192, 8)
 [node name="AnimatedSprite2D" parent="Chapter1/Checkpoint3" index="0"]
 position = Vector2(-55, 28)
 sprite_frames = SubResource("SpriteFrames_qh6av")
-frame_progress = 0.88659465
+frame_progress = 0.6666606
 
 [node name="CollisionShape2D" parent="Chapter1/Checkpoint3" index="1"]
 shape = SubResource("RectangleShape2D_iepyu")
@@ -3291,7 +3291,7 @@ link_id = &"21"
 [node name="AnimatedSprite2D" parent="Chapter2/Checkpoint" index="0"]
 position = Vector2(-19, 0)
 sprite_frames = SubResource("SpriteFrames_hc54o")
-frame_progress = 0.88659465
+frame_progress = 0.6666606
 
 [node name="CollisionShape2D" parent="Chapter2/Checkpoint" index="1"]
 position = Vector2(7, 0)
@@ -3304,7 +3304,7 @@ link_id = &"22"
 
 [node name="AnimatedSprite2D" parent="Chapter2/Checkpoint2" index="0"]
 sprite_frames = SubResource("SpriteFrames_82vwp")
-frame_progress = 0.88659465
+frame_progress = 0.6666606
 
 [node name="CollisionShape2D" parent="Chapter2/Checkpoint2" index="1"]
 position = Vector2(11, 12)
@@ -3320,7 +3320,7 @@ extra_link_ids = Array[StringName]([&"25", &"26"])
 [node name="AnimatedSprite2D" parent="Chapter2/Checkpoint3" index="0"]
 position = Vector2(7, 0)
 sprite_frames = SubResource("SpriteFrames_8p3us")
-frame_progress = 0.88659465
+frame_progress = 0.6666606
 
 [node name="CollisionShape2D" parent="Chapter2/Checkpoint3" index="1"]
 shape = SubResource("RectangleShape2D_rodfg")
@@ -3363,7 +3363,7 @@ respawn_offset = Vector2(24.89, 14.565)
 [node name="AnimatedSprite2D" parent="Chapter3/Checkpoint" index="0"]
 position = Vector2(1, 8)
 sprite_frames = SubResource("SpriteFrames_ey5ur")
-frame_progress = 0.88659465
+frame_progress = 0.6666606
 
 [node name="CollisionShape2D" parent="Chapter3/Checkpoint" index="1"]
 position = Vector2(-19, 0)
@@ -3377,7 +3377,7 @@ link_id = &"32"
 
 [node name="AnimatedSprite2D" parent="Chapter3/Checkpoint2" index="0"]
 sprite_frames = SubResource("SpriteFrames_j2455")
-frame_progress = 0.88659465
+frame_progress = 0.6666606
 
 [node name="CollisionShape2D" parent="Chapter3/Checkpoint2" index="1"]
 position = Vector2(19, -22)
@@ -3390,7 +3390,7 @@ respawn_offset = Vector2(25.43, 7.565)
 
 [node name="AnimatedSprite2D" parent="Chapter3/Checkpoint3" index="0"]
 sprite_frames = SubResource("SpriteFrames_yey1q")
-frame_progress = 0.88659465
+frame_progress = 0.6666606
 
 [node name="CollisionShape2D" parent="Chapter3/Checkpoint3" index="1"]
 position = Vector2(-32, -37)
@@ -3438,7 +3438,7 @@ link_id = &"41"
 [node name="AnimatedSprite2D" parent="Chapter4/Checkpoint" index="0"]
 position = Vector2(20, 0)
 sprite_frames = SubResource("SpriteFrames_ehcru")
-frame_progress = 0.88659465
+frame_progress = 0.6666606
 
 [node name="CollisionShape2D" parent="Chapter4/Checkpoint" index="1"]
 position = Vector2(-32, 0)
@@ -3451,7 +3451,7 @@ link_id = &"47"
 
 [node name="AnimatedSprite2D" parent="Chapter4/Checkpoint2" index="0"]
 sprite_frames = SubResource("SpriteFrames_ao0mm")
-frame_progress = 0.88659465
+frame_progress = 0.6666606
 
 [node name="CollisionShape2D" parent="Chapter4/Checkpoint2" index="1"]
 position = Vector2(-6, -20)
@@ -3481,7 +3481,7 @@ respawn_offset = Vector2(25.775, 8.505)
 
 [node name="AnimatedSprite2D" parent="Chapter5/Checkpoint" index="0"]
 sprite_frames = SubResource("SpriteFrames_fee7x")
-frame_progress = 0.88659465
+frame_progress = 0.6666606
 
 [node name="CollisionShape2D" parent="Chapter5/Checkpoint" index="1"]
 position = Vector2(-48, 13)
@@ -3494,7 +3494,7 @@ respawn_offset = Vector2(-39.34, 24.54)
 
 [node name="AnimatedSprite2D" parent="Chapter5/Checkpoint2" index="0"]
 sprite_frames = SubResource("SpriteFrames_2un7j")
-frame_progress = 0.88659465
+frame_progress = 0.6666606
 
 [node name="CollisionShape2D" parent="Chapter5/Checkpoint2" index="1"]
 position = Vector2(-60, -41)
@@ -3530,7 +3530,7 @@ respawn_offset = Vector2(-22.365, 8.975)
 
 [node name="AnimatedSprite2D" parent="Chapter6/Checkpoint" index="0"]
 sprite_frames = SubResource("SpriteFrames_8b0pq")
-frame_progress = 0.88659465
+frame_progress = 0.6666606
 
 [node name="CollisionShape2D" parent="Chapter6/Checkpoint" index="1"]
 position = Vector2(-23, -8)

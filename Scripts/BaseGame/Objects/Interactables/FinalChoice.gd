@@ -13,7 +13,7 @@ extends Area2D
 ## list the tiles to erase.
 
 const TUTORIAL_SCENE := preload("res://Scenes/BaseGame/UI/TutorialExplainer.tscn")
-const CONFRONT_QUESTION := "Confront MAJ without the support of the Robots?"
+const CONFRONT_QUESTION := "Confront MAJ  without the support of the  Robots?"
 const BETTER_WAY_QUESTION := "Show MAJ a better way?"
 const INTERACT_ACTION := &"interact"
 # Ignores the interact button for a moment after the choice closes so the press can't open it again.

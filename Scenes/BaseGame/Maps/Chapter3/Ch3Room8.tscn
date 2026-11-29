@@ -625,11 +625,13 @@ shape = SubResource("RectangleShape2D_ydvwy")
 position = Vector2(73, -37)
 
 [node name="StoryTriggerGuardianPlusUnlocked" parent="." unique_id=1821734943 instance=ExtResource("story_trigger")]
-position = Vector2(81, 104)
-area_size = Vector2(96, 72)
+position = Vector2(81, 66)
+area_size = Vector2(200, 200)
 link_id = 76
 texts = Array[ExtResource("story_text")]([SubResource("Resource_guardian_plus_1"), SubResource("Resource_guardian_plus_3"), SubResource("Resource_guardian_plus_4"), SubResource("Resource_guardian_plus_5"), SubResource("Resource_guardian_plus_6")])
+link_id_on_complete = 77
 quick_travel_after = true
+quick_travel_checkpoint_name = &"Checkpoint3"
 
 [node name="Hazards" type="TileMapLayer" parent="." unique_id=110362166]
 texture_filter = 3

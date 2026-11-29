@@ -39,7 +39,8 @@ speaker = 2
 text = "Tha nks   for   fin din g  my 
 rea l  bod y,  MAJ .  And 
 mos t  imp ort ant ly,  my 
-pre cio us   Bla st  Axe ."
+pre cio us   Bla st  
+Ham mer ."
 
 [sub_resource type="Resource" id="Resource_warrior_plus_2"]
 script = ExtResource("story_text")

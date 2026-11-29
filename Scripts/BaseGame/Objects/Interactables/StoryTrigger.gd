@@ -48,6 +48,7 @@ const MAX_TEXTS := 8
 @export var quick_travel_after := false
 @export var quick_travel_chapter: StringName = &"Chapter1"
 @export var quick_travel_room: StringName = &"Room3"
+@export var quick_travel_checkpoint_name: StringName = &""
 @export_group("")
 
 # Only one StoryTrigger plays at a time.
@@ -140,7 +141,11 @@ func _finish() -> void:
 	Story.quick_travel_unlocked = true
 	var game := get_tree().get_first_node_in_group("game") as Game
 	if game != null:
-		await game.start_scripted_quick_travel(quick_travel_chapter, quick_travel_room)
+		await game.start_scripted_quick_travel(
+			quick_travel_chapter,
+			quick_travel_room,
+			quick_travel_checkpoint_name,
+		)
 
 
 func _run_all_moves(cutscene_player: StoryCutscenePlayer) -> void:

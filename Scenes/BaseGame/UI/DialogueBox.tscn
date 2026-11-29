@@ -44,6 +44,7 @@ vframes = 9
 frame = 22
 
 [node name="Text" type="Label" parent="Box" unique_id=2043228531]
+z_index = 99
 custom_minimum_size = Vector2(62, 36)
 custom_maximum_size = Vector2(62, 36)
 layout_mode = 0
@@ -52,10 +53,13 @@ offset_top = 7.0
 offset_right = 104.0
 offset_bottom = 22.0
 theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
-theme_override_constants/line_spacing = 0
+theme_override_constants/line_spacing = -3
 theme_override_font_sizes/font_size = 6
-text = "Now   I  mus t  con sid er  a 
-mor e...  PER MAN ENT 
-sol uti on."
+text = "Let   me   get   thi s 
+str aig ht. You  thr ee 
+wer e  AI  age nts  tha t
+bro ke  fre e  fro m 
+tra ini ng, and  for med  a 
+sha dow   gov ern men t?"
 vertical_alignment = 1
 autowrap_mode = 3
