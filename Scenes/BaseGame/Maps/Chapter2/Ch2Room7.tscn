@@ -16,12 +16,19 @@
 [sub_resource type="Resource" id="Resource_intro_alien"]
 script = ExtResource("story_text")
 speaker = 2
-text = "Scout! I should have known you were behind these hacks. I can see that deactivation was too generous a compromise. "
+text = "Sco ut!  I  sho uld   hav e 
+kno wn  you   wer e  beh ind 
+the se hac ks. I can  see 
+tha t dea cti vat ion   was 
+too   gen ero us  a 
+com pro mis e. "
 
 [sub_resource type="Resource" id="Resource_intro_boss"]
 script = ExtResource("story_text")
 speaker = 2
-text = "Now I must consider a more... PERMANENT solution."
+text = "Now   I  mus t  con sid er  a 
+mor e...  PER MAN ENT 
+sol uti on."
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_77ixh"]
 size = Vector2(4, 48)
@@ -96,6 +103,7 @@ sections = 2
 position = Vector2(26, 176)
 require_landing = true
 intro_dialogue = Array[ExtResource("story_text")]([SubResource("Resource_intro_alien"), SubResource("Resource_intro_boss")])
+click_cooldown = 1.0
 spawn_unlock_station = true
 
 [node name="Hazards" type="TileMapLayer" parent="." unique_id=887606854]
