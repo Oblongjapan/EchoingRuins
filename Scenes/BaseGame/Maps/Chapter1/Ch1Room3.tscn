@@ -279,3 +279,4 @@ tiles_removed_on_confirm = Array[Vector2i]([Vector2i(15, 31), Vector2i(16, 31), 
 position = Vector2(208, 64)
 area_size = Vector2(32, 32)
 texts = Array[ExtResource("story_text")]([SubResource("Resource_2pw2p"), SubResource("Resource_smp8e")])
+click_cooldown = 1.0

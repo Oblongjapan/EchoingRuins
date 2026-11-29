@@ -15,22 +15,33 @@
 [ext_resource type="TileSet" uid="uid://7mkrt23k2ulc" path="res://Assets/Tilemaps/Objects/Hazards/LightningTrap.tres" id="hazard_tiles"]
 [ext_resource type="Script" uid="uid://djrd57of11tgm" path="res://Scripts/BaseGame/Objects/Hazards/LightningTrap.gd" id="lightning_script"]
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_eoahl"]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_fvat3"]
 size = Vector2(4, 32)
 
 [sub_resource type="Resource" id="Resource_n883y"]
 script = ExtResource("14_kmgr6")
 speaker = 4
-text = "Unauthorized access detected. All workers convert to combat mode."
+text = "Una uth ori zed   acc ess 
+det ect ed.  All   wor ker s 
+con ver t to  com bat  mod e"
 metadata/_custom_type_script = "uid://b4q07cqagdixh"
 
 [sub_resource type="Resource" id="Resource_s56e6"]
 script = ExtResource("14_kmgr6")
 frame = 1
-text = "Combat
-Enemies that spot you will either charge at you or fire a projectile. 
-Freeze your foes with Stasis Ball or carve them up with the Warrior form.
-The Warrior can do a quick Slash or a slow powerful Slash Combo that strikes in 3 parts."
+text = "  Comb at
+
+Ho stil e   robo ts   roam  thes e
+Mi nes.
+
+Fr eeze   your   foes   with 
+Stasis  Ball ,  or  carv e  them 
+up   with   the   Warr ior   form .
+
+Th e   Warr ior  can  do  a  quick 
+Sl ash   or   a   slow    powe rful 
+Sl ash   Comb o   that    stri kes 
+in   3   part s."
 metadata/_custom_type_script = "uid://b4q07cqagdixh"
 
 [node name="MapSection" type="Node2D" unique_id=1430627421]
@@ -82,7 +93,7 @@ opening_delay = 0.0
 
 [node name="CollisionShape2D" parent="Barrier2" index="0" unique_id=580186623]
 position = Vector2(2, 16)
-shape = SubResource("RectangleShape2D_eoahl")
+shape = SubResource("RectangleShape2D_fvat3")
 
 [node name="Door" parent="." unique_id=71259409 instance=ExtResource("7_2n0vg")]
 rotation = -1.5707964
@@ -109,5 +120,6 @@ position = Vector2(56, 12)
 position = Vector2(280, 240)
 area_size = Vector2(8, 128)
 texts = Array[ExtResource("14_kmgr6")]([SubResource("Resource_n883y"), SubResource("Resource_s56e6")])
+click_cooldown = 1.0
 
 [editable path="Barrier2"]

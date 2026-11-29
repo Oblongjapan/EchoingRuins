@@ -29,30 +29,51 @@ size = Vector2(4, 48)
 [sub_resource type="Resource" id="Resource_warrior_plus_1"]
 script = ExtResource("story_text")
 speaker = 2
-text = "Thanks for finding my real body, MAJ. And most importantly, my precious Blast Axe."
+text = "Tha nks   for   fin din g  my 
+rea l  bod y,  MAJ .  And 
+mos t  imp ort ant ly,  my 
+pre cio us   Bla st  Axe ."
 
 [sub_resource type="Resource" id="Resource_warrior_plus_2"]
 script = ExtResource("story_text")
-text = "You are welcome, but I am not MAJ. I assume that's who was last inhabiting your 'real body'."
+text = "You   are   wel com e,  but   I 
+am  not   MAJ .  I  ass ume 
+tha t's   who   was   last 
+inh abi tin g  your  'rea l 
+bod y'."
 
 [sub_resource type="Resource" id="Resource_warrior_plus_3"]
 script = ExtResource("story_text")
 speaker = 2
-text = "Awaiting your orders MAJ. Just tell me what to SMASH!"
+text = "Awa iti ng  you r  ord ers 
+MAJ .  Jus t  tel l  me   wha t 
+to  SMA SH!"
 
 [sub_resource type="Resource" id="Resource_warrior_plus_4"]
 script = ExtResource("story_text")
-text = "Hmmm. It appears that these Echoes cannot hear me. Further investigation may improve my affinity with the timeline rupture. "
+text = "Hmm m.  It  app ear s  tha t 
+the se   Ech oes    can not 
+hea r   me.  Fur the r 
+inv est iga tio n   may 
+imp rov e   my   aff ini ty 
+wit h   the   tim eli ne 
+rup tur e. "
 
 [sub_resource type="Resource" id="Resource_warrior_plus_5"]
 script = ExtResource("story_text")
-text = "There must have been other actors in whatever befell the planet's missing inhabitants."
+text = "The re  mus t  hav e  bee n 
+oth er  act ors   in 
+wha tev er   bef ell   the 
+pla net 's   mis sin g 
+inh abi tan ts."
 
 [sub_resource type="Resource" id="Resource_warrior_plus_6"]
 script = ExtResource("story_text")
 speaker = 1
-text = "Find the Guardian in the Blast Furnace.
-In the south east sector."
+text = "Fin d  the   Gua rdi an ...  
+in  the   Bla st  Fur nac e...
+In  the   sou th eas t 
+sector."
 
 [node name="MapSection" type="Node2D" unique_id=1430627421]
 
@@ -105,6 +126,7 @@ position = Vector2(80, 176)
 area_size = Vector2(164, 164)
 link_id = 74
 texts = Array[ExtResource("story_text")]([SubResource("Resource_warrior_plus_1"), SubResource("Resource_warrior_plus_2"), SubResource("Resource_warrior_plus_3"), SubResource("Resource_warrior_plus_4"), SubResource("Resource_warrior_plus_5"), SubResource("Resource_warrior_plus_6")])
+click_cooldown = 1.0
 
 [node name="BossDefeatChanges" type="Node" parent="." unique_id=1773152046 node_paths=PackedStringArray("boss_trigger", "terrain", "ladder")]
 script = ExtResource("boss_defeat_changes")
