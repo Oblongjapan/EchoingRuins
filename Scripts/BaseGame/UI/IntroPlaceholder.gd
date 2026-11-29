@@ -5,9 +5,9 @@ const GAME_SCENE := "res://Scenes/BaseGame/Game.tscn"
 # Animation times (just before each text/box change) where playback waits for a button press.
 const HOLD_TIMES: Array[float] = [21.9, 25.9, 29.9, 33.9, 37.85, 41.95, 45.9]
 const ARROW_INSET := Vector2(6, 6)
-# How much of the preceding background frame cycle is replayed while waiting, and how long the last frame lasts.
-const IDLE_WINDOW := 1.0
-const IDLE_TAIL := 0.13
+const IDLE_MIN_LOOP_LENGTH := 0.4
+const IDLE_MAX_LOOP_LENGTH := 1.5
+const IDLE_LOOP_MATCH_KEYS := 5
 
 @onready var _anim: AnimationPlayer = $AnimationPlayer
 @onready var _box: TextureRect = $TextureRect
@@ -64,34 +64,78 @@ func _hold() -> void:
 	_waiting = true
 	_start_idle_background(_anim.current_animation_position)
 
-# While paused, replay the last second of background frames so the backdrop keeps animating.
+# While paused, loop a repeated sequence of background frames around the hold point.
 func _start_idle_background(hold_position: float) -> void:
-	_idle_start = hold_position
-	for time in _frame_times:
-		if time <= hold_position and time >= hold_position - IDLE_WINDOW:
-			_idle_start = minf(_idle_start, time)
-	_idle_length = hold_position - _idle_start + IDLE_TAIL
+	var held_frame := _frame_at(hold_position)
+	var best_start_index := -1
+	var best_end_index := -1
+	var best_match_count := IDLE_LOOP_MATCH_KEYS - 1
+	var best_distance := INF
+	for start_index in _frame_times.size():
+		var start_time := _frame_times[start_index]
+		if start_time > hold_position:
+			break
+		if start_time < hold_position - IDLE_MAX_LOOP_LENGTH:
+			continue
+		for end_index in range(start_index + 1, _frame_times.size()):
+			var loop_length := _frame_times[end_index] - start_time
+			if loop_length > IDLE_MAX_LOOP_LENGTH:
+				break
+			if loop_length < IDLE_MIN_LOOP_LENGTH or _frame_values[start_index] != _frame_values[end_index]:
+				continue
+			var match_count := 0
+			while (
+				start_index + match_count < _frame_values.size()
+				and end_index + match_count < _frame_values.size()
+				and _frame_values[start_index + match_count] == _frame_values[end_index + match_count]
+			):
+				match_count += 1
+			if match_count < IDLE_LOOP_MATCH_KEYS:
+				continue
+			var phase := start_time + fposmod(hold_position - start_time, loop_length)
+			if _frame_at(phase) != held_frame:
+				continue
+			var distance := hold_position - start_time
+			if match_count > best_match_count or (match_count == best_match_count and distance < best_distance):
+				best_start_index = start_index
+				best_end_index = end_index
+				best_match_count = match_count
+				best_distance = distance
+	if best_start_index < 0:
+		_idle_length = 0.0
+		push_error("Intro background has no repeatable frame cycle at %.3f seconds." % hold_position)
+		return
+	_idle_start = _frame_times[best_start_index]
+	_idle_length = _frame_times[best_end_index] - _idle_start
 	_idle_elapsed = hold_position - _idle_start
 
 func _update_idle_background() -> void:
+	if _idle_length <= 0.0:
+		return
 	var cursor := _idle_start + fposmod(_idle_elapsed, _idle_length)
-	var frame := _background.frame
+	_background.frame = _frame_at(cursor)
+
+func _frame_at(position: float) -> int:
+	var frame := _frame_values[0]
 	for i in _frame_times.size():
-		if _frame_times[i] > cursor:
+		if _frame_times[i] > position:
 			break
-		if _frame_times[i] >= _idle_start:
-			frame = _frame_values[i]
-	_background.frame = frame
+		frame = _frame_values[i]
+	return frame
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not event.is_action_pressed(&"action") or event.is_echo():
 		return
 	get_viewport().set_input_as_handled()
 	if _waiting:
-		_waiting = false
 		_next_hold += 1
 		_arrow.hide()
-		_anim.play()
+		if _next_hold < HOLD_TIMES.size():
+			_anim.seek(HOLD_TIMES[_next_hold], true)
+			_hold()
+		else:
+			_waiting = false
+			_anim.play()
 	elif _finished:
 		Music.play_ui_sfx()
 		get_tree().change_scene_to_file(GAME_SCENE)

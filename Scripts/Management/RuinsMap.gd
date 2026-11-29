@@ -98,6 +98,7 @@ var _selected_cell := Vector2i(-1, -1)
 var _current_room_key := ""
 var _checkpoint_rects: Array[ColorRect] = []
 var _pending_checkpoint: Checkpoint
+var _held_direction_actions: Dictionary = {}
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -134,12 +135,20 @@ func _fit_map_to_view() -> void:
 	tile_map_layer.position = (map_background.size - map_size * map_scale) / 2.0 - map_min * map_scale
 
 func _unhandled_input(event: InputEvent) -> void:
+	var direction_action := _get_new_direction_action(event)
+	var direction_pressed := false
+	for action: StringName in DIRECTION_ACTIONS:
+		if event.is_action_pressed(action):
+			direction_pressed = true
+			break
 	var cancel := event.is_action_pressed("pause") or event.is_action_pressed("special") or event.is_action_pressed("ui_cancel")
 	if _pending_checkpoint != null:
 		if event.is_action_pressed("action") and not event.is_echo():
 			_confirm_travel()
 		elif cancel:
 			_hide_confirm_prompt()
+		elif direction_pressed:
+			get_viewport().set_input_as_handled()
 		else:
 			return
 		get_viewport().set_input_as_handled()
@@ -155,11 +164,19 @@ func _unhandled_input(event: InputEvent) -> void:
 			_show_confirm_prompt(_checkpoints_by_cell[_selected_cell][0])
 			get_viewport().set_input_as_handled()
 		return
+	if direction_pressed:
+		if direction_action != &"":
+			_move_selection(DIRECTION_ACTIONS[direction_action])
+		get_viewport().set_input_as_handled()
+
+func _get_new_direction_action(event: InputEvent) -> StringName:
 	for action: StringName in DIRECTION_ACTIONS:
-		if event.is_action_pressed(action):
-			_move_selection(DIRECTION_ACTIONS[action])
-			get_viewport().set_input_as_handled()
-			return
+		if event.is_action_released(action):
+			_held_direction_actions.erase(action)
+		elif event.is_action_pressed(action) and not _held_direction_actions.has(action):
+			_held_direction_actions[action] = true
+			return action
+	return &""
 
 ## Shows only the rooms the player has explored. With quick_travel the map becomes a checkpoint picker.
 func setup(game: Game, quick_travel := false) -> void:
@@ -295,13 +312,15 @@ func _select_cell(cell: Vector2i) -> void:
 		"Press Z to travel" if _checkpoints_by_cell.has(cell) else "No checkpoint here",
 	]
 
-# Moves to the next visible map tile in the pressed direction.
+# Moves to the next visible checkpoint in the pressed direction.
 func _move_selection(direction: Vector2i) -> void:
 	if tile_map_layer.get_cell_source_id(_selected_cell) == -1:
 		return
 	var best := Vector2i(-1, -1)
 	var best_score := INF
-	for cell in _shown_map_cells():
+	for cell: Vector2i in _checkpoints_by_cell:
+		if tile_map_layer.get_cell_source_id(cell) == -1:
+			continue
 		if cell == _selected_cell:
 			continue
 		var offset := cell - _selected_cell
@@ -336,11 +355,14 @@ func _add_rect(map_cell: Vector2i, color: Color, rects: Array[ColorRect]) -> voi
 
 func _show_confirm_prompt(checkpoint: Checkpoint) -> void:
 	_pending_checkpoint = checkpoint
+	highlight.hide()
 	confirm_prompt.show()
 
 func _hide_confirm_prompt() -> void:
 	_pending_checkpoint = null
 	confirm_prompt.hide()
+	if _quick_travel and tile_map_layer.get_cell_source_id(_selected_cell) != -1:
+		_position_highlight(_selected_cell)
 
 func _confirm_travel() -> void:
 	var checkpoint := _pending_checkpoint
