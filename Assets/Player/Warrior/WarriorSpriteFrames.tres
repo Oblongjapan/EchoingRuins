@@ -2,6 +2,8 @@
 
 [ext_resource type="Texture2D" uid="uid://c8e7fthwsld8i" path="res://Assets/Player/Warrior/Warrior Spritesheet.png" id="1_sheet"]
 [ext_resource type="Texture2D" uid="uid://bl7swcc5owc6p" path="res://Assets/Player/Warrior/Warrior lunge.png" id="2_hrrmk"]
+[ext_resource type="Texture2D" uid="uid://c2ha7by44ckg7" path="res://Assets/Player/Warrior/Hammer swing.png" id="3_hammer"]
+[ext_resource type="Texture2D" uid="uid://5kxgtphf28cx" path="res://Assets/Player/Warrior/Hammer blast-Sheet.png" id="4_blast"]
 
 [sub_resource type="AtlasTexture" id="Attack_0"]
 atlas = ExtResource("1_sheet")
@@ -34,6 +36,50 @@ region = Rect2(32, 192, 32, 32)
 [sub_resource type="AtlasTexture" id="Fall_0"]
 atlas = ExtResource("1_sheet")
 region = Rect2(0, 160, 32, 32)
+
+[sub_resource type="AtlasTexture" id="HammerBlast_0"]
+atlas = ExtResource("4_blast")
+region = Rect2(0, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="HammerBlast_1"]
+atlas = ExtResource("4_blast")
+region = Rect2(32, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="HammerBlast_2"]
+atlas = ExtResource("4_blast")
+region = Rect2(64, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="HammerBlast_3"]
+atlas = ExtResource("4_blast")
+region = Rect2(96, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="HammerBlast_4"]
+atlas = ExtResource("4_blast")
+region = Rect2(128, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="HammerBlast_5"]
+atlas = ExtResource("4_blast")
+region = Rect2(160, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="HammerBlast_6"]
+atlas = ExtResource("4_blast")
+region = Rect2(192, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="HammerSmash_0"]
+atlas = ExtResource("3_hammer")
+region = Rect2(0, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="HammerSmash_1"]
+atlas = ExtResource("3_hammer")
+region = Rect2(32, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="HammerSmash_2"]
+atlas = ExtResource("3_hammer")
+region = Rect2(64, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="HammerSmash_3"]
+atlas = ExtResource("3_hammer")
+region = Rect2(96, 0, 32, 32)
 
 [sub_resource type="AtlasTexture" id="Hurt_0"]
 atlas = ExtResource("1_sheet")
@@ -171,6 +217,49 @@ animations = [{
 "loop": 1,
 "name": &"Fall",
 "speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("HammerBlast_0")
+}, {
+"duration": 1.0,
+"texture": SubResource("HammerBlast_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("HammerBlast_2")
+}, {
+"duration": 5.0,
+"texture": SubResource("HammerBlast_3")
+}, {
+"duration": 1.0,
+"texture": SubResource("HammerBlast_4")
+}, {
+"duration": 0.6,
+"texture": SubResource("HammerBlast_5")
+}, {
+"duration": 1.0,
+"texture": SubResource("HammerBlast_6")
+}],
+"loop": 1,
+"name": &"HammerBlast",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 0.4,
+"texture": SubResource("HammerSmash_0")
+}, {
+"duration": 0.4,
+"texture": SubResource("HammerSmash_1")
+}, {
+"duration": 1.4,
+"texture": SubResource("HammerSmash_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("HammerSmash_3")
+}],
+"loop": 0,
+"name": &"HammerSmash",
+"speed": 4.444444
 }, {
 "frames": [{
 "duration": 1.0,

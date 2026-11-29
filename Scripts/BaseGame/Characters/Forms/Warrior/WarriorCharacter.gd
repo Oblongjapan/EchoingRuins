@@ -9,6 +9,8 @@ const WALKING_ANIMATION := &"Walking"
 const ATTACK_ANIMATION := &"Attack"
 const LUNGE_ANIMATION := &"Lunge"
 const HURT_ANIMATION := &"Hurt"
+const HAMMER_SMASH_ANIMATION := &"HammerSmash"
+const HAMMER_BLAST_ANIMATION := &"HammerBlast"
 
 @export_group("Abilities")
 ## Action [Z]: a single sword slash.
@@ -58,7 +60,9 @@ var _attack_active := false
 var _attack_damage := 1
 var _slash_combo_strike_index := 0
 var _lunge_segment_end_frame := -1
-# The sprite animation (Attack or Lunge) playing for the current sword attack, or empty when the usual ones apply.
+var _rocket_jump_active := false
+var _rocket_jump_launched := false
+# The sprite animation playing for the current attack, or empty when the usual ones apply.
 var _attack_sprite_animation := &""
 
 func enable_debug_upgrades() -> void:
@@ -79,12 +83,14 @@ func set_facing(direction: int) -> void:
 		_update_weapon_facing(direction)
 
 func is_attacking() -> bool:
-	return animation_player.is_playing()
+	return animation_player.is_playing() or _rocket_jump_active
 
 # Getting hit knocks the Warrior out of a Slash Combo.
 func apply_damage_feedback(source: Node = null) -> void:
 	super.apply_damage_feedback(source)
 	_attack_sprite_animation = &""
+	_rocket_jump_active = false
+	_rocket_jump_launched = false
 	if animation_player.is_playing():
 		var interrupted_animation := animation_player.current_animation
 		animation_player.stop()
@@ -138,8 +144,16 @@ func _ready() -> void:
 
 func _move(delta: float) -> void:
 	var hurt := knockback_remaining > 0.0
-	_update_animations(hurt)
+	if _rocket_jump_active and _rocket_jump_launched and velocity.y > 0.0:
+		if animated_sprite.animation != FALL_ANIMATION:
+			_play_attack_sprite(FALL_ANIMATION)
+	else:
+		_update_animations(hurt)
 	super._move(delta)
+	if _rocket_jump_active and _rocket_jump_launched and is_on_floor():
+		if animation_player.is_playing() and animation_player.current_animation == &"RocketJump":
+			animation_player.stop()
+		_on_animation_finished(&"RocketJump")
 	if hurt and animated_sprite.animation != HURT_ANIMATION:
 		animated_sprite.speed_scale = 1.0
 		animated_sprite.play(HURT_ANIMATION)
@@ -202,7 +216,7 @@ func _stop_lunge_segment() -> void:
 
 func _before_move(_delta: float) -> void:
 	_release_facing_after_swing()
-	if not animation_player.is_playing():
+	if not animation_player.is_playing() and not _rocket_jump_active:
 		var holding_down := get_climb_input() < -DIRECTION_INPUT_THRESHOLD
 		# A locked directional variant falls back to the plain Action or Special.
 		if is_special_just_pressed():
@@ -263,6 +277,11 @@ func _start_attack(animation_name: StringName) -> void:
 		movement_locked = true
 		if animation_name == &"HammerSmash":
 			knockback_multiplier = hammer_knockback_multiplier
+			_play_attack_sprite(HAMMER_SMASH_ANIMATION)
+		elif animation_name == &"RocketJump":
+			_rocket_jump_active = true
+			_rocket_jump_launched = false
+			_play_attack_sprite(HAMMER_BLAST_ANIMATION)
 		elif animation_name == &"SlashCombo":
 			_hold_lunge_ready_pose()
 	animation_player.play(animation_name)
@@ -281,8 +300,10 @@ func _begin_swing() -> void:
 
 # Called by the RocketJump animation when the hammer lands: the blast hits and the launch frees the Warrior to move.
 func _rocket_launch() -> void:
+	if not _rocket_jump_active or _rocket_jump_launched:
+		return
+	_rocket_jump_launched = true
 	velocity.y = _scale_jump_velocity(rocket_jump_velocity)
-	movement_locked = _previous_movement_locked
 
 func _on_sword_contact(target: Node) -> void:
 	if not _attack_active:
@@ -316,6 +337,10 @@ func _hit_enemy(target: Node) -> bool:
 	return true
 
 func _on_animation_finished(_animation_name: StringName) -> void:
+	if _animation_name == &"RocketJump" and _rocket_jump_active and not is_on_floor():
+		return
+	_rocket_jump_active = false
+	_rocket_jump_launched = false
 	_attack_active = false
 	_attack_sprite_animation = &""
 	_lunge_segment_end_frame = -1

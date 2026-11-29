@@ -89,57 +89,19 @@ length = 0.9
 tracks/0/type = "value"
 tracks/0/imported = false
 tracks/0/enabled = true
-tracks/0/path = NodePath("HammerFacing/HammerPivot:rotation")
+tracks/0/path = NodePath("HammerFacing/HammerPivot/HammerHitbox:monitoring")
 tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/keys = {
-"times": PackedFloat32Array(0, 0.4, 0.5, 0.9),
-"transitions": PackedFloat32Array(1, 1, 1, 1),
-"update": 0,
-"values": [-0.349066, -1.919862, 1.047198, 1.047198]
-}
-tracks/1/type = "value"
-tracks/1/imported = false
-tracks/1/enabled = true
-tracks/1/path = NodePath("HammerFacing/HammerPivot/Hammer:visible")
-tracks/1/interp = 1
-tracks/1/loop_wrap = true
-tracks/1/keys = {
-"times": PackedFloat32Array(0, 0.8),
+"times": PackedFloat32Array(0, 0.675),
 "transitions": PackedFloat32Array(1, 1),
 "update": 1,
-"values": [true, false]
-}
-tracks/2/type = "value"
-tracks/2/imported = false
-tracks/2/enabled = true
-tracks/2/path = NodePath("HammerFacing/HammerPivot/HammerHitbox:monitoring")
-tracks/2/interp = 1
-tracks/2/loop_wrap = true
-tracks/2/keys = {
-"times": PackedFloat32Array(0, 0.45, 0.7),
-"transitions": PackedFloat32Array(1, 1, 1),
-"update": 1,
-"values": [false, true, false]
-}
-tracks/3/type = "method"
-tracks/3/imported = false
-tracks/3/enabled = true
-tracks/3/path = NodePath(".")
-tracks/3/interp = 1
-tracks/3/loop_wrap = true
-tracks/3/keys = {
-"times": PackedFloat32Array(0.45),
-"transitions": PackedFloat32Array(1),
-"values": [{
-"args": [],
-"method": &"_begin_swing"
-}]
+"values": [false, true]
 }
 
 [sub_resource type="Animation" id="Animation_rocket_jump"]
 resource_name = "RocketJump"
-length = 0.7
+length = 2.0
 tracks/0/type = "value"
 tracks/0/imported = false
 tracks/0/enabled = true
@@ -147,22 +109,22 @@ tracks/0/path = NodePath("HammerFacing/HammerPivot:rotation")
 tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/keys = {
-"times": PackedFloat32Array(0, 0.3, 0.4, 0.7),
+"times": PackedFloat32Array(0, 1.275, 1.375, 2),
 "transitions": PackedFloat32Array(1, 1, 1, 1),
 "update": 0,
 "values": [-0.349066, -1.919862, 1.047198, 1.047198]
 }
 tracks/1/type = "value"
 tracks/1/imported = false
-tracks/1/enabled = true
+tracks/1/enabled = false
 tracks/1/path = NodePath("HammerFacing/HammerPivot/Hammer:visible")
 tracks/1/interp = 1
 tracks/1/loop_wrap = true
 tracks/1/keys = {
-"times": PackedFloat32Array(0, 0.6),
+"times": PackedFloat32Array(0, 1.55),
 "transitions": PackedFloat32Array(1, 1),
 "update": 1,
-"values": [true, false]
+"values": [false, false]
 }
 tracks/2/type = "value"
 tracks/2/imported = false
@@ -171,7 +133,7 @@ tracks/2/path = NodePath("BlastArea:monitoring")
 tracks/2/interp = 1
 tracks/2/loop_wrap = true
 tracks/2/keys = {
-"times": PackedFloat32Array(0, 0.4, 0.55),
+"times": PackedFloat32Array(0, 1.375, 1.525),
 "transitions": PackedFloat32Array(1, 1, 1),
 "update": 1,
 "values": [false, true, false]
@@ -183,7 +145,7 @@ tracks/3/path = NodePath(".")
 tracks/3/interp = 1
 tracks/3/loop_wrap = true
 tracks/3/keys = {
-"times": PackedFloat32Array(0.4),
+"times": PackedFloat32Array(0.9813824),
 "transitions": PackedFloat32Array(1),
 "values": [{
 "args": [],
@@ -338,9 +300,8 @@ position_smoothing_speed = 15.0
 position = Vector2(51.000004, 119.00001)
 scale = Vector2(1.2, 1.2)
 sprite_frames = ExtResource("3_frames")
-animation = &"Attack"
-frame = 0
-frame_progress = 0.0
+animation = &"HammerBlast"
+frame_progress = 0.29152
 
 [node name="SwordPivot" type="Node2D" parent="." index="2" unique_id=13114942]
 z_index = 2
@@ -394,9 +355,9 @@ z_index = 2
 position = Vector2(54.999996, 123.99999)
 
 [node name="HammerPivot" type="Node2D" parent="HammerFacing" index="0" unique_id=1310693024]
+rotation = -0.349066
 
 [node name="Hammer" type="Polygon2D" parent="HammerFacing/HammerPivot" index="0" unique_id=262736077]
-visible = false
 color = Color(0.6, 0.2, 0.9, 1)
 polygon = PackedVector2Array(0, -4, 16, -4, 16, 4, 0, 4)
 
