@@ -46,6 +46,17 @@ offset_bottom = 74.0
 theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
 theme_override_constants/line_spacing = 0
 theme_override_font_sizes/font_size = 8
-text = "text"
+text = "Ga ther ing   a   seco nd 
+Ar tifact   upgrades    your 
+St asis    Ball    proj ect ile. 
+
+Ho ldin g   Down   when    firi ng 
+the  proj ectile   chan ges  
+it s  angle  to  aim  it  upwa rd. 
+
+Ai ming   the   Stas is   Ball   at 
+th e   pipe    is    easier   than 
+tr ying   to  freeze  the 
+ha zard   as   it   falls."
 vertical_alignment = 1
 autowrap_mode = 3
