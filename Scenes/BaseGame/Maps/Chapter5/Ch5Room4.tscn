@@ -208,6 +208,7 @@ start_open = true
 [node name="UnlockRobot" parent="." unique_id=1385442905 instance=ExtResource("10_058ip")]
 position = Vector2(24, 130)
 form = 5
+activated_animation = &"Dance"
 
 [node name="Switch" parent="." unique_id=602230310 instance=ExtResource("11_bsi66")]
 position = Vector2(144, 0)

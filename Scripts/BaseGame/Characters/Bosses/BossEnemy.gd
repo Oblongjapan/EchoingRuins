@@ -181,6 +181,33 @@ func _show_indicator(color: Color) -> void:
 	indicator.color = color
 	indicator.visible = true
 
+## Loops an animation of the player form's sprite frames at its normal speed.
+func _loop_animation(animation: StringName) -> void:
+	if animated_sprite.animation != animation or not animated_sprite.is_playing():
+		animated_sprite.play(animation)
+
+## Holds one frame of an animation.
+func _pose(animation: StringName, frame: int) -> void:
+	if animated_sprite.is_playing():
+		animated_sprite.stop()
+	if animated_sprite.animation != animation:
+		animated_sprite.animation = animation
+	animated_sprite.set_frame_and_progress(frame, 0.0)
+
+## Shows the frame of an animation's first..last range that is playing `elapsed` seconds in, at the animation's own
+## speed and frame durations (as the player form plays it), and holds the last frame after that.
+func _pose_timed(animation: StringName, first: int, last: int, elapsed: float) -> void:
+	var frames := animated_sprite.sprite_frames
+	var remaining := elapsed * frames.get_animation_speed(animation)
+	var frame := last
+	for index in range(first, last + 1):
+		var duration := frames.get_frame_duration(animation, index)
+		if remaining < duration:
+			frame = index
+			break
+		remaining -= duration
+	_pose(animation, frame)
+
 func _stop_indicator() -> void:
 	if _indicator_tween != null:
 		_indicator_tween.kill()

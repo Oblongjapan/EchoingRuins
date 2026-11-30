@@ -1,6 +1,7 @@
 extends "res://Scripts/BaseGame/Characters/Bosses/BossEnemy.gd"
 ## Warrior 1: a hammer Warrior that rocket jumps at the player, lunges, and menacingly walks.
 ## Once the fight starts it is always doing one of those three patterns.
+## It uses the Warrior's sprite frames and plays the same animations at the same speed as the player form.
 
 enum State {
 	WAITING,
@@ -14,17 +15,24 @@ enum Pattern { ROCKET_JUMP, MENACING_WALK, LUNGE }
 enum RocketJump { HIGH, MID, FAR }
 
 const WALL_RAY_LENGTH := 512.0
-const HAMMER_PIVOT := Vector2(4.0, -6.0)
-const HAMMER_RAISED := -110.0
-const HAMMER_RESTING := -20.0
-const HAMMER_SWUNG := 60.0
 const INDICATOR_YELLOW := Color(1.0, 0.9, 0.1, 0.7)
 const INDICATOR_PURPLE := Color(0.6, 0.2, 0.8, 0.7)
 const WALK_ANIMATION := &"Walking"
 const IDLE_ANIMATION := &"idle"
+const HURT_ANIMATION := &"Hurt"
+const LUNGE_ANIMATION := &"Lunge"
+const HAMMER_BLAST_ANIMATION := &"HammerBlast"
+# Frame ranges of the Warrior's animations: the Lunge winds up in frames 0-2 and strikes in 3-5; the Hammer Blast
+# raises the hammer in frames 0-3, is held at 4 in the air and lands in 5-6.
+const LUNGE_WINDUP_FRAMES := Vector2i(0, 2)
+const LUNGE_STRIKE_FRAMES := Vector2i(3, 5)
+const BLAST_WINDUP_FRAMES := Vector2i(0, 3)
+const BLAST_AIR_FRAME := 4
+const BLAST_LAND_FRAMES := Vector2i(5, 6)
 
 @export_group("Rocket Jump")
-@export var rocket_windup := 0.6
+## The Warrior's Rocket Jump animation raises the hammer for just under a second before it launches.
+@export var rocket_windup := 1.0
 @export var rocket_recovery := 0.5
 ## How many times longer a rocket jump stays in the air than a normal fall would. Height and
 ## distance don't change; the jump just floats.
@@ -56,12 +64,9 @@ const IDLE_ANIMATION := &"idle"
 @export var knockback_speed := 160.0
 @export_group("")
 
-@onready var hammer_pivot: Node2D = $HammerPivot
-
 var state := State.WAITING
 var facing := 1.0
 var _state_time := 0.0
-var _hammer_angle := HAMMER_RESTING
 var _rocket_version: int = RocketJump.MID
 var _walk_target_x := 0.0
 var _knockback_direction := 1.0
@@ -114,6 +119,7 @@ func _behave(dt: float) -> void:
 				_start_next_pattern()
 		State.DEFEATED:
 			logical_velocity.x = 0.0
+	_update_pose()
 
 func _on_hurt(source: Node) -> void:
 	# A rocket jump in progress is never interrupted, but everything else can be knocked back.
@@ -272,27 +278,38 @@ func _enter(new_state: State) -> void:
 	if new_state != State.ROCKET_AIR:
 		gravity_multiplier = 1.0
 	_stop_indicator()
-	var hammer_angle := HAMMER_RESTING
 	match new_state:
 		State.ROCKET_WINDUP:
-			hammer_angle = HAMMER_RAISED
 			_show_indicator(INDICATOR_ORANGE)
-		State.ROCKET_AIR, State.LUNGE_STRIKE:
-			hammer_angle = HAMMER_SWUNG
 		State.LUNGE_WINDUP:
-			hammer_angle = HAMMER_RAISED
 			_show_indicator(INDICATOR_YELLOW)
 		State.WALK:
 			_show_indicator(INDICATOR_PURPLE)
-	_hammer_angle = hammer_angle
-	hammer_pivot.rotation_degrees = _hammer_angle * facing
-	if new_state == State.WALK:
-		animated_sprite.play(WALK_ANIMATION)
-	elif new_state == State.DEFEATED:
-		animated_sprite.pause()
+	if new_state == State.DEFEATED:
 		_enable_hack_interaction()
-	else:
-		animated_sprite.play(IDLE_ANIMATION)
+	_update_pose()
+
+# Plays the Warrior form's animation for the current state, at the form's own speed.
+func _update_pose() -> void:
+	match state:
+		State.ROCKET_WINDUP:
+			_pose_timed(HAMMER_BLAST_ANIMATION, BLAST_WINDUP_FRAMES.x, BLAST_WINDUP_FRAMES.y, _state_time)
+		State.ROCKET_AIR:
+			_pose(HAMMER_BLAST_ANIMATION, BLAST_AIR_FRAME)
+		State.ROCKET_RECOVER:
+			_pose_timed(HAMMER_BLAST_ANIMATION, BLAST_LAND_FRAMES.x, BLAST_LAND_FRAMES.y, _state_time)
+		State.LUNGE_WINDUP:
+			_pose_timed(LUNGE_ANIMATION, LUNGE_WINDUP_FRAMES.x, LUNGE_WINDUP_FRAMES.y, _state_time)
+		State.LUNGE_STRIKE:
+			_pose_timed(LUNGE_ANIMATION, LUNGE_STRIKE_FRAMES.x, LUNGE_STRIKE_FRAMES.y, _state_time)
+		State.LUNGE_RECOVER:
+			_pose(LUNGE_ANIMATION, LUNGE_STRIKE_FRAMES.y)
+		State.KNOCKBACK, State.DEFEATED:
+			_pose(HURT_ANIMATION, 0)
+		State.WALK:
+			_loop_animation(WALK_ANIMATION)
+		_:
+			_loop_animation(IDLE_ANIMATION)
 
 func _face_toward(player: PlayerCharacter) -> void:
 	var offset_x := player.get_center().x - global_position.x
@@ -302,6 +319,3 @@ func _face_toward(player: PlayerCharacter) -> void:
 func _set_facing(direction: float) -> void:
 	facing = direction
 	animated_sprite.flip_h = facing < 0.0
-	hammer_pivot.scale.x = facing
-	hammer_pivot.position = Vector2(HAMMER_PIVOT.x * facing, HAMMER_PIVOT.y)
-	hammer_pivot.rotation_degrees = _hammer_angle * facing

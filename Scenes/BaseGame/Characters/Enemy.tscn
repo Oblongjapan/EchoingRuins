@@ -4,6 +4,42 @@
 [ext_resource type="Texture2D" uid="uid://dwfhgncdb68l6" path="res://Assets/Player/Enemy/Enemy spritesheet.png" id="3_ideru"]
 [ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Projectiles/EnemyProjectile.tscn" id="3_projectile"]
 
+[sub_resource type="AtlasTexture" id="AtlasTexture_ideru"]
+atlas = ExtResource("3_ideru")
+region = Rect2(0, 224, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_8a1ny"]
+atlas = ExtResource("3_ideru")
+region = Rect2(32, 224, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_h8qho"]
+atlas = ExtResource("3_ideru")
+region = Rect2(64, 224, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_cogr5"]
+atlas = ExtResource("3_ideru")
+region = Rect2(96, 224, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4mo71"]
+atlas = ExtResource("3_ideru")
+region = Rect2(64, 224, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_h3gqe"]
+atlas = ExtResource("3_ideru")
+region = Rect2(32, 224, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_opmir"]
+atlas = ExtResource("3_ideru")
+region = Rect2(0, 224, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_4gkgu"]
+atlas = ExtResource("3_ideru")
+region = Rect2(0, 224, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ppnpd"]
+atlas = ExtResource("3_ideru")
+region = Rect2(64, 224, 32, 32)
+
 [sub_resource type="AtlasTexture" id="AtlasTexture_7xmgf"]
 atlas = ExtResource("3_ideru")
 region = Rect2(0, 96, 32, 32)
@@ -58,6 +94,47 @@ region = Rect2(32, 32, 32, 32)
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_enemy"]
 animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_ideru")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_8a1ny")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_h8qho")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_cogr5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_4mo71")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_h3gqe")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_opmir")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_h3gqe")
+}, {
+"duration": 2.0,
+"texture": SubResource("AtlasTexture_4gkgu")
+}, {
+"duration": 2.0,
+"texture": SubResource("AtlasTexture_ppnpd")
+}, {
+"duration": 2.0,
+"texture": SubResource("AtlasTexture_4gkgu")
+}, {
+"duration": 2.0,
+"texture": SubResource("AtlasTexture_ppnpd")
+}],
+"loop": 1,
+"name": &"Dance",
+"speed": 5.0
+}, {
 "frames": [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_7xmgf")
@@ -155,10 +232,12 @@ texture_filter = 3
 position = Vector2(0, -11)
 scale = Vector2(1.2, 1.2)
 sprite_frames = SubResource("SpriteFrames_enemy")
-animation = &"attack"
+animation = &"Dance"
 autoplay = "Walking"
+frame_progress = 0.8291686
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=348982715]
+visible = false
 position = Vector2(0, 3)
 shape = SubResource("CapsuleShape2D_enemy")
 
@@ -167,9 +246,11 @@ collision_layer = 0
 monitoring = false
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="ContactHitbox" unique_id=1461375987]
+visible = false
 shape = SubResource("RectangleShape2D_contact")
 
 [node name="FreezePlatform" type="StaticBody2D" parent="." unique_id=900786895]
+visible = false
 position = Vector2(0, 1)
 collision_layer = 8
 collision_mask = 0

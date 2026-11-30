@@ -1,58 +1,7 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://Scripts/BaseGame/Characters/Bosses/Guardian1Boss.gd" id="1_boss"]
-[ext_resource type="Texture2D" path="res://Assets/Player/Dev Guardian Idle.png" id="2_idle"]
-[ext_resource type="Texture2D" path="res://Assets/Player/Dev Guardian Walking.png" id="3_walking"]
-[ext_resource type="Texture2D" path="res://Assets/Player/ShieldToss.png" id="4_shield"]
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_idle1"]
-atlas = ExtResource("2_idle")
-region = Rect2(0, 0, 16, 16)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_idle2"]
-atlas = ExtResource("2_idle")
-region = Rect2(16, 0, 16, 16)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_walk1"]
-atlas = ExtResource("3_walking")
-region = Rect2(16, 0, 16, 16)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_walk2"]
-atlas = ExtResource("3_walking")
-region = Rect2(32, 0, 16, 16)
-
-[sub_resource type="SpriteFrames" id="SpriteFrames_boss"]
-animations = [{
-"frames": [{
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_idle2")
-}],
-"loop": false,
-"name": &"Block",
-"speed": 5.0
-}, {
-"frames": [{
-"duration": 1.2,
-"texture": SubResource("AtlasTexture_walk1")
-}, {
-"duration": 1.2,
-"texture": SubResource("AtlasTexture_walk2")
-}],
-"loop": true,
-"name": &"Walking",
-"speed": 5.0
-}, {
-"frames": [{
-"duration": 1.5,
-"texture": SubResource("AtlasTexture_idle1")
-}, {
-"duration": 1.6,
-"texture": SubResource("AtlasTexture_idle2")
-}],
-"loop": true,
-"name": &"idle",
-"speed": 5.0
-}]
+[ext_resource type="SpriteFrames" uid="uid://dd1u5py6lrk0y" path="res://Assets/Player/Guardian/GuardianKiteShield.tres" id="2_kite"]
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_boss"]
 radius = 3.0
@@ -84,16 +33,11 @@ color = Color(1, 1, 1, 0.7)
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
 z_index = 2
 texture_filter = 1
-position = Vector2(0, -3)
-sprite_frames = SubResource("SpriteFrames_boss")
-animation = &"idle"
-autoplay = "idle"
-
-[node name="ShieldSprite" type="Sprite2D" parent="."]
-z_index = 3
-texture_filter = 1
-position = Vector2(9, -2)
-texture = ExtResource("4_shield")
+position = Vector2(0, -13.4)
+scale = Vector2(1.15, 1.15)
+sprite_frames = ExtResource("2_kite")
+animation = &"Idle"
+autoplay = "Idle"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("CapsuleShape2D_boss")

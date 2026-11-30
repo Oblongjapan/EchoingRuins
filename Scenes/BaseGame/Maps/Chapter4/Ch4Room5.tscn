@@ -103,6 +103,7 @@ force_area_offset = Vector2(190, 52)
 [node name="UnlockRobot" parent="." unique_id=1922894344 instance=ExtResource("9_xcr8h")]
 position = Vector2(104, 34)
 form = 5
+activated_animation = &"Dance"
 
 [node name="Collectible" parent="." unique_id=8817310 instance=ExtResource("10_4077d")]
 position = Vector2(14, 43)
