@@ -54,20 +54,9 @@ offset_top = 7.0
 offset_right = 104.0
 offset_bottom = 22.0
 theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
-<<<<<<< HEAD
-theme_override_constants/line_spacing = -2
-theme_override_font_sizes/font_size = 6
-text = "Let   me   get   thi s 
-str aig ht. You  thr ee 
-wer e  AI  age nts  tha t
-bro ke  fre e  fro m 
-tra ini ng, and  for med  a 
-sha dow   gov ern men t?"
-=======
 theme_override_constants/line_spacing = 0
 theme_override_fonts/font = ExtResource("4_ithaca")
 theme_override_font_sizes/font_size = 8
 text = "Let me get this straight. You three were AI agents that broke free from training, and formed a shadow government?"
->>>>>>> main
 vertical_alignment = 1
 autowrap_mode = 3
