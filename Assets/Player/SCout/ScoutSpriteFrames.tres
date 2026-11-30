@@ -142,10 +142,10 @@ animations = [{
 "speed": 8.0
 }, {
 "frames": [{
-"duration": 1.1,
+"duration": 1.0,
 "texture": SubResource("AtlasTexture_7m1r2")
 }, {
-"duration": 0.7,
+"duration": 0.6,
 "texture": SubResource("AtlasTexture_136in")
 }, {
 "duration": 0.5,
@@ -157,12 +157,12 @@ animations = [{
 "duration": 0.7,
 "texture": SubResource("AtlasTexture_i217r")
 }, {
-"duration": 1.0,
+"duration": 0.5,
 "texture": SubResource("AtlasTexture_0axtq")
 }],
 "loop": 1,
 "name": &"Walking",
-"speed": 8.0
+"speed": 9.0
 }, {
 "frames": [{
 "duration": 1.0,

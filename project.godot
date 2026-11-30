@@ -29,6 +29,8 @@ Music="*res://Scripts/Music.gd"
 
 window/size/viewport_width=160
 window/size/viewport_height=144
+window/size/window_width_override=1906
+window/size/window_height_override=932
 window/stretch/mode="canvas_items"
 
 [input]
