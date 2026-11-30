@@ -3,11 +3,21 @@
 [ext_resource type="Script" uid="uid://iajf3qpsfw2p" path="res://Scripts/BaseGame/UI/TutorialExplainer.gd" id="1_2btx1"]
 [ext_resource type="Theme" uid="uid://d222jy22fkcmw" path="res://Assets/Tilemaps/UI/Button Theme.tres" id="2_2etjn"]
 [ext_resource type="Texture2D" uid="uid://sdlb04hq7l18" path="res://Assets/Tilemaps/UI/Menu Frame.png" id="3_5kypx"]
+[ext_resource type="Texture2D" uid="uid://cdrs40wkjf2d0" path="res://Assets/Tilemaps/UI/Speaker Icons.png" id="4_2etjn"]
+[ext_resource type="Texture2D" uid="uid://b3dju6ld0qori" path="res://Assets/Player/SCout/Scout spritesheet.png" id="5_5kypx"]
+[ext_resource type="Texture2D" uid="uid://dvxqmhbhrvtrl" path="res://Assets/Player/spr_green_sprite_animation-Sheet.png" id="5_d53yi"]
+[ext_resource type="Texture2D" uid="uid://c8e7fthwsld8i" path="res://Assets/Player/Warrior/Warrior Spritesheet.png" id="6_c85em"]
+[ext_resource type="Texture2D" uid="uid://bwrxh126xjqms" path="res://Assets/Player/Guardian/Guardian deflaultShield.png" id="7_qe5m8"]
+[ext_resource type="Texture2D" uid="uid://d0ip7wdu2irh" path="res://Assets/Player/Guardian/Guardian kiteShield.png" id="8_d53yi"]
+[ext_resource type="Texture2D" uid="uid://cvorlpwm4rroc" path="res://Assets/Player/Guardian/Guardian noShield.png" id="9_dbmjp"]
+[ext_resource type="Texture2D" path="res://Assets/Player/Guardian/GuardianKiteShieldToss.tres" id="10_maywb"]
 
-[node name="TutorialExplainer" type="CanvasLayer" unique_id=1719916446]
+[node name="RobotDetails" type="CanvasLayer" unique_id=1719916446]
 process_mode = 3
-layer = 20
+layer = 22
 script = ExtResource("1_2btx1")
+close_on_back_action = true
+show_box_on_ready = true
 
 [node name="Box" type="Control" parent="." unique_id=942257319]
 texture_filter = 1
@@ -36,31 +46,684 @@ grow_vertical = 2
 mouse_filter = 2
 texture = ExtResource("3_5kypx")
 
-[node name="Text" type="Label" parent="Box" unique_id=2043228531]
-z_index = 99
-custom_maximum_size = Vector2(96, 102)
+[node name="PageDisplay" type="Control" parent="Box" unique_id=84461866]
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="MainPage" type="VBoxContainer" parent="Box/PageDisplay" unique_id=739310779]
 layout_mode = 0
 offset_left = 8.0
-offset_top = -28.0
+offset_top = -25.0
 offset_right = 104.0
-offset_bottom = 74.0
+offset_bottom = 73.0
+theme_override_constants/separation = 0
+
+[node name="Title" type="Label" parent="Box/PageDisplay/MainPage" unique_id=2043228531]
+z_index = 99
+custom_minimum_size = Vector2(96, 16)
+custom_maximum_size = Vector2(96, 16)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
+theme_override_constants/line_spacing = -3
+theme_override_font_sizes/font_size = 12
+text = "Robot  Forms"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Control" type="Control" parent="Box/PageDisplay/MainPage" unique_id=1151880047]
+custom_minimum_size = Vector2(32, 16)
+layout_mode = 2
+
+[node name="HBoxContainer" type="HBoxContainer" parent="Box/PageDisplay/MainPage" unique_id=2021731897]
+layout_mode = 2
+
+[node name="Scout" type="Sprite2D" parent="Box/PageDisplay/MainPage/HBoxContainer" unique_id=790597278]
+position = Vector2(48, 0)
+texture = ExtResource("4_2etjn")
+hframes = 3
+vframes = 2
+
+[node name="Warrior" type="Sprite2D" parent="Box/PageDisplay/MainPage/HBoxContainer" unique_id=1882885675]
+position = Vector2(15, 0)
+texture = ExtResource("4_2etjn")
+hframes = 3
+vframes = 2
+frame = 1
+
+[node name="Guardian" type="Sprite2D" parent="Box/PageDisplay/MainPage/HBoxContainer" unique_id=225410294]
+position = Vector2(81, 0)
+texture = ExtResource("4_2etjn")
+hframes = 3
+vframes = 2
+frame = 2
+
+[node name="Control2" type="Control" parent="Box/PageDisplay/MainPage" unique_id=1843794767]
+custom_minimum_size = Vector2(32, 16)
+layout_mode = 2
+
+[node name="Name" type="Label" parent="Box/PageDisplay/MainPage" unique_id=266253074]
+z_index = 99
+custom_minimum_size = Vector2(96, 14)
+custom_maximum_size = Vector2(96, 14)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
+theme_override_constants/line_spacing = -3
+theme_override_font_sizes/font_size = 12
+text = "ROBOT NAME"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Details" type="Label" parent="Box/PageDisplay/MainPage" unique_id=2115174799]
+z_index = 99
+custom_minimum_size = Vector2(96, 36)
+custom_maximum_size = Vector2(96, 36)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
+theme_override_constants/line_spacing = 0
+theme_override_font_sizes/font_size = 8
+text = "SC 0-7  mode l   robo t.  Exce ls 
+at trav ersi ng   diff icult 
+te rrai n   quick ly.   Has   a 
+po werf ul   jump   and   a 
+ stas is   ball   for   free zing 
+th reat s.
+"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="DetailsPageVisitor" type="VBoxContainer" parent="Box/PageDisplay" unique_id=1895244696]
+visible = false
+layout_mode = 0
+offset_left = 7.0
+offset_top = -25.0
+offset_right = 115.0
+offset_bottom = 71.0
+theme_override_constants/separation = 0
+
+[node name="Name" type="Label" parent="Box/PageDisplay/DetailsPageVisitor" unique_id=906244289]
+z_index = 99
+custom_minimum_size = Vector2(96, 8)
+custom_maximum_size = Vector2(96, 8)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
+theme_override_constants/line_spacing = -3
+theme_override_font_sizes/font_size = 11
+text = "Scout"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="ButtonCallout" type="HBoxContainer" parent="Box/PageDisplay/DetailsPageVisitor" unique_id=680693000]
+layout_mode = 2
+
+[node name="Control" type="Control" parent="Box/PageDisplay/DetailsPageVisitor/ButtonCallout" unique_id=761925043]
+custom_minimum_size = Vector2(16, 0)
+layout_mode = 2
+
+[node name="Name" type="Label" parent="Box/PageDisplay/DetailsPageVisitor/ButtonCallout" unique_id=189841071]
+z_index = 99
+custom_minimum_size = Vector2(32, 16)
+custom_maximum_size = Vector2(32, 16)
+layout_mode = 2
 theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
 theme_override_constants/line_spacing = -3
 theme_override_font_sizes/font_size = 8
-text = "You  can  now  Shap eshi ft and Time shift. 
+text = "Action [Z]"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
 
-Sh apes hift -[Ri ght Shif t] /
-[ R1 on Pad]   cycl es  thro ugh 
-your   avai labl e   robo ts.
+[node name="Name2" type="Label" parent="Box/PageDisplay/DetailsPageVisitor/ButtonCallout" unique_id=1371163269]
+z_index = 99
+custom_minimum_size = Vector2(40, 8)
+custom_maximum_size = Vector2(96, 8)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
+theme_override_constants/line_spacing = -3
+theme_override_font_sizes/font_size = 8
+text = "Special [X]"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
 
-Ti mesh ift - [Left Shift ] / 
-[L1 on pad]   Reco rd  a seri es 
-of acti ons  from   one   robot  
-to  be  trig gere d   later   
-by the  scou t  robo t.
+[node name="Control" type="Control" parent="Box/PageDisplay/DetailsPageVisitor" unique_id=1365737091]
+custom_minimum_size = Vector2(0, 4)
+layout_mode = 2
 
-Re cord   the  Warr ior's 
-action s,   so  the   scou t  can 
-ca ll   on   their   aid   later."
+[node name="SpriteDemo" type="HBoxContainer" parent="Box/PageDisplay/DetailsPageVisitor" unique_id=1751485618]
+layout_mode = 2
+theme_override_constants/separation = 32
+
+[node name="Variations" type="VBoxContainer" parent="Box/PageDisplay/DetailsPageVisitor/SpriteDemo" unique_id=970497185]
+layout_mode = 2
+
+[node name="Sprite2D" type="Sprite2D" parent="Box/PageDisplay/DetailsPageVisitor/SpriteDemo/Variations" unique_id=118940723]
+position = Vector2(41, -2)
+texture = ExtResource("5_d53yi")
+hframes = 30
+frame = 9
+
+[node name="Sprite2D2" type="Sprite2D" parent="Box/PageDisplay/DetailsPageVisitor/SpriteDemo/Variations" unique_id=243181843]
+position = Vector2(41, 25)
+texture = ExtResource("5_d53yi")
+hframes = 30
+frame = 11
+
+[node name="Variations2" type="VBoxContainer" parent="Box/PageDisplay/DetailsPageVisitor/SpriteDemo" unique_id=915827656]
+layout_mode = 2
+
+[node name="Sprite2D" type="Sprite2D" parent="Box/PageDisplay/DetailsPageVisitor/SpriteDemo/Variations2" unique_id=1568841698]
+position = Vector2(46, 0)
+texture = ExtResource("5_d53yi")
+hframes = 30
+frame = 15
+
+[node name="Sprite2D2" type="Sprite2D" parent="Box/PageDisplay/DetailsPageVisitor/SpriteDemo/Variations2" unique_id=681223429]
+position = Vector2(46, 24)
+texture = ExtResource("5_d53yi")
+hframes = 30
+frame = 16
+
+[node name="Control2" type="Control" parent="Box/PageDisplay/DetailsPageVisitor" unique_id=1014140451]
+custom_minimum_size = Vector2(0, 4)
+layout_mode = 2
+
+[node name="Name3" type="Label" parent="Box/PageDisplay/DetailsPageVisitor" unique_id=1613495673]
+z_index = 99
+custom_minimum_size = Vector2(24, 8)
+custom_maximum_size = Vector2(24, 8)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
+theme_override_constants/line_spacing = -3
+theme_override_font_sizes/font_size = 8
+text = "Ba se"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Control3" type="Control" parent="Box/PageDisplay/DetailsPageVisitor" unique_id=288832156]
+custom_minimum_size = Vector2(0, 16)
+layout_mode = 2
+
+[node name="Name4" type="Label" parent="Box/PageDisplay/DetailsPageVisitor" unique_id=350793266]
+z_index = 99
+custom_minimum_size = Vector2(26, 8)
+custom_maximum_size = Vector2(26, 8)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
+theme_override_constants/line_spacing = -3
+theme_override_font_sizes/font_size = 8
+text = "Upgrade"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Control4" type="Control" parent="Box/PageDisplay/DetailsPageVisitor" unique_id=1273961145]
+custom_minimum_size = Vector2(0, 8)
+layout_mode = 2
+
+[node name="Name5" type="Label" parent="Box/PageDisplay/DetailsPageVisitor" unique_id=60052919]
+z_index = 99
+custom_minimum_size = Vector2(96, 24)
+custom_maximum_size = Vector2(96, 24)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
+theme_override_constants/line_spacing = -3
+theme_override_font_sizes/font_size = 8
+text = "Upgrade Details"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="DetailsPageScout" type="VBoxContainer" parent="Box/PageDisplay" unique_id=1130004637]
+visible = false
+layout_mode = 0
+offset_left = 7.0
+offset_top = -25.0
+offset_right = 115.0
+offset_bottom = 71.0
+theme_override_constants/separation = 0
+
+[node name="Name" type="Label" parent="Box/PageDisplay/DetailsPageScout" unique_id=731009614]
+z_index = 99
+custom_minimum_size = Vector2(96, 8)
+custom_maximum_size = Vector2(96, 8)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
+theme_override_constants/line_spacing = -3
+theme_override_font_sizes/font_size = 11
+text = "Scout"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="ButtonCallout" type="HBoxContainer" parent="Box/PageDisplay/DetailsPageScout" unique_id=1868444024]
+layout_mode = 2
+
+[node name="Control" type="Control" parent="Box/PageDisplay/DetailsPageScout/ButtonCallout" unique_id=1301411031]
+custom_minimum_size = Vector2(16, 0)
+layout_mode = 2
+
+[node name="Name" type="Label" parent="Box/PageDisplay/DetailsPageScout/ButtonCallout" unique_id=1402005942]
+z_index = 99
+custom_minimum_size = Vector2(32, 16)
+custom_maximum_size = Vector2(32, 16)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
+theme_override_constants/line_spacing = -3
+theme_override_font_sizes/font_size = 8
+text = "Action [Z]"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Name2" type="Label" parent="Box/PageDisplay/DetailsPageScout/ButtonCallout" unique_id=2050038951]
+z_index = 99
+custom_minimum_size = Vector2(40, 8)
+custom_maximum_size = Vector2(96, 8)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
+theme_override_constants/line_spacing = -3
+theme_override_font_sizes/font_size = 8
+text = "Special [X]"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Control" type="Control" parent="Box/PageDisplay/DetailsPageScout" unique_id=1724150282]
+custom_minimum_size = Vector2(0, 4)
+layout_mode = 2
+
+[node name="SpriteDemo" type="HBoxContainer" parent="Box/PageDisplay/DetailsPageScout" unique_id=288703616]
+layout_mode = 2
+theme_override_constants/separation = 32
+
+[node name="Variations" type="VBoxContainer" parent="Box/PageDisplay/DetailsPageScout/SpriteDemo" unique_id=478163996]
+layout_mode = 2
+
+[node name="Sprite2D" type="Sprite2D" parent="Box/PageDisplay/DetailsPageScout/SpriteDemo/Variations" unique_id=869261929]
+position = Vector2(41, 1)
+texture = ExtResource("5_5kypx")
+hframes = 6
+vframes = 8
+frame = 20
+
+[node name="Sprite2D2" type="Sprite2D" parent="Box/PageDisplay/DetailsPageScout/SpriteDemo/Variations" unique_id=1815055048]
+position = Vector2(41, 25)
+texture = ExtResource("5_5kypx")
+hframes = 6
+vframes = 8
+frame = 22
+
+[node name="Variations2" type="VBoxContainer" parent="Box/PageDisplay/DetailsPageScout/SpriteDemo" unique_id=158223711]
+layout_mode = 2
+
+[node name="Sprite2D" type="Sprite2D" parent="Box/PageDisplay/DetailsPageScout/SpriteDemo/Variations2" unique_id=47327485]
+position = Vector2(46, 0)
+texture = ExtResource("5_5kypx")
+hframes = 6
+vframes = 8
+frame = 24
+
+[node name="Sprite2D2" type="Sprite2D" parent="Box/PageDisplay/DetailsPageScout/SpriteDemo/Variations2" unique_id=2044155367]
+position = Vector2(46, 24)
+texture = ExtResource("5_5kypx")
+hframes = 6
+vframes = 8
+frame = 25
+
+[node name="Control2" type="Control" parent="Box/PageDisplay/DetailsPageScout" unique_id=315581853]
+custom_minimum_size = Vector2(0, 4)
+layout_mode = 2
+
+[node name="Name3" type="Label" parent="Box/PageDisplay/DetailsPageScout" unique_id=1834470142]
+z_index = 99
+custom_minimum_size = Vector2(24, 8)
+custom_maximum_size = Vector2(24, 8)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
+theme_override_constants/line_spacing = -3
+theme_override_font_sizes/font_size = 8
+text = "Ba se"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Control3" type="Control" parent="Box/PageDisplay/DetailsPageScout" unique_id=971669561]
+custom_minimum_size = Vector2(0, 16)
+layout_mode = 2
+
+[node name="Name4" type="Label" parent="Box/PageDisplay/DetailsPageScout" unique_id=1077344279]
+z_index = 99
+custom_minimum_size = Vector2(26, 8)
+custom_maximum_size = Vector2(26, 8)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
+theme_override_constants/line_spacing = -3
+theme_override_font_sizes/font_size = 8
+text = "Upgrade"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Control4" type="Control" parent="Box/PageDisplay/DetailsPageScout" unique_id=210975967]
+custom_minimum_size = Vector2(0, 8)
+layout_mode = 2
+
+[node name="Name5" type="Label" parent="Box/PageDisplay/DetailsPageScout" unique_id=714348137]
+z_index = 99
+custom_minimum_size = Vector2(96, 24)
+custom_maximum_size = Vector2(96, 24)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
+theme_override_constants/line_spacing = -3
+theme_override_font_sizes/font_size = 8
+text = "Upgrade Details"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="DetailsPageWarrior" type="VBoxContainer" parent="Box/PageDisplay" unique_id=1096523280]
+visible = false
+layout_mode = 0
+offset_left = 7.0
+offset_top = -25.0
+offset_right = 115.0
+offset_bottom = 71.0
+theme_override_constants/separation = 0
+
+[node name="Name" type="Label" parent="Box/PageDisplay/DetailsPageWarrior" unique_id=52530308]
+z_index = 99
+custom_minimum_size = Vector2(96, 8)
+custom_maximum_size = Vector2(96, 8)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
+theme_override_constants/line_spacing = -3
+theme_override_font_sizes/font_size = 11
+text = "Warrior"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="ButtonCallout" type="HBoxContainer" parent="Box/PageDisplay/DetailsPageWarrior" unique_id=1941264672]
+layout_mode = 2
+
+[node name="Control" type="Control" parent="Box/PageDisplay/DetailsPageWarrior/ButtonCallout" unique_id=544622660]
+custom_minimum_size = Vector2(16, 0)
+layout_mode = 2
+
+[node name="Name" type="Label" parent="Box/PageDisplay/DetailsPageWarrior/ButtonCallout" unique_id=1689996147]
+z_index = 99
+custom_minimum_size = Vector2(32, 16)
+custom_maximum_size = Vector2(32, 16)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
+theme_override_constants/line_spacing = -3
+theme_override_font_sizes/font_size = 8
+text = "Action [Z]"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Name2" type="Label" parent="Box/PageDisplay/DetailsPageWarrior/ButtonCallout" unique_id=1052389880]
+z_index = 99
+custom_minimum_size = Vector2(40, 8)
+custom_maximum_size = Vector2(96, 8)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
+theme_override_constants/line_spacing = -3
+theme_override_font_sizes/font_size = 8
+text = "Special [X]"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Control" type="Control" parent="Box/PageDisplay/DetailsPageWarrior" unique_id=1112496680]
+custom_minimum_size = Vector2(0, 4)
+layout_mode = 2
+
+[node name="SpriteDemo" type="HBoxContainer" parent="Box/PageDisplay/DetailsPageWarrior" unique_id=1649308637]
+layout_mode = 2
+theme_override_constants/separation = 32
+
+[node name="Variations" type="VBoxContainer" parent="Box/PageDisplay/DetailsPageWarrior/SpriteDemo" unique_id=916217455]
+layout_mode = 2
+
+[node name="Sprite2D" type="Sprite2D" parent="Box/PageDisplay/DetailsPageWarrior/SpriteDemo/Variations" unique_id=216549702]
+position = Vector2(42, 1)
+texture = ExtResource("6_c85em")
+hframes = 6
+vframes = 8
+frame = 20
+
+[node name="Sprite2D2" type="Sprite2D" parent="Box/PageDisplay/DetailsPageWarrior/SpriteDemo/Variations" unique_id=292571032]
+position = Vector2(42, 25)
+texture = ExtResource("6_c85em")
+hframes = 6
+vframes = 8
+frame = 25
+
+[node name="Variations2" type="VBoxContainer" parent="Box/PageDisplay/DetailsPageWarrior/SpriteDemo" unique_id=1683773739]
+layout_mode = 2
+
+[node name="Sprite2D" type="Sprite2D" parent="Box/PageDisplay/DetailsPageWarrior/SpriteDemo/Variations2" unique_id=1568130151]
+position = Vector2(44, 0)
+texture = ExtResource("6_c85em")
+hframes = 6
+vframes = 8
+frame = 22
+
+[node name="Sprite2D2" type="Sprite2D" parent="Box/PageDisplay/DetailsPageWarrior/SpriteDemo/Variations2" unique_id=1705630033]
+position = Vector2(44, 24)
+texture = ExtResource("6_c85em")
+hframes = 6
+vframes = 8
+frame = 27
+
+[node name="Control2" type="Control" parent="Box/PageDisplay/DetailsPageWarrior" unique_id=40768473]
+custom_minimum_size = Vector2(0, 4)
+layout_mode = 2
+
+[node name="Name3" type="Label" parent="Box/PageDisplay/DetailsPageWarrior" unique_id=1079201732]
+z_index = 99
+custom_minimum_size = Vector2(24, 8)
+custom_maximum_size = Vector2(24, 8)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
+theme_override_constants/line_spacing = -3
+theme_override_font_sizes/font_size = 8
+text = "Ba se"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Control3" type="Control" parent="Box/PageDisplay/DetailsPageWarrior" unique_id=387002132]
+custom_minimum_size = Vector2(0, 16)
+layout_mode = 2
+
+[node name="Name4" type="Label" parent="Box/PageDisplay/DetailsPageWarrior" unique_id=1088543645]
+z_index = 99
+custom_minimum_size = Vector2(26, 8)
+custom_maximum_size = Vector2(26, 8)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
+theme_override_constants/line_spacing = -3
+theme_override_font_sizes/font_size = 8
+text = "Upgrade"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Control4" type="Control" parent="Box/PageDisplay/DetailsPageWarrior" unique_id=556255730]
+custom_minimum_size = Vector2(0, 8)
+layout_mode = 2
+
+[node name="Name5" type="Label" parent="Box/PageDisplay/DetailsPageWarrior" unique_id=789676606]
+z_index = 99
+custom_minimum_size = Vector2(96, 24)
+custom_maximum_size = Vector2(96, 24)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
+theme_override_constants/line_spacing = -3
+theme_override_font_sizes/font_size = 8
+text = "Upgrade Details"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="DetailsPageGuardian" type="VBoxContainer" parent="Box/PageDisplay" unique_id=663339369]
+visible = false
+layout_mode = 0
+offset_left = 7.0
+offset_top = -25.0
+offset_right = 115.0
+offset_bottom = 71.0
+theme_override_constants/separation = 0
+
+[node name="Name" type="Label" parent="Box/PageDisplay/DetailsPageGuardian" unique_id=678644986]
+z_index = 99
+custom_minimum_size = Vector2(96, 8)
+custom_maximum_size = Vector2(96, 8)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
+theme_override_constants/line_spacing = -3
+theme_override_font_sizes/font_size = 11
+text = "Guardian"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="ButtonCallout" type="HBoxContainer" parent="Box/PageDisplay/DetailsPageGuardian" unique_id=1379793190]
+layout_mode = 2
+
+[node name="Control" type="Control" parent="Box/PageDisplay/DetailsPageGuardian/ButtonCallout" unique_id=1636113982]
+custom_minimum_size = Vector2(16, 0)
+layout_mode = 2
+
+[node name="Name" type="Label" parent="Box/PageDisplay/DetailsPageGuardian/ButtonCallout" unique_id=478521739]
+z_index = 99
+custom_minimum_size = Vector2(32, 16)
+custom_maximum_size = Vector2(32, 16)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
+theme_override_constants/line_spacing = -3
+theme_override_font_sizes/font_size = 8
+text = "Action [Z]"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Name2" type="Label" parent="Box/PageDisplay/DetailsPageGuardian/ButtonCallout" unique_id=1994339542]
+z_index = 99
+custom_minimum_size = Vector2(40, 8)
+custom_maximum_size = Vector2(96, 8)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
+theme_override_constants/line_spacing = -3
+theme_override_font_sizes/font_size = 8
+text = "Special [X]"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Control" type="Control" parent="Box/PageDisplay/DetailsPageGuardian" unique_id=640074287]
+custom_minimum_size = Vector2(0, 4)
+layout_mode = 2
+
+[node name="SpriteDemo" type="HBoxContainer" parent="Box/PageDisplay/DetailsPageGuardian" unique_id=1149965305]
+layout_mode = 2
+theme_override_constants/separation = 32
+
+[node name="Variations" type="VBoxContainer" parent="Box/PageDisplay/DetailsPageGuardian/SpriteDemo" unique_id=1719544391]
+layout_mode = 2
+
+[node name="Sprite2D" type="Sprite2D" parent="Box/PageDisplay/DetailsPageGuardian/SpriteDemo/Variations" unique_id=193402044]
+position = Vector2(37, 4)
+texture = ExtResource("7_qe5m8")
+hframes = 6
+vframes = 14
+frame = 20
+
+[node name="Sprite2D2" type="Sprite2D" parent="Box/PageDisplay/DetailsPageGuardian/SpriteDemo/Variations" unique_id=2138336831]
+position = Vector2(37, 25)
+texture = ExtResource("8_d53yi")
+hframes = 6
+vframes = 11
+frame = 28
+
+[node name="Variations2" type="VBoxContainer" parent="Box/PageDisplay/DetailsPageGuardian/SpriteDemo" unique_id=1370018993]
+layout_mode = 2
+
+[node name="Sprite2D" type="Sprite2D" parent="Box/PageDisplay/DetailsPageGuardian/SpriteDemo/Variations2" unique_id=1649535783]
+position = Vector2(42, 0)
+texture = ExtResource("7_qe5m8")
+hframes = 6
+vframes = 11
+frame = 39
+
+[node name="Sprite2D3" type="Sprite2D" parent="Box/PageDisplay/DetailsPageGuardian/SpriteDemo/Variations2" unique_id=1832699895]
+position = Vector2(35, 24)
+texture = ExtResource("9_dbmjp")
+hframes = 6
+vframes = 11
+frame = 40
+
+[node name="Sprite2D2" type="Sprite2D" parent="Box/PageDisplay/DetailsPageGuardian/SpriteDemo/Variations2" unique_id=1797756264]
+position = Vector2(62, 40)
+rotation = 1.5707964
+texture = ExtResource("10_maywb")
+
+[node name="Control2" type="Control" parent="Box/PageDisplay/DetailsPageGuardian" unique_id=586114996]
+custom_minimum_size = Vector2(0, 4)
+layout_mode = 2
+
+[node name="Name3" type="Label" parent="Box/PageDisplay/DetailsPageGuardian" unique_id=1070931844]
+z_index = 99
+custom_minimum_size = Vector2(24, 8)
+custom_maximum_size = Vector2(24, 8)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
+theme_override_constants/line_spacing = -3
+theme_override_font_sizes/font_size = 8
+text = "Ba se"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Control3" type="Control" parent="Box/PageDisplay/DetailsPageGuardian" unique_id=1687076551]
+custom_minimum_size = Vector2(0, 16)
+layout_mode = 2
+
+[node name="Name4" type="Label" parent="Box/PageDisplay/DetailsPageGuardian" unique_id=601651013]
+z_index = 99
+custom_minimum_size = Vector2(26, 8)
+custom_maximum_size = Vector2(26, 8)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
+theme_override_constants/line_spacing = -3
+theme_override_font_sizes/font_size = 8
+text = "Upgrade"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Control4" type="Control" parent="Box/PageDisplay/DetailsPageGuardian" unique_id=1342367678]
+custom_minimum_size = Vector2(0, 8)
+layout_mode = 2
+
+[node name="Name5" type="Label" parent="Box/PageDisplay/DetailsPageGuardian" unique_id=941937678]
+z_index = 99
+custom_minimum_size = Vector2(96, 24)
+custom_maximum_size = Vector2(96, 24)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
+theme_override_constants/line_spacing = -3
+theme_override_font_sizes/font_size = 8
+text = "Upgrade Details"
+horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3

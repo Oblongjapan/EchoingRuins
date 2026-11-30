@@ -6,6 +6,7 @@ signal quick_travel_requested(checkpoint: Checkpoint)
 
 const RUINS_MAP_SCENE: PackedScene = preload("res://Scenes/Management/RuinsMap.tscn")
 const UNLOCK_TRACK_SCENE: PackedScene = preload("res://Scenes/BaseGame/UI/UnlockTrack.tscn")
+const ROBOT_DETAILS_SCENE: PackedScene = preload("res://Scenes/BaseGame/UI/RobotDetails.tscn")
 const OPTIONS_MENU_SCENE: PackedScene = preload("res://Scenes/BaseGame/UI/OptionsMenu.tscn")
 const INPUT_BLOCKER_SCRIPT := preload("res://Scripts/BaseGame/UI/InputBlocker.gd")
 ## Seconds between the steps of the scripted Quick Travel.
@@ -16,6 +17,7 @@ const SCRIPTED_STEP_TIME := 0.5
 @onready var extra_menu: VBoxContainer = $Root/ExtraMenu
 @onready var shift_order_button: Button = $Root/ExtraMenu/ShiftOrder
 @onready var reward_track_button: Button = $Root/ExtraMenu/RewardTrack
+@onready var robot_details_button: Button = $Root/ExtraMenu/RobotDetails
 @onready var options_button: Button = $Root/ExtraMenu/Options
 @onready var back_button: Button = $Root/ExtraMenu/Back
 @onready var main_menu: VBoxContainer = $Root/VBoxContainer
@@ -26,6 +28,7 @@ const SCRIPTED_STEP_TIME := 0.5
 var _menu_items: Array[CanvasItem] = []
 var _ruins_map: RuinsMap
 var _unlock_track: CanvasLayer
+var _robot_details: CanvasLayer
 var _options_canvas_layer: CanvasLayer
 var _options_menu: OptionsMenu
 var _hud: GameHud
@@ -47,6 +50,7 @@ func _ready() -> void:
 	extra_button.pressed.connect(_open_extra_menu)
 	shift_order_button.pressed.connect(_open_shift_order)
 	reward_track_button.pressed.connect(_open_unlock_track)
+	robot_details_button.pressed.connect(_open_robot_details)
 	options_button.pressed.connect(_open_options_menu)
 	back_button.pressed.connect(_show_main_menu)
 	restart_button.pressed.connect(_on_restart_checkpoint_pressed)
@@ -54,8 +58,12 @@ func _ready() -> void:
 	exit_button.pressed.connect(_on_exit_pressed)
 	_update_quick_travel_button()
 
+func _exit_tree() -> void:
+	if is_instance_valid(_robot_details):
+		_robot_details.queue_free()
+
 func _unhandled_input(event: InputEvent) -> void:
-	if _ruins_map != null or _unlock_track != null or _options_menu != null or _hud != null or event.is_echo():
+	if _ruins_map != null or _unlock_track != null or _robot_details != null or _options_menu != null or _hud != null or event.is_echo():
 		return
 	if _is_open and event.is_action_pressed("action"):
 		var focus_owner := get_viewport().gui_get_focus_owner()
@@ -157,6 +165,21 @@ func _on_unlock_track_closed() -> void:
 		_set_menu_visible(true)
 		_open_extra_menu()
 		reward_track_button.grab_focus()
+
+func _open_robot_details() -> void:
+	_set_menu_visible(false)
+	_robot_details = ROBOT_DETAILS_SCENE.instantiate() as CanvasLayer
+	_robot_details.connect(&"closed", _on_robot_details_closed, CONNECT_ONE_SHOT)
+	get_viewport().add_child(_robot_details)
+
+func _on_robot_details_closed() -> void:
+	if is_instance_valid(_robot_details):
+		_robot_details.queue_free()
+	_robot_details = null
+	if _is_open:
+		_set_menu_visible(true)
+		_open_extra_menu()
+		robot_details_button.grab_focus()
 
 func _open_options_menu() -> void:
 	_set_menu_visible(false)

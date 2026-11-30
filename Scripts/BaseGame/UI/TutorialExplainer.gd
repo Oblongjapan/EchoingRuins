@@ -8,6 +8,10 @@ extends CanvasLayer
 
 signal _advance_requested
 signal _choice_made(confirmed: bool)
+signal closed
+
+@export var close_on_back_action := false
+@export var show_box_on_ready := false
 
 const ADVANCE_ACTIONS: Array[StringName] = [&"action", &"special", &"interact", &"ui_accept"]
 const CONFIRM_ACTIONS: Array[StringName] = [&"action", &"ui_accept"]
@@ -36,7 +40,7 @@ var _no_button: Button
 var _yes_selected := false
 
 func _ready() -> void:
-	_box.hide()
+	_box.visible = show_box_on_ready
 
 ## Plays each text in order and returns after the last one is dismissed.
 ## A line is a Dictionary: {"text": String}.
@@ -140,6 +144,10 @@ func _input(event: InputEvent) -> void:
 		_handle_choice_input(event)
 		return
 	if not event.is_pressed() or event.is_echo():
+		return
+	if close_on_back_action and (event.is_action_pressed("special") or event.is_action_pressed("ui_cancel")):
+		closed.emit()
+		get_viewport().set_input_as_handled()
 		return
 	if _waiting and Time.get_ticks_msec() - _shown_at_msec >= _lockout_msec:
 		var advance := event is InputEventMouseButton
