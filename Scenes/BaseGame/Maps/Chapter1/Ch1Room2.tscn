@@ -6,7 +6,10 @@
 [ext_resource type="TileSet" uid="uid://bl4viyt00eueh" path="res://Assets/Objects/Gooppipes.tres" id="4_wkn7k"]
 [ext_resource type="Script" uid="uid://djrd57of11tgm" path="res://Scripts/BaseGame/Objects/Hazards/LightningTrap.gd" id="5_vu3c7"]
 [ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Collectibles/Collectible.tscn" id="6_2wg10"]
+[ext_resource type="Texture2D" uid="uid://1xu6jf3ccief" path="res://Assets/Tilemaps/Objects/Collectibles/Lore Collectible2.png" id="7_2pw2p"]
 [ext_resource type="PackedScene" uid="uid://bq86u2h8qwusi" path="res://Scenes/BaseGame/Objects/Interactables/Ladder.tscn" id="7_78di2"]
+[ext_resource type="Texture2D" uid="uid://bgxpw1ukefsg1" path="res://Assets/Tilemaps/Objects/Collectibles/Lore Collectible.png" id="8_smp8e"]
+[ext_resource type="Texture2D" uid="uid://3mvpy4bcctlj" path="res://Assets/Tilemaps/Objects/Collectibles/Lore Collectible3.png" id="9_0vbuc"]
 [ext_resource type="Script" uid="uid://b4q07cqagdixh" path="res://Scripts/BaseGame/Story/StoryText.gd" id="story_text"]
 [ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Interactables/StoryTrigger.tscn" id="story_trigger"]
 
@@ -40,16 +43,12 @@ sources/1 = SubResource("TileSetAtlasSource_2u4wh")
 [sub_resource type="Resource" id="Resource_first_tutorial"]
 script = ExtResource("story_text")
 frame = 1
-text = "You gathered an artifact!
-Collect them to unlock lore details, or upgrades for your actions.
-You've unlocked an upgrade To your jump. You can drop through thin platforms if you hold the down input while pressing Jump."
+text = "You gathered an artifact! Collect them to unlock lore details, or upgrades for your actions. You've unlocked an upgrade To your jump. You can drop through thin platforms if you hold the down input while pressing Jump."
 
 [sub_resource type="Resource" id="Resource_second_tutorial"]
 script = ExtResource("story_text")
 frame = 1
-text = "Gathering a second Artifact upgrades your Stasis Ball projectile.
-Holding Down when firing the projectile changes its angle to aim it upward.
-Aiming the Stasis Ball at the pipe is easier than trying to freeze the hazard as it falls."
+text = "Gathering a second Artifact upgrades your Stasis Ball projectile. Holding Down when firing the projectile changes its angle to aim it upward. Aiming the Stasis Ball at the pipe is easier than trying to freeze the hazard as it falls."
 
 [node name="MapSection" type="Node2D" unique_id=1430627421]
 
@@ -74,19 +73,32 @@ script = ExtResource("5_vu3c7")
 texture_filter = 3
 position = Vector2(54.837944, 154.5766)
 scale = Vector2(0.5621694, 0.5621694)
+sprite_texture = ExtResource("7_2pw2p")
 artifact_version = 2
+sprite_vframes = 3
+sprite_animated = true
+sprite_default_frame_duration = 0.11236
+sprite_frame_durations = Array[float]([0.11236, 0.11236, 0.11236])
 auto_collect = true
 
 [node name="Collectible2" parent="." unique_id=2094275306 instance=ExtResource("6_2wg10")]
 texture_filter = 3
 position = Vector2(104.89896, -6.9233017)
+sprite_texture = ExtResource("8_smp8e")
 artifact_version = 3
+sprite_vframes = 4
+sprite_animated = true
+sprite_frame_durations = Array[float]([1.0, 0.166667, 0.16, 0.16])
 auto_collect = true
 
 [node name="Collectible3" parent="." unique_id=929463381 instance=ExtResource("6_2wg10")]
 texture_filter = 3
 position = Vector2(7, 265)
+sprite_texture = ExtResource("9_0vbuc")
 artifact_version = 4
+sprite_vframes = 9
+sprite_animated = true
+sprite_frame_durations = Array[float]([1.0, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1])
 auto_collect = true
 
 [node name="Ladder" parent="." unique_id=940584332 instance=ExtResource("7_78di2")]

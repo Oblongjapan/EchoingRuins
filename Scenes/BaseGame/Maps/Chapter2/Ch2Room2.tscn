@@ -17,7 +17,7 @@
 [ext_resource type="TileSet" uid="uid://7mkrt23k2ulc" path="res://Assets/Tilemaps/Objects/Hazards/LightningTrap.tres" id="hazard_tiles"]
 [ext_resource type="Script" uid="uid://djrd57of11tgm" path="res://Scripts/BaseGame/Objects/Hazards/LightningTrap.gd" id="lightning_script"]
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_2fq6x"]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_eoahl"]
 size = Vector2(4, 32)
 
 [sub_resource type="Resource" id="Resource_n883y"]
@@ -30,9 +30,7 @@ metadata/_custom_type_script = "uid://b4q07cqagdixh"
 script = ExtResource("14_kmgr6")
 frame = 1
 text = "Combat
-Hostile robots roam these Mines.
-Freeze your foes with Stasis Ball, or carve them up with the Warrior form.
-The Warrior can do a quick Slash or a slow powerful Slash Combo that strikes in 3 parts."
+Hostile robots roam these Mines. Freeze your foes with Stasis Ball, or carve them up with the Warrior form. The Warrior can do a quick Slash or a slow powerful Slash Combo that strikes in 3 parts."
 metadata/_custom_type_script = "uid://b4q07cqagdixh"
 
 [node name="MapSection" type="Node2D" unique_id=1430627421]
@@ -84,7 +82,7 @@ opening_delay = 0.0
 
 [node name="CollisionShape2D" parent="Barrier2" index="0" unique_id=580186623]
 position = Vector2(2, 16)
-shape = SubResource("RectangleShape2D_2fq6x")
+shape = SubResource("RectangleShape2D_eoahl")
 
 [node name="Door" parent="." unique_id=71259409 instance=ExtResource("7_2n0vg")]
 rotation = -1.5707964

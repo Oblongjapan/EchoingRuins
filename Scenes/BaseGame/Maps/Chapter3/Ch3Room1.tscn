@@ -38,8 +38,13 @@ text = "This 'sub-agent' should help us reach the Lower Blast Furnace. Hopefully
 script = ExtResource("story_text")
 frame = 1
 speaker = 3
-text = "The Guardian's Block Stance can stop hazards and enemies.
+text = "
+
+The Guardian's Block Stance can stop hazards and enemies.
+
 The Shield Toss special can be used to provide a moving platform.
+
+
 You also unlocked the Shift Cancel Upgrade.
 Shapeshifting after certain actions let them finish playing out while you control the next form."
 

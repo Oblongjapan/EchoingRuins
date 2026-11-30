@@ -5,18 +5,18 @@ signal closed
 
 const MAX_COLLECTIBLES := 30
 const REWARDS := {
-	1: " Scou t\nUpgr ade\n Drop    Thro ugh",
-	2: " Scou t\nUpgr ade\n Angl ed   Shot",
+	1: " Scout\n Upgrade\n Drop Through",
+	2: " Scout\n Upgrade\n Angled Shot",
 	4: "LoreUnlock1",
 	6: "LoreUnlock2",
 	8: "LoreUnlock3",
-	10: " Shap eshi ft\nUpgr ade\n Shif t   Jump",
+	10: " Shapeshift\n Upgrade\n Shift Jump",
 	12: "LoreUnlock4",
 	15: "LoreUnlock5",
 	18: "LoreUnlock6",
-	20: "Wa rrio r\nUpgr ade\nRo cket Jump",
+	20: "Warrior\n Upgrade\n RocketJump",
 	23: "LoreUnlock7",
-	25: "Gu ardi an\nUpgr ade\n Angl ed   Toss",
+	25: "Guardian \n Upgrade\n Angled Toss",
 	27: "LoreUnlock8",
 	28: "LoreUnlock9",
 	30: "LoreUnlock10",
@@ -73,8 +73,8 @@ func _set_track_location(location: int) -> void:
 
 func _refresh_track() -> void:
 	_amount_label.text = "%d/%d" % [mini(Economy.collectibles_gathered, MAX_COLLECTIBLES), MAX_COLLECTIBLES]
-	_current_label.text = "[X%d]" % _track_location
-	_next_label.text = "[X%d]" % (_track_location + 1)
+	_current_label.text = str(_track_location)
+	_next_label.text = str(_track_location + 1)
 	var reward_details: String = REWARDS.get(_track_location, "")
 	if _track_location == 20 and not Economy.is_story_form_unlocked("WARRIOR"):
 		reward_details = "???"

@@ -1,9 +1,10 @@
 [gd_scene format=4 uid="uid://1s46ip54g0px"]
 
-[ext_resource type="Script" path="res://Scripts/BaseGame/UI/UnlockTrack.gd" id="1_mx6bh"]
+[ext_resource type="Script" uid="uid://bjoer15x78eqd" path="res://Scripts/BaseGame/UI/UnlockTrack.gd" id="1_mx6bh"]
 [ext_resource type="Theme" uid="uid://d222jy22fkcmw" path="res://Assets/Tilemaps/UI/Button Theme.tres" id="2_dfra4"]
 [ext_resource type="Texture2D" uid="uid://sdlb04hq7l18" path="res://Assets/Tilemaps/UI/Menu Frame.png" id="3_hwegg"]
 [ext_resource type="Texture2D" uid="uid://cw4bajnjiy7mn" path="res://Assets/Tilemaps/Terrain/Fire Room Floor, Walls and Platforms.png" id="4_dfra4"]
+[ext_resource type="FontFile" uid="uid://cicnfrefjud1q" path="res://Assets/Fonts/Ithaca-LVB75.ttf" id="4_hwegg"]
 
 [sub_resource type="TileMapPattern" id="TileMapPattern_hwegg"]
 tile_data = PackedInt32Array(65536, 65537, 1, 1, 1, 0, 65537, 262145, 0, 2, 131073, 0, 65538, 262145, 2, 65539, 65537, 1)
@@ -82,10 +83,11 @@ custom_minimum_size = Vector2(64, 24)
 custom_maximum_size = Vector2(64, 32)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
-theme_override_constants/line_spacing = -3
+theme_override_constants/line_spacing = 0
+theme_override_fonts/font = ExtResource("4_hwegg")
 theme_override_font_sizes/font_size = 8
-text = " Arti fact s
- Gath ered"
+text = " Artifacts
+ Gathered"
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
@@ -97,6 +99,7 @@ custom_maximum_size = Vector2(32, 32)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
 theme_override_constants/line_spacing = -3
+theme_override_fonts/font = ExtResource("4_hwegg")
 theme_override_font_sizes/font_size = 12
 text = "XX/30"
 horizontal_alignment = 1
@@ -117,6 +120,7 @@ custom_maximum_size = Vector2(32, 32)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
 theme_override_constants/line_spacing = 0
+theme_override_fonts/font = ExtResource("4_hwegg")
 theme_override_font_sizes/font_size = 8
 text = " Rewa rd"
 autowrap_mode = 3
@@ -127,7 +131,8 @@ custom_minimum_size = Vector2(64, 32)
 custom_maximum_size = Vector2(64, 32)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
-theme_override_constants/line_spacing = -3
+theme_override_constants/line_spacing = 0
+theme_override_fonts/font = ExtResource("4_hwegg")
 theme_override_font_sizes/font_size = 8
 text = "upgrade
 details
@@ -163,8 +168,9 @@ custom_maximum_size = Vector2(64, 32)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
 theme_override_constants/line_spacing = -3
+theme_override_fonts/font = ExtResource("4_hwegg")
 theme_override_font_sizes/font_size = 12
-text = "[X1]"
+text = "1"
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
@@ -176,8 +182,9 @@ custom_maximum_size = Vector2(48, 32)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
 theme_override_constants/line_spacing = -3
+theme_override_fonts/font = ExtResource("4_hwegg")
 theme_override_font_sizes/font_size = 12
-text = "[X2]"
+text = "2"
 horizontal_alignment = 2
 vertical_alignment = 1
 autowrap_mode = 3

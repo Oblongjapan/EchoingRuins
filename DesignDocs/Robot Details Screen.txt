@@ -1,0 +1,72 @@
+Robot Details Screen:
+
+'RobotDetails.tscn' contains information about each of the player's robot forms.
+
+- 'RobotDetails/Box/PageDisplay/MainPage' is the main landing page. The player can choose between 3 options at the locations of the various SPrites in '.../PageDisplay/MainPage/HBoxContainer', and the selection cursor starts on the middle robot. The user can move it to the left side if Warrior is unlocked, or the right side if Guardian is unlocked.
+- Locked forms should not show their art, and should only show the static VFX animation play is used in the UI hud for switching characters.
+- Clicking confirm on a robot brings up the details page for that Robot Form, hiding the visibility of the Main Page, and turning on visibility for the specific form's details page.
+- When the player only has the Alien Form, the Main Page is skipped and '.../PageDisplay/DetailsPageVisitor' is displayed when arriving in the scene.
+
+- The main page should dynamically update '.../MainPage/Name' and '.../MainPage/Details' to show the Name and Details of the Robot Form represented by the robot sprite image that the player's selection cursor is located on.
+- Once in a details page, the player's selection cursor starts on the top left of the 2x2 grid of selectable things. The top left depicts the characters Base Action, top right is Base Special. Bottom left is Upgrade Action, and Bottom right is Upgrade Special. '.../DetailsPageScout/Details' displays the text for the currently selected Action/Special. Ensure that the correct scene path is used based on which Robot Form is being displayed in the Details Page.
+- Wire up the text strings below into the Robot Details Screen as described above.
+
+----
+Alien Class
+------
+Visitor from beyond the stars. Adept at interacting with technology. Can't jump very well under GAIA's gravity. New form needed.
+
+-----
+Alien Upgrade
+-----
+
+Base Action = Jump into the air. GAIA's gravity makes reaching a useful height difficult.
+Base Special = Statis Ball allows hazards or enemies to be frozen in place and used as a platform.
+Upgrade Action = Drop Through platforms can be done by holding Down while pressing Jump. Only available on thin platforms.
+Upgrade Special = Angled Shot allows the Stasis Ball to be aimed upward while on the ground, or downward while in the air. Hold Down while pressing Stasis Ball to use Angled Shot.
+
+
+
+----
+Scout Class
+------
+SC0-7 model robot. Excels at traversing difficult terrain quickly. Has a powerful jump and a stasis ball for freezing threats.
+
+-----
+Scout Upgrade
+-----
+
+Base Action = Jump with the Scout's powerful legs that can reach heights that The Visitor's jump could not.
+Base Special = Statis Ball allows hazards or enemies to be frozen in place and used as a platform.
+Upgrade Action = Drop Through platforms can be done by holding Down while pressing Jump. Only available on thin platforms.
+Upgrade Special = Angled Shot allows the Stasis Ball to be aimed upward while on the ground, or downward while in the air. Hold Down while pressing Stasis Ball to use Angled Shot.
+
+
+----
+Warrior Class
+------
+WR-10R model robot. Excels at combat, clearing obstacles, or hitting switches from a distance.
+
+-----
+Warrior Upgrade
+-----
+
+Base Action = Slash can quickly hit switches or enemies in front of the Warrior.
+Base Special = Slash Combo performs 3 high damage attacks with lunging movement. Slow to start, but deadly.
+Upgrade Action = Blast Hammer allows the Warrior do destroy barriers throughout the ruins by holding Down when pressing the Action input.
+Upgrade Special = Rocket Jump uses the Blast Hammer to launch the Warrior into the air, even higher than Scout's Jump. Hold down while pressing Special to use.
+
+
+----
+Guardian Class
+------
+GR-DN model robot. Excels at  combat, hazard mitigation, and teammate transport.
+
+-----
+Guardian Upgrade
+-----
+
+Base Action = Block Stance provides a barrier against hazards and enemies to the front. Can move slightly while in Black Stance.
+Base Special =  Shield Toss can hit switches or enemies, but it can also be used to provide a moving platform for your other Robots.
+Upgrade Action = Kite Stance allows the shield to be help above the Guardian's head to provide a higher platform or for riding Updrafts. Hold Up when pressing Block Stance.
+Upgrade Special = Angled Toss allows the Shield Toss to go higher or lower for extra platform control. Can use either Up or Down when pressing Special.

@@ -215,7 +215,15 @@ func show_progress_message(message: String) -> void:
 
 func show_artifact_and_upgrade_unlocked() -> void:
 	show_progress_message("Artifact Found")
-	show_progress_message("Upgrade   Unlocked")
+	match Economy.collectibles_gathered:
+		10:
+			show_progress_message("Shift Jump Unlocked")
+		20:
+			show_progress_message("Rocket Jump Unlocked")
+		25:
+			show_progress_message("Angled Toss Unlocked")
+		_:
+			show_progress_message("Upgrade   Unlocked")
 
 func _drain_progress_messages() -> void:
 	if _playing_progress_messages:
