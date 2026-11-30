@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://iajf3qpsfw2p" path="res://Scripts/BaseGame/UI/TutorialExplainer.gd" id="1_script"]
 [ext_resource type="Theme" uid="uid://d222jy22fkcmw" path="res://Assets/Tilemaps/UI/Button Theme.tres" id="2_emjbf"]
 [ext_resource type="Texture2D" uid="uid://sdlb04hq7l18" path="res://Assets/Tilemaps/UI/Menu Frame.png" id="3_2lky4"]
+[ext_resource type="FontFile" uid="uid://cicnfrefjud1q" path="res://Assets/Fonts/Ithaca-LVB75.ttf" id="4_ithaca"]
 
 [node name="TutorialExplainer" type="CanvasLayer" unique_id=1719916446]
 process_mode = 3
@@ -38,29 +39,23 @@ texture = ExtResource("3_2lky4")
 
 [node name="Text" type="Label" parent="Box" unique_id=2043228531]
 z_index = 99
-custom_maximum_size = Vector2(96, 102)
+custom_maximum_size = Vector2(96, 98)
 layout_mode = 0
 offset_left = 8.0
-offset_top = -28.0
+offset_top = -25.0
 offset_right = 104.0
-offset_bottom = 74.0
+offset_bottom = 73.0
 theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
-theme_override_constants/line_spacing = -3
-theme_override_font_sizes/font_size = 8
-text = "You  can  now  Shap eshi ft and Time shift. 
+theme_override_constants/line_spacing = 0
+theme_override_fonts/font = ExtResource("4_ithaca")
+theme_override_font_sizes/font_size = 9
+text = "You can now Shapeshift and Time shift.
 
-Sh apes hift -[Ri ght Shif t] /
-[ R1 on Pad]   cycl es  thro ugh 
-your   avai labl e   robo ts.
+Shapeshift - [Right Shift] / [R1 on Pad] cycles through your available robots.
 
-Ti mesh ift - [Left Shift ] / 
-[L1 on pad]   Reco rd  a seri es 
-of acti ons  from   one   robot  
-to  be  trig gere d   later   
-by the  scou t  robo t.
+Timeshift - [Left Shift] / [L1 on pad] Record a series of actions from one robot to be triggered later by the scout robot.
 
-Re cord   the  Warr ior's 
-action s,   so  the   scou t  can 
-ca ll   on   their   aid   later."
+Record the Warrior's actions, so the scout can call on their aid later."
+horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3

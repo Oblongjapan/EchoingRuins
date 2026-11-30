@@ -15,19 +15,12 @@
 [sub_resource type="Resource" id="Resource_intro_alien"]
 script = ExtResource("story_text")
 speaker = 2
-text = "Sco ut!  I  sho uld   hav e 
-kno wn  you   wer e  beh ind 
-the se hac ks. I can  see 
-tha t dea cti vat ion   was 
-too   gen ero us  a 
-com pro mis e. "
+text = "Scout! I should have known you were behind these hacks. I can see that deactivation was too generous a compromise."
 
 [sub_resource type="Resource" id="Resource_intro_boss"]
 script = ExtResource("story_text")
 speaker = 2
-text = "Now   I  mus t  con sid er  a 
-mor e...  PER MAN ENT 
-sol uti on."
+text = "Now I must consider a more... PERMANENT solution."
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_hwp8w"]
 size = Vector2(4, 48)
@@ -35,52 +28,29 @@ size = Vector2(4, 48)
 [sub_resource type="Resource" id="Resource_warrior_plus_1"]
 script = ExtResource("story_text")
 speaker = 2
-text = "Tha nks   for   fin din g  my 
-rea l  bod y,  MAJ .  And 
-mos t  imp ort ant ly,  my 
-pre cio us   Bla st  
-Ham mer ."
+text = "Thanks for finding my real body, MAJ. And most importantly, my precious Blast Hammer."
 
 [sub_resource type="Resource" id="Resource_warrior_plus_2"]
 script = ExtResource("story_text")
-text = "You   are   wel com e,  but   I 
-am  not   MAJ .  I  ass ume 
-tha t's   who   was   last 
-inh abi tin g  your  'rea l 
-bod y'."
+text = "You are welcome, but I am not MAJ. I assume that's who was last inhabiting your 'real body'."
 
 [sub_resource type="Resource" id="Resource_warrior_plus_3"]
 script = ExtResource("story_text")
 speaker = 2
-text = "Awa iti ng  you r  ord ers 
-MAJ .  Jus t  tel l  me   wha t 
-to  SMA SH!"
+text = "Awaiting your orders MAJ. Just tell me what to SMASH!"
 
 [sub_resource type="Resource" id="Resource_warrior_plus_4"]
 script = ExtResource("story_text")
-text = "Hmm m.  It  app ear s  tha t 
-the se   Ech oes    can not 
-hea r   me.  Fur the r 
-inv est iga tio n   may 
-imp rov e   my   aff ini ty 
-wit h   the   tim eli ne 
-rup tur e. "
+text = "Hmmm. It appears that these Echoes cannot hear me. Further investigation may improve my affinity with the timeline rupture."
 
 [sub_resource type="Resource" id="Resource_warrior_plus_5"]
 script = ExtResource("story_text")
-text = "The re  mus t  hav e  bee n 
-oth er  act ors   in 
-wha tev er   bef ell   the 
-pla net 's   mis sin g 
-inh abi tan ts."
+text = "There must have been other actors in whatever befell the planet's missing inhabitants."
 
 [sub_resource type="Resource" id="Resource_warrior_plus_6"]
 script = ExtResource("story_text")
 speaker = 1
-text = "Fin d  the   Gua rdi an ...  
-in  the   Bla st  Fur nac e...
-In  the   sou th eas t 
-sector."
+text = "Find the Guardian... in the Blast Furnace... In the southeast sector."
 
 [node name="MapSection" type="Node2D" unique_id=1430627421]
 
