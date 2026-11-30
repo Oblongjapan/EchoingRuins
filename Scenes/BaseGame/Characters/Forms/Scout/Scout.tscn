@@ -14,8 +14,9 @@ angled_shoot_animation = &"ShootAngled"
 position = Vector2(51.000004, 119)
 scale = Vector2(1.2, 1.2)
 sprite_frames = ExtResource("3_scout_frames")
-frame = 4
-frame_progress = 0.41442117
+animation = &"Climb"
+frame = 0
+frame_progress = 0.0
 
 [node name="Projectile" parent="." index="2" unique_id=1716521885]
 visible = true

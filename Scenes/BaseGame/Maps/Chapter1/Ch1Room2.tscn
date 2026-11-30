@@ -40,33 +40,16 @@ sources/1 = SubResource("TileSetAtlasSource_2u4wh")
 [sub_resource type="Resource" id="Resource_first_tutorial"]
 script = ExtResource("story_text")
 frame = 1
-text = "You   gath ered    an   arti fact ! 
-
-Co llect  them   to  unlock 
-lo re   details,   or   upgr ades 
-fo r   your    acti ons. 
-
-Yo u've  unlo cked   an  upgrade
-To  your   jump. You  can  drop 
-th rough  thin   pla tfor ms  if 
-you  hold   the  down   input 
-wh ile   pressing    Jump."
+text = "You gathered an artifact!
+Collect them to unlock lore details, or upgrades for your actions.
+You've unlocked an upgrade To your jump. You can drop through thin platforms if you hold the down input while pressing Jump."
 
 [sub_resource type="Resource" id="Resource_second_tutorial"]
 script = ExtResource("story_text")
 frame = 1
-text = "Ga ther ing   a   seco nd 
-Ar tifact   upgrades    your 
-St asis    Ball    proj ect ile. 
-
-Ho ldin g   Down   when    firi ng 
-the  proj ectile   chan ges  
-it s  angle  to  aim  it  upwa rd. 
-
-Ai ming   the   Stas is   Ball   at 
-th e   pipe    is    easier   than 
-tr ying   to  freeze  the 
-ha zard   as   it   falls."
+text = "Gathering a second Artifact upgrades your Stasis Ball projectile.
+Holding Down when firing the projectile changes its angle to aim it upward.
+Aiming the Stasis Ball at the pipe is easier than trying to freeze the hazard as it falls."
 
 [node name="MapSection" type="Node2D" unique_id=1430627421]
 

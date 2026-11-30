@@ -15,7 +15,7 @@ const CANCEL_ACTIONS: Array[StringName] = [&"special", &"ui_cancel"]
 const SWITCH_ACTIONS: Array[StringName] = [&"ui_left", &"ui_right", &"ui_up", &"ui_down"]
 # Ignores presses right after a text appears so a held button doesn't skip it.
 const SKIP_LOCKOUT_MSEC := 250
-# The text area of the frame, relative to the Box: 96 x 96. A choice splits it into a 24, 48 and 24 pixel band.
+# The choice text area, relative to the Box: 96 x 96. A choice splits it into a 24, 48 and 24 pixel band.
 const TEXT_LEFT := 8.0
 const TEXT_TOP := -24.0
 const TEXT_WIDTH := 96.0
@@ -45,15 +45,17 @@ func play(lines: Array, lockout_msec := SKIP_LOCKOUT_MSEC) -> void:
 		await show_line(line, lockout_msec)
 	hide_box()
 
-## Shows one text and returns once the player dismisses it. The frame stays up afterwards.
+## Shows one text and returns once the player dismisses it. A text that doesn't fit the text area is split into pages
+## at word boundaries and each page waits for its own dismissal. The frame stays up afterwards.
 func show_line(line: Dictionary, lockout_msec := SKIP_LOCKOUT_MSEC) -> void:
-	_text.text = str(line["text"])
 	_box.show()
-	_shown_at_msec = Time.get_ticks_msec()
 	_lockout_msec = lockout_msec
-	_waiting = true
-	await _advance_requested
-	_waiting = false
+	for page in TextPaginator.split(_text, str(line["text"])):
+		_text.text = page
+		_shown_at_msec = Time.get_ticks_msec()
+		_waiting = true
+		await _advance_requested
+		_waiting = false
 
 func hide_box() -> void:
 	_box.hide()
@@ -85,6 +87,7 @@ func _build_choice_layout(header: String, question: String) -> void:
 	header_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	header_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	header_label.add_theme_color_override("font_color", font_color)
+	header_label.add_theme_font_override("font", _text.get_theme_font("font"))
 	header_label.add_theme_font_size_override("font_size", CHOICE_FONT_SIZE)
 	_box.add_child(header_label)
 

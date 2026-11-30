@@ -23,23 +23,25 @@ func _ready() -> void:
 	_box.hide()
 
 ## Plays each line in order and returns after the last one is dismissed.
-## A line is a Dictionary: {"text": String, "speaker": ManagementFrames.SPEAKER_*}.
+## A line is a Dictionary: {"text": String, "speaker": StoryText.DialogueIcon}.
 func play(lines: Array, lockout_msec := SKIP_LOCKOUT_MSEC) -> void:
 	for line: Dictionary in lines:
 		await show_line(line, lockout_msec)
 	hide_box()
 
-## Shows one line and returns once the player dismisses it. The box stays up afterwards, so the next line can follow
-## without a flicker. `lockout_msec` is how long clicks are ignored after the line appears.
+## Shows one line and returns once the player dismisses it. A line that doesn't fit the text area is split into pages
+## at word boundaries and each page waits for its own dismissal. The box stays up afterwards, so the next line can
+## follow without a flicker. `lockout_msec` is how long clicks are ignored after each page appears.
 func show_line(line: Dictionary, lockout_msec := SKIP_LOCKOUT_MSEC) -> void:
-	_text.text = str(line["text"])
 	_speaker.frame = int(line["speaker"])
 	_box.show()
-	_shown_at_msec = Time.get_ticks_msec()
 	_lockout_msec = lockout_msec
-	_waiting = true
-	await _advance_requested
-	_waiting = false
+	for page in TextPaginator.split(_text, str(line["text"])):
+		_text.text = page
+		_shown_at_msec = Time.get_ticks_msec()
+		_waiting = true
+		await _advance_requested
+		_waiting = false
 
 func hide_box() -> void:
 	_box.hide()

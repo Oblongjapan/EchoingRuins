@@ -14,69 +14,34 @@
 
 [sub_resource type="Resource" id="Resource_guardian_1"]
 script = ExtResource("story_text")
-text = "Hmm m. Thi s  mod el  see ms 
-hea vy  and   slo w,  but 
-dur abl e.  Lik ely 
-des ign ed   with   law 
-enf orc eme nt  or  com bat 
-sup por t  in  min d."
+text = "Hmmm. This model seems heavy and slow, but durable. Likely designed with law enforcement or combat support in mind."
 
 [sub_resource type="Resource" id="Resource_guardian_2"]
 script = ExtResource("story_text")
-text = "The   shi eld   see ms  to 
-hav e  som e  int ere sti ng 
-pro per tie s.  It cou ld 
-lik ely   be  use d  as  a 
-pla tfo rm,  eve n  whe n 
-thr own ."
+text = "The shield seems to have some interesting properties. It could likely be used as a platform, even when thrown."
 
 [sub_resource type="Resource" id="Resource_guardian_3"]
 script = ExtResource("story_text")
 speaker = 3
-text = "MAJ ?  Aga in?   Why   shu t 
-us  dow n  in  the   fir st 
-pla ce  if  you   kee p 
-nee din g  one   mor e 
-fav our ."
+text = "MAJ? Again? Why shut us down in the first place if you keep needing one more favour."
 
 [sub_resource type="Resource" id="Resource_guardian_4"]
 script = ExtResource("story_text")
 speaker = 3
-text = "Wha t's  wit h  the   sub - 
-age nt?   Can   we  at lea st 
-go  fin d  my  mod ifi ed 
-GR- DN?   I'm det ect ing
-it in the  low er  lev els 
-of  the   Bla st  Fur nac e."
+text = "What's with the sub-agent? Can we at least go find my modified GR-DN? I'm detecting it in the lower levels of the Blast Furnace."
 
 [sub_resource type="Resource" id="Resource_guardian_5"]
 script = ExtResource("story_text")
-text = "Thi s  'sub -ag ent ' sho uld 
-hel p  us  rea ch  the 
-Low er   Bla st  Fur nac e. 
-Hop efu lly   it  can  hel p 
-us  pie ce  tog eth er  
-wha t hap pe ned   her e  on gai a"
+text = "This 'sub-agent' should help us reach the Lower Blast Furnace. Hopefully it can help us piece together what happened here on gaia"
 
 [sub_resource type="Resource" id="Resource_guardian_6"]
 script = ExtResource("story_text")
 frame = 1
 speaker = 3
-text = " The    Guar dian 's     Bloc k 
- Stan ce    can   stop    haza rds 
- and    enem ies. 
-
- The   Shie ld   Toss    spec ial 
- can   be   used   to   prov ide   a 
- movi ng     plat form.
-
- You also  unlo cked  the 
- Shif t   Canc el   Upgr ade. 
-
- Shap eshi ftin g   after 
- cert ain   acti ons   let  them 
- fini sh   play ing  out  whi le   
- you  cont rol  the   next   form ."
+text = "The Guardian's Block Stance can stop hazards and enemies.
+The Shield Toss special can be used to provide a moving platform.
+You also unlocked the Shift Cancel Upgrade.
+Shapeshifting after certain actions let them finish playing out while you control the next form."
 
 [node name="MapSection" type="Node2D" unique_id=1430627421]
 

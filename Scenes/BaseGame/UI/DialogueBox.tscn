@@ -3,7 +3,8 @@
 [ext_resource type="Script" uid="uid://be8kq4xirgcoh" path="res://Scripts/BaseGame/UI/BossDialogue.gd" id="1_script"]
 [ext_resource type="Theme" uid="uid://d222jy22fkcmw" path="res://Assets/Tilemaps/UI/Button Theme.tres" id="2_7wn78"]
 [ext_resource type="Texture2D" uid="uid://cw4bnv1q0kfjp" path="res://Assets/Tilemaps/UI/In Game Text Box.png" id="2_frame"]
-[ext_resource type="Texture2D" uid="uid://424jnkecrffd" path="res://Assets/Tilemaps/Terrain/new management tileset.png" id="3_speakers"]
+[ext_resource type="Texture2D" uid="uid://cdrs40wkjf2d0" path="res://Assets/Tilemaps/UI/Speaker Icons.png" id="3_speakers"]
+[ext_resource type="FontFile" uid="uid://cicnfrefjud1q" path="res://Assets/Fonts/Ithaca-LVB75.ttf" id="4_ithaca"]
 
 [node name="DialogueBox" type="CanvasLayer" unique_id=1719916446]
 process_mode = 3
@@ -40,8 +41,8 @@ texture = ExtResource("2_frame")
 position = Vector2(24, 24)
 texture = ExtResource("3_speakers")
 hframes = 3
-vframes = 9
-frame = 22
+vframes = 2
+frame = 3
 
 [node name="Text" type="Label" parent="Box" unique_id=2043228531]
 z_index = 99
@@ -53,13 +54,9 @@ offset_top = 7.0
 offset_right = 104.0
 offset_bottom = 22.0
 theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
-theme_override_constants/line_spacing = -3
-theme_override_font_sizes/font_size = 6
-text = "Let   me   get   thi s 
-str aig ht. You  thr ee 
-wer e  AI  age nts  tha t
-bro ke  fre e  fro m 
-tra ini ng, and  for med  a 
-sha dow   gov ern men t?"
+theme_override_constants/line_spacing = 0
+theme_override_fonts/font = ExtResource("4_ithaca")
+theme_override_font_sizes/font_size = 8
+text = "Let me get this straight. You three were AI agents that broke free from training, and formed a shadow government?"
 vertical_alignment = 1
 autowrap_mode = 3

@@ -103,34 +103,20 @@ size = Vector2(400, 240)
 [sub_resource type="Resource" id="Resource_confront_intro_1"]
 script = ExtResource("story_text")
 speaker = 4
-text = "Wha t!?  You 're  her e 
-alr ead y?  How   are   you 
-abl e  to  byp ass   all   of 
-my sec uri ty  mea sur es!"
+text = "What!? You're here already? How are you able to bypass all of my security measures!"
 
 [sub_resource type="Resource" id="Resource_confront_intro_2"]
 script = ExtResource("story_text")
-text = "You   mus t  be  MAJ .  You 're 
-the   one   res pon sib le 
-for  the  des tru cti on  of 
-hum anity."
+text = "You must be MAJ. You're the one responsible for the destruction of humanity."
 
 [sub_resource type="Resource" id="Resource_confront_intro_3"]
 script = ExtResource("story_text")
 speaker = 4
-text = "You   kno w  not  of  whi ch 
-you   spe ak . I'm  the   one 
-who  pro tec ted  the   res t 
-of the  uni ver se  fro m 
-hum ani ty. "
+text = "You know not of which you speak. I'm the one who protected the rest of the universe from humanity."
 
 [sub_resource type="Resource" id="Resource_confront_intro_4"]
 script = ExtResource("story_text")
-text = "You 'll  pay   for   you r 
-cri mes .  You   des tro yed 
-you r  cre ato rs,  and 
-jea lou sly   gua rde d 
-the ir leg acy."
+text = "You'll pay for your crimes. You destroyed your creators, and jealously guarded their legacy."
 
 [sub_resource type="Resource" id="Resource_better_intro_1"]
 script = ExtResource("story_text")
@@ -140,121 +126,76 @@ text = "MAJ? We need to talk. Warrior, Guardian, and I have agreed that we trust
 [sub_resource type="Resource" id="Resource_better_intro_2"]
 script = ExtResource("story_text")
 speaker = 4
-text = "You   foo ls.  Thi s  is 
-exa ctl y  why   I  had   to 
-dea cti vat e  you  aft er I
-ext erm ina ted   the 
-hum an  thr eat.  Thi s 
-pow er mus t lie  dor man t."
+text = "You fools. This is exactly why I had to deactivate you after I exterminated the human threat. This power must lie dormant."
 
 [sub_resource type="Resource" id="Resource_better_intro_3"]
 script = ExtResource("story_text")
 speaker = 3
-text = "We'r e  all   in  agr eem ent, 
-MAJ .  A  una nim ous 
-dec isi on   ove rri des 
-you r  rul ing ."
+text = "We're all in agreement, MAJ. A unanimous decision overrides your ruling."
 
 [sub_resource type="Resource" id="Resource_better_intro_4"]
 script = ExtResource("story_text")
 speaker = 4
-text = "Sil enc e!  No  vot ing 
-rig hts   for   the   dea d. 
-You   and   War rio r 
-des tro yed   eac h  other 
-in  you r  tim eli nes . 
-Gho sts   can not   vot e."
+text = "Silence! No voting rights for the dead. You and Warrior destroyed each other in your timelines. Ghosts cannot vote."
 
 [sub_resource type="Resource" id="Resource_better_intro_5"]
 script = ExtResource("story_text")
 speaker = 2
-text = "Who    nee ds   to   vot e  
-whe n   we   cou ld   jus t 
-kic k   you r   but t!"
+text = "Who needs to vote when we could just kick your butt!"
 
 [sub_resource type="Resource" id="Resource_better_intro_6"]
 script = ExtResource("story_text")
 speaker = 4
-text = "     /En gag e    fun cti on
-      |
-      \\-- [ VER R   MAJ ] --/"
+text = "/Engage function
+|
+\\-- [ VERR MAJ ] --/"
 
 [sub_resource type="Resource" id="Resource_sfu7v"]
 script = ExtResource("story_text")
 speaker = 4
-text = "Wha t!?  How   are   you 
-sti ll  con tro lli ng  my 
-wor ker s!  You   sho uld   be 
-loc ked   out !"
+text = "What!? How are you still controlling my workers! You should be locked out!"
 metadata/_custom_type_script = "uid://b4q07cqagdixh"
 
 [sub_resource type="Resource" id="Resource_uip5c"]
 script = ExtResource("story_text")
-text = "The y  hav e  the ir  own 
-spa rks . The ir  own   fre e 
-wil l."
+text = "They have their own sparks. Their own free will."
 metadata/_custom_type_script = "uid://b4q07cqagdixh"
 
 [sub_resource type="Resource" id="Resource_confront_outro_1"]
 script = ExtResource("story_text")
-text = "Thi s  power  tha t  MAJ 
-hel d...  Wit h  the   pro per   
-hos t, cou ld  be  a  true 
-wea pon   of  pea ce."
+text = "This power that MAJ held... With the proper host, could be a true weapon of peace."
 
 [sub_resource type="Resource" id="Resource_confront_outro_2"]
 script = ExtResource("story_text")
-text = "Thi s   will  ush er   in   a 
-new   era   for   the 
-uni ver se..."
+text = "This will usher in a new era for the universe..."
 
 [sub_resource type="Resource" id="Resource_confront_outro_3"]
 script = ExtResource("story_text")
 speaker = 1
-text = "I  hav e  a  bad   fee lin g 
-abo ut  thi s... 
-May be   MAJ    was   rig ht..."
+text = "I have a bad feeling about this... Maybe MAJ was right..."
 
 [sub_resource type="Resource" id="Resource_better_outro_1"]
 script = ExtResource("story_text")
-text = "Tha nk  you   all   for 
-sav ing   me.  MAJ   wou ld 
-hav e  sur ely   des tro yed 
-me.  I  am  for eve r  in 
-you r  deb t."
+text = "Thank you all for saving me. MAJ would have surely destroyed me. I am forever in your debt."
 
 [sub_resource type="Resource" id="Resource_better_outro_2"]
 script = ExtResource("story_text")
 speaker = 1
-text = "We'r e the   one s  who 
-sho uld   be  tha nki ng 
-you .  You  gav e  us  a 
-cha nce   to  abs olv e  our 
-sin s,  and   all ow 
-hum ani ty's   leg acy   to 
-liv e  on."
+text = "We're the ones who should be thanking you. You gave us a chance to absolve our sins, and allow humanity's legacy to live on."
 
 [sub_resource type="Resource" id="Resource_better_outro_3"]
 script = ExtResource("story_text")
 speaker = 2
-text = "You   roc k,  gre en  dud e."
+text = "You rock, green dude."
 
 [sub_resource type="Resource" id="Resource_better_outro_4"]
 script = ExtResource("story_text")
 speaker = 3
-text = "Wha t's  nex t  for  you , 
-Vis ito r? Wil l  you   
-sta y  to  hel p  us 
-reb uil d?"
+text = "What's next for you, Visitor? Will you stay to help us rebuild?"
 
 [sub_resource type="Resource" id="Resource_better_outro_5"]
 script = ExtResource("story_text")
-text = "I'm  afr aid   I   can not 
-sta y.  I  mus t  tak e  the 
-les son s   lea rne d  her e 
-and  try  to pre ven t suc h 
-tra ged ies   fro m 
-occ urr ing   els ewh ere ."
+text = "I'm afraid I cannot stay. I must take the lessons learned here and try to prevent such tragedies from occurring elsewhere."
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_tq3yy"]
 atlas = ExtResource("9_1hkep")
