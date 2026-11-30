@@ -55,9 +55,14 @@ func _ready() -> void:
 	if toggle_mode and sync_across_rooms:
 		for id in _get_link_ids():
 			add_to_group(SYNC_GROUP_PREFIX + id)
-	if toggle_mode and start_active:
+	if toggle_mode:
+		var initial_state := start_active
+		for id in _get_link_ids():
+			if Story.has_switch_link_state(id):
+				initial_state = Story.is_switch_link_active(id)
+				break
 		# Waits a frame so every linked object has joined its group.
-		_set_pressed.call_deferred(true)
+		_set_pressed.call_deferred(initial_state)
 	if hit_to_activate:
 		if not toggle_mode:
 			_active_timer = Timer.new()
@@ -152,6 +157,9 @@ func _set_pressed(pressed: bool, from_sync := false) -> void:
 				targets.append(target)
 	for target in targets:
 		target.set_switch_pressed(pressed)
+	if toggle_mode and not from_sync:
+		for id in ids:
+			Story.set_switch_link_state(id, pressed)
 	if from_sync or not toggle_mode or not sync_across_rooms:
 		return
 	var others: Array[Node] = []

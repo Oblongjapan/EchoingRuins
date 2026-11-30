@@ -26,10 +26,36 @@ const LINK_CONFRONT := 80
 const LINK_BETTER_WAY := 81
 
 ## The Quick Travel button of the pause menu only shows once this is on.
-var quick_travel_unlocked := false
+var quick_travel_unlocked := false:
+	set(value):
+		if quick_travel_unlocked == value:
+			return
+		quick_travel_unlocked = value
+		_save_progress()
 
 var _active_links := {}
 var _played_triggers := {}
+var _persistent_switch_links := {}
+var _unlocked_stations := {}
+var _defeated_bosses := {}
+var _collected_artifacts := {}
+
+
+func _ready() -> void:
+	var data := ProgressSave.get_story_data()
+	for link_id: int in data.get("active_links", []):
+		_active_links[link_id] = true
+	for key: String in data.get("played_triggers", []):
+		_played_triggers[key] = true
+	for link_id: String in data.get("switch_links", {}).keys():
+		_persistent_switch_links[StringName(link_id)] = bool(data["switch_links"][link_id])
+	for key: String in data.get("unlocked_stations", []):
+		_unlocked_stations[key] = true
+	for key: String in data.get("defeated_bosses", []):
+		_defeated_bosses[key] = true
+	for key: String in data.get("collected_artifacts", []):
+		_collected_artifacts[key] = true
+	quick_travel_unlocked = bool(data.get("quick_travel_unlocked", false))
 
 
 ## A Link ID of 0 means "no Link ID" and always counts as active.
@@ -47,6 +73,7 @@ func set_link(link_id: int, active := true) -> void:
 	for target in get_tree().get_nodes_in_group(Door.LINK_GROUP_PREFIX + str(link_id)):
 		target.set_switch_pressed(active)
 	link_changed.emit(link_id, active)
+	_save_progress()
 
 
 func has_trigger_played(key: String) -> bool:
@@ -54,11 +81,103 @@ func has_trigger_played(key: String) -> bool:
 
 
 func mark_trigger_played(key: String) -> void:
+	if _played_triggers.has(key):
+		return
 	_played_triggers[key] = true
+	_save_progress()
+
+
+func set_switch_link_state(link_id: StringName, active: bool) -> void:
+	if link_id == &"" or _persistent_switch_links.get(link_id) == active:
+		return
+	_persistent_switch_links[link_id] = active
+	_save_progress()
+
+
+func has_switch_link_state(link_id: StringName) -> bool:
+	return _persistent_switch_links.has(link_id)
+
+
+func is_switch_link_active(link_id: StringName) -> bool:
+	return bool(_persistent_switch_links.get(link_id, false))
+
+
+func has_station_unlocked(key: String) -> bool:
+	return _unlocked_stations.has(key)
+
+
+func mark_station_unlocked(key: String) -> void:
+	if _unlocked_stations.has(key):
+		return
+	_unlocked_stations[key] = true
+	_save_progress()
+
+
+func has_boss_been_defeated(key: String) -> bool:
+	return _defeated_bosses.has(key)
+
+
+func mark_boss_defeated(key: String) -> void:
+	if _defeated_bosses.has(key):
+		return
+	_defeated_bosses[key] = true
+	_save_progress()
+
+
+func has_artifact_collected(key: String) -> bool:
+	return _collected_artifacts.has(key)
+
+
+func mark_artifact_collected(key: String) -> void:
+	if _collected_artifacts.has(key):
+		return
+	_collected_artifacts[key] = true
+	_save_progress()
+
+
+func restore_active_links() -> void:
+	for link_id: int in _active_links:
+		for target in get_tree().get_nodes_in_group(Door.LINK_GROUP_PREFIX + str(link_id)):
+			target.set_switch_pressed(true)
 
 
 func reset() -> void:
 	_active_links.clear()
 	_played_triggers.clear()
+	_persistent_switch_links.clear()
+	_unlocked_stations.clear()
+	_defeated_bosses.clear()
+	_collected_artifacts.clear()
 	quick_travel_unlocked = false
 	Economy.reset_story_progress()
+	_save_progress()
+
+
+func _save_progress() -> void:
+	var active_links: Array[int] = []
+	for link_id: int in _active_links:
+		active_links.append(link_id)
+	var played_triggers: Array[String] = []
+	for key: String in _played_triggers:
+		played_triggers.append(key)
+	var switch_links: Dictionary = {}
+	for link_id: StringName in _persistent_switch_links:
+		switch_links[str(link_id)] = _persistent_switch_links[link_id]
+	var unlocked_stations: Array[String] = []
+	for key: String in _unlocked_stations:
+		unlocked_stations.append(key)
+	var defeated_bosses: Array[String] = []
+	for key: String in _defeated_bosses:
+		defeated_bosses.append(key)
+	var collected_artifacts: Array[String] = []
+	for key: String in _collected_artifacts:
+		collected_artifacts.append(key)
+	ProgressSave.save_story_data({
+		"active_links": active_links,
+		"played_triggers": played_triggers,
+		"switch_links": switch_links,
+		"unlocked_stations": unlocked_stations,
+		"defeated_bosses": defeated_bosses,
+		"collected_artifacts": collected_artifacts,
+		"quick_travel_unlocked": quick_travel_unlocked,
+	})

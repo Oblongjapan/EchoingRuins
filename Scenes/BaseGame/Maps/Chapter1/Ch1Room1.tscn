@@ -1,8 +1,6 @@
 [gd_scene format=4 uid="uid://clgw1yl5ywjpd"]
 
-[ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Collectibles/Collectible.tscn" id="1_dw1e1"]
 [ext_resource type="TileSet" uid="uid://b3tpgi4fg85uw" path="res://BGtile_set.tres" id="1_trov1"]
-[ext_resource type="Texture2D" uid="uid://b8tfjwvtaf1le" path="res://Assets/Tilemaps/Objects/Collectibles/Lore Collectible7.png" id="2_rs11a"]
 [ext_resource type="TileSet" uid="uid://bl4viyt00eueh" path="res://Assets/Objects/Gooppipes.tres" id="4_xi2a8"]
 [ext_resource type="PackedScene" uid="uid://p5qdcxkjhxyr" path="res://Scenes/BaseGame/Objects/Interactables/Door.tscn" id="6_trov1"]
 [ext_resource type="PackedScene" uid="uid://dnej86nyl6187" path="res://Scenes/BaseGame/Objects/Interactables/Switch.tscn" id="7_xi2a8"]
@@ -11,16 +9,6 @@
 [ext_resource type="TileSet" uid="uid://b5p0ovw0nhw7c" path="res://Terrains.tres" id="terrain_shared"]
 
 [node name="MapSection" type="Node2D" unique_id=1430627421]
-
-[node name="Collectible" parent="." unique_id=517977401 instance=ExtResource("1_dw1e1")]
-z_index = 1
-texture_filter = 3
-position = Vector2(169, 11)
-sprite_texture = ExtResource("2_rs11a")
-sprite_vframes = 9
-sprite_animated = true
-sprite_frame_durations = Array[float]([0.3, 0.3, 0.05, 0.3, 0.1, 0.1, 0.1, 0.1, 0.4])
-counts_toward_story = false
 
 [node name="Background" type="TileMapLayer" parent="." unique_id=1049655259]
 z_index = -1

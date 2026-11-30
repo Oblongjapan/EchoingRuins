@@ -60,6 +60,10 @@ func _ready() -> void:
 	set_process(false)
 	set_physics_process(require_landing)
 	body_entered.connect(_on_body_entered)
+	if Story.has_boss_been_defeated(_get_boss_key()):
+		_is_boss_defeated = true
+		if spawn_unlock_station:
+			call_deferred("_restore_unlock_station")
 
 func _physics_process(_delta: float) -> void:
 	if Engine.is_editor_hint() or _fight_started or _is_boss_defeated:
@@ -127,8 +131,21 @@ func _start_fight() -> void:
 func _on_boss_defeated(_defeated_boss: Node) -> void:
 	Music.play_regular_music()
 	_is_boss_defeated = true
+	Story.mark_boss_defeated(_get_boss_key())
 	_release_room()
 	boss_defeated.emit()
+
+func _restore_unlock_station() -> void:
+	for child in get_parent().get_children():
+		if child is UnlockRobot:
+			return
+	var station := UNLOCK_ROBOT_SCENE.instantiate() as UnlockRobot
+	station.form = unlock_station_form
+	get_parent().add_child(station)
+	station.global_position = ($BossSpawnPoint as Node2D).global_position
+
+func _get_boss_key() -> String:
+	return str(get_path())
 
 # Plays the first available StoryTrigger of a list, and returns once it has finished.
 func _play_story_trigger(paths: Array[NodePath]) -> void:

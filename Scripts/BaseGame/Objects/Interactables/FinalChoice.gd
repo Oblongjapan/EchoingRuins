@@ -13,8 +13,8 @@ extends Area2D
 ## list the tiles to erase.
 
 const TUTORIAL_SCENE := preload("res://Scenes/BaseGame/UI/TutorialExplainer.tscn")
-const CONFRONT_QUESTION := "Confront MAJ without the support of the Robots?"
-const BETTER_WAY_QUESTION := "Show MAJ a better way?"
+const CONFRONT_QUESTION := "Confront MAJ  without the support of the  Robots?"
+const BETTER_WAY_QUESTION := "Show   MAJ   a   better   way?"
 const INTERACT_ACTION := &"interact"
 # Ignores the interact button for a moment after the choice closes so the press can't open it again.
 const REOPEN_LOCKOUT_MSEC := 400
@@ -57,6 +57,10 @@ func _ready() -> void:
 	body_entered.connect(_on_body_entered)
 	body_exited.connect(_on_body_exited)
 	Story.link_changed.connect(_on_link_changed)
+	_done = Story.is_link_active(confront_link_id) or Story.is_link_active(better_way_link_id)
+	if _done and terrain != null:
+		for cell in tiles_removed_on_confirm:
+			terrain.erase_cell(cell)
 
 
 func _process(_delta: float) -> void:
@@ -77,7 +81,7 @@ func _ask() -> void:
 	add_child(explainer)
 	get_tree().paused = true
 	var confirmed: bool = await explainer.ask_choice(
-		"Freed Workers: %d/%d" % [Economy.workers_unlocked, workers_required],
+		"Freed   Workers: %d/%d" % [Economy.workers_unlocked, workers_required],
 		BETTER_WAY_QUESTION if better_way else CONFRONT_QUESTION,
 		better_way,
 	)

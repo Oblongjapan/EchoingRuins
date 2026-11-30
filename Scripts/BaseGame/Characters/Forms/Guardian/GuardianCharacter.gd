@@ -80,11 +80,12 @@ func enable_debug_upgrades() -> void:
 	can_kite = true
 	can_shield_float = true
 
-# The directional variants (Special + up or down, Action + up) stay locked until the Guardian+ is unlocked in the story.
+# The Kite stance unlocks with the Guardian boss; angled toss is a Special upgrade on the Collectible track.
 func _apply_story_unlocks() -> void:
-	var unlocked := Economy.is_story_form_unlocked(Economy.FORM_GUARDIAN_PLUS)
-	can_angled_toss = unlocked
-	can_kite = unlocked
+	var boss_defeated := Economy.is_story_form_unlocked(Economy.FORM_GUARDIAN_PLUS)
+	kite_shield_enabled = boss_defeated
+	can_kite = boss_defeated
+	can_angled_toss = Economy.guardian_angled_toss_unlocked
 
 # The raised shield stops enemy attacks coming from the side it faces. An overhead shield doesn't.
 func take_hit(source: Node = null) -> void:

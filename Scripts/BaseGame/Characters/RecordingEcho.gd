@@ -29,7 +29,7 @@ static func snapshot_visuals(player: PlayerCharacter) -> Array[Dictionary]:
 		if toss.thrower == player and toss.get_parent() != player:
 			sources.append_array(toss.find_children("*", "Sprite2D", true, false))
 	for projectile in player.get_tree().get_nodes_in_group("projectile"):
-		if projectile.get_source() == player:
+		if projectile.has_method("get_source") and projectile.get_source() == player:
 			sources.append_array(projectile.find_children("*", "AnimatedSprite2D", true, false))
 
 	var items: Array[Dictionary] = []

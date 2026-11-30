@@ -22,7 +22,7 @@ const TEXT_WIDTH := 96.0
 const BAND_HEIGHT := 24.0
 const CHOICE_FONT_SIZE := 9
 const BUTTON_FONT_SIZE := 10
-const BUTTON_SIZE := Vector2(40.0, 20.0)
+const BUTTON_SIZE := Vector2(32.0, 18.0)
 
 @onready var _box: Control = $Box
 @onready var _text: Label = $Box/Text
@@ -101,16 +101,20 @@ func _build_choice_layout(header: String, question: String) -> void:
 	buttons.position = Vector2(TEXT_LEFT, TEXT_TOP + BAND_HEIGHT * 3.0)
 	buttons.size = Vector2(TEXT_WIDTH, BAND_HEIGHT)
 	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
-	buttons.add_theme_constant_override("separation", 6)
+	buttons.add_theme_constant_override("separation", 4)
+	var empty_image := Image.create(1, 1, false, Image.FORMAT_RGBA8)
+	empty_image.fill(Color.TRANSPARENT)
+	var empty_icon := ImageTexture.create_from_image(empty_image)
 	_box.add_child(buttons)
-	_yes_button = _make_choice_button("YES", true)
-	_no_button = _make_choice_button("NO", false)
+	_yes_button = _make_choice_button("YES", true, empty_icon)
+	_no_button = _make_choice_button("NO", false, empty_icon)
 	buttons.add_child(_yes_button)
 	buttons.add_child(_no_button)
 
-func _make_choice_button(label: String, confirms: bool) -> Button:
+func _make_choice_button(label: String, confirms: bool, icon: Texture2D) -> Button:
 	var button := Button.new()
 	button.text = label
+	button.icon = icon
 	button.custom_minimum_size = BUTTON_SIZE
 	button.add_theme_font_size_override("font_size", BUTTON_FONT_SIZE)
 	button.pressed.connect(_on_choice_button_pressed.bind(confirms))

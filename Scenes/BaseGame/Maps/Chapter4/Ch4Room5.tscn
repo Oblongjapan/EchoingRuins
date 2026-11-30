@@ -4,10 +4,12 @@
 [ext_resource type="PackedScene" uid="uid://p5qdcxkjhxyr" path="res://Scenes/BaseGame/Objects/Interactables/Door.tscn" id="6_h5tjw"]
 [ext_resource type="PackedScene" uid="uid://dnej86nyl6187" path="res://Scenes/BaseGame/Objects/Interactables/Switch.tscn" id="7_not56"]
 [ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Enemies/EnemySpawner.tscn" id="8_not56"]
-[ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Interactables/UnlockRobot.tscn" id="9_xcr8h"]
+[ext_resource type="PackedScene" uid="uid://dsd7gtk3nr6st" path="res://Scenes/BaseGame/Objects/Interactables/UnlockRobot.tscn" id="9_xcr8h"]
 [ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Collectibles/Collectible.tscn" id="10_4077d"]
+[ext_resource type="Texture2D" uid="uid://1xu6jf3ccief" path="res://Assets/Tilemaps/Objects/Collectibles/Lore Collectible2.png" id="11_11je0"]
 [ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Interactables/AmbushTrigger.tscn" id="11_4077d"]
 [ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Interactables/UnblockerMagnet.tscn" id="12_0cvru"]
+[ext_resource type="Texture2D" uid="uid://oqtwwsh25eo" path="res://Assets/Tilemaps/Objects/Collectibles/Lore Collectible6.png" id="13_tka5g"]
 [ext_resource type="TileSet" uid="uid://b3tpgi4fg85uw" path="res://BGtile_set.tres" id="bg_tileset"]
 [ext_resource type="TileSet" uid="uid://7mkrt23k2ulc" path="res://Assets/Tilemaps/Objects/Hazards/LightningTrap.tres" id="hazard_tiles"]
 [ext_resource type="Script" uid="uid://djrd57of11tgm" path="res://Scripts/BaseGame/Objects/Hazards/LightningTrap.gd" id="lightning_script"]
@@ -99,9 +101,16 @@ force_area_offset = Vector2(190, 52)
 
 [node name="UnlockRobot" parent="." unique_id=1922894344 instance=ExtResource("9_xcr8h")]
 position = Vector2(104, 34)
+form = 5
 
 [node name="Collectible" parent="." unique_id=8817310 instance=ExtResource("10_4077d")]
-position = Vector2(8, 41)
+position = Vector2(13, 39)
+sprite_texture = ExtResource("11_11je0")
+artifact_version = 2
+sprite_vframes = 3
+sprite_animated = true
+sprite_default_frame_duration = 0.11236
+sprite_frame_durations = Array[float]([0.11236, 0.11236, 0.11236])
 
 [node name="AmbushTrigger" parent="." unique_id=834964349 instance=ExtResource("11_4077d")]
 position = Vector2(124, 128)
@@ -137,6 +146,11 @@ forced_spawn_delay_1 = 7.0
 
 [node name="Collectible2" parent="." unique_id=1562592597 instance=ExtResource("10_4077d")]
 position = Vector2(232, 56)
+sprite_texture = ExtResource("13_tka5g")
+artifact_version = 6
+sprite_vframes = 6
+sprite_animated = true
+sprite_frame_durations = Array[float]([0.2, 0.2, 0.2, 0.2, 0.2, 0.2])
 
 [node name="UnblockerMagnet" parent="." unique_id=1797829526 instance=ExtResource("12_0cvru")]
 position = Vector2(202, 10)

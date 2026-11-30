@@ -3,6 +3,7 @@
 [ext_resource type="Texture2D" uid="uid://cdp1s8ne7kmn8" path="res://Assets/Tilemaps/Terrain/Dev Terrain 64x64.png" id="1_qffvm"]
 [ext_resource type="PackedScene" uid="uid://p5qdcxkjhxyr" path="res://Scenes/BaseGame/Objects/Interactables/Door.tscn" id="1_s4gpy"]
 [ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Collectibles/Collectible.tscn" id="2_elnn2"]
+[ext_resource type="Texture2D" uid="uid://mmbos1jwr554" path="res://Assets/Tilemaps/Objects/Collectibles/Lore Collectible5.png" id="3_i5kmm"]
 [ext_resource type="PackedScene" uid="uid://bq86u2h8qwusi" path="res://Scenes/BaseGame/Objects/Interactables/Ladder.tscn" id="5_1xti8"]
 [ext_resource type="PackedScene" uid="uid://dnej86nyl6187" path="res://Scenes/BaseGame/Objects/Interactables/Switch.tscn" id="8_qljwp"]
 [ext_resource type="PackedScene" uid="uid://vrxyb0yclnb8" path="res://Scenes/BaseGame/Objects/Interactables/FireThrower.tscn" id="9_elnn2"]
@@ -47,7 +48,12 @@ height_tiles = 8
 link_id = &"34"
 
 [node name="Collectible" parent="." unique_id=983195005 instance=ExtResource("2_elnn2")]
-position = Vector2(40, 102)
+position = Vector2(139, 24)
+sprite_texture = ExtResource("3_i5kmm")
+artifact_version = 7
+sprite_vframes = 13
+sprite_animated = true
+sprite_frame_durations = Array[float]([0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1])
 
 [node name="Background" type="TileMapLayer" parent="." unique_id=1049655259]
 z_index = -1

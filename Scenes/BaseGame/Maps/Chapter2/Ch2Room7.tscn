@@ -6,7 +6,6 @@
 [ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Bosses/BossFightTrigger.tscn" id="4_yboa1"]
 [ext_resource type="PackedScene" uid="uid://c5br88a61xqkr" path="res://Scenes/BaseGame/Objects/Interactables/Barrier.tscn" id="7_umess"]
 [ext_resource type="Texture2D" uid="uid://cem17jvm2c0u5" path="res://Assets/Tilemaps/Terrain/Barrier.png" id="8_5524y"]
-[ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Collectibles/Collectible.tscn" id="8_cty2i"]
 [ext_resource type="Script" uid="uid://df54touuttkni" path="res://Scripts/BaseGame/Objects/Bosses/BossDefeatChanges.gd" id="boss_defeat_changes"]
 [ext_resource type="TileSet" uid="uid://7mkrt23k2ulc" path="res://Assets/Tilemaps/Objects/Hazards/LightningTrap.tres" id="hazard_tiles"]
 [ext_resource type="Script" uid="uid://djrd57of11tgm" path="res://Scripts/BaseGame/Objects/Hazards/LightningTrap.gd" id="lightning_script"]
@@ -16,43 +15,72 @@
 [sub_resource type="Resource" id="Resource_intro_alien"]
 script = ExtResource("story_text")
 speaker = 2
-text = "Scout! I should have known you were behind these hacks. I can see that deactivation was too generous a compromise. "
+text = "Sco ut!  I  sho uld   hav e 
+kno wn  you   wer e  beh ind 
+the se hac ks. I can  see 
+tha t dea cti vat ion   was 
+too   gen ero us  a 
+com pro mis e. "
 
 [sub_resource type="Resource" id="Resource_intro_boss"]
 script = ExtResource("story_text")
 speaker = 2
-text = "Now I must consider a more... PERMANENT solution."
+text = "Now   I  mus t  con sid er  a 
+mor e...  PER MAN ENT 
+sol uti on."
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_77ixh"]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_hwp8w"]
 size = Vector2(4, 48)
 
 [sub_resource type="Resource" id="Resource_warrior_plus_1"]
 script = ExtResource("story_text")
 speaker = 2
-text = "Thanks for finding my real body, MAJ. And most importantly, my precious Blast Axe."
+text = "Tha nks   for   fin din g  my 
+rea l  bod y,  MAJ .  And 
+mos t  imp ort ant ly,  my 
+pre cio us   Bla st  
+Ham mer ."
 
 [sub_resource type="Resource" id="Resource_warrior_plus_2"]
 script = ExtResource("story_text")
-text = "You are welcome, but I am not MAJ. I assume that's who was last inhabiting your 'real body'."
+text = "You   are   wel com e,  but   I 
+am  not   MAJ .  I  ass ume 
+tha t's   who   was   last 
+inh abi tin g  your  'rea l 
+bod y'."
 
 [sub_resource type="Resource" id="Resource_warrior_plus_3"]
 script = ExtResource("story_text")
 speaker = 2
-text = "Awaiting your orders MAJ. Just tell me what to SMASH!"
+text = "Awa iti ng  you r  ord ers 
+MAJ .  Jus t  tel l  me   wha t 
+to  SMA SH!"
 
 [sub_resource type="Resource" id="Resource_warrior_plus_4"]
 script = ExtResource("story_text")
-text = "Hmmm. It appears that these Echoes cannot hear me. Further investigation may improve my affinity with the timeline rupture. "
+text = "Hmm m.  It  app ear s  tha t 
+the se   Ech oes    can not 
+hea r   me.  Fur the r 
+inv est iga tio n   may 
+imp rov e   my   aff ini ty 
+wit h   the   tim eli ne 
+rup tur e. "
 
 [sub_resource type="Resource" id="Resource_warrior_plus_5"]
 script = ExtResource("story_text")
-text = "There must have been other actors in whatever befell the planet's missing inhabitants."
+text = "The re  mus t  hav e  bee n 
+oth er  act ors   in 
+wha tev er   bef ell   the 
+pla net 's   mis sin g 
+inh abi tan ts."
 
 [sub_resource type="Resource" id="Resource_warrior_plus_6"]
 script = ExtResource("story_text")
 speaker = 1
-text = "Find the Guardian in the Blast Furnace.
-In the south east sector."
+text = "Fin d  the   Gua rdi an ...  
+in  the   Bla st  Fur nac e...
+In  the   sou th eas t 
+sector."
 
 [node name="MapSection" type="Node2D" unique_id=1430627421]
 
@@ -64,7 +92,7 @@ tile_set = ExtResource("1_rexwj")
 
 [node name="Terrain" type="TileMapLayer" parent="." unique_id=460704582]
 texture_filter = 3
-tile_map_data = PackedByteArray("AAAKAAkAAgACAAEAAAAKAAgAAgACAAEAAAAKAAcAAgACAAEAAAAKAAYAAgACAAEAAAAKAAUAAgACAAEAAAAKAAQAAgABAAEAAAAKAAMAAgADAAEAAAAKAAIAAgAAAAIAAAAKAAAAAgACAAEAAAAKAAEAAgACAAEAAAAAAP//AgADAAEAAAABAP//AgACAAIAAAACAP//AgADAAEAAAADAP//AgACAAEAAAAEAP//AgACAAEAAAAFAP//AgADAAEAAAAGAP//AgABAAEAAAAHAP//AgACAAEAAAAIAP//AgABAAEAAAAJAP//AgABAAEAAAD/////AgAAAAIAAAAKAP//AgABAAEAAAAKAAoAAgABAAEAAAAKAAsAAgABAAEAAAAKAAwAAgADAAEAAAAKAA0AAgAAAAIAAAAKAA4AAgABAAEAAAAKAA8AAgACAAEAAAAKABAAAgACAAEAAAAAABQAAgACAAgAAAABABQAAgACAAgAAAACABQAAgAAAAgAAAADABQAAgACAAgAAAAEABQAAgAAAAgAAAAFABQAAgAAAAgAAAAGABQAAgABAAgAAAAGABAAAgACAAgAAAAHABAAAgABAAgAAAAIABAAAgABAAgAAAAJABAAAgACAAgAAAAFABAAAgABAAgAAAAEABAAAgAAAAgAAAADABAAAgAAAAgAAAACABAAAgABAAgAAAAAAA0AAgACAAgAAAABAA0AAgAAAAgAAAACAA0AAgABAAgAAAADAA0AAgABAAgAAAAEAA0AAgAAAAgAAAAFAA0AAgAAAAgAAAAGAA0AAgABAAgAAAAHAA0AAgAAAAgAAAAIAA0AAgACAAgAAAAJAA0AAgACAAgAAAD//wUAAgABAAEAAAD//wYAAgABAAEAAAD//wcAAgAAAAIAAAD//wgAAgABAAEAAAD//wkAAgAAAAIAAAD//woAAgACAAEAAAD//wsAAgACAAEAAAD//wwAAgACAAIAAAD//w0AAgACAAIAAAD//w4AAgACAAIAAAD//w8AAgACAAIAAAD//xAAAgACAAEAAAD//xEAAgACAAEAAAD//xIAAgABAAEAAAD//xMAAgACAAIAAAD//xQAAgACAAIAAAAAAAAAAgACAAIAAAAAAAEAAgADAAEAAAABAAAAAgAAAAIAAAABAAEAAgACAAEAAAABAAIAAgAAAAIAAAABAAMAAgADAAEAAAABAAQAAgACAAIAAAABAAUAAgACAAIAAAABAAYAAgAAAAIAAAABAAcAAgAAAAIAAAACAAUAAgAAAAIAAAADAAUAAgACAAgAAAAEAAUAAgAAAAgAAAAJAAIAAgABAAgAAAAIAAIAAgABAAgAAAAHAAIAAgABAAgAAAAGAAIAAgACAAgAAAAFAAIAAgACAAgAAAAEAAIAAgACAAgAAAACAAYAAgABAAEAAAADAAYAAgADAAEAAAAEAAYAAgACAAIAAAAFAAYAAgAAAAgAAAAGAAYAAgAAAAgAAAAHAAYAAgACAAgAAAACAAQAAgAAAAgAAAACAAAAAgABAAEAAAAAAAUAAgACAAQAAAAJAA4AAgAAAAQAAAAAAA4AAgAEAAQAAAALAP//AgACAAEAAAALAAAAAgACAAIAAAALAAEAAgACAAEAAAALAAIAAgADAAEAAAALAAMAAgABAAEAAAALAAQAAgADAAEAAAALAAUAAgADAAEAAAALAAYAAgACAAIAAAALAAcAAgAAAAIAAAALAAgAAgADAAEAAAALAAkAAgABAAEAAAALAAoAAgAAAAIAAAALAAsAAgAAAAIAAAALAAwAAgADAAEAAAALAA0AAgADAAEAAAALAA4AAgABAAEAAAALAA8AAgAAAAIAAAALABAAAgAAAAIAAAD///7/AgAAAAIAAAAAAP7/AgABAAEAAAABAP7/AgADAAEAAAACAP7/AgACAAIAAAADAP7/AgACAAEAAAAEAP7/AgACAAIAAAAFAP7/AgABAAEAAAAGAP7/AgACAAIAAAAHAP7/AgAAAAIAAAAIAP7/AgADAAEAAAAJAP7/AgACAAIAAAAKAP7/AgACAAIAAAALAP7/AgACAAEAAAACABUAAgACAAEAAAADABUAAgAAAAIAAAAEABUAAgAAAAIAAAAFABUAAgACAAIAAAAGABUAAgABAAEAAAAHABUAAgABAAEAAAAIABUAAgACAAIAAAAGABYAAgADAAEAAAAHABYAAgACAAEAAAAIABYAAgADAAEAAAAJABYAAgACAAIAAAAEABYAAgABAAEAAAAFABYAAgABAAEAAAABABUAAgADAAEAAAAAABUAAgADAAEAAAD//xUAAgACAAIAAAD+/xUAAgACAAEAAAD+/w0AAgACAAEAAAD+/w4AAgADAAEAAAD+/w8AAgACAAIAAAD+/xAAAgACAAIAAAD+/xEAAgABAAEAAAD+/xIAAgAAAAIAAAD+/xMAAgAAAAIAAAD+/xQAAgADAAEAAAD//wQAAgABAAgAAAA=")
+tile_map_data = PackedByteArray("AAAKAAkAAgACAAEAAAAKAAgAAgACAAEAAAAKAAcAAgACAAEAAAAKAAYAAgACAAEAAAAKAAUAAgACAAEAAAAKAAQAAgABAAEAAAAKAAMAAgADAAEAAAAKAAIAAgAAAAIAAAAKAAAAAgACAAEAAAAKAAEAAgACAAEAAAAAAP//AgADAAEAAAABAP//AgACAAIAAAACAP//AgADAAEAAAADAP//AgACAAEAAAAEAP//AgACAAEAAAAFAP//AgADAAEAAAAGAP//AgABAAEAAAAHAP//AgACAAEAAAAIAP//AgABAAEAAAAJAP//AgABAAEAAAD/////AgAAAAIAAAAKAP//AgABAAEAAAAKAAoAAgABAAEAAAAKAAsAAgABAAEAAAAKAAwAAgADAAEAAAAKAA0AAgAAAAIAAAAKAA4AAgABAAEAAAAKAA8AAgACAAEAAAAKABAAAgACAAEAAAAAABQAAgACAAgAAAABABQAAgACAAgAAAACABQAAgAAAAgAAAADABQAAgACAAgAAAAEABQAAgAAAAgAAAAFABQAAgAAAAgAAAAGABQAAgABAAgAAAAGABAAAgACAAgAAAAHABAAAgABAAgAAAAIABAAAgABAAgAAAAJABAAAgACAAgAAAAFABAAAgABAAgAAAAEABAAAgAAAAgAAAADABAAAgAAAAgAAAACABAAAgABAAgAAAAAAA0AAgACAAgAAAABAA0AAgAAAAgAAAACAA0AAgABAAgAAAADAA0AAgABAAgAAAAEAA0AAgAAAAgAAAAFAA0AAgAAAAgAAAAGAA0AAgABAAgAAAAHAA0AAgAAAAgAAAAIAA0AAgACAAgAAAAJAA0AAgACAAgAAAD//wUAAgABAAEAAAD//wYAAgABAAEAAAD//wcAAgAAAAIAAAD//wgAAgABAAEAAAD//wkAAgAAAAIAAAD//woAAgACAAEAAAD//wsAAgACAAEAAAD//wwAAgACAAIAAAD//w0AAgACAAIAAAD//w4AAgACAAIAAAD//w8AAgACAAIAAAD//xAAAgACAAEAAAD//xEAAgACAAEAAAD//xIAAgABAAEAAAD//xMAAgACAAIAAAD//xQAAgACAAIAAAAAAAAAAgACAAIAAAAAAAEAAgADAAEAAAABAAAAAgAAAAIAAAABAAEAAgACAAEAAAABAAIAAgAAAAIAAAABAAMAAgADAAEAAAABAAQAAgACAAIAAAABAAUAAgACAAIAAAABAAYAAgAAAAIAAAABAAcAAgAAAAIAAAACAAUAAgAAAAIAAAADAAUAAgACAAgAAAAEAAUAAgAAAAIAAAAJAAIAAgABAAgAAAAIAAIAAgABAAgAAAAHAAIAAgABAAgAAAAGAAIAAgACAAgAAAAFAAIAAgACAAgAAAAEAAIAAgACAAgAAAACAAYAAgABAAEAAAADAAYAAgADAAEAAAAEAAYAAgACAAIAAAACAAQAAgAAAAgAAAACAAAAAgABAAEAAAAAAAUAAgACAAQAAAAJAA4AAgAAAAQAAAAAAA4AAgAEAAQAAAALAP//AgACAAEAAAALAAAAAgACAAIAAAALAAEAAgACAAEAAAALAAIAAgADAAEAAAALAAMAAgABAAEAAAALAAQAAgADAAEAAAALAAUAAgADAAEAAAALAAYAAgACAAIAAAALAAcAAgAAAAIAAAALAAgAAgADAAEAAAALAAkAAgABAAEAAAALAAoAAgAAAAIAAAALAAsAAgAAAAIAAAALAAwAAgADAAEAAAALAA0AAgADAAEAAAALAA4AAgABAAEAAAALAA8AAgAAAAIAAAALABAAAgAAAAIAAAD///7/AgAAAAIAAAAAAP7/AgABAAEAAAABAP7/AgADAAEAAAACAP7/AgACAAIAAAADAP7/AgACAAEAAAAEAP7/AgACAAIAAAAFAP7/AgABAAEAAAAGAP7/AgACAAIAAAAHAP7/AgAAAAIAAAAIAP7/AgADAAEAAAAJAP7/AgACAAIAAAAKAP7/AgACAAIAAAALAP7/AgACAAEAAAACABUAAgACAAEAAAADABUAAgAAAAIAAAAEABUAAgAAAAIAAAAFABUAAgACAAIAAAAGABUAAgABAAEAAAAHABUAAgABAAEAAAAIABUAAgACAAIAAAAGABYAAgADAAEAAAAHABYAAgACAAEAAAAIABYAAgADAAEAAAAJABYAAgACAAIAAAAEABYAAgABAAEAAAAFABYAAgABAAEAAAABABUAAgADAAEAAAAAABUAAgADAAEAAAD//xUAAgACAAIAAAD+/xUAAgACAAEAAAD+/w0AAgACAAEAAAD+/w4AAgADAAEAAAD+/w8AAgACAAIAAAD+/xAAAgACAAIAAAD+/xEAAgABAAEAAAD+/xIAAgAAAAIAAAD+/xMAAgAAAAIAAAD+/xQAAgADAAEAAAD//wQAAgABAAgAAAAFAAYAAgABAAEAAAAGAAYAAgACAAEAAAAHAAYAAgABAAEAAAAIAAYAAgABAAEAAAAJAAYAAgABAAEAAAAJAAUAAgAAAAIAAAAIAAUAAgAAAAIAAAAHAAUAAgABAAEAAAAGAAUAAgADAAEAAAAFAAUAAgADAAEAAAADAAQAAgADAAEAAAAEAAQAAgADAAEAAAAFAAQAAgAAAAIAAAAGAAQAAgABAAEAAAAHAAQAAgABAAEAAAAIAAQAAgACAAEAAAAJAAQAAgACAAIAAAACAAEAAgAAAAIAAAACAAIAAgABAAEAAAACAAMAAgACAAEAAAADAAMAAgABAAEAAAAEAAMAAgADAAEAAAAFAAMAAgAAAAIAAAAGAAMAAgABAAEAAAAHAAMAAgADAAEAAAAIAAMAAgAAAAIAAAAJAAMAAgACAAIAAAA=")
 tile_set = ExtResource("2_yboa1")
 
 [node name="Ladder" parent="." unique_id=940584332 instance=ExtResource("3_xg5je")]
@@ -75,6 +103,7 @@ sections = 2
 position = Vector2(26, 176)
 require_landing = true
 intro_dialogue = Array[ExtResource("story_text")]([SubResource("Resource_intro_alien"), SubResource("Resource_intro_boss")])
+click_cooldown = 1.0
 spawn_unlock_station = true
 
 [node name="Hazards" type="TileMapLayer" parent="." unique_id=887606854]
@@ -95,16 +124,14 @@ opening_delay = 0.0
 
 [node name="CollisionShape2D" parent="Barrier" index="0" unique_id=580186623]
 position = Vector2(2, 24)
-shape = SubResource("RectangleShape2D_77ixh")
-
-[node name="Collectible" parent="." unique_id=145729937 instance=ExtResource("8_cty2i")]
-position = Vector2(147, 18)
+shape = SubResource("RectangleShape2D_hwp8w")
 
 [node name="StoryTriggerWarriorPlusUnlocked" parent="." unique_id=1509907304 instance=ExtResource("story_trigger")]
 position = Vector2(80, 176)
 area_size = Vector2(164, 164)
 link_id = 74
 texts = Array[ExtResource("story_text")]([SubResource("Resource_warrior_plus_1"), SubResource("Resource_warrior_plus_2"), SubResource("Resource_warrior_plus_3"), SubResource("Resource_warrior_plus_4"), SubResource("Resource_warrior_plus_5"), SubResource("Resource_warrior_plus_6")])
+click_cooldown = 1.0
 
 [node name="BossDefeatChanges" type="Node" parent="." unique_id=1773152046 node_paths=PackedStringArray("boss_trigger", "terrain", "ladder")]
 script = ExtResource("boss_defeat_changes")

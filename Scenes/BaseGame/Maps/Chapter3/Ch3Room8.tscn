@@ -184,13 +184,17 @@ sources/1 = SubResource("TileSetAtlasSource_cyqhy")
 [sub_resource type="Resource" id="Resource_a8fee"]
 script = ExtResource("story_text")
 speaker = 3
-text = "So you've joined Scout's mutiny as well, Warrior?"
+text = "So  you 've  joi ned 
+Sco ut's   mut iny  as  wel l, 
+War rio r?"
 metadata/_custom_type_script = "uid://b4q07cqagdixh"
 
 [sub_resource type="Resource" id="Resource_67ym1"]
 script = ExtResource("story_text")
 speaker = 3
-text = "Struggle if you will, but you'll never wrest control of Guardian.
+text = "Str ugg le  if  you   wil l, 
+but   you 'll  nev er  wre st 
+con tro l  of  Gua rdi an.
 "
 metadata/_custom_type_script = "uid://b4q07cqagdixh"
 
@@ -201,30 +205,43 @@ size = Vector2(160, 64)
 [sub_resource type="Resource" id="Resource_guardian_plus_1"]
 script = ExtResource("story_text")
 speaker = 3
-text = "Scout? Is that you? I didn't expect MAJ to ever reactivate you. "
-
-[sub_resource type="Resource" id="Resource_guardian_plus_2"]
-script = ExtResource("story_text")
-speaker = 3
-text = "Guardian placeholder dialogue 1"
+text = "Sco ut?   Is  tha t you ? 
+I  did n't  exp ect   MAJ   to 
+eve r   rea cti vat e   you . "
 
 [sub_resource type="Resource" id="Resource_guardian_plus_3"]
 script = ExtResource("story_text")
-text = "I am not the one you call Scout. Not completely. I can explain this better in an area closer to the timeline rupture."
+text = "I  am  not   the   one   you 
+cal l  Sco ut.  Not 
+com ple tel y.  I  can 
+exp lai n  thi s  bet ter 
+in  an  are a  clo ser   to 
+the  tim eli ne   rup tur e."
 
 [sub_resource type="Resource" id="Resource_guardian_plus_4"]
 script = ExtResource("story_text")
 speaker = 3
-text = "I don't know what a timeline rupture is, but I can reboot the quick travel and we can zip to the nearest security gate."
+text = "I  don 't  kno w  wha t  a 
+tim eli ne   rup tur e   is, 
+but   I  can   reb oot   the 
+quick   tra vel   and   we 
+can   zip  to  the   nea res t 
+sec uri ty  gat e."
 
 [sub_resource type="Resource" id="Resource_guardian_plus_5"]
 script = ExtResource("story_text")
-text = "The rupture felt strongest in the large Atrium in the central area."
+text = "The   rup tur e   fel t 
+str ong est  in the   lar ge 
+Atr ium   in  the   cen tra l 
+are a."
 
 [sub_resource type="Resource" id="Resource_guardian_plus_6"]
 script = ExtResource("story_text")
 speaker = 3
-text = "Atrium? You must really not be Scout.. That's the chamber for... The Weapon."
+text = "Atr ium ?  You   mus t 
+rea lly   not   be  Sco ut... 
+Tha t's  the   cha mbe r 
+for ...  The    Wea pon ."
 
 [node name="MapSection" type="Node2D" unique_id=1430627421]
 script = ExtResource("4_bossroom")
@@ -596,6 +613,7 @@ position = Vector2(8, 112)
 boss_scene = ExtResource("6_guardian")
 seal_room = true
 intro_dialogue = Array[ExtResource("story_text")]([SubResource("Resource_a8fee"), SubResource("Resource_67ym1")])
+click_cooldown = 1.0
 spawn_unlock_station = true
 unlock_station_form = 4
 
@@ -607,11 +625,13 @@ shape = SubResource("RectangleShape2D_ydvwy")
 position = Vector2(73, -37)
 
 [node name="StoryTriggerGuardianPlusUnlocked" parent="." unique_id=1821734943 instance=ExtResource("story_trigger")]
-position = Vector2(81, 104)
-area_size = Vector2(96, 72)
+position = Vector2(81, 66)
+area_size = Vector2(200, 200)
 link_id = 76
-texts = Array[ExtResource("story_text")]([SubResource("Resource_guardian_plus_1"), SubResource("Resource_guardian_plus_2"), SubResource("Resource_guardian_plus_3"), SubResource("Resource_guardian_plus_4"), SubResource("Resource_guardian_plus_5"), SubResource("Resource_guardian_plus_6")])
+texts = Array[ExtResource("story_text")]([SubResource("Resource_guardian_plus_1"), SubResource("Resource_guardian_plus_3"), SubResource("Resource_guardian_plus_4"), SubResource("Resource_guardian_plus_5"), SubResource("Resource_guardian_plus_6")])
+link_id_on_complete = 77
 quick_travel_after = true
+quick_travel_checkpoint_name = &"Checkpoint3"
 
 [node name="Hazards" type="TileMapLayer" parent="." unique_id=110362166]
 texture_filter = 3

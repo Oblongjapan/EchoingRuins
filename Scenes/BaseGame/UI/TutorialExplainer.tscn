@@ -37,6 +37,7 @@ mouse_filter = 2
 texture = ExtResource("3_2lky4")
 
 [node name="Text" type="Label" parent="Box" unique_id=2043228531]
+z_index = 99
 custom_maximum_size = Vector2(96, 102)
 layout_mode = 0
 offset_left = 8.0
@@ -44,19 +45,22 @@ offset_top = -28.0
 offset_right = 104.0
 offset_bottom = 74.0
 theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
-theme_override_constants/line_spacing = 0
+theme_override_constants/line_spacing = -3
 theme_override_font_sizes/font_size = 8
-text = "Ga ther ing   a   seco nd 
-Ar tifact   upgrades    your 
-St asis    Ball    proj ect ile. 
+text = "You  can  now  Shap eshi ft and Time shift. 
 
-Ho ldin g   Down   when    firi ng 
-the  proj ectile   chan ges  
-it s  angle  to  aim  it  upwa rd. 
+Sh apes hift -[Ri ght Shif t] /
+[ R1 on Pad]   cycl es  thro ugh 
+your   avai labl e   robo ts.
 
-Ai ming   the   Stas is   Ball   at 
-th e   pipe    is    easier   than 
-tr ying   to  freeze  the 
-ha zard   as   it   falls."
+Ti mesh ift - [Left Shift ] / 
+[L1 on pad]   Reco rd  a seri es 
+of acti ons  from   one   robot  
+to  be  trig gere d   later   
+by the  scou t  robo t.
+
+Re cord   the  Warr ior's 
+action s,   so  the   scou t  can 
+ca ll   on   their   aid   later."
 vertical_alignment = 1
 autowrap_mode = 3

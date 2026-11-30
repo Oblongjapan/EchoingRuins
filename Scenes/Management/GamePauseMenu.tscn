@@ -44,11 +44,54 @@ icon = ExtResource("4_pxmti")
 flat = true
 icon_alignment = 1
 
-[node name="ShiftOrder" type="Button" parent="Root/VBoxContainer" unique_id=461795813]
+[node name="Extra" type="Button" parent="Root/VBoxContainer" unique_id=461795813]
+custom_minimum_size = Vector2(96, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "EXTRA"
+flat = true
+icon_alignment = 1
+
+[node name="ExtraMenu" type="VBoxContainer" parent="Root" unique_id=1167056892]
+visible = false
+layout_mode = 0
+offset_left = 17.277514
+offset_top = 23.448057
+offset_right = 121.27751
+offset_bottom = 123.44806
+scale = Vector2(1.2910237, 1.2910237)
+theme = ExtResource("3_nyhcl")
+theme_override_constants/separation = -5
+
+[node name="ShiftOrder" type="Button" parent="Root/ExtraMenu" unique_id=891906023]
 custom_minimum_size = Vector2(96, 0)
 layout_mode = 2
 theme_override_font_sizes/font_size = 12
 text = "SHIFT ORDER"
+flat = true
+icon_alignment = 1
+
+[node name="RewardTrack" type="Button" parent="Root/ExtraMenu" unique_id=1547820505]
+custom_minimum_size = Vector2(96, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "REWARD TRACK"
+flat = true
+icon_alignment = 1
+
+[node name="Options" type="Button" parent="Root/ExtraMenu"]
+custom_minimum_size = Vector2(96, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "OPTIONS"
+flat = true
+icon_alignment = 1
+
+[node name="Back" type="Button" parent="Root/ExtraMenu" unique_id=1309106651]
+custom_minimum_size = Vector2(96, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "BACK"
 flat = true
 icon_alignment = 1
 

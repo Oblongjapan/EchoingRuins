@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" uid="uid://p5qdcxkjhxyr" path="res://Scenes/BaseGame/Objects/Interactables/Door.tscn" id="10_xkfke"]
 [ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Collectibles/Collectible.tscn" id="11_nrhtl"]
 [ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Interactables/UnblockerMagnet.tscn" id="12_j2di0"]
+[ext_resource type="Texture2D" uid="uid://b8tfjwvtaf1le" path="res://Assets/Tilemaps/Objects/Collectibles/Lore Collectible7.png" id="12_xm3l5"]
 [ext_resource type="TileSet" uid="uid://b3tpgi4fg85uw" path="res://BGtile_set.tres" id="bg_tileset"]
 [ext_resource type="TileSet" uid="uid://7mkrt23k2ulc" path="res://Assets/Tilemaps/Objects/Hazards/LightningTrap.tres" id="hazard_tiles"]
 [ext_resource type="Script" uid="uid://djrd57of11tgm" path="res://Scripts/BaseGame/Objects/Hazards/LightningTrap.gd" id="lightning_script"]
@@ -69,7 +70,12 @@ height_tiles = 4
 link_id = &"41"
 
 [node name="Collectible" parent="." unique_id=2126929587 instance=ExtResource("11_nrhtl")]
-position = Vector2(169, -2)
+position = Vector2(140, -2)
+sprite_texture = ExtResource("12_xm3l5")
+artifact_version = 1
+sprite_vframes = 9
+sprite_animated = true
+sprite_frame_durations = Array[float]([0.3, 0.3, 0.05, 0.3, 0.1, 0.1, 0.1, 0.1, 0.4])
 
 [node name="UnblockerMagnet" parent="." unique_id=1530257911 instance=ExtResource("12_j2di0")]
 position = Vector2(306, 87)

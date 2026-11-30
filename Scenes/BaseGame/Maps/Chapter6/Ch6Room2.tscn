@@ -102,129 +102,159 @@ size = Vector2(400, 240)
 
 [sub_resource type="Resource" id="Resource_confront_intro_1"]
 script = ExtResource("story_text")
-text = "Bad Ending Intro - Alien placeholder dialogue 1"
+speaker = 4
+text = "Wha t!?  You 're  her e 
+alr ead y?  How   are   you 
+abl e  to  byp ass   all   of 
+my sec uri ty  mea sur es!"
 
 [sub_resource type="Resource" id="Resource_confront_intro_2"]
 script = ExtResource("story_text")
-speaker = 4
-text = "Bad Ending Intro - MAJ placeholder dialogue 1"
+text = "You   mus t  be  MAJ .  You 're 
+the   one   res pon sib le 
+for  the  des tru cti on  of 
+hum anity."
 
 [sub_resource type="Resource" id="Resource_confront_intro_3"]
 script = ExtResource("story_text")
-text = "Bad Ending Intro - Alien placeholder dialogue 2"
+speaker = 4
+text = "You   kno w  not  of  whi ch 
+you   spe ak . I'm  the   one 
+who  pro tec ted  the   res t 
+of the  uni ver se  fro m 
+hum ani ty. "
 
 [sub_resource type="Resource" id="Resource_confront_intro_4"]
 script = ExtResource("story_text")
-speaker = 4
-text = "Bad Ending Intro - MAJ placeholder dialogue 2"
-
-[sub_resource type="Resource" id="Resource_confront_intro_5"]
-script = ExtResource("story_text")
-text = "Bad Ending Intro - Alien placeholder dialogue 3"
-
-[sub_resource type="Resource" id="Resource_confront_intro_6"]
-script = ExtResource("story_text")
-speaker = 4
-text = "Bad Ending Intro - MAJ placeholder dialogue 3"
+text = "You 'll  pay   for   you r 
+cri mes .  You   des tro yed 
+you r  cre ato rs,  and 
+jea lou sly   gua rde d 
+the ir leg acy."
 
 [sub_resource type="Resource" id="Resource_better_intro_1"]
 script = ExtResource("story_text")
-text = "Good Ending Intro - Alien placeholder dialogue 1"
+speaker = 1
+text = "MAJ? We need to talk. Warrior, Guardian, and I have agreed that we trust the Visitor."
 
 [sub_resource type="Resource" id="Resource_better_intro_2"]
 script = ExtResource("story_text")
 speaker = 4
-text = "Good Ending Intro - MAJ placeholder dialogue 1"
+text = "You   foo ls.  Thi s  is 
+exa ctl y  why   I  had   to 
+dea cti vat e  you  aft er I
+ext erm ina ted   the 
+hum an  thr eat.  Thi s 
+pow er mus t lie  dor man t."
 
 [sub_resource type="Resource" id="Resource_better_intro_3"]
 script = ExtResource("story_text")
-text = "Good Ending Intro - Alien placeholder dialogue 2"
+speaker = 3
+text = "We'r e  all   in  agr eem ent, 
+MAJ .  A  una nim ous 
+dec isi on   ove rri des 
+you r  rul ing ."
 
 [sub_resource type="Resource" id="Resource_better_intro_4"]
 script = ExtResource("story_text")
 speaker = 4
-text = "Good Ending Intro - MAJ placeholder dialogue 2"
+text = "Sil enc e!  No  vot ing 
+rig hts   for   the   dea d. 
+You   and   War rio r 
+des tro yed   eac h  other 
+in  you r  tim eli nes . 
+Gho sts   can not   vot e."
 
 [sub_resource type="Resource" id="Resource_better_intro_5"]
 script = ExtResource("story_text")
-text = "Good Ending Intro - Alien placeholder dialogue 3"
+speaker = 2
+text = "Who    nee ds   to   vot e  
+whe n   we   cou ld   jus t 
+kic k   you r   but t!"
 
 [sub_resource type="Resource" id="Resource_better_intro_6"]
 script = ExtResource("story_text")
 speaker = 4
-text = "Good Ending Intro - MAJ placeholder dialogue 3"
+text = "     /En gag e    fun cti on
+      |
+      \\-- [ VER R   MAJ ] --/"
+
+[sub_resource type="Resource" id="Resource_sfu7v"]
+script = ExtResource("story_text")
+speaker = 4
+text = "Wha t!?  How   are   you 
+sti ll  con tro lli ng  my 
+wor ker s!  You   sho uld   be 
+loc ked   out !"
+metadata/_custom_type_script = "uid://b4q07cqagdixh"
+
+[sub_resource type="Resource" id="Resource_uip5c"]
+script = ExtResource("story_text")
+text = "The y  hav e  the ir  own 
+spa rks . The ir  own   fre e 
+wil l."
+metadata/_custom_type_script = "uid://b4q07cqagdixh"
 
 [sub_resource type="Resource" id="Resource_confront_outro_1"]
 script = ExtResource("story_text")
-text = "Bad Ending Outro - Alien placeholder dialogue 1"
+text = "Thi s  power  tha t  MAJ 
+hel d...  Wit h  the   pro per   
+hos t, cou ld  be  a  true 
+wea pon   of  pea ce."
 
 [sub_resource type="Resource" id="Resource_confront_outro_2"]
 script = ExtResource("story_text")
-speaker = 4
-text = "Bad Ending Outro - MAJ placeholder dialogue 1"
+text = "Thi s   will  ush er   in   a 
+new   era   for   the 
+uni ver se..."
 
 [sub_resource type="Resource" id="Resource_confront_outro_3"]
 script = ExtResource("story_text")
-text = "Bad Ending Outro - Alien placeholder dialogue 2"
-
-[sub_resource type="Resource" id="Resource_confront_outro_4"]
-script = ExtResource("story_text")
-speaker = 4
-text = "Bad Ending Outro - MAJ placeholder dialogue 2"
-
-[sub_resource type="Resource" id="Resource_confront_outro_5"]
-script = ExtResource("story_text")
-text = "Bad Ending Outro - Alien placeholder dialogue 3"
-
-[sub_resource type="Resource" id="Resource_confront_outro_6"]
-script = ExtResource("story_text")
-speaker = 4
-text = "Bad Ending Outro - MAJ placeholder dialogue 3"
-
-[sub_resource type="Resource" id="Resource_confront_outro_7"]
-script = ExtResource("story_text")
-text = "Bad Ending Outro - Alien placeholder dialogue 4"
-
-[sub_resource type="Resource" id="Resource_confront_outro_8"]
-script = ExtResource("story_text")
-speaker = 4
-text = "Bad Ending Outro - MAJ placeholder dialogue 4"
+speaker = 1
+text = "I  hav e  a  bad   fee lin g 
+abo ut  thi s... 
+May be   MAJ    was   rig ht..."
 
 [sub_resource type="Resource" id="Resource_better_outro_1"]
 script = ExtResource("story_text")
-text = "Good Ending Outro - Alien placeholder dialogue 1"
+text = "Tha nk  you   all   for 
+sav ing   me.  MAJ   wou ld 
+hav e  sur ely   des tro yed 
+me.  I  am  for eve r  in 
+you r  deb t."
 
 [sub_resource type="Resource" id="Resource_better_outro_2"]
 script = ExtResource("story_text")
-speaker = 4
-text = "Good Ending Outro - MAJ placeholder dialogue 1"
+speaker = 1
+text = "We'r e the   one s  who 
+sho uld   be  tha nki ng 
+you .  You  gav e  us  a 
+cha nce   to  abs olv e  our 
+sin s,  and   all ow 
+hum ani ty's   leg acy   to 
+liv e  on."
 
 [sub_resource type="Resource" id="Resource_better_outro_3"]
 script = ExtResource("story_text")
-text = "Good Ending Outro - Alien placeholder dialogue 2"
+speaker = 2
+text = "You   roc k,  gre en  dud e."
 
 [sub_resource type="Resource" id="Resource_better_outro_4"]
 script = ExtResource("story_text")
-speaker = 4
-text = "Good Ending Outro - MAJ placeholder dialogue 2"
+speaker = 3
+text = "Wha t's  nex t  for  you , 
+Vis ito r? Wil l  you   
+sta y  to  hel p  us 
+reb uil d?"
 
 [sub_resource type="Resource" id="Resource_better_outro_5"]
 script = ExtResource("story_text")
-text = "Good Ending Outro - Alien placeholder dialogue 3"
-
-[sub_resource type="Resource" id="Resource_better_outro_6"]
-script = ExtResource("story_text")
-speaker = 4
-text = "Good Ending Outro - MAJ placeholder dialogue 3"
-
-[sub_resource type="Resource" id="Resource_better_outro_7"]
-script = ExtResource("story_text")
-text = "Good Ending Outro - Alien placeholder dialogue 4"
-
-[sub_resource type="Resource" id="Resource_better_outro_8"]
-script = ExtResource("story_text")
-speaker = 4
-text = "Good Ending Outro - MAJ placeholder dialogue 4"
+text = "I'm  afr aid   I   can not 
+sta y.  I  mus t  tak e  the 
+les son s   lea rne d  her e 
+and  try  to pre ven t suc h 
+tra ged ies   fro m 
+occ urr ing   els ewh ere ."
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_tq3yy"]
 atlas = ExtResource("9_1hkep")
@@ -305,6 +335,7 @@ tile_map_data = PackedByteArray("AAD//wkABAAAAAYAAAD//wAABAAAAAYAAAD//wEABAAAAAY
 tile_set = ExtResource("terrain_shared")
 
 [node name="AnchorPoints" type="Node2D" parent="." unique_id=819504373]
+visible = false
 
 [node name="KillPits" type="Node2D" parent="AnchorPoints" unique_id=896715367]
 
@@ -358,7 +389,6 @@ position = Vector2(232, 72)
 shape = SubResource("RectangleShape2D_3oi2h")
 
 [node name="BossFightTrigger" parent="." unique_id=731628735 instance=ExtResource("4_trigger")]
-visible = false
 position = Vector2(264, 130)
 boss_scene = ExtResource("5_maj")
 seal_room = true
@@ -374,32 +404,40 @@ shape = SubResource("RectangleShape2D_xlv8a")
 position = Vector2(0, -30)
 
 [node name="StoryTriggerConfrontIntro" parent="." unique_id=1023229059 instance=ExtResource("story_trigger")]
+visible = false
 position = Vector2(265, 147)
 area_size = Vector2(500, 300)
 link_id = 80
 manual_start = true
-texts = Array[ExtResource("story_text")]([SubResource("Resource_confront_intro_1"), SubResource("Resource_confront_intro_2"), SubResource("Resource_confront_intro_3"), SubResource("Resource_confront_intro_4"), SubResource("Resource_confront_intro_5"), SubResource("Resource_confront_intro_6")])
+texts = Array[ExtResource("story_text")]([SubResource("Resource_confront_intro_1"), SubResource("Resource_confront_intro_2"), SubResource("Resource_confront_intro_3"), SubResource("Resource_confront_intro_4")])
+click_cooldown = 1.0
 
 [node name="StoryTriggerBetterWayIntro" parent="." unique_id=2129322492 instance=ExtResource("story_trigger")]
+visible = false
 position = Vector2(264, 130)
 area_size = Vector2(500, 300)
 link_id = 81
 manual_start = true
-texts = Array[ExtResource("story_text")]([SubResource("Resource_better_intro_1"), SubResource("Resource_better_intro_2"), SubResource("Resource_better_intro_3"), SubResource("Resource_better_intro_4"), SubResource("Resource_better_intro_5"), SubResource("Resource_better_intro_6")])
+texts = Array[ExtResource("story_text")]([SubResource("Resource_better_intro_1"), SubResource("Resource_better_intro_2"), SubResource("Resource_better_intro_3"), SubResource("Resource_better_intro_4"), SubResource("Resource_better_intro_5"), SubResource("Resource_better_intro_6"), SubResource("Resource_sfu7v"), SubResource("Resource_uip5c")])
+click_cooldown = 1.0
 
 [node name="StoryTriggerConfrontOutro" parent="." unique_id=796173459 instance=ExtResource("story_trigger")]
+visible = false
 position = Vector2(264, 130)
 area_size = Vector2(500, 300)
 link_id = 80
 manual_start = true
-texts = Array[ExtResource("story_text")]([SubResource("Resource_confront_outro_1"), SubResource("Resource_confront_outro_2"), SubResource("Resource_confront_outro_3"), SubResource("Resource_confront_outro_4"), SubResource("Resource_confront_outro_5"), SubResource("Resource_confront_outro_6"), SubResource("Resource_confront_outro_7"), SubResource("Resource_confront_outro_8")])
+texts = Array[ExtResource("story_text")]([SubResource("Resource_confront_outro_1"), SubResource("Resource_confront_outro_2"), SubResource("Resource_confront_outro_3")])
+click_cooldown = 1.0
 
 [node name="StoryTriggerBetterWayOutro" parent="." unique_id=387246074 instance=ExtResource("story_trigger")]
+visible = false
 position = Vector2(264, 130)
 area_size = Vector2(500, 300)
 link_id = 81
 manual_start = true
-texts = Array[ExtResource("story_text")]([SubResource("Resource_better_outro_1"), SubResource("Resource_better_outro_2"), SubResource("Resource_better_outro_3"), SubResource("Resource_better_outro_4"), SubResource("Resource_better_outro_5"), SubResource("Resource_better_outro_6"), SubResource("Resource_better_outro_7"), SubResource("Resource_better_outro_8")])
+texts = Array[ExtResource("story_text")]([SubResource("Resource_better_outro_1"), SubResource("Resource_better_outro_2"), SubResource("Resource_better_outro_3"), SubResource("Resource_better_outro_4"), SubResource("Resource_better_outro_5")])
+click_cooldown = 1.0
 
 [node name="Hazards" type="TileMapLayer" parent="." unique_id=1569211259]
 texture_filter = 3

@@ -7,39 +7,76 @@
 [ext_resource type="PackedScene" uid="uid://dsd7gtk3nr6st" path="res://Scenes/BaseGame/Objects/Interactables/UnlockRobot.tscn" id="6_rilva"]
 [ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Collectibles/Collectible.tscn" id="7_rilva"]
 [ext_resource type="Texture2D" uid="uid://b3bjafwnfhsyj" path="res://Assets/Player/Guardian/Guardian pile.png" id="8_guardian_pile"]
+[ext_resource type="Texture2D" uid="uid://oqtwwsh25eo" path="res://Assets/Tilemaps/Objects/Collectibles/Lore Collectible6.png" id="9_67ym1"]
 [ext_resource type="TileSet" uid="uid://7mkrt23k2ulc" path="res://Assets/Tilemaps/Objects/Hazards/LightningTrap.tres" id="hazard_tiles"]
 [ext_resource type="Script" uid="uid://b4q07cqagdixh" path="res://Scripts/BaseGame/Story/StoryText.gd" id="story_text"]
 [ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Interactables/StoryTrigger.tscn" id="story_trigger"]
 
 [sub_resource type="Resource" id="Resource_guardian_1"]
 script = ExtResource("story_text")
-text = "Hmmm. This model seems heavy and slow, but durable. Likely designed with law enforcement or combat support in mind."
+text = "Hmm m. Thi s  mod el  see ms 
+hea vy  and   slo w,  but 
+dur abl e.  Lik ely 
+des ign ed   with   law 
+enf orc eme nt  or  com bat 
+sup por t  in  min d."
 
 [sub_resource type="Resource" id="Resource_guardian_2"]
 script = ExtResource("story_text")
-text = "The shield seems to have some interesting properties. It could likely be used as a platform, even when thrown."
+text = "The   shi eld   see ms  to 
+hav e  som e  int ere sti ng 
+pro per tie s.  It cou ld 
+lik ely   be  use d  as  a 
+pla tfo rm,  eve n  whe n 
+thr own ."
 
 [sub_resource type="Resource" id="Resource_guardian_3"]
 script = ExtResource("story_text")
 speaker = 3
-text = "MAJ? Again? Why shut us down in the first place if you keep needing one more favour."
+text = "MAJ ?  Aga in?   Why   shu t 
+us  dow n  in  the   fir st 
+pla ce  if  you   kee p 
+nee din g  one   mor e 
+fav our ."
 
 [sub_resource type="Resource" id="Resource_guardian_4"]
 script = ExtResource("story_text")
 speaker = 3
-text = "What's with the sub-agent? Can we atleast go find my modified GR-DN? I'm detecting it in the lower levels of the Blast Furnace."
+text = "Wha t's  wit h  the   sub - 
+age nt?   Can   we  at lea st 
+go  fin d  my  mod ifi ed 
+GR- DN?   I'm det ect ing
+it in the  low er  lev els 
+of  the   Bla st  Fur nac e."
 
 [sub_resource type="Resource" id="Resource_guardian_5"]
 script = ExtResource("story_text")
-text = "This could be the final piece to puzzle.This 'sub-agent' should help us reach the Lower Blast Furnace. Hopefully its Shield can withstand the flames."
+text = "Thi s  'sub -ag ent ' sho uld 
+hel p  us  rea ch  the 
+Low er   Bla st  Fur nac e. 
+Hop efu lly   it  can  hel p 
+us  pie ce  tog eth er  
+wha t hap pe ned   her e  on gai a"
 
 [sub_resource type="Resource" id="Resource_guardian_6"]
 script = ExtResource("story_text")
 frame = 1
 speaker = 3
-text = "You now have  3 robot forms. 
-The Guardian's  Block Stance can be used  to guard itself from  the front. The Shield Toss  special can be used  to provide a moving  platform.
-You also  unlocked  the Shift Cancel Upgrade. When  you Shapeshift right after using a slow  special  attack, the  previous  form  will  linger to complete  the action. This  lets  you use two robot forms without setting up a Timeshift."
+text = " The    Guar dian 's     Bloc k 
+ Stan ce    can   stop    haza rds 
+ and    enem ies. 
+
+ The   Shie ld   Toss    spec ial 
+ can   be   used   to   prov ide   a 
+ movi ng     plat form.
+
+ You also  unlo cked  the 
+ Shif t   Canc el   Upgr ade. 
+
+ Shap eshi ftin g   after 
+ cert ain   acti ons   let  them 
+ fini sh   play ing  out  whi le   
+ you  cont rol  the   next   form ."
 
 [node name="MapSection" type="Node2D" unique_id=1430627421]
 
@@ -88,6 +125,11 @@ sprite_texture = ExtResource("8_guardian_pile")
 
 [node name="Collectible" parent="." unique_id=93692681 instance=ExtResource("7_rilva")]
 position = Vector2(-18, 25)
+sprite_texture = ExtResource("9_67ym1")
+artifact_version = 6
+sprite_vframes = 6
+sprite_animated = true
+sprite_frame_durations = Array[float]([0.2, 0.2, 0.2, 0.2, 0.2, 0.2])
 auto_collect = true
 
 [node name="StoryTriggerGuardianUnlocked" parent="." unique_id=1781794691 instance=ExtResource("story_trigger")]

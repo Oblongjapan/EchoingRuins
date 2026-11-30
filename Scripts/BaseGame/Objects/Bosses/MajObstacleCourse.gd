@@ -26,6 +26,7 @@ const BOSS_PATH := "BossSprite"
 const TILE_SIZE := 16.0
 ## Physics layer 4: the player collides with it, enemies and projectiles don't.
 const WALL_COLLISION_LAYER := 8
+const COURSE_WALL_GROUP := "maj_obstacle_course_wall"
 const PLAYER_FALLBACK_SIZE := Vector2(6.0, 10.0)
 ## How close a character's feet must be to the top of a wall (or shield) to count as standing on it.
 const STAND_TOLERANCE := 2.0
@@ -88,6 +89,7 @@ class Wall:
 # Something the walls can push or carry: a character, or the start point of a Time Shift recording.
 class Mover:
 	var player: PlayerCharacter
+	var shield_toss: AnimatableBody2D
 	var start: Dictionary
 	var rect: Rect2
 	var old_rect: Rect2
@@ -121,6 +123,7 @@ func setup(room: BossPitRoom) -> void:
 
 ## Begins the course at `from_x`, advancing toward `new_direction`. It opens out of MAJ, pushing the player the first distance away.
 func start(new_direction: int, from_x: float) -> void:
+	_recall_course_shields()
 	direction = new_direction
 	maj_x = from_x
 	for wall in _walls:
@@ -133,6 +136,7 @@ func start(new_direction: int, from_x: float) -> void:
 
 ## Takes the course away (MAJ was hit, or the fight is over).
 func clear() -> void:
+	_recall_course_shields()
 	state = State.IDLE
 	blocked = false
 	for wall in _walls:
@@ -242,6 +246,7 @@ func _begin_converging() -> void:
 	_carpet_marker.visible = false
 
 func _finish_converging() -> void:
+	_recall_course_shields()
 	direction = -direction
 	var movers := _collect_movers()
 	for wall in _walls:
@@ -308,6 +313,7 @@ func _build_wall_body(wall: Wall, rect: Rect2) -> void:
 	var body := StaticBody2D.new()
 	body.collision_layer = WALL_COLLISION_LAYER
 	body.collision_mask = 0
+	body.add_to_group(COURSE_WALL_GROUP)
 	var shape := CollisionShape2D.new()
 	var rectangle := RectangleShape2D.new()
 	rectangle.size = rect.size
@@ -396,6 +402,8 @@ func _shift(mover: Mover, dx: float) -> void:
 	mover.rect.position.x += dx
 	if mover.player != null:
 		mover.player.global_position.x += dx
+	elif mover.shield_toss != null:
+		mover.shield_toss.call("shift_with_course", Vector2(dx, 0.0))
 	elif _manager != null:
 		_manager.call("shift_recording_start", mover.start, Vector2(dx, 0.0))
 
@@ -421,6 +429,19 @@ func _collect_movers() -> Array[Mover]:
 		mover.rect = _player_rect(player, mover.supports)
 		mover.old_rect = mover.rect
 		movers.append(mover)
+	for node in get_tree().get_nodes_in_group("shield_toss"):
+		var shield := node as AnimatableBody2D
+		if shield == null or shield.is_queued_for_deletion() or shield.get("stuck_to_course") != true:
+			continue
+		var shape_node := shield.get_node_or_null("CollisionShape2D") as CollisionShape2D
+		var rectangle := shape_node.shape as RectangleShape2D if shape_node != null else null
+		if rectangle == null or shape_node.disabled:
+			continue
+		var mover := Mover.new()
+		mover.shield_toss = shield
+		mover.rect = Rect2(shape_node.global_position - rectangle.size * 0.5, rectangle.size)
+		mover.old_rect = mover.rect
+		movers.append(mover)
 	if _manager != null:
 		var size := _player_size()
 		var starts: Array = _manager.call("get_recording_starts")
@@ -432,6 +453,11 @@ func _collect_movers() -> Array[Mover]:
 			mover.old_rect = mover.rect
 			movers.append(mover)
 	return movers
+
+func _recall_course_shields() -> void:
+	for node in get_tree().get_nodes_in_group("shield_toss"):
+		if node.get("stuck_to_course") == true:
+			node.call("recall")
 
 func _player_size() -> Vector2:
 	var player := RoomUtil.get_active_player(get_tree())

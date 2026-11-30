@@ -27,12 +27,15 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _on_new_game_pressed() -> void:
 	Music.play_ui_sfx()
+	ProgressSave.clear_game_data()
 	Story.reset()
 	get_tree().change_scene_to_file(INTRO_SCENE)
 
-# Placeholder until save data exists: start the game directly, skipping the intro.
+# Resume the latest save when available; otherwise keep the intro-skip behavior.
 func _on_continue_pressed() -> void:
 	Music.play_ui_sfx()
+	if ProgressSave.has_save():
+		ProgressSave.request_continue()
 	get_tree().change_scene_to_file(GAME_SCENE)
 
 func _on_options_pressed() -> void:

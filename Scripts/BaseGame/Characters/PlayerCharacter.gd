@@ -491,7 +491,11 @@ func _before_move(delta: float) -> void:
 
 func _start_shoot_animation() -> void:
 	var sprite_frames := animated_sprite.sprite_frames
-	var angled_shot := can_angled_shot and get_climb_input() < -DIRECTION_INPUT_THRESHOLD
+	var angled_shot := (
+		can_angled_shot
+		and Economy.scout_angled_shot_unlocked
+		and get_climb_input() < -DIRECTION_INPUT_THRESHOLD
+	)
 	_active_shoot_animation = (
 		angled_shoot_animation if angled_shot and angled_shoot_animation != &"" else shoot_animation
 	)

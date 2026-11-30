@@ -20,6 +20,7 @@ general/default_playback_type.web=0
 
 [autoload]
 
+ProgressSave="*res://Scripts/BaseGame/Story/ProgressSave.gd"
 Economy="*res://Scripts/Management/Data/Economy.gd"
 Story="*res://Scripts/BaseGame/Story/StoryState.gd"
 Music="*res://Scripts/Music.gd"
