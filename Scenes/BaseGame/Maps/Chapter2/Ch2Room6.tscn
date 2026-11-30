@@ -6,7 +6,7 @@
 [ext_resource type="TileSet" uid="uid://7mkrt23k2ulc" path="res://Assets/Tilemaps/Objects/Hazards/LightningTrap.tres" id="4_xedfr"]
 [ext_resource type="Script" uid="uid://djrd57of11tgm" path="res://Scripts/BaseGame/Objects/Hazards/LightningTrap.gd" id="5_cckvc"]
 [ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Enemies/EnemySpawner.tscn" id="6_hoamj"]
-[ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Collectibles/Collectible.tscn" id="7_a2tdt"]
+[ext_resource type="PackedScene" uid="uid://bmbgp6gep7cdg" path="res://Scenes/BaseGame/Objects/Collectibles/Collectible.tscn" id="7_a2tdt"]
 [ext_resource type="Texture2D" uid="uid://1xu6jf3ccief" path="res://Assets/Tilemaps/Objects/Collectibles/Lore Collectible2.png" id="8_on8kt"]
 
 [node name="MapSection" type="Node2D" unique_id=1430627421]
@@ -41,7 +41,9 @@ force_area_size = Vector2(164, 32)
 force_area_offset = Vector2(-74, 108)
 
 [node name="Collectible" parent="." unique_id=1770885146 instance=ExtResource("7_a2tdt")]
-position = Vector2(16, 24)
+texture_filter = 3
+position = Vector2(8, 29)
+scale = Vector2(0.40412217, 0.40412217)
 sprite_texture = ExtResource("8_on8kt")
 artifact_version = 2
 sprite_vframes = 3

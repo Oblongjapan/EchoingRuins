@@ -1,83 +1,89 @@
 [gd_scene format=3 uid="uid://ccx2uvqy5g6c4"]
 
 [ext_resource type="Script" uid="uid://c05lxxcopwc1v" path="res://Scripts/BaseGame/Characters/Enemy.gd" id="1_enemy"]
-[ext_resource type="Texture2D" uid="uid://dvxqmhbhrvtrl" path="res://Assets/Player/spr_green_sprite_animation-Sheet.png" id="2_sheet"]
+[ext_resource type="Texture2D" uid="uid://dwfhgncdb68l6" path="res://Assets/Player/Enemy/Enemy spritesheet.png" id="3_ideru"]
 [ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Projectiles/EnemyProjectile.tscn" id="3_projectile"]
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_shoot1"]
-atlas = ExtResource("2_sheet")
-region = Rect2(352, 0, 32, 28)
+[sub_resource type="AtlasTexture" id="AtlasTexture_7xmgf"]
+atlas = ExtResource("3_ideru")
+region = Rect2(0, 96, 32, 32)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_shoot2"]
-atlas = ExtResource("2_sheet")
-region = Rect2(384, 0, 32, 28)
+[sub_resource type="AtlasTexture" id="AtlasTexture_2yxp6"]
+atlas = ExtResource("3_ideru")
+region = Rect2(0, 64, 32, 32)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_shoot3"]
-atlas = ExtResource("2_sheet")
-region = Rect2(416, 0, 32, 28)
+[sub_resource type="AtlasTexture" id="AtlasTexture_bnsfg"]
+atlas = ExtResource("3_ideru")
+region = Rect2(32, 64, 32, 32)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_shoot4"]
-atlas = ExtResource("2_sheet")
-region = Rect2(448, 0, 32, 28)
+[sub_resource type="AtlasTexture" id="AtlasTexture_i5g51"]
+atlas = ExtResource("3_ideru")
+region = Rect2(96, 64, 32, 32)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_shoot5"]
-atlas = ExtResource("2_sheet")
-region = Rect2(480, 0, 32, 28)
+[sub_resource type="AtlasTexture" id="AtlasTexture_lnyiq"]
+atlas = ExtResource("3_ideru")
+region = Rect2(160, 64, 32, 32)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_walk1"]
-atlas = ExtResource("2_sheet")
-region = Rect2(64, 0, 32, 28)
+[sub_resource type="AtlasTexture" id="AtlasTexture_5wxjp"]
+atlas = ExtResource("3_ideru")
+region = Rect2(128, 64, 32, 32)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_walk2"]
-atlas = ExtResource("2_sheet")
-region = Rect2(96, 0, 32, 28)
+[sub_resource type="AtlasTexture" id="AtlasTexture_q2ppk"]
+atlas = ExtResource("3_ideru")
+region = Rect2(64, 64, 32, 32)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_walk3"]
-atlas = ExtResource("2_sheet")
-region = Rect2(128, 0, 32, 28)
+[sub_resource type="AtlasTexture" id="AtlasTexture_81lic"]
+atlas = ExtResource("3_ideru")
+region = Rect2(0, 160, 32, 32)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_idle1"]
-atlas = ExtResource("2_sheet")
-region = Rect2(0, 0, 32, 28)
+[sub_resource type="AtlasTexture" id="AtlasTexture_ms5l5"]
+atlas = ExtResource("3_ideru")
+region = Rect2(32, 160, 32, 32)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_idle2"]
-atlas = ExtResource("2_sheet")
-region = Rect2(32, 0, 32, 28)
+[sub_resource type="AtlasTexture" id="AtlasTexture_rvekg"]
+atlas = ExtResource("3_ideru")
+region = Rect2(64, 160, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wtws7"]
+atlas = ExtResource("3_ideru")
+region = Rect2(0, 128, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_pyidr"]
+atlas = ExtResource("3_ideru")
+region = Rect2(0, 32, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_x0lwl"]
+atlas = ExtResource("3_ideru")
+region = Rect2(32, 32, 32, 32)
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_enemy"]
 animations = [{
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_shoot1")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_shoot2")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_shoot3")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_shoot4")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_shoot5")
+"texture": SubResource("AtlasTexture_7xmgf")
 }],
 "loop": 0,
 "name": &"Shoot",
 "speed": 8.0
 }, {
 "frames": [{
-"duration": 1.2,
-"texture": SubResource("AtlasTexture_walk1")
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_2yxp6")
 }, {
-"duration": 0.9,
-"texture": SubResource("AtlasTexture_walk2")
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_bnsfg")
 }, {
-"duration": 1.21,
-"texture": SubResource("AtlasTexture_walk3")
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_i5g51")
 }, {
-"duration": 0.91,
-"texture": SubResource("AtlasTexture_walk2")
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_lnyiq")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5wxjp")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_q2ppk")
 }],
 "loop": 1,
 "name": &"Walking",
@@ -85,10 +91,32 @@ animations = [{
 }, {
 "frames": [{
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_idle1")
+"texture": SubResource("AtlasTexture_81lic")
 }, {
 "duration": 1.0,
-"texture": SubResource("AtlasTexture_idle2")
+"texture": SubResource("AtlasTexture_ms5l5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_rvekg")
+}],
+"loop": 0,
+"name": &"attack",
+"speed": 7.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_wtws7")
+}],
+"loop": 1,
+"name": &"fall",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_pyidr")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_x0lwl")
 }],
 "loop": 1,
 "name": &"idle",
@@ -99,11 +127,11 @@ animations = [{
 radius = 3.0
 height = 10.0
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_platform"]
-size = Vector2(20, 4)
-
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_contact"]
 size = Vector2(12, 16)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_platform"]
+size = Vector2(20, 4)
 
 [node name="Enemy" type="CharacterBody2D" unique_id=1948767208]
 collision_mask = 2
@@ -113,39 +141,41 @@ projectile_scene = ExtResource("3_projectile")
 [node name="StateIndicator" type="ColorRect" parent="." unique_id=825433343]
 visible = false
 z_index = 1
-offset_left = -10.0
-offset_top = -20.0
-offset_right = 10.0
-offset_bottom = 4.0
+offset_left = -8.0
+offset_top = -10.0
+offset_right = 12.0
+offset_bottom = 14.0
+scale = Vector2(0.7647679, 0.7647679)
 mouse_filter = 2
 color = Color(1, 1, 1, 0.7)
 
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="." unique_id=1825637792]
-modulate = Color(1, 0.2, 0.2, 1)
 z_index = 2
 texture_filter = 3
-position = Vector2(0, -9)
+position = Vector2(0, -11)
+scale = Vector2(1.2, 1.2)
 sprite_frames = SubResource("SpriteFrames_enemy")
-animation = &"Walking"
+animation = &"attack"
 autoplay = "Walking"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=348982715]
+position = Vector2(0, 3)
 shape = SubResource("CapsuleShape2D_enemy")
 
-[node name="ContactHitbox" type="Area2D" parent="."]
+[node name="ContactHitbox" type="Area2D" parent="." unique_id=1952956952]
 collision_layer = 0
-collision_mask = 1
 monitoring = false
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="ContactHitbox"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ContactHitbox" unique_id=1461375987]
 shape = SubResource("RectangleShape2D_contact")
 
 [node name="FreezePlatform" type="StaticBody2D" parent="." unique_id=900786895]
+position = Vector2(0, 1)
 collision_layer = 8
 collision_mask = 0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="FreezePlatform" unique_id=1695166285]
-position = Vector2(0, -9)
+position = Vector2(0, -8)
 shape = SubResource("RectangleShape2D_platform")
 disabled = true
 one_way_collision = true

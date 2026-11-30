@@ -28,9 +28,8 @@ const FROZEN_SPRITE_TINT := Color(0.55, 0.8, 1.0)
 const FROZEN_SPRITE_TINT_AMOUNT := 0.75
 const WALK_ANIMATION := &"Walking"
 const IDLE_ANIMATION := &"idle"
-const ATTACK_ANIMATION := &"Shoot"
-# The Shoot frame where a projectile leaves the enemy.
-const SHOOT_FIRE_FRAME := 2
+const ATTACK_ANIMATION := &"attack"
+const SHOOT_ANIMATION := &"Shoot"
 # Where a projectile appears relative to the enemy, mirrored when facing left.
 const PROJECTILE_SPAWN_OFFSET := Vector2(10.0, -7.0)
 
@@ -94,7 +93,6 @@ func _ready() -> void:
 	set_collision_mask_value(PlayerCharacter.PEEPHOLE_COLLISION_LAYER, true)
 	health = max_health
 	animated_sprite.animation_finished.connect(_on_animation_finished)
-	animated_sprite.frame_changed.connect(_on_frame_changed)
 	_stasis_effect = StasisEffect.new()
 	add_child(_stasis_effect)
 	_damage_audio = AudioStreamPlayer2D.new()
@@ -307,11 +305,17 @@ func _enter_shoot() -> void:
 		_face_toward(target)
 	_chase_locked = true
 	_enter_state(State.SHOOT)
-	_play_attack_animation()
+	_play_shoot_animation()
+	_fire_projectile()
 
 func _play_attack_animation() -> void:
 	animated_sprite.speed_scale = 1.0
 	animated_sprite.play(ATTACK_ANIMATION)
+	animated_sprite.set_frame_and_progress(0, 0.0)
+
+func _play_shoot_animation() -> void:
+	animated_sprite.speed_scale = 1.0
+	animated_sprite.play(SHOOT_ANIMATION)
 	animated_sprite.set_frame_and_progress(0, 0.0)
 
 func _fire_projectile() -> void:
@@ -373,16 +377,10 @@ func _play(animation: StringName, speed_scale: float) -> void:
 	if animated_sprite.animation != animation or not animated_sprite.is_playing():
 		animated_sprite.play(animation)
 
-func _on_frame_changed() -> void:
-	if state == State.SHOOT and animated_sprite.animation == ATTACK_ANIMATION and animated_sprite.frame == SHOOT_FIRE_FRAME:
-		_fire_projectile()
-
 func _on_animation_finished() -> void:
-	if animated_sprite.animation != ATTACK_ANIMATION:
-		return
-	if state == State.ATTACK:
+	if state == State.ATTACK and animated_sprite.animation == ATTACK_ANIMATION:
 		_enter_alert()
-	elif state == State.SHOOT:
+	elif state == State.SHOOT and animated_sprite.animation == SHOOT_ANIMATION:
 		_enter_chase(false)
 
 # Enemies walk through players (and replayed recordings) instead of being blocked by them,
