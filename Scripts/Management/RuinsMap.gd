@@ -249,7 +249,7 @@ func _collect_checkpoints_by_cell() -> void:
 		if _is_tutorial_checkpoint(checkpoint) or not _game.is_checkpoint_available(checkpoint):
 			continue
 		# Map the trigger's location. Its respawn offset can deliberately place the respawn elsewhere.
-		var room := find_room_at(_game.chapters, checkpoint.global_position, CHECKPOINT_ROOM_MARGIN)
+		var room := get_checkpoint_room(_game.chapters, checkpoint)
 		if room == null:
 			continue
 		var cells: Array = ROOM_MAP_CELLS[room.get_parent().name][room.name]
@@ -397,6 +397,20 @@ func play_scripted_travel(checkpoint: Checkpoint, step_time: float) -> bool:
 
 static func room_key(room: Node2D) -> String:
 	return "%s/%s" % [room.get_parent().name, room.name]
+
+static func get_checkpoint_room(chapters: Array[Chapter], checkpoint: Checkpoint) -> Node2D:
+	if checkpoint.map_room_name == &"":
+		return find_room_at(chapters, checkpoint.global_position, CHECKPOINT_ROOM_MARGIN)
+
+	var chapter := checkpoint.get_parent() as Chapter
+	var room_name := String(checkpoint.map_room_name)
+	if chapter == null or not ROOM_MAP_CELLS.has(chapter.name) or not ROOM_MAP_CELLS[chapter.name].has(room_name):
+		push_error("Checkpoint %s references unmapped Ruins Map room %s." % [checkpoint.get_path(), room_name])
+		return null
+	var room := chapter.get_node_or_null(NodePath(room_name)) as Node2D
+	if room == null:
+		push_error("Checkpoint %s references missing Ruins Map room %s." % [checkpoint.get_path(), room_name])
+	return room
 
 static func get_room_cells(key: String) -> Array:
 	var parts := key.split("/")

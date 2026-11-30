@@ -17,27 +17,27 @@ const FORM_DESCRIPTIONS := {
 const FORM_DETAILS := {
 	"ALIEN": [
 		"Jump into the air. GAIA's gravity makes reaching a useful height difficult.",
-		"Stasis Ball allows hazards or enemies to be frozen in place and used as a platform.",
+		"Statis Ball allows hazards or enemies to be frozen in place and used as a platform.",
 		"Drop Through platforms can be done by holding Down while pressing Jump. Only available on thin platforms.",
-		"Angled Shot allows the Stasis Ball to be aimed upward while on the ground, or downward while in the air. Hold Down while pressing Stasis Ball to use Angled Shot.",
+		"Angled Shot allows Stasis Ball to fire at an angle if Down is held when shooting.",
 	],
 	"SCOUT": [
 		"Jump with the Scout's powerful legs that can reach heights that The Visitor's jump could not.",
 		"Stasis Ball allows hazards or enemies to be frozen in place and used as a platform.",
 		"Drop Through platforms can be done by holding Down while pressing Jump. Only available on thin platforms.",
-		"Angled Shot allows the Stasis Ball to be aimed upward while on the ground, or downward while in the air. Hold Down while pressing Stasis Ball to use Angled Shot.",
+		"Angled Shot allows Stasis Ball to fire at an angle if Down is held when shooting.",
 	],
 	"WARRIOR": [
 		"Slash can quickly hit switches or enemies in front of the Warrior.",
 		"Slash Combo performs 3 high damage attacks with lunging movement. Slow to start, but deadly.",
-		"Blast Hammer allows the Warrior to destroy barriers throughout the ruins by holding Down when pressing the Action input.",
-		"Rocket Jump uses the Blast Hammer to launch the Warrior into the air, even higher than Scout's Jump. Hold Down while pressing Special to use.",
+		"Blast Hammer allows the Warrior do destroy barriers by holding Down when pressing the Action input.",
+		"Rocket Jump launches the Warrior high. into the air. Hold down while pressing Special to use.",
 	],
 	"GUARDIAN": [
-		"Block Stance provides a barrier against hazards and enemies to the front. Can move slightly while in Block Stance.",
-		"Shield Toss can hit switches or enemies, but it can also be used to provide a moving platform for your other Robots.",
-		"Kite Stance allows the shield to be held above the Guardian's head to provide a higher platform or for riding Updrafts. Hold Up when pressing Block Stance.",
-		"Angled Toss allows the Shield Toss to go higher or lower for extra platform control. Can use either Up or Down when pressing Special.",
+		"Block Stance guards against hazards and enemies to the front. Can move slightly while in Block Stance.",
+		"Shield Toss can hit switches or enemies, but it can also be used to provide a moving platform for allies.",
+		"Kite Stance holds the shield above the Guardian's head for riding Updrafts. Hold Up when pressing Block Stance.",
+		"Angled Toss the Shield higher or lower by holding Up or Down when pressing Special.",
 	],
 }
 const DETAIL_PAGE_PATHS := {

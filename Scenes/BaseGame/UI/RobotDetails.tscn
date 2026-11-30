@@ -49,11 +49,11 @@ texture = ExtResource("3_5kypx")
 
 [node name="PageDisplay" type="Control" parent="Box" unique_id=84461866]
 anchors_preset = 0
-offset_right = 40.0
+offset_left = -2.0
+offset_right = 38.0
 offset_bottom = 40.0
 
 [node name="MainPage" type="VBoxContainer" parent="Box/PageDisplay" unique_id=739310779]
-visible = false
 layout_mode = 0
 offset_left = 8.0
 offset_top = -25.0
@@ -265,18 +265,18 @@ vertical_alignment = 1
 autowrap_mode = 3
 
 [node name="Control4" type="Control" parent="Box/PageDisplay/DetailsPageVisitor" unique_id=1273961145]
-custom_minimum_size = Vector2(0, 8)
+custom_minimum_size = Vector2(0, 4)
 layout_mode = 2
 
-[node name="Details" type="Label" parent="Box/PageDisplay/DetailsPageVisitor" unique_id=60052919]
+[node name="Details" type="Label" parent="Box/PageDisplay/DetailsPageVisitor" unique_id=1241199421]
 z_index = 99
-custom_minimum_size = Vector2(96, 24)
-custom_maximum_size = Vector2(96, 24)
+custom_minimum_size = Vector2(105, 34)
+custom_maximum_size = Vector2(105, 34)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
 theme_override_fonts/font = ExtResource("4_dbmjp")
 theme_override_font_sizes/font_size = 8
-text = "Upgrade Details"
+text = "Angled Toss the Shield higher or lower by holding Up or Down when pressing Special."
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
@@ -413,18 +413,18 @@ vertical_alignment = 1
 autowrap_mode = 3
 
 [node name="Control4" type="Control" parent="Box/PageDisplay/DetailsPageScout" unique_id=210975967]
-custom_minimum_size = Vector2(0, 8)
+custom_minimum_size = Vector2(0, 4)
 layout_mode = 2
 
-[node name="Details" type="Label" parent="Box/PageDisplay/DetailsPageScout" unique_id=714348137]
+[node name="Details" type="Label" parent="Box/PageDisplay/DetailsPageScout" unique_id=1779001564]
 z_index = 99
-custom_minimum_size = Vector2(96, 24)
-custom_maximum_size = Vector2(96, 24)
+custom_minimum_size = Vector2(105, 34)
+custom_maximum_size = Vector2(105, 34)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
 theme_override_fonts/font = ExtResource("4_dbmjp")
 theme_override_font_sizes/font_size = 8
-text = "Upgrade Details"
+text = "Angled Toss the Shield higher or lower by holding Up or Down when pressing Special."
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
@@ -566,23 +566,24 @@ vertical_alignment = 1
 autowrap_mode = 3
 
 [node name="Control4" type="Control" parent="Box/PageDisplay/DetailsPageWarrior" unique_id=556255730]
-custom_minimum_size = Vector2(0, 8)
+custom_minimum_size = Vector2(0, 4)
 layout_mode = 2
 
-[node name="Details" type="Label" parent="Box/PageDisplay/DetailsPageWarrior" unique_id=789676606]
+[node name="Details" type="Label" parent="Box/PageDisplay/DetailsPageWarrior" unique_id=1358774543]
 z_index = 99
-custom_minimum_size = Vector2(96, 24)
-custom_maximum_size = Vector2(96, 24)
+custom_minimum_size = Vector2(105, 34)
+custom_maximum_size = Vector2(105, 34)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
 theme_override_fonts/font = ExtResource("4_dbmjp")
 theme_override_font_sizes/font_size = 8
-text = "Upgrade Details"
+text = "Angled Toss the Shield higher or lower by holding Up or Down when pressing Special."
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
 
 [node name="DetailsPageGuardian" type="VBoxContainer" parent="Box/PageDisplay" unique_id=663339369]
+visible = false
 layout_mode = 0
 offset_left = 7.0
 offset_top = -25.0
@@ -723,18 +724,18 @@ vertical_alignment = 1
 autowrap_mode = 3
 
 [node name="Control4" type="Control" parent="Box/PageDisplay/DetailsPageGuardian" unique_id=1342367678]
-custom_minimum_size = Vector2(0, 8)
+custom_minimum_size = Vector2(0, 4)
 layout_mode = 2
 
 [node name="Details" type="Label" parent="Box/PageDisplay/DetailsPageGuardian" unique_id=941937678]
 z_index = 99
-custom_minimum_size = Vector2(96, 24)
-custom_maximum_size = Vector2(96, 24)
+custom_minimum_size = Vector2(105, 34)
+custom_maximum_size = Vector2(105, 34)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
 theme_override_fonts/font = ExtResource("4_dbmjp")
 theme_override_font_sizes/font_size = 8
-text = "Upgrade Details"
+text = "Angled Toss the Shield higher or lower by holding Up or Down when pressing Special."
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3

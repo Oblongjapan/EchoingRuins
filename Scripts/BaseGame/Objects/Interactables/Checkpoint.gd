@@ -28,6 +28,8 @@ const FRAME_27_DURATION := 0.35
 @export var link_id: StringName = &""
 ## Extra link IDs that stay solved once this checkpoint is reached, in addition to link_id.
 @export var extra_link_ids: Array[StringName] = []
+## Ruins Map room for checkpoints whose position falls inside overlapping room bounds.
+@export var map_room_name: StringName = &""
 
 var reached := false
 

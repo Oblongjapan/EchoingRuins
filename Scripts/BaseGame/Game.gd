@@ -329,7 +329,7 @@ func get_checkpoint_in_room(
 	for checkpoint in checkpoints:
 		if checkpoint_name != &"" and checkpoint.name != checkpoint_name:
 			continue
-		if RuinsMap.find_room_at(chapters, checkpoint.global_position, RuinsMap.CHECKPOINT_ROOM_MARGIN) == room:
+		if RuinsMap.get_checkpoint_room(chapters, checkpoint) == room:
 			return checkpoint
 	return null
 
