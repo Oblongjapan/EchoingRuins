@@ -73,7 +73,8 @@ var _shift_jump_used := false
 var _action_queued := false
 var _shift_hold_time := 0.0
 var _debug_upgrades_enabled := false
-
+# While true the player is held in the Alien form by play_alien_form, so shifting is disabled.
+var _form_locked := false
 func _ready() -> void:
 	recording_hud = CanvasLayer.new()
 	recording_hud.set_script(RECORDING_HUD_SCRIPT)
@@ -195,7 +196,7 @@ func _flush_queued_action() -> void:
 func _open_shift_order() -> void:
 	_flush_queued_action()
 	var game := get_tree().get_first_node_in_group("game") as Game
-	if game == null or game.is_dying or game.pause_menu.is_open():
+	if _form_locked or game == null or game.is_dying or game.pause_menu.is_open():
 		return
 	game.pause_menu.open_shift_order()
 
@@ -231,7 +232,7 @@ func _get_players() -> Array[PlayerCharacter]:
 	return players
 
 func _time_shift() -> void:
-	if not is_instance_valid(active_player) or active_player.is_shoot_animation_active():
+	if _form_locked or not is_instance_valid(active_player) or active_player.is_shoot_animation_active():
 		return
 	var character_id := loadout[current_character_index]
 	if character_id == SCOUT_ID:
@@ -414,7 +415,7 @@ func _ignore_ghost_collisions() -> void:
 				a.add_collision_exception_with(b)
 
 func _shift_character() -> void:
-	if not is_instance_valid(active_player) or active_player.is_shoot_animation_active() or loadout.size() < 2:
+	if _form_locked or not is_instance_valid(active_player) or active_player.is_shoot_animation_active() or loadout.size() < 2:
 		return
 
 	var inherited_velocity := active_player.velocity
@@ -480,6 +481,27 @@ func unlock_character(character_id: String) -> void:
 		return
 	_on_loadout_changed(new_loadout)
 	debug_menu.set_loadout(loadout)
+
+## Turns the player into the Alien for a number of seconds, frozen in place, then back into the loadout's active
+## Character. The loadout is left untouched. UnlockRobots use it right before their cinematic.
+func play_alien_form(seconds: float) -> void:
+	if _form_locked or not is_instance_valid(active_player):
+		return
+	_form_locked = true
+	if loadout[current_character_index] != ALIEN_ID:
+		_change_form_in_place(ALIEN_ID)
+	active_player.set_physics_process(false)
+	await get_tree().create_timer(seconds).timeout
+	if is_instance_valid(active_player):
+		_change_form_in_place(loadout[current_character_index])
+	_form_locked = false
+
+# Swaps the active player's form without a Shapeshift: same spot and facing, no leftover from Shift Cancel.
+func _change_form_in_place(character_id: String) -> void:
+	var previous_center_x := active_player.get_center().x
+	_replace_player(character_id, active_player.global_position, Vector2.ZERO, false)
+	active_player.global_position.x += previous_center_x - active_player.get_center().x
+	active_player.reset_physics_interpolation()
 
 ## Sets the shift order. `order` holds the same Characters as the loadout, the one to be active first, then each in
 ## the order the shift button reaches them. If a different Character leads, the player changes into it.

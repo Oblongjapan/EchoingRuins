@@ -48,8 +48,7 @@ text = "You can now Shapeshift and Time shift.
 Shapeshift - [Right Shift] / [R1 on Pad] cycles through your available robots.
 
 Timeshift - [Left Shift] / [L1 on pad] Record the actions of one robot to be triggered later by the scout robot.
-
-Record Warrior's actions, so the scout can call on their aid later."
+Record Warrior's actions for Scout to replay later."
 metadata/_custom_type_script = "uid://b4q07cqagdixh"
 
 [node name="MapSection5" type="Node2D" unique_id=1430627421]
@@ -87,6 +86,7 @@ script = ExtResource("lightning_script")
 [node name="UnlockRobot" parent="." unique_id=559729657 instance=ExtResource("8_se80q")]
 position = Vector2(202, 136)
 form = 1
+cinematic_animation = "Ch2Play"
 sprite_texture = ExtResource("10_k4n6r")
 
 [node name="UnblockerMagnet" parent="." unique_id=820596914 instance=ExtResource("10_645ne")]
