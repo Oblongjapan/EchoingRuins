@@ -14,6 +14,7 @@ signal unlocked(form: String)
 enum Form { SCOUT, WARRIOR, GUARDIAN, WARRIOR_PLUS, GUARDIAN_PLUS, GENERIC }
 
 const MINIGAME_SCENE_PATH := "res://Scenes/Minigame/Minigame.tscn"
+const ENEMY_SCENE_PATH := "res://Scenes/BaseGame/Characters/Enemy.tscn"
 const INTERACT_ACTION := &"interact"
 const OVERLAY_LAYER := 25
 const INACTIVE_MODULATE := Color(0.5, 0.5, 0.5)
@@ -24,6 +25,8 @@ const INACTIVE_MODULATE := Color(0.5, 0.5, 0.5)
 @export_range(0, 99, 1) var puzzle_number := 0
 ## Optional replacement texture; empty keeps the texture set on the scene's Sprite2D.
 @export var sprite_texture: Texture2D
+## Optional Enemy scene animation to play after this robot is unlocked.
+@export var activated_animation: StringName = &""
 
 var _players: Array[Node2D] = []
 var _running := false
@@ -39,7 +42,7 @@ func _ready() -> void:
 	_sprite.modulate = INACTIVE_MODULATE
 	_unlocked = Story.has_station_unlocked(_get_station_key())
 	if _unlocked:
-		_sprite.queue_free()
+		_show_activated_animation()
 	body_entered.connect(_on_body_entered)
 	body_exited.connect(_on_body_exited)
 
@@ -92,10 +95,41 @@ func _play_unlock() -> void:
 	_unlocked = true
 	_players.clear()
 	_update_prompt()
-	_sprite.queue_free()
+	_show_activated_animation()
 	_apply_unlock()
 	Story.mark_station_unlocked(_get_station_key())
 	unlocked.emit(get_form_name())
+
+
+func _show_activated_animation() -> void:
+	if activated_animation.is_empty():
+		_sprite.queue_free()
+		return
+
+	var enemy_scene := (load(ENEMY_SCENE_PATH) as PackedScene).instantiate()
+	var enemy_sprite := enemy_scene.get_node("AnimatedSprite2D") as AnimatedSprite2D
+	var frames := enemy_sprite.sprite_frames
+	if frames == null or not frames.has_animation(activated_animation):
+		push_error("%s: Enemy scene has no animation named '%s'." % [get_path(), activated_animation])
+		enemy_scene.free()
+		return
+
+	var activated_sprite := AnimatedSprite2D.new()
+	activated_sprite.name = "ActivatedSprite"
+	activated_sprite.sprite_frames = frames
+	activated_sprite.position = _sprite.position
+	activated_sprite.rotation = _sprite.rotation
+	activated_sprite.scale = _sprite.scale
+	activated_sprite.offset = _sprite.offset
+	activated_sprite.centered = _sprite.centered
+	activated_sprite.flip_h = _sprite.flip_h
+	activated_sprite.flip_v = _sprite.flip_v
+	activated_sprite.texture_filter = _sprite.texture_filter
+	activated_sprite.z_index = _sprite.z_index
+	add_child(activated_sprite)
+	_sprite.hide()
+	activated_sprite.play(activated_animation)
+	enemy_scene.free()
 
 
 ## Makes this robot look like a character: its current sprite frame, facing and placement. A defeated boss's

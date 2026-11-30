@@ -18,6 +18,8 @@ enum Shield { FRONT, UP, NONE }
 ## Heights of the platform rows, from the top of the room down.
 enum Tier { TOP, MIDDLE, LOW, FLOOR }
 enum Burner { GROUND, ROOF, LEFT, RIGHT }
+## Which part of the Shield Toss the Toss animation is showing.
+enum TossPose { NONE, WINDUP, RELEASE }
 
 const WORKER_SCENE := preload("res://Scenes/BaseGame/Characters/Bosses/RefuelWorker.tscn")
 const TOSS_SCENE := preload("res://Scenes/BaseGame/Objects/Bosses/BossShieldToss.tscn")
@@ -25,14 +27,26 @@ const ANCHOR_NAMES: Array[String] = [
 	"Fan1", "Fan2", "Updraft1", "Updraft2",
 	"DLplatform", "DRplatform", "Cplatform", "ULplatform", "URplatform",
 ]
-const IDLE_ANIMATION := &"idle"
+## Uses the Guardian form's sprite frames and plays the same animations at the same speed as the player form.
+const KITE_SHIELD_FRAMES := preload("res://Assets/Player/Guardian/GuardianKiteShield.tres")
+## The sheet drawn while the shield is not in the boss's hands.
+const NO_SHIELD_FRAMES := preload("res://Assets/Player/Guardian/GuardianNoShield.tres")
+const IDLE_ANIMATION := &"Idle"
 const WALK_ANIMATION := &"Walking"
+const WALK_NO_SHIELD_ANIMATION := &"Walking No Shield"
 const BLOCK_ANIMATION := &"Block"
+const OVERHEAD_ANIMATION := &"Overhead"
+const OVERHEAD_WALK_ANIMATION := &"Overhead Walk"
+const TOSS_ANIMATION := &"Toss"
+const HURT_ANIMATION := &"Hurt"
+# The Toss animation holds in frame 3 while the shield is wound up and releases in frames 4 and 5.
+const TOSS_HOLD_FRAME := 3
+const TOSS_RELEASE_START_FRAME := 4
+const TOSS_RELEASE_FRAME_COUNT := 2
 const INDICATOR_YELLOW := Color(1.0, 0.9, 0.1, 0.7)
 const INDICATOR_PURPLE := Color(0.6, 0.2, 0.8, 0.7)
 const AIR_CURRENT_COLOR := Color(0.55, 0.85, 1.0, 0.35)
 const SHIELD_FRONT_OFFSET := Vector2(9.0, -2.0)
-const SHIELD_UP_OFFSET := Vector2(0.0, -14.0)
 const BLOCK_OFFSET := Vector2(10.0, -2.0)
 const SHIELD_FLASH := Color(2.0, 2.0, 2.0)
 const SHIELD_FLASH_TIME := 0.15
@@ -104,7 +118,6 @@ const FIRE_TAIL := 0.6
 @export var hit_guard_time := 1.0
 @export_group("")
 
-@onready var shield_sprite: Sprite2D = $ShieldSprite
 @onready var block_shape: CollisionShape2D = $BlockBody/CollisionShape2D
 
 var facing := 1.0
@@ -135,6 +148,8 @@ var _zone: ColorRect
 var _toss: Node
 var _workers: Array[RefuelWorker] = []
 var _shield_tween: Tween
+var _toss_pose := TossPose.NONE
+var _toss_pose_time := 0.0
 
 func _ready() -> void:
 	super._ready()
@@ -163,6 +178,7 @@ func _on_combat_started() -> void:
 func _behave(dt: float) -> void:
 	# The side walls have doorways the boss could otherwise be pushed through.
 	global_position.x = clampf(global_position.x, _min_x, _max_x)
+	_tick_toss_pose(dt)
 	_update_motion(dt)
 	if is_defeated and not _settled and is_on_floor():
 		_settled = true
@@ -205,9 +221,12 @@ func _blocks(source: Node) -> bool:
 func _flash_shield() -> void:
 	if _shield_tween != null:
 		_shield_tween.kill()
-	shield_sprite.modulate = SHIELD_FLASH
+	animated_sprite.modulate = SHIELD_FLASH
 	_shield_tween = create_tween()
-	_shield_tween.tween_property(shield_sprite, "modulate", Color.WHITE, SHIELD_FLASH_TIME)
+	_shield_tween.tween_callback(_end_shield_flash).set_delay(SHIELD_FLASH_TIME)
+
+func _end_shield_flash() -> void:
+	animated_sprite.modulate = SLOWED_MODULATE if is_slowed() else Color.WHITE
 
 # Unlike the airborne moves, a grounded boss gets shoved back by a hit. A hit also interrupts what the boss
 # is doing so it turns to the player and guards for a moment (see _react_to_hit).
@@ -236,6 +255,9 @@ func _on_defeated() -> void:
 	_set_shield(Shield.NONE)
 	_stop_indicator()
 	_clear_transients()
+	_toss_pose = TossPose.NONE
+	_use_frames(NO_SHIELD_FRAMES)
+	_pose(HURT_ANIMATION, 0)
 
 # --- Fight loop and decisions ---
 
@@ -561,13 +583,18 @@ func _shield_toss() -> void:
 	var target := _anchor("Fan1" if direction < 0.0 else "Fan2")
 	_set_facing(direction)
 	_set_shield(Shield.FRONT)
+	_toss_pose = TossPose.WINDUP
+	_toss_pose_time = 0.0
 	if not await _fill_indicator(INDICATOR_YELLOW, toss_windup):
+		_toss_pose = TossPose.NONE
 		return
 	var toss := TOSS_SCENE.instantiate() as Node2D
 	_room.add_child(toss)
 	toss.global_position = global_position + Vector2(SHIELD_FRONT_OFFSET.x * facing, SHIELD_FRONT_OFFSET.y)
 	toss.call("launch", self, target + Vector2(0.0, TOSS_AIM_DROP) - toss.global_position)
 	_toss = toss
+	_toss_pose = TossPose.RELEASE
+	_toss_pose_time = 0.0
 	_set_shield(Shield.NONE)
 	await Signal(toss, "tree_exited")
 	_toss = null
@@ -827,14 +854,6 @@ func _pose_shield() -> Shield:
 	return _shield
 
 func _place_shield() -> void:
-	var pose := _pose_shield()
-	shield_sprite.visible = pose != Shield.NONE and not is_defeated
-	if pose == Shield.UP:
-		shield_sprite.position = SHIELD_UP_OFFSET
-		shield_sprite.rotation_degrees = 90.0
-	else:
-		shield_sprite.position = Vector2(SHIELD_FRONT_OFFSET.x * facing, SHIELD_FRONT_OFFSET.y)
-		shield_sprite.rotation_degrees = 0.0
 	$BlockBody.position = Vector2(BLOCK_OFFSET.x * facing, BLOCK_OFFSET.y)
 
 # The raised shield becomes a wall the player can't walk through.
@@ -843,12 +862,54 @@ func _set_block(active: bool) -> void:
 	if active:
 		_set_shield(Shield.FRONT)
 
+# Plays the Guardian form's animation for what the boss is doing. The shield is drawn by the sprite sheet, so the
+# sheet without a shield is used whenever the shield is gone or thrown.
 func _update_animation(moving: bool) -> void:
 	if is_defeated:
 		return
-	var wanted := WALK_ANIMATION if moving else (BLOCK_ANIMATION if _shield != Shield.NONE else IDLE_ANIMATION)
-	if animated_sprite.animation != wanted or not animated_sprite.is_playing():
-		animated_sprite.play(wanted)
+	var pose := _pose_shield()
+	_use_frames(NO_SHIELD_FRAMES if pose == Shield.NONE else KITE_SHIELD_FRAMES)
+	if _toss_pose == TossPose.WINDUP:
+		_pose_timed(TOSS_ANIMATION, 0, TOSS_HOLD_FRAME, _toss_pose_time)
+		return
+	if _toss_pose == TossPose.RELEASE:
+		var last_frame := TOSS_RELEASE_START_FRAME + TOSS_RELEASE_FRAME_COUNT - 1
+		_pose_timed(TOSS_ANIMATION, TOSS_RELEASE_START_FRAME, last_frame, _toss_pose_time)
+		return
+	if _shove_time > 0.0:
+		_pose(HURT_ANIMATION, 0)
+		return
+	var wanted := IDLE_ANIMATION
+	match pose:
+		Shield.UP:
+			wanted = OVERHEAD_WALK_ANIMATION if moving else OVERHEAD_ANIMATION
+		Shield.FRONT:
+			wanted = WALK_ANIMATION if moving else BLOCK_ANIMATION
+		Shield.NONE:
+			wanted = WALK_NO_SHIELD_ANIMATION if moving else IDLE_ANIMATION
+	_loop_animation(wanted)
+
+# Swaps the sprite sheet but keeps the current animation going: all the Guardian sheets share their animations.
+func _use_frames(frames: SpriteFrames) -> void:
+	if animated_sprite.sprite_frames == frames:
+		return
+	var animation := animated_sprite.animation
+	var frame := animated_sprite.frame
+	var progress := animated_sprite.frame_progress
+	var playing := animated_sprite.is_playing()
+	animated_sprite.sprite_frames = frames
+	animated_sprite.animation = animation
+	animated_sprite.set_frame_and_progress(frame, progress)
+	if playing:
+		animated_sprite.play(animation)
+
+# The release is over once its frames have played; the toss itself keeps flying.
+func _tick_toss_pose(dt: float) -> void:
+	_toss_pose_time += dt
+	if _toss_pose == TossPose.RELEASE:
+		var release_time := TOSS_RELEASE_FRAME_COUNT / NO_SHIELD_FRAMES.get_animation_speed(TOSS_ANIMATION)
+		if _toss_pose_time >= release_time:
+			_toss_pose = TossPose.NONE
 
 func _clear_transients() -> void:
 	if is_instance_valid(_zone):
