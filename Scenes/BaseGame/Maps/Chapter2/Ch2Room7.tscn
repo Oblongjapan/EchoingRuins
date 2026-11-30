@@ -52,6 +52,16 @@ script = ExtResource("story_text")
 speaker = 1
 text = "Find the Guardian... in the Blast Furnace... In the southeast sector."
 
+[sub_resource type="Resource" id="Resource_5scpi"]
+script = ExtResource("story_text")
+frame = 1
+text = "You Unlocked an Upgrade for your Warrior Form. 
+You can hold Down when pressing [Z] to perform your Upgraded Action. Blast Hammer allows your to destroy Barriers, unlocking new parts of the Ruins.
+
+
+Check out the Details of any of your Robot Forms in the pause menu, through Extra > Robot Details."
+metadata/_custom_type_script = "uid://b4q07cqagdixh"
+
 [node name="MapSection" type="Node2D" unique_id=1430627421]
 
 [node name="Background" type="TileMapLayer" parent="." unique_id=1049655259]
@@ -100,7 +110,7 @@ shape = SubResource("RectangleShape2D_hwp8w")
 position = Vector2(80, 176)
 area_size = Vector2(164, 164)
 link_id = 74
-texts = Array[ExtResource("story_text")]([SubResource("Resource_warrior_plus_1"), SubResource("Resource_warrior_plus_2"), SubResource("Resource_warrior_plus_3"), SubResource("Resource_warrior_plus_4"), SubResource("Resource_warrior_plus_5"), SubResource("Resource_warrior_plus_6")])
+texts = Array[ExtResource("story_text")]([SubResource("Resource_warrior_plus_1"), SubResource("Resource_warrior_plus_2"), SubResource("Resource_warrior_plus_3"), SubResource("Resource_warrior_plus_4"), SubResource("Resource_warrior_plus_5"), SubResource("Resource_warrior_plus_6"), SubResource("Resource_5scpi")])
 click_cooldown = 1.0
 
 [node name="BossDefeatChanges" type="Node" parent="." unique_id=1773152046 node_paths=PackedStringArray("boss_trigger", "terrain", "ladder")]

@@ -2929,7 +2929,7 @@ animations = [{
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_25nwv"]
 resource_local_to_scene = true
-size = Vector2(8, 48)
+size = Vector2(73, 17)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_bffy1"]
 atlas = ExtResource("5_2ouj2")
@@ -3147,6 +3147,224 @@ animations = [{
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_o4dn5"]
 resource_local_to_scene = true
+size = Vector2(8, 48)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ck01b"]
+atlas = ExtResource("5_2ouj2")
+region = Rect2(32, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2x0u4"]
+atlas = ExtResource("5_2ouj2")
+region = Rect2(64, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_nbrfr"]
+atlas = ExtResource("5_2ouj2")
+region = Rect2(96, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_62amx"]
+atlas = ExtResource("5_2ouj2")
+region = Rect2(128, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_dcgi8"]
+atlas = ExtResource("5_2ouj2")
+region = Rect2(160, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_t2rxk"]
+atlas = ExtResource("5_2ouj2")
+region = Rect2(192, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_x0vm0"]
+atlas = ExtResource("5_2ouj2")
+region = Rect2(224, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gcd6y"]
+atlas = ExtResource("5_2ouj2")
+region = Rect2(256, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_2ur0j"]
+atlas = ExtResource("5_2ouj2")
+region = Rect2(288, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3voff"]
+atlas = ExtResource("5_2ouj2")
+region = Rect2(320, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_vh3su"]
+atlas = ExtResource("5_2ouj2")
+region = Rect2(352, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_k4kuu"]
+atlas = ExtResource("5_2ouj2")
+region = Rect2(384, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_x6ywr"]
+atlas = ExtResource("5_2ouj2")
+region = Rect2(416, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_6p224"]
+atlas = ExtResource("5_2ouj2")
+region = Rect2(448, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_gn4vx"]
+atlas = ExtResource("5_2ouj2")
+region = Rect2(480, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ix8bl"]
+atlas = ExtResource("5_2ouj2")
+region = Rect2(512, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5u5hj"]
+atlas = ExtResource("5_2ouj2")
+region = Rect2(544, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_phgvk"]
+atlas = ExtResource("5_2ouj2")
+region = Rect2(576, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_ovtf7"]
+atlas = ExtResource("5_2ouj2")
+region = Rect2(608, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_w46pw"]
+atlas = ExtResource("5_2ouj2")
+region = Rect2(640, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_y4ia0"]
+atlas = ExtResource("5_2ouj2")
+region = Rect2(672, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_enh1s"]
+atlas = ExtResource("5_2ouj2")
+region = Rect2(704, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_y3g38"]
+atlas = ExtResource("5_2ouj2")
+region = Rect2(736, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_0l5j8"]
+atlas = ExtResource("5_2ouj2")
+region = Rect2(768, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_qrvym"]
+atlas = ExtResource("5_2ouj2")
+region = Rect2(800, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_wmpnu"]
+atlas = ExtResource("5_2ouj2")
+region = Rect2(832, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_aqnhh"]
+atlas = ExtResource("5_2ouj2")
+region = Rect2(0, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_j1exx"]
+atlas = ExtResource("5_2ouj2")
+region = Rect2(864, 0, 32, 32)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_r4s8j"]
+animations = [{
+"frames": [{
+"duration": 0.11,
+"texture": SubResource("AtlasTexture_ck01b")
+}, {
+"duration": 0.11,
+"texture": SubResource("AtlasTexture_2x0u4")
+}, {
+"duration": 0.11,
+"texture": SubResource("AtlasTexture_nbrfr")
+}, {
+"duration": 0.11,
+"texture": SubResource("AtlasTexture_62amx")
+}, {
+"duration": 0.11,
+"texture": SubResource("AtlasTexture_dcgi8")
+}, {
+"duration": 0.11,
+"texture": SubResource("AtlasTexture_t2rxk")
+}, {
+"duration": 0.11,
+"texture": SubResource("AtlasTexture_x0vm0")
+}, {
+"duration": 0.11,
+"texture": SubResource("AtlasTexture_gcd6y")
+}, {
+"duration": 0.11,
+"texture": SubResource("AtlasTexture_2ur0j")
+}, {
+"duration": 0.11,
+"texture": SubResource("AtlasTexture_3voff")
+}, {
+"duration": 0.11,
+"texture": SubResource("AtlasTexture_vh3su")
+}, {
+"duration": 0.11,
+"texture": SubResource("AtlasTexture_k4kuu")
+}, {
+"duration": 0.11,
+"texture": SubResource("AtlasTexture_x6ywr")
+}, {
+"duration": 0.11,
+"texture": SubResource("AtlasTexture_6p224")
+}, {
+"duration": 0.11,
+"texture": SubResource("AtlasTexture_gn4vx")
+}, {
+"duration": 0.11,
+"texture": SubResource("AtlasTexture_ix8bl")
+}, {
+"duration": 0.11,
+"texture": SubResource("AtlasTexture_5u5hj")
+}, {
+"duration": 0.11,
+"texture": SubResource("AtlasTexture_phgvk")
+}, {
+"duration": 0.11,
+"texture": SubResource("AtlasTexture_ovtf7")
+}, {
+"duration": 0.11,
+"texture": SubResource("AtlasTexture_w46pw")
+}, {
+"duration": 0.11,
+"texture": SubResource("AtlasTexture_y4ia0")
+}, {
+"duration": 0.11,
+"texture": SubResource("AtlasTexture_enh1s")
+}, {
+"duration": 0.11,
+"texture": SubResource("AtlasTexture_y3g38")
+}, {
+"duration": 0.11,
+"texture": SubResource("AtlasTexture_0l5j8")
+}, {
+"duration": 0.3,
+"texture": SubResource("AtlasTexture_qrvym")
+}, {
+"duration": 0.35,
+"texture": SubResource("AtlasTexture_wmpnu")
+}],
+"loop": 0,
+"name": &"bootup",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_aqnhh")
+}],
+"loop": 1,
+"name": &"default",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_j1exx")
+}],
+"loop": 1,
+"name": &"reached",
+"speed": 5.0
+}]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_tvbw7"]
+resource_local_to_scene = true
 size = Vector2(8, 24)
 
 [sub_resource type="Resource" id="Resource_unlock_first_collectible"]
@@ -3229,7 +3447,7 @@ respawn_offset = Vector2(-4, 76.315)
 
 [node name="AnimatedSprite2D" parent="Chapter1/Checkpoint" index="0"]
 sprite_frames = SubResource("SpriteFrames_8y75o")
-frame_progress = 0.7957481
+frame_progress = 0.81895465
 
 [node name="CollisionShape2D" parent="Chapter1/Checkpoint" index="1"]
 position = Vector2(17, 12)
@@ -3242,7 +3460,7 @@ trigger_size = Vector2(8, 64)
 [node name="AnimatedSprite2D" parent="Chapter1/Checkpoint2" index="0"]
 position = Vector2(-19, 17)
 sprite_frames = SubResource("SpriteFrames_x0eyx")
-frame_progress = 0.7957481
+frame_progress = 0.81895465
 
 [node name="CollisionShape2D" parent="Chapter1/Checkpoint2" index="1"]
 shape = SubResource("RectangleShape2D_bti6o")
@@ -3254,7 +3472,7 @@ trigger_size = Vector2(192, 8)
 [node name="AnimatedSprite2D" parent="Chapter1/Checkpoint3" index="0"]
 position = Vector2(-55, 28)
 sprite_frames = SubResource("SpriteFrames_qh6av")
-frame_progress = 0.7957481
+frame_progress = 0.81895465
 
 [node name="CollisionShape2D" parent="Chapter1/Checkpoint3" index="1"]
 shape = SubResource("RectangleShape2D_iepyu")
@@ -3291,7 +3509,7 @@ link_id = &"21"
 [node name="AnimatedSprite2D" parent="Chapter2/Checkpoint" index="0"]
 position = Vector2(-19, 0)
 sprite_frames = SubResource("SpriteFrames_hc54o")
-frame_progress = 0.7957481
+frame_progress = 0.81895465
 
 [node name="CollisionShape2D" parent="Chapter2/Checkpoint" index="1"]
 position = Vector2(7, 0)
@@ -3304,7 +3522,7 @@ link_id = &"22"
 
 [node name="AnimatedSprite2D" parent="Chapter2/Checkpoint2" index="0"]
 sprite_frames = SubResource("SpriteFrames_82vwp")
-frame_progress = 0.7957481
+frame_progress = 0.81895465
 
 [node name="CollisionShape2D" parent="Chapter2/Checkpoint2" index="1"]
 position = Vector2(11, 12)
@@ -3320,7 +3538,7 @@ extra_link_ids = Array[StringName]([&"25", &"26"])
 [node name="AnimatedSprite2D" parent="Chapter2/Checkpoint3" index="0"]
 position = Vector2(7, 0)
 sprite_frames = SubResource("SpriteFrames_8p3us")
-frame_progress = 0.7957481
+frame_progress = 0.81895465
 
 [node name="CollisionShape2D" parent="Chapter2/Checkpoint3" index="1"]
 shape = SubResource("RectangleShape2D_rodfg")
@@ -3363,7 +3581,7 @@ respawn_offset = Vector2(24.89, 14.565)
 [node name="AnimatedSprite2D" parent="Chapter3/Checkpoint" index="0"]
 position = Vector2(1, 8)
 sprite_frames = SubResource("SpriteFrames_ey5ur")
-frame_progress = 0.7957481
+frame_progress = 0.81895465
 
 [node name="CollisionShape2D" parent="Chapter3/Checkpoint" index="1"]
 position = Vector2(-19, 0)
@@ -3377,7 +3595,7 @@ link_id = &"32"
 
 [node name="AnimatedSprite2D" parent="Chapter3/Checkpoint2" index="0"]
 sprite_frames = SubResource("SpriteFrames_j2455")
-frame_progress = 0.7957481
+frame_progress = 0.81895465
 
 [node name="CollisionShape2D" parent="Chapter3/Checkpoint2" index="1"]
 position = Vector2(19, -22)
@@ -3390,7 +3608,7 @@ respawn_offset = Vector2(25.43, 7.565)
 
 [node name="AnimatedSprite2D" parent="Chapter3/Checkpoint3" index="0"]
 sprite_frames = SubResource("SpriteFrames_yey1q")
-frame_progress = 0.7957481
+frame_progress = 0.81895465
 
 [node name="CollisionShape2D" parent="Chapter3/Checkpoint3" index="1"]
 position = Vector2(-32, -37)
@@ -3438,7 +3656,7 @@ link_id = &"41"
 [node name="AnimatedSprite2D" parent="Chapter4/Checkpoint" index="0"]
 position = Vector2(20, 0)
 sprite_frames = SubResource("SpriteFrames_ehcru")
-frame_progress = 0.7957481
+frame_progress = 0.81895465
 
 [node name="CollisionShape2D" parent="Chapter4/Checkpoint" index="1"]
 position = Vector2(-32, 0)
@@ -3451,7 +3669,7 @@ link_id = &"47"
 
 [node name="AnimatedSprite2D" parent="Chapter4/Checkpoint2" index="0"]
 sprite_frames = SubResource("SpriteFrames_ao0mm")
-frame_progress = 0.7957481
+frame_progress = 0.81895465
 
 [node name="CollisionShape2D" parent="Chapter4/Checkpoint2" index="1"]
 position = Vector2(-6, -20)
@@ -3481,24 +3699,39 @@ respawn_offset = Vector2(25.775, 8.505)
 
 [node name="AnimatedSprite2D" parent="Chapter5/Checkpoint" index="0"]
 sprite_frames = SubResource("SpriteFrames_fee7x")
-frame_progress = 0.7957481
+frame_progress = 0.81895465
 
 [node name="CollisionShape2D" parent="Chapter5/Checkpoint" index="1"]
 position = Vector2(-48, 13)
 shape = SubResource("RectangleShape2D_4wje7")
 
 [node name="Checkpoint2" parent="Chapter5" unique_id=461965577 instance=ExtResource("10_checkpoint")]
-position = Vector2(267, -301)
-trigger_size = Vector2(8, 48)
-respawn_offset = Vector2(-39.34, 24.54)
+position = Vector2(110, -61)
+trigger_size = Vector2(73, 17)
+respawn_offset = Vector2(-32, 0)
+map_room_name = &"Room3"
 
 [node name="AnimatedSprite2D" parent="Chapter5/Checkpoint2" index="0"]
 sprite_frames = SubResource("SpriteFrames_2un7j")
-frame_progress = 0.7957481
+frame_progress = 0.81895465
 
 [node name="CollisionShape2D" parent="Chapter5/Checkpoint2" index="1"]
-position = Vector2(-60, -41)
+position = Vector2(-34.5, 8.5)
 shape = SubResource("RectangleShape2D_25nwv")
+
+[node name="Checkpoint3" parent="Chapter5" unique_id=1215502021 instance=ExtResource("10_checkpoint")]
+position = Vector2(267, -301)
+trigger_size = Vector2(8, 48)
+respawn_offset = Vector2(-39.34, 24.54)
+map_room_name = &"Room5"
+
+[node name="AnimatedSprite2D" parent="Chapter5/Checkpoint3" index="0"]
+sprite_frames = SubResource("SpriteFrames_8b0pq")
+frame_progress = 0.81895465
+
+[node name="CollisionShape2D" parent="Chapter5/Checkpoint3" index="1"]
+position = Vector2(-60, -41)
+shape = SubResource("RectangleShape2D_o4dn5")
 
 [node name="SpawnPoint" type="Marker2D" parent="Chapter5" unique_id=299599522]
 position = Vector2(144, 443)
@@ -3529,12 +3762,12 @@ position = Vector2(113, -22)
 respawn_offset = Vector2(-22.365, 8.975)
 
 [node name="AnimatedSprite2D" parent="Chapter6/Checkpoint" index="0"]
-sprite_frames = SubResource("SpriteFrames_8b0pq")
-frame_progress = 0.7957481
+sprite_frames = SubResource("SpriteFrames_r4s8j")
+frame_progress = 0.81895465
 
 [node name="CollisionShape2D" parent="Chapter6/Checkpoint" index="1"]
 position = Vector2(-23, -8)
-shape = SubResource("RectangleShape2D_o4dn5")
+shape = SubResource("RectangleShape2D_tvbw7")
 
 [node name="SpawnPoint" type="Marker2D" parent="Chapter6" unique_id=758315609]
 position = Vector2(36, 76)
@@ -3635,4 +3868,5 @@ polygon = PackedVector2Array(-372, 400, -180, 400, -180, 464, 188, 464, 188, 736
 [editable path="Chapter4/Checkpoint2"]
 [editable path="Chapter5/Checkpoint"]
 [editable path="Chapter5/Checkpoint2"]
+[editable path="Chapter5/Checkpoint3"]
 [editable path="Chapter6/Checkpoint"]

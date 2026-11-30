@@ -48,14 +48,12 @@ offset_bottom = 73.0
 theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
 theme_override_constants/line_spacing = 0
 theme_override_fonts/font = ExtResource("4_ithaca")
-theme_override_font_sizes/font_size = 8
-text = "You can now Shapeshift and Time shift.
+theme_override_font_sizes/font_size = 9
+text = "You Unlocked an Upgrade for your Warrior Form. 
+You can hold Down when pressing [Z] to perform your Upgraded Action. Hammer Blast allows your to destroy Barriers, unlocking new parts of the Ruins.
 
-Shapeshift - [Right Shift] / [R1 on Pad] cycles through your available robots.
 
-Timeshift - [Left Shift] / [L1 on pad] Record a series of actions from one robot to be triggered later by the scout robot.
-
-Record the Warrior's actions, so the scout can call on their aid later."
+Check out the Details of any of your Robot Forms in the pause menu, through Extra > Robot Details."
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
