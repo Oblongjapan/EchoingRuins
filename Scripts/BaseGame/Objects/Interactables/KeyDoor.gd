@@ -1,7 +1,7 @@
 class_name KeyDoor
 extends StaticBody2D
 ## A solid door that is opened by a Carryable (like the Key) with the same `link_id`. When such a Carryable is
-## dropped next to the door, it floats to the door's center and then both disappear for good.
+## dropped next to the door or brought close while carried, it floats to the door's center and both disappear.
 ## The origin is the top-left corner so the door lines up with the tile grid.
 
 const SIZE := Vector2(16, 32)
