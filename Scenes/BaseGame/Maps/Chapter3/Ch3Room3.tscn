@@ -6,13 +6,14 @@
 [ext_resource type="Texture2D" uid="uid://1xu6jf3ccief" path="res://Assets/Tilemaps/Objects/Collectibles/Lore Collectible2.png" id="6_s012a"]
 [ext_resource type="PackedScene" uid="uid://p5qdcxkjhxyr" path="res://Scenes/BaseGame/Objects/Interactables/Door.tscn" id="6_ssqrt"]
 [ext_resource type="PackedScene" uid="uid://vrxyb0yclnb8" path="res://Scenes/BaseGame/Objects/Interactables/FireThrower.tscn" id="7_uvhrt"]
-[ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Collectibles/Collectible.tscn" id="8_s012a"]
+[ext_resource type="PackedScene" uid="uid://bmbgp6gep7cdg" path="res://Scenes/BaseGame/Objects/Collectibles/Collectible.tscn" id="8_s012a"]
 [ext_resource type="PackedScene" uid="uid://dnej86nyl6187" path="res://Scenes/BaseGame/Objects/Interactables/Switch.tscn" id="9_uvhrt"]
 [ext_resource type="Texture2D" uid="uid://dt72tlakd2bb0" path="res://Assets/Tilemaps/Objects/Collectibles/Lore Collectible4.png" id="11_d3bqb"]
 [ext_resource type="TileSet" uid="uid://7mkrt23k2ulc" path="res://Assets/Tilemaps/Objects/Hazards/LightningTrap.tres" id="hazard_tiles"]
 [ext_resource type="Script" uid="uid://djrd57of11tgm" path="res://Scripts/BaseGame/Objects/Hazards/LightningTrap.gd" id="lightning_script"]
 
 [node name="MapSection" type="Node2D" unique_id=1430627421]
+texture_filter = 3
 
 [node name="Background" type="TileMapLayer" parent="." unique_id=1049655259]
 z_index = -1
@@ -31,7 +32,8 @@ tile_set = ExtResource("hazard_tiles")
 script = ExtResource("lightning_script")
 
 [node name="Collectible" parent="." unique_id=1309028589 instance=ExtResource("8_s012a")]
-position = Vector2(22, 214)
+position = Vector2(22, 219)
+scale = Vector2(0.6, 0.6)
 sprite_texture = ExtResource("6_s012a")
 artifact_version = 2
 sprite_vframes = 3

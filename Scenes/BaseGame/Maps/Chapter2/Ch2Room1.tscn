@@ -43,17 +43,16 @@ text = "Finding this 'real body' may be the key to uncovering what was behind th
 [sub_resource type="Resource" id="Resource_n883y"]
 script = ExtResource("story_text")
 frame = 1
-text = "You can now Shapeshift and Time shift. 
-
+text = "You can now Shapeshift and Time shift.
 
 Shapeshift - [Right Shift] / [R1 on Pad] cycles through your available robots.
 
+Timeshift - [Left Shift] / [L1 on pad] Record the actions of one robot to be triggered later by the scout robot.
 
-
-Timeshift - [Left Shift] / [L1 on pad] Record a series of actions from one robot to be triggered later by the scout robot. Record the Warrior's actions, so the scout can call on their aid later."
+Record Warrior's actions, so the scout can call on their aid later."
 metadata/_custom_type_script = "uid://b4q07cqagdixh"
 
-[node name="MapSection" type="Node2D" unique_id=1430627421]
+[node name="MapSection5" type="Node2D" unique_id=1430627421]
 
 [node name="Background" type="TileMapLayer" parent="." unique_id=1049655259]
 z_index = -1

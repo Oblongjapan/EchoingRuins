@@ -48,8 +48,14 @@ offset_bottom = 73.0
 theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
 theme_override_constants/line_spacing = 0
 theme_override_fonts/font = ExtResource("4_ithaca")
-theme_override_font_sizes/font_size = 9
-text = "Combat - Hostile robots roam these Mines. Freeze your foes with Stasis Ball, or carve them up with the Warrior form. The Warrior can do a quick Slash or a slow powerful Slash Combo that strikes in 3 parts."
+theme_override_font_sizes/font_size = 8
+text = "You can now Shapeshift and Time shift.
+
+Shapeshift - [Right Shift] / [R1 on Pad] cycles through your available robots.
+
+Timeshift - [Left Shift] / [L1 on pad] Record a series of actions from one robot to be triggered later by the scout robot.
+
+Record the Warrior's actions, so the scout can call on their aid later."
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3

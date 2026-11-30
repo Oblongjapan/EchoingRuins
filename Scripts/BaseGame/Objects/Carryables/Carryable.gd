@@ -29,13 +29,12 @@ const RETURN_HOME_TIME := 0.8
 		if is_node_ready():
 			_apply_item()
 @export var interact_action: StringName = &"interact"
-## Dropped beside a KeyDoor with the same link_id, this unlocks it.
+## A matching KeyDoor is unlocked when this is dropped beside it or carried up to it.
 @export var link_id: StringName = &""
 @export var hands_full_text := "My hands are full.."
 ## When true, a Scout touching the object picks it up without pressing interact. Other forms are ignored
 ## (and see no "hands full" label) unless they press interact. After it is dropped or returned, the Scout
-## has to leave the object before it can auto pick it up again. While carried, it also unlocks a matching
-## KeyDoor the Scout touches without pressing interact.
+## has to leave the object before it can auto pick it up again.
 @export var auto_interact := false
 ## While carried, the object glides back to where it started once every switch using its link_id has
 ## deactivated (for example, when a timed Switch runs out). Needs a link_id.
@@ -263,11 +262,10 @@ func _update_carried(delta: float) -> void:
 	var carrier_z := _carrier.z_index + _carrier.animated_sprite.z_index
 	z_index = carrier_z + (1 if depth >= 0.0 else -1)
 	_sprite.modulate = BEHIND_MODULATE.lerp(Color.WHITE, (depth + 1.0) / 2.0)
-	if auto_interact:
-		_auto_unlock()
+	_auto_unlock()
 
 
-# A carried object with auto_interact unlocks a matching KeyDoor its carrier touches, without a drop.
+# A carried object unlocks a matching KeyDoor its carrier touches, without a drop.
 func _auto_unlock() -> void:
 	if link_id == &"":
 		return
