@@ -48,7 +48,7 @@ offset_bottom = 73.0
 theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
 theme_override_constants/line_spacing = 0
 theme_override_fonts/font = ExtResource("4_ithaca")
-theme_override_font_sizes/font_size = 9
+theme_override_font_sizes/font_size = 8
 text = "You can now Shapeshift and Time shift.
 
 Shapeshift - [Right Shift] / [R1 on Pad] cycles through your available robots.
