@@ -2,11 +2,12 @@
 
 [ext_resource type="FontFile" uid="uid://cgk1ldmjdaskk" path="res://Assets/Fonts/Pixeboy-z8XGD.ttf" id="1_vtcf4"]
 [ext_resource type="Texture2D" uid="uid://che41cqvcagv8" path="res://Assets/Tilemaps/UI/Menu Button frame.png" id="2_skhjk"]
+[ext_resource type="FontFile" uid="uid://cicnfrefjud1q" path="res://Assets/Fonts/Ithaca-LVB75.ttf" id="3_skhjk"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_button_state"]
 
 [resource]
-default_font = ExtResource("1_vtcf4")
+default_font = ExtResource("3_skhjk")
 default_font_size = 12
 Button/colors/font_color = Color(0.627451, 0.627451, 0.54509807, 1)
 Button/colors/font_focus_color = Color(0.9137255, 0.9372549, 0.9254902, 1)

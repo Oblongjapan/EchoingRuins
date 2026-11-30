@@ -1,28 +1,29 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bmbgp6gep7cdg"]
 
-[ext_resource type="Script" path="res://Scripts/BaseGame/Objects/Collectibles/Collectible.gd" id="1_collectible"]
-[ext_resource type="PackedScene" path="res://Scenes/BaseGame/UI/InteractPrompt.tscn" id="2_prompt"]
-
-[sub_resource type="Gradient" id="Gradient_placeholder"]
-colors = PackedColorArray(0.6, 0.6, 0.6, 1, 0.6, 0.6, 0.6, 1)
-
-[sub_resource type="GradientTexture2D" id="GradientTexture2D_placeholder"]
-gradient = SubResource("Gradient_placeholder")
-width = 12
-height = 12
+[ext_resource type="Script" uid="uid://bfe72uxer6xq4" path="res://Scripts/BaseGame/Objects/Collectibles/Collectible.gd" id="1_collectible"]
+[ext_resource type="PackedScene" uid="uid://b6w61ei7ikvdm" path="res://Scenes/BaseGame/UI/InteractPrompt.tscn" id="2_prompt"]
+[ext_resource type="Texture2D" uid="uid://1xu6jf3ccief" path="res://Assets/Tilemaps/Objects/Collectibles/Lore Collectible2.png" id="2_rnkdb"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_inspect"]
 size = Vector2(14, 14)
 
-[node name="Collectible" type="Area2D"]
+[node name="Collectible" type="Area2D" unique_id=660453349]
+texture_filter = 3
 collision_layer = 0
-collision_mask = 1
 script = ExtResource("1_collectible")
+sprite_texture = ExtResource("2_rnkdb")
+artifact_version = 2
+sprite_vframes = 3
+sprite_animated = true
+sprite_default_frame_duration = 0.11236
+sprite_frame_durations = Array[float]([0.11236, 0.11236, 0.11236])
+auto_collect = true
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
-texture = SubResource("GradientTexture2D_placeholder")
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1899630969]
+texture = ExtResource("2_rnkdb")
+vframes = 3
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1062344642]
 shape = SubResource("RectangleShape2D_inspect")
 
-[node name="InteractPrompt" parent="." instance=ExtResource("2_prompt")]
+[node name="InteractPrompt" parent="." unique_id=1847857954 instance=ExtResource("2_prompt")]
