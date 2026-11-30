@@ -593,6 +593,7 @@ intro_dialogue = Array[ExtResource("story_text")]([SubResource("Resource_a8fee")
 click_cooldown = 1.0
 spawn_unlock_station = true
 unlock_station_form = 4
+unlock_station_cinematic = "Ch3Play"
 
 [node name="CollisionShape2D" parent="BossFightTrigger" index="0"]
 position = Vector2(72, 0)

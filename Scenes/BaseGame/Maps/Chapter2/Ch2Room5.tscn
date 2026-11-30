@@ -37,6 +37,8 @@ sections = 12
 [node name="UnlockRobot" parent="." unique_id=571709710 instance=ExtResource("6_uyn8d")]
 position = Vector2(64, 34)
 form = 5
+cinematic_animation = "Ch2Play"
+robot_dance = true
 activated_animation = &"Dance"
 
 [node name="Door" parent="." unique_id=71259409 instance=ExtResource("7_cev6g")]

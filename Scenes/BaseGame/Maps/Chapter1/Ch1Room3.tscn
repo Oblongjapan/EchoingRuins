@@ -150,6 +150,7 @@ sprite_frame_durations = Array[float]([0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0
 
 [node name="UnlockRobot" parent="." unique_id=1420323067 instance=ExtResource("6_7h785")]
 position = Vector2(264, 488)
+cinematic_animation = "Ch1Play"
 sprite_texture = ExtResource("10_vccdw")
 
 [node name="Barrier" parent="." unique_id=190039126 instance=ExtResource("7_85h5a")]

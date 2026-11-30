@@ -85,6 +85,7 @@ require_landing = true
 intro_dialogue = Array[ExtResource("story_text")]([SubResource("Resource_intro_alien"), SubResource("Resource_intro_boss")])
 click_cooldown = 1.0
 spawn_unlock_station = true
+unlock_station_cinematic = "Ch2Play"
 
 [node name="Hazards" type="TileMapLayer" parent="." unique_id=887606854]
 texture_filter = 3
