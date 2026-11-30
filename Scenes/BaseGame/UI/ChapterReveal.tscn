@@ -26,6 +26,7 @@ texture = ExtResource("2_reveal")
 stretch_mode = 2
 
 [node name="Title" type="Label" parent="Panel" unique_id=174038388]
+custom_minimum_size = Vector2(54, 0)
 layout_mode = 0
 offset_left = 5.2680435
 offset_top = -0.14767456
@@ -38,6 +39,14 @@ text = "Chapter"
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 2
+
+[node name="ColorRect" type="ColorRect" parent="Panel" unique_id=1620134312]
+z_index = -1
+layout_mode = 0
+offset_left = 2.0
+offset_right = 62.0
+offset_bottom = 20.0
+color = Color(0, 0, 0, 0.5019608)
 
 [node name="HideTimer" type="Timer" parent="." unique_id=737228442]
 one_shot = true
