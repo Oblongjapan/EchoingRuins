@@ -1,9 +1,10 @@
 [gd_scene format=3 uid="uid://d3qlly5fgt1fk"]
 
-[ext_resource type="Script" uid="uid://iajf3qpsfw2p" path="res://Scripts/BaseGame/UI/TutorialExplainer.gd" id="1_2btx1"]
+[ext_resource type="Script" uid="uid://dckf6x62oa00m" path="res://Scripts/BaseGame/UI/RobotDetails.gd" id="1_robot"]
 [ext_resource type="Theme" uid="uid://d222jy22fkcmw" path="res://Assets/Tilemaps/UI/Button Theme.tres" id="2_2etjn"]
 [ext_resource type="Texture2D" uid="uid://sdlb04hq7l18" path="res://Assets/Tilemaps/UI/Menu Frame.png" id="3_5kypx"]
 [ext_resource type="Texture2D" uid="uid://cdrs40wkjf2d0" path="res://Assets/Tilemaps/UI/Speaker Icons.png" id="4_2etjn"]
+[ext_resource type="FontFile" uid="uid://cicnfrefjud1q" path="res://Assets/Fonts/Ithaca-LVB75.ttf" id="4_dbmjp"]
 [ext_resource type="Texture2D" uid="uid://b3dju6ld0qori" path="res://Assets/Player/SCout/Scout spritesheet.png" id="5_5kypx"]
 [ext_resource type="Texture2D" uid="uid://dvxqmhbhrvtrl" path="res://Assets/Player/spr_green_sprite_animation-Sheet.png" id="5_d53yi"]
 [ext_resource type="Texture2D" uid="uid://c8e7fthwsld8i" path="res://Assets/Player/Warrior/Warrior Spritesheet.png" id="6_c85em"]
@@ -15,7 +16,7 @@
 [node name="RobotDetails" type="CanvasLayer" unique_id=1719916446]
 process_mode = 3
 layer = 22
-script = ExtResource("1_2btx1")
+script = ExtResource("1_robot")
 close_on_back_action = true
 show_box_on_ready = true
 
@@ -52,6 +53,7 @@ offset_right = 40.0
 offset_bottom = 40.0
 
 [node name="MainPage" type="VBoxContainer" parent="Box/PageDisplay" unique_id=739310779]
+visible = false
 layout_mode = 0
 offset_left = 8.0
 offset_top = -25.0
@@ -65,7 +67,7 @@ custom_minimum_size = Vector2(96, 16)
 custom_maximum_size = Vector2(96, 16)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
-theme_override_constants/line_spacing = -3
+theme_override_fonts/font = ExtResource("4_dbmjp")
 theme_override_font_sizes/font_size = 12
 text = "Robot  Forms"
 horizontal_alignment = 1
@@ -105,11 +107,11 @@ layout_mode = 2
 
 [node name="Name" type="Label" parent="Box/PageDisplay/MainPage" unique_id=266253074]
 z_index = 99
-custom_minimum_size = Vector2(96, 14)
-custom_maximum_size = Vector2(96, 14)
+custom_minimum_size = Vector2(96, 16)
+custom_maximum_size = Vector2(96, 16)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
-theme_override_constants/line_spacing = -3
+theme_override_fonts/font = ExtResource("4_dbmjp")
 theme_override_font_sizes/font_size = 12
 text = "ROBOT NAME"
 horizontal_alignment = 1
@@ -122,15 +124,10 @@ custom_minimum_size = Vector2(96, 36)
 custom_maximum_size = Vector2(96, 36)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
-theme_override_constants/line_spacing = 0
+theme_override_constants/line_spacing = -3
+theme_override_fonts/font = ExtResource("4_dbmjp")
 theme_override_font_sizes/font_size = 8
-text = "SC 0-7  mode l   robo t.  Exce ls 
-at trav ersi ng   diff icult 
-te rrai n   quick ly.   Has   a 
-po werf ul   jump   and   a 
- stas is   ball   for   free zing 
-th reat s.
-"
+text = "Form Details"
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
@@ -146,11 +143,12 @@ theme_override_constants/separation = 0
 
 [node name="Name" type="Label" parent="Box/PageDisplay/DetailsPageVisitor" unique_id=906244289]
 z_index = 99
-custom_minimum_size = Vector2(96, 8)
-custom_maximum_size = Vector2(96, 8)
+custom_minimum_size = Vector2(96, 12)
+custom_maximum_size = Vector2(96, 12)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
 theme_override_constants/line_spacing = -3
+theme_override_fonts/font = ExtResource("4_dbmjp")
 theme_override_font_sizes/font_size = 11
 text = "Scout"
 horizontal_alignment = 1
@@ -166,11 +164,12 @@ layout_mode = 2
 
 [node name="Name" type="Label" parent="Box/PageDisplay/DetailsPageVisitor/ButtonCallout" unique_id=189841071]
 z_index = 99
-custom_minimum_size = Vector2(32, 16)
-custom_maximum_size = Vector2(32, 16)
+custom_minimum_size = Vector2(32, 12)
+custom_maximum_size = Vector2(32, 12)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
 theme_override_constants/line_spacing = -3
+theme_override_fonts/font = ExtResource("4_dbmjp")
 theme_override_font_sizes/font_size = 8
 text = "Action [Z]"
 horizontal_alignment = 1
@@ -179,11 +178,12 @@ autowrap_mode = 3
 
 [node name="Name2" type="Label" parent="Box/PageDisplay/DetailsPageVisitor/ButtonCallout" unique_id=1371163269]
 z_index = 99
-custom_minimum_size = Vector2(40, 8)
-custom_maximum_size = Vector2(96, 8)
+custom_minimum_size = Vector2(40, 12)
+custom_maximum_size = Vector2(96, 12)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
 theme_override_constants/line_spacing = -3
+theme_override_fonts/font = ExtResource("4_dbmjp")
 theme_override_font_sizes/font_size = 8
 text = "Special [X]"
 horizontal_alignment = 1
@@ -239,6 +239,7 @@ custom_maximum_size = Vector2(24, 8)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
 theme_override_constants/line_spacing = -3
+theme_override_fonts/font = ExtResource("4_dbmjp")
 theme_override_font_sizes/font_size = 8
 text = "Ba se"
 horizontal_alignment = 1
@@ -256,6 +257,7 @@ custom_maximum_size = Vector2(26, 8)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
 theme_override_constants/line_spacing = -3
+theme_override_fonts/font = ExtResource("4_dbmjp")
 theme_override_font_sizes/font_size = 8
 text = "Upgrade"
 horizontal_alignment = 1
@@ -266,13 +268,13 @@ autowrap_mode = 3
 custom_minimum_size = Vector2(0, 8)
 layout_mode = 2
 
-[node name="Name5" type="Label" parent="Box/PageDisplay/DetailsPageVisitor" unique_id=60052919]
+[node name="Details" type="Label" parent="Box/PageDisplay/DetailsPageVisitor" unique_id=60052919]
 z_index = 99
 custom_minimum_size = Vector2(96, 24)
 custom_maximum_size = Vector2(96, 24)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
-theme_override_constants/line_spacing = -3
+theme_override_fonts/font = ExtResource("4_dbmjp")
 theme_override_font_sizes/font_size = 8
 text = "Upgrade Details"
 horizontal_alignment = 1
@@ -290,11 +292,11 @@ theme_override_constants/separation = 0
 
 [node name="Name" type="Label" parent="Box/PageDisplay/DetailsPageScout" unique_id=731009614]
 z_index = 99
-custom_minimum_size = Vector2(96, 8)
-custom_maximum_size = Vector2(96, 8)
+custom_minimum_size = Vector2(96, 12)
+custom_maximum_size = Vector2(96, 12)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
-theme_override_constants/line_spacing = -3
+theme_override_fonts/font = ExtResource("4_dbmjp")
 theme_override_font_sizes/font_size = 11
 text = "Scout"
 horizontal_alignment = 1
@@ -310,11 +312,11 @@ layout_mode = 2
 
 [node name="Name" type="Label" parent="Box/PageDisplay/DetailsPageScout/ButtonCallout" unique_id=1402005942]
 z_index = 99
-custom_minimum_size = Vector2(32, 16)
-custom_maximum_size = Vector2(32, 16)
+custom_minimum_size = Vector2(32, 12)
+custom_maximum_size = Vector2(32, 12)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
-theme_override_constants/line_spacing = -3
+theme_override_fonts/font = ExtResource("4_dbmjp")
 theme_override_font_sizes/font_size = 8
 text = "Action [Z]"
 horizontal_alignment = 1
@@ -323,11 +325,11 @@ autowrap_mode = 3
 
 [node name="Name2" type="Label" parent="Box/PageDisplay/DetailsPageScout/ButtonCallout" unique_id=2050038951]
 z_index = 99
-custom_minimum_size = Vector2(40, 8)
-custom_maximum_size = Vector2(96, 8)
+custom_minimum_size = Vector2(40, 12)
+custom_maximum_size = Vector2(96, 12)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
-theme_override_constants/line_spacing = -3
+theme_override_fonts/font = ExtResource("4_dbmjp")
 theme_override_font_sizes/font_size = 8
 text = "Special [X]"
 horizontal_alignment = 1
@@ -386,7 +388,7 @@ custom_minimum_size = Vector2(24, 8)
 custom_maximum_size = Vector2(24, 8)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
-theme_override_constants/line_spacing = -3
+theme_override_fonts/font = ExtResource("4_dbmjp")
 theme_override_font_sizes/font_size = 8
 text = "Ba se"
 horizontal_alignment = 1
@@ -403,7 +405,7 @@ custom_minimum_size = Vector2(26, 8)
 custom_maximum_size = Vector2(26, 8)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
-theme_override_constants/line_spacing = -3
+theme_override_fonts/font = ExtResource("4_dbmjp")
 theme_override_font_sizes/font_size = 8
 text = "Upgrade"
 horizontal_alignment = 1
@@ -414,13 +416,13 @@ autowrap_mode = 3
 custom_minimum_size = Vector2(0, 8)
 layout_mode = 2
 
-[node name="Name5" type="Label" parent="Box/PageDisplay/DetailsPageScout" unique_id=714348137]
+[node name="Details" type="Label" parent="Box/PageDisplay/DetailsPageScout" unique_id=714348137]
 z_index = 99
 custom_minimum_size = Vector2(96, 24)
 custom_maximum_size = Vector2(96, 24)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
-theme_override_constants/line_spacing = -3
+theme_override_fonts/font = ExtResource("4_dbmjp")
 theme_override_font_sizes/font_size = 8
 text = "Upgrade Details"
 horizontal_alignment = 1
@@ -438,11 +440,12 @@ theme_override_constants/separation = 0
 
 [node name="Name" type="Label" parent="Box/PageDisplay/DetailsPageWarrior" unique_id=52530308]
 z_index = 99
-custom_minimum_size = Vector2(96, 8)
-custom_maximum_size = Vector2(96, 8)
+custom_minimum_size = Vector2(96, 12)
+custom_maximum_size = Vector2(96, 12)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
 theme_override_constants/line_spacing = -3
+theme_override_fonts/font = ExtResource("4_dbmjp")
 theme_override_font_sizes/font_size = 11
 text = "Warrior"
 horizontal_alignment = 1
@@ -458,11 +461,12 @@ layout_mode = 2
 
 [node name="Name" type="Label" parent="Box/PageDisplay/DetailsPageWarrior/ButtonCallout" unique_id=1689996147]
 z_index = 99
-custom_minimum_size = Vector2(32, 16)
-custom_maximum_size = Vector2(32, 16)
+custom_minimum_size = Vector2(32, 12)
+custom_maximum_size = Vector2(32, 12)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
 theme_override_constants/line_spacing = -3
+theme_override_fonts/font = ExtResource("4_dbmjp")
 theme_override_font_sizes/font_size = 8
 text = "Action [Z]"
 horizontal_alignment = 1
@@ -471,11 +475,12 @@ autowrap_mode = 3
 
 [node name="Name2" type="Label" parent="Box/PageDisplay/DetailsPageWarrior/ButtonCallout" unique_id=1052389880]
 z_index = 99
-custom_minimum_size = Vector2(40, 8)
-custom_maximum_size = Vector2(96, 8)
+custom_minimum_size = Vector2(40, 12)
+custom_maximum_size = Vector2(96, 12)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
 theme_override_constants/line_spacing = -3
+theme_override_fonts/font = ExtResource("4_dbmjp")
 theme_override_font_sizes/font_size = 8
 text = "Special [X]"
 horizontal_alignment = 1
@@ -535,6 +540,7 @@ custom_maximum_size = Vector2(24, 8)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
 theme_override_constants/line_spacing = -3
+theme_override_fonts/font = ExtResource("4_dbmjp")
 theme_override_font_sizes/font_size = 8
 text = "Ba se"
 horizontal_alignment = 1
@@ -552,6 +558,7 @@ custom_maximum_size = Vector2(26, 8)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
 theme_override_constants/line_spacing = -3
+theme_override_fonts/font = ExtResource("4_dbmjp")
 theme_override_font_sizes/font_size = 8
 text = "Upgrade"
 horizontal_alignment = 1
@@ -562,13 +569,13 @@ autowrap_mode = 3
 custom_minimum_size = Vector2(0, 8)
 layout_mode = 2
 
-[node name="Name5" type="Label" parent="Box/PageDisplay/DetailsPageWarrior" unique_id=789676606]
+[node name="Details" type="Label" parent="Box/PageDisplay/DetailsPageWarrior" unique_id=789676606]
 z_index = 99
 custom_minimum_size = Vector2(96, 24)
 custom_maximum_size = Vector2(96, 24)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
-theme_override_constants/line_spacing = -3
+theme_override_fonts/font = ExtResource("4_dbmjp")
 theme_override_font_sizes/font_size = 8
 text = "Upgrade Details"
 horizontal_alignment = 1
@@ -576,7 +583,6 @@ vertical_alignment = 1
 autowrap_mode = 3
 
 [node name="DetailsPageGuardian" type="VBoxContainer" parent="Box/PageDisplay" unique_id=663339369]
-visible = false
 layout_mode = 0
 offset_left = 7.0
 offset_top = -25.0
@@ -586,11 +592,12 @@ theme_override_constants/separation = 0
 
 [node name="Name" type="Label" parent="Box/PageDisplay/DetailsPageGuardian" unique_id=678644986]
 z_index = 99
-custom_minimum_size = Vector2(96, 8)
-custom_maximum_size = Vector2(96, 8)
+custom_minimum_size = Vector2(96, 12)
+custom_maximum_size = Vector2(96, 12)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
 theme_override_constants/line_spacing = -3
+theme_override_fonts/font = ExtResource("4_dbmjp")
 theme_override_font_sizes/font_size = 11
 text = "Guardian"
 horizontal_alignment = 1
@@ -606,11 +613,12 @@ layout_mode = 2
 
 [node name="Name" type="Label" parent="Box/PageDisplay/DetailsPageGuardian/ButtonCallout" unique_id=478521739]
 z_index = 99
-custom_minimum_size = Vector2(32, 16)
-custom_maximum_size = Vector2(32, 16)
+custom_minimum_size = Vector2(32, 12)
+custom_maximum_size = Vector2(32, 12)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
 theme_override_constants/line_spacing = -3
+theme_override_fonts/font = ExtResource("4_dbmjp")
 theme_override_font_sizes/font_size = 8
 text = "Action [Z]"
 horizontal_alignment = 1
@@ -624,6 +632,7 @@ custom_maximum_size = Vector2(96, 8)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
 theme_override_constants/line_spacing = -3
+theme_override_fonts/font = ExtResource("4_dbmjp")
 theme_override_font_sizes/font_size = 8
 text = "Special [X]"
 horizontal_alignment = 1
@@ -665,14 +674,14 @@ hframes = 6
 vframes = 11
 frame = 39
 
-[node name="Sprite2D3" type="Sprite2D" parent="Box/PageDisplay/DetailsPageGuardian/SpriteDemo/Variations2" unique_id=1832699895]
+[node name="Sprite2D2" type="Sprite2D" parent="Box/PageDisplay/DetailsPageGuardian/SpriteDemo/Variations2" unique_id=1832699895]
 position = Vector2(35, 24)
 texture = ExtResource("9_dbmjp")
 hframes = 6
 vframes = 11
 frame = 40
 
-[node name="Sprite2D2" type="Sprite2D" parent="Box/PageDisplay/DetailsPageGuardian/SpriteDemo/Variations2" unique_id=1797756264]
+[node name="Sprite2D3" type="Sprite2D" parent="Box/PageDisplay/DetailsPageGuardian/SpriteDemo/Variations2" unique_id=1797756264]
 position = Vector2(62, 40)
 rotation = 1.5707964
 texture = ExtResource("10_maywb")
@@ -688,6 +697,7 @@ custom_maximum_size = Vector2(24, 8)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
 theme_override_constants/line_spacing = -3
+theme_override_fonts/font = ExtResource("4_dbmjp")
 theme_override_font_sizes/font_size = 8
 text = "Ba se"
 horizontal_alignment = 1
@@ -705,6 +715,7 @@ custom_maximum_size = Vector2(26, 8)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
 theme_override_constants/line_spacing = -3
+theme_override_fonts/font = ExtResource("4_dbmjp")
 theme_override_font_sizes/font_size = 8
 text = "Upgrade"
 horizontal_alignment = 1
@@ -715,13 +726,13 @@ autowrap_mode = 3
 custom_minimum_size = Vector2(0, 8)
 layout_mode = 2
 
-[node name="Name5" type="Label" parent="Box/PageDisplay/DetailsPageGuardian" unique_id=941937678]
+[node name="Details" type="Label" parent="Box/PageDisplay/DetailsPageGuardian" unique_id=941937678]
 z_index = 99
 custom_minimum_size = Vector2(96, 24)
 custom_maximum_size = Vector2(96, 24)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
-theme_override_constants/line_spacing = -3
+theme_override_fonts/font = ExtResource("4_dbmjp")
 theme_override_font_sizes/font_size = 8
 text = "Upgrade Details"
 horizontal_alignment = 1

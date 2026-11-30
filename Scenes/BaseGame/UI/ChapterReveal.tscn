@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://crle0sdfht3h8" path="res://Scripts/BaseGame/UI/ChapterReveal.gd" id="1_script"]
 [ext_resource type="Texture2D" uid="uid://rtffolp2wdg3" path="res://Assets/Tilemaps/UI/Chapter reveal.png" id="2_reveal"]
 [ext_resource type="Theme" uid="uid://d222jy22fkcmw" path="res://Assets/Tilemaps/UI/Button Theme.tres" id="3_theme"]
+[ext_resource type="FontFile" uid="uid://cicnfrefjud1q" path="res://Assets/Fonts/Ithaca-LVB75.ttf" id="4_vmaf7"]
 
 [node name="ChapterReveal" type="CanvasLayer" unique_id=819747169]
 layer = 20
@@ -28,13 +29,14 @@ stretch_mode = 2
 [node name="Title" type="Label" parent="Panel" unique_id=174038388]
 custom_minimum_size = Vector2(54, 0)
 layout_mode = 0
-offset_left = 5.2680435
-offset_top = -0.14767456
-offset_right = 59.268044
-offset_bottom = 21.852325
+offset_left = 5.0
+offset_top = -1.0
+offset_right = 59.0
+offset_bottom = 21.0
 theme = ExtResource("3_theme")
 theme_override_constants/line_spacing = -1
-theme_override_font_sizes/font_size = 7
+theme_override_fonts/font = ExtResource("4_vmaf7")
+theme_override_font_sizes/font_size = 8
 text = "Chapter"
 horizontal_alignment = 1
 vertical_alignment = 1

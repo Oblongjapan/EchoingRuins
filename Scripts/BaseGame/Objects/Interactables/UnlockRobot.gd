@@ -117,9 +117,13 @@ func _apply_unlock() -> void:
 			Economy.add_worker(5)
 			var game := get_tree().get_first_node_in_group("game") as Game
 			if game != null:
-				game.show_progress_message("5   workers   Freed")
+				game.show_progress_message("5 Workers Freed")
 		Form.WARRIOR_PLUS, Form.GUARDIAN_PLUS:
 			Economy.set_story_form_unlocked(get_form_name())
+			var message := "Blast Hammer Unlocked" if form == Form.WARRIOR_PLUS else "Kite Shield Unlocked"
+			var game := get_tree().get_first_node_in_group("game") as Game
+			if game != null:
+				game.show_progress_message(message)
 		_:
 			var game := get_tree().get_first_node_in_group("game") as Game
 			if game != null:
