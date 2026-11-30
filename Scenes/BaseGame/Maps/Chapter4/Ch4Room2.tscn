@@ -1,8 +1,9 @@
 [gd_scene format=4 uid="uid://cnxoorgtyiar2"]
 
 [ext_resource type="PackedScene" uid="uid://p5qdcxkjhxyr" path="res://Scenes/BaseGame/Objects/Interactables/Door.tscn" id="5_gjkb0"]
-[ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Interactables/UnlockRobot.tscn" id="6_sxbqj"]
+[ext_resource type="PackedScene" uid="uid://dsd7gtk3nr6st" path="res://Scenes/BaseGame/Objects/Interactables/UnlockRobot.tscn" id="6_sxbqj"]
 [ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Collectibles/Collectible.tscn" id="7_nutv3"]
+[ext_resource type="Texture2D" uid="uid://dt72tlakd2bb0" path="res://Assets/Tilemaps/Objects/Collectibles/Lore Collectible4.png" id="8_1evrr"]
 [ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Interactables/AmbushTrigger.tscn" id="8_nutv3"]
 [ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Enemies/EnemySpawner.tscn" id="9_33hhj"]
 [ext_resource type="PackedScene" uid="uid://dnej86nyl6187" path="res://Scenes/BaseGame/Objects/Interactables/Switch.tscn" id="10_33hhj"]
@@ -40,9 +41,15 @@ start_open = true
 
 [node name="UnlockRobot" parent="." unique_id=2114869391 instance=ExtResource("6_sxbqj")]
 position = Vector2(128, 306)
+form = 5
 
 [node name="Collectible" parent="." unique_id=719135987 instance=ExtResource("7_nutv3")]
-position = Vector2(143, 201)
+position = Vector2(143, 200)
+sprite_texture = ExtResource("8_1evrr")
+artifact_version = 5
+sprite_vframes = 9
+sprite_animated = true
+sprite_frame_durations = Array[float]([1.0, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1])
 
 [node name="AmbushTrigger" parent="." unique_id=1995890901 instance=ExtResource("8_nutv3")]
 position = Vector2(16, 204)
@@ -86,9 +93,6 @@ position = Vector2(128, 92)
 rotation = -1.5707964
 height_tiles = 4
 link_id = &"43"
-
-[node name="Collectible2" parent="." unique_id=1491637791 instance=ExtResource("7_nutv3")]
-position = Vector2(8, 248)
 
 [node name="UnblockerMagnet" parent="." unique_id=1315641271 instance=ExtResource("11_grwuu")]
 position = Vector2(136, 73)

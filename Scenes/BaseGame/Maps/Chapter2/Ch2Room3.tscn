@@ -6,6 +6,8 @@
 [ext_resource type="TileSet" uid="uid://bl4viyt00eueh" path="res://Assets/Objects/Gooppipes.tres" id="4_og8j6"]
 [ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Collectibles/Collectible.tscn" id="6_y65js"]
 [ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Enemies/EnemySpawner.tscn" id="7_1jbv2"]
+[ext_resource type="Texture2D" uid="uid://oqtwwsh25eo" path="res://Assets/Tilemaps/Objects/Collectibles/Lore Collectible6.png" id="7_rak5o"]
+[ext_resource type="Texture2D" uid="uid://dt72tlakd2bb0" path="res://Assets/Tilemaps/Objects/Collectibles/Lore Collectible4.png" id="9_rak5o"]
 [ext_resource type="Script" uid="uid://djrd57of11tgm" path="res://Scripts/BaseGame/Objects/Hazards/LightningTrap.gd" id="lightning_script"]
 
 [node name="MapSection" type="Node2D" unique_id=1430627421]
@@ -32,6 +34,11 @@ script = ExtResource("lightning_script")
 
 [node name="Collectible" parent="." unique_id=1621900071 instance=ExtResource("6_y65js")]
 position = Vector2(127, 280)
+sprite_texture = ExtResource("7_rak5o")
+artifact_version = 6
+sprite_vframes = 6
+sprite_animated = true
+sprite_frame_durations = Array[float]([0.2, 0.2, 0.2, 0.2, 0.2, 0.2])
 
 [node name="EnemySpawner" parent="." unique_id=1749711014 instance=ExtResource("7_1jbv2")]
 position = Vector2(12, 182)
@@ -55,3 +62,8 @@ force_area_offset = Vector2(-64, 98)
 
 [node name="Collectible2" parent="." unique_id=531026422 instance=ExtResource("6_y65js")]
 position = Vector2(128, 40)
+sprite_texture = ExtResource("9_rak5o")
+artifact_version = 5
+sprite_vframes = 9
+sprite_animated = true
+sprite_frame_durations = Array[float]([1.0, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1])

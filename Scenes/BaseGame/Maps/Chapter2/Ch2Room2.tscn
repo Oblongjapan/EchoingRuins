@@ -10,12 +10,14 @@
 [ext_resource type="PackedScene" uid="uid://dnej86nyl6187" path="res://Scenes/BaseGame/Objects/Interactables/Switch.tscn" id="9_gjbca"]
 [ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Collectibles/Collectible.tscn" id="10_jig2c"]
 [ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Interactables/UnblockerMagnet.tscn" id="11_84jx1"]
+[ext_resource type="Texture2D" uid="uid://b8tfjwvtaf1le" path="res://Assets/Tilemaps/Objects/Collectibles/Lore Collectible7.png" id="12_eoahl"]
+[ext_resource type="Texture2D" uid="uid://mmbos1jwr554" path="res://Assets/Tilemaps/Objects/Collectibles/Lore Collectible5.png" id="13_5syl6"]
 [ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Interactables/StoryTrigger.tscn" id="13_fvat3"]
 [ext_resource type="Script" uid="uid://b4q07cqagdixh" path="res://Scripts/BaseGame/Story/StoryText.gd" id="14_kmgr6"]
 [ext_resource type="TileSet" uid="uid://7mkrt23k2ulc" path="res://Assets/Tilemaps/Objects/Hazards/LightningTrap.tres" id="hazard_tiles"]
 [ext_resource type="Script" uid="uid://djrd57of11tgm" path="res://Scripts/BaseGame/Objects/Hazards/LightningTrap.gd" id="lightning_script"]
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_fvat3"]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_2fq6x"]
 size = Vector2(4, 32)
 
 [sub_resource type="Resource" id="Resource_n883y"]
@@ -93,7 +95,7 @@ opening_delay = 0.0
 
 [node name="CollisionShape2D" parent="Barrier2" index="0" unique_id=580186623]
 position = Vector2(2, 16)
-shape = SubResource("RectangleShape2D_fvat3")
+shape = SubResource("RectangleShape2D_2fq6x")
 
 [node name="Door" parent="." unique_id=71259409 instance=ExtResource("7_2n0vg")]
 rotation = -1.5707964
@@ -109,9 +111,19 @@ active_duration = 1.2000000000000002
 
 [node name="Collectible" parent="." unique_id=14022990 instance=ExtResource("10_jig2c")]
 position = Vector2(15, 152)
+sprite_texture = ExtResource("12_eoahl")
+artifact_version = 1
+sprite_vframes = 9
+sprite_animated = true
+sprite_frame_durations = Array[float]([0.3, 0.3, 0.05, 0.3, 0.1, 0.1, 0.1, 0.1, 0.4])
 
 [node name="Collectible2" parent="." unique_id=789363552 instance=ExtResource("10_jig2c")]
 position = Vector2(344, 88)
+sprite_texture = ExtResource("13_5syl6")
+artifact_version = 7
+sprite_vframes = 13
+sprite_animated = true
+sprite_frame_durations = Array[float]([0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1])
 
 [node name="UnblockerMagnet" parent="." unique_id=1848355155 instance=ExtResource("11_84jx1")]
 position = Vector2(56, 12)

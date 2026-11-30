@@ -37,6 +37,9 @@ func _ready() -> void:
 	if sprite_texture != null:
 		_sprite.texture = sprite_texture
 	_sprite.modulate = INACTIVE_MODULATE
+	_unlocked = Story.has_station_unlocked(_get_station_key())
+	if _unlocked:
+		_sprite.queue_free()
 	body_entered.connect(_on_body_entered)
 	body_exited.connect(_on_body_exited)
 
@@ -91,6 +94,7 @@ func _play_unlock() -> void:
 	_update_prompt()
 	_sprite.queue_free()
 	_apply_unlock()
+	Story.mark_station_unlocked(_get_station_key())
 	unlocked.emit(get_form_name())
 
 
@@ -110,7 +114,10 @@ func use_sprite_of(source: AnimatedSprite2D) -> void:
 func _apply_unlock() -> void:
 	match form:
 		Form.GENERIC:
-			Economy.add_worker()
+			Economy.add_worker(5)
+			var game := get_tree().get_first_node_in_group("game") as Game
+			if game != null:
+				game.show_progress_message("5   workers   Freed")
 		Form.WARRIOR_PLUS, Form.GUARDIAN_PLUS:
 			Economy.set_story_form_unlocked(get_form_name())
 		_:
@@ -118,3 +125,7 @@ func _apply_unlock() -> void:
 			if game != null:
 				game.character_manager.unlock_character(get_form_name().to_lower())
 			Economy.set_story_form_unlocked(get_form_name())
+
+
+func _get_station_key() -> String:
+	return str(get_path())

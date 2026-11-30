@@ -14,6 +14,12 @@ signal respawned
 		sprite_texture = value
 		if is_node_ready():
 			_apply_texture()
+enum ArtifactVersion { CUSTOM, TYPE_1, TYPE_2, TYPE_3, TYPE_4, TYPE_5, TYPE_6, TYPE_7 }
+@export_enum("Custom", "Type1", "Type2", "Type3", "Type4", "Type5", "Type6", "Type7")
+var artifact_version: int = ArtifactVersion.CUSTOM:
+	set(value):
+		artifact_version = value
+		_apply_artifact_preset()
 @export_group("Sprite Sheet")
 @export_range(1, 16, 1) var sprite_hframes := 1
 @export_range(1, 16, 1) var sprite_vframes := 1
@@ -45,6 +51,7 @@ var _sprite_animation_timing_valid := true
 
 
 func _ready() -> void:
+	_apply_artifact_preset()
 	_apply_texture()
 	if sprite_animated:
 		_sprite_animation_timing_valid = _validate_sprite_animation_timing()
@@ -53,6 +60,12 @@ func _ready() -> void:
 	if _prompt != null:
 		_prompt.set("action", interact_action)
 	add_to_group("collectible")
+	if respawn_time <= 0.0 and Story.has_artifact_collected(str(get_path())):
+		_collected = true
+		visible = false
+		monitoring = false
+		_update_prompt()
+		return
 	body_entered.connect(_on_body_entered)
 	body_exited.connect(_on_body_exited)
 
@@ -81,16 +94,27 @@ func collect() -> void:
 	if _collected:
 		return
 	_collected = true
+	if respawn_time <= 0.0:
+		Story.mark_artifact_collected(str(get_path()))
 	var amounts := get_amounts()
 	for key: String in amounts:
 		Economy.add(key, amounts[key])
+	var upgrade_unlocked := false
 	if counts_toward_story and respawn_time <= 0.0:
 		Economy.add_collectible()
+		upgrade_unlocked = Economy.UPGRADE_MILESTONES.has(Economy.collectibles_gathered)
 	collected.emit(amounts)
 	_players.clear()
 	_update_prompt()
 	visible = false
 	set_deferred("monitoring", false)
+	if counts_toward_story and respawn_time <= 0.0:
+		var game := get_tree().get_first_node_in_group("game") as Game
+		if game != null:
+			if upgrade_unlocked:
+				game.show_artifact_and_upgrade_unlocked()
+			else:
+				game.show_progress_message("Artifact Found")
 	var audio := _play_sound()
 	if respawn_time > 0.0:
 		await get_tree().create_timer(respawn_time, false).timeout
@@ -123,6 +147,61 @@ func _apply_texture() -> void:
 		_sprite.vframes = sprite_vframes
 		_sprite.frame = 0
 		_animation_elapsed = 0.0
+
+
+func _apply_artifact_preset() -> void:
+	match artifact_version:
+		ArtifactVersion.TYPE_1:
+			sprite_texture = preload("res://Assets/Tilemaps/Objects/Collectibles/Lore Collectible7.png")
+			sprite_hframes = 1
+			sprite_vframes = 9
+			sprite_animated = true
+			sprite_default_frame_duration = 0.166667
+			sprite_frame_durations.assign([0.3, 0.3, 0.05, 0.3, 0.1, 0.1, 0.1, 0.1, 0.4])
+		ArtifactVersion.TYPE_2:
+			sprite_texture = preload("res://Assets/Tilemaps/Objects/Collectibles/Lore Collectible2.png")
+			sprite_hframes = 1
+			sprite_vframes = 3
+			sprite_animated = true
+			sprite_default_frame_duration = 0.11236
+			sprite_frame_durations.assign([0.11236, 0.11236, 0.11236])
+		ArtifactVersion.TYPE_3:
+			sprite_texture = preload("res://Assets/Tilemaps/Objects/Collectibles/Lore Collectible.png")
+			sprite_hframes = 1
+			sprite_vframes = 4
+			sprite_animated = true
+			sprite_default_frame_duration = 0.166667
+			sprite_frame_durations.assign([1.0, 0.166667, 0.16, 0.16])
+		ArtifactVersion.TYPE_4:
+			sprite_texture = preload("res://Assets/Tilemaps/Objects/Collectibles/Lore Collectible3.png")
+			sprite_hframes = 1
+			sprite_vframes = 9
+			sprite_animated = true
+			sprite_default_frame_duration = 0.166667
+			sprite_frame_durations.assign([1.0, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1])
+		ArtifactVersion.TYPE_5:
+			sprite_texture = preload("res://Assets/Tilemaps/Objects/Collectibles/Lore Collectible4.png")
+			sprite_hframes = 1
+			sprite_vframes = 9
+			sprite_animated = true
+			sprite_default_frame_duration = 0.166667
+			sprite_frame_durations.assign([1.0, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1])
+		ArtifactVersion.TYPE_6:
+			sprite_texture = preload("res://Assets/Tilemaps/Objects/Collectibles/Lore Collectible6.png")
+			sprite_hframes = 1
+			sprite_vframes = 6
+			sprite_animated = true
+			sprite_default_frame_duration = 0.166667
+			sprite_frame_durations.assign([0.2, 0.2, 0.2, 0.2, 0.2, 0.2])
+		ArtifactVersion.TYPE_7:
+			sprite_texture = preload("res://Assets/Tilemaps/Objects/Collectibles/Lore Collectible5.png")
+			sprite_hframes = 1
+			sprite_vframes = 13
+			sprite_animated = true
+			sprite_default_frame_duration = 0.166667
+			sprite_frame_durations.assign([0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1])
+	if is_node_ready():
+		_apply_texture()
 
 
 func _get_frame_duration(frame: int) -> float:

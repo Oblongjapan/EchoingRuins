@@ -5,7 +5,9 @@
 [ext_resource type="TileSet" uid="uid://b5p0ovw0nhw7c" path="res://Terrains.tres" id="2_7gagc"]
 [ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Interactables/Updraft.tscn" id="5_ap5bj"]
 [ext_resource type="PackedScene" uid="uid://dnej86nyl6187" path="res://Scenes/BaseGame/Objects/Interactables/Switch.tscn" id="6_rol6e"]
-[ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Interactables/UnlockRobot.tscn" id="8_2aqym"]
+[ext_resource type="PackedScene" uid="uid://dsd7gtk3nr6st" path="res://Scenes/BaseGame/Objects/Interactables/UnlockRobot.tscn" id="8_2aqym"]
+[ext_resource type="Texture2D" uid="uid://b8tfjwvtaf1le" path="res://Assets/Tilemaps/Objects/Collectibles/Lore Collectible7.png" id="8_roeex"]
+[ext_resource type="Texture2D" uid="uid://bgxpw1ukefsg1" path="res://Assets/Tilemaps/Objects/Collectibles/Lore Collectible.png" id="10_ik4sw"]
 [ext_resource type="TileSet" uid="uid://7mkrt23k2ulc" path="res://Assets/Tilemaps/Objects/Hazards/LightningTrap.tres" id="hazard_tiles"]
 [ext_resource type="Script" uid="uid://djrd57of11tgm" path="res://Scripts/BaseGame/Objects/Hazards/LightningTrap.gd" id="lightning_script"]
 
@@ -44,9 +46,20 @@ sync_across_rooms = true
 
 [node name="Collectible2" parent="." unique_id=1692040190 instance=ExtResource("1_0k6g7")]
 position = Vector2(224, 56)
+sprite_texture = ExtResource("8_roeex")
+artifact_version = 1
+sprite_vframes = 9
+sprite_animated = true
+sprite_frame_durations = Array[float]([0.3, 0.3, 0.05, 0.3, 0.1, 0.1, 0.1, 0.1, 0.4])
 
 [node name="UnlockRobot" parent="." unique_id=1712589987 instance=ExtResource("8_2aqym")]
 position = Vector2(145, 114)
+form = 5
 
 [node name="Collectible" parent="." unique_id=1232084466 instance=ExtResource("1_0k6g7")]
 position = Vector2(0, 184)
+sprite_texture = ExtResource("10_ik4sw")
+artifact_version = 3
+sprite_vframes = 4
+sprite_animated = true
+sprite_frame_durations = Array[float]([1.0, 0.166667, 0.16, 0.16])

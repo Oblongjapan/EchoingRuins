@@ -6,15 +6,26 @@ const FLOOR_PROBE_DOWN := 3.0
 
 @export_group("Abilities")
 ## Action [Z] + down: fall through a one-way platform. Doesn't work on solid terrain, which jumps instead.
-@export var can_drop_through := true
+@export var can_drop_through := false
 ## Seconds one-way platforms are ignored after dropping through.
 @export var drop_through_time := 0.25
 @export_group("")
 
 var _drop_through_remaining := 0.0
 
+func _ready() -> void:
+	super._ready()
+	_apply_story_unlocks()
+	Economy.story_changed.connect(_apply_story_unlocks)
+
+
 func enable_debug_upgrades() -> void:
 	can_drop_through = true
+
+
+func _apply_story_unlocks() -> void:
+	can_drop_through = Economy.scout_drop_through_unlocked
+
 
 func _before_move(delta: float) -> void:
 	_update_drop_through(delta)
@@ -27,7 +38,14 @@ func _update_drop_through(delta: float) -> void:
 			set_collision_mask_value(ONE_WAY_PLATFORM_COLLISION_LAYER, true)
 		return
 	var wants_drop := is_jump_just_pressed() and get_climb_input() < -DIRECTION_INPUT_THRESHOLD
-	if can_drop_through and wants_drop and not movement_locked and is_on_floor() and _is_standing_on_one_way_platform():
+	if (
+		can_drop_through
+		and Economy.scout_drop_through_unlocked
+		and wants_drop
+		and not movement_locked
+		and is_on_floor()
+		and _is_standing_on_one_way_platform()
+	):
 		_drop_through_remaining = drop_through_time
 		set_collision_mask_value(ONE_WAY_PLATFORM_COLLISION_LAYER, false)
 		# The press drops instead of jumping.

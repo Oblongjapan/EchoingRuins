@@ -2,6 +2,7 @@
 
 [ext_resource type="Texture2D" uid="uid://cdp1s8ne7kmn8" path="res://Assets/Tilemaps/Terrain/Dev Terrain 64x64.png" id="1_3u6kl"]
 [ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Collectibles/Collectible.tscn" id="5_m87qc"]
+[ext_resource type="Texture2D" uid="uid://3mvpy4bcctlj" path="res://Assets/Tilemaps/Objects/Collectibles/Lore Collectible3.png" id="6_73x28"]
 [ext_resource type="TileSet" uid="uid://7mkrt23k2ulc" path="res://Assets/Tilemaps/Objects/Hazards/LightningTrap.tres" id="hazard_tiles"]
 [ext_resource type="Script" uid="uid://djrd57of11tgm" path="res://Scripts/BaseGame/Objects/Hazards/LightningTrap.gd" id="lightning_script"]
 [ext_resource type="TileSet" uid="uid://b5p0ovw0nhw7c" path="res://Terrains.tres" id="terrain_shared"]
@@ -47,3 +48,8 @@ script = ExtResource("lightning_script")
 
 [node name="Collectible" parent="." unique_id=1724131628 instance=ExtResource("5_m87qc")]
 position = Vector2(16, 9)
+sprite_texture = ExtResource("6_73x28")
+artifact_version = 4
+sprite_vframes = 9
+sprite_animated = true
+sprite_frame_durations = Array[float]([1.0, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1])

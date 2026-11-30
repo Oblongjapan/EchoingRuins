@@ -85,6 +85,9 @@ func _ready() -> void:
 	camera.snap_to_target()
 	debug_menu.set_loadout(loadout)
 	debug_menu.set_active_character(loadout[current_character_index])
+	for form: String in ["SCOUT", "WARRIOR", "GUARDIAN"]:
+		if Economy.is_story_form_unlocked(form):
+			unlock_character(form.to_lower())
 
 func _physics_process(_delta: float) -> void:
 	if is_instance_valid(active_player) and not active_player.is_airborne():

@@ -5,8 +5,9 @@
 [ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Interactables/Updraft.tscn" id="6_gjhbf"]
 [ext_resource type="PackedScene" uid="uid://bq86u2h8qwusi" path="res://Scenes/BaseGame/Objects/Interactables/Ladder.tscn" id="7_v8c5h"]
 [ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Collectibles/Collectible.tscn" id="8_nap4l"]
+[ext_resource type="Texture2D" uid="uid://dt72tlakd2bb0" path="res://Assets/Tilemaps/Objects/Collectibles/Lore Collectible4.png" id="9_a5nhw"]
 [ext_resource type="PackedScene" uid="uid://p5qdcxkjhxyr" path="res://Scenes/BaseGame/Objects/Interactables/Door.tscn" id="9_jqf27"]
-[ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Interactables/UnlockRobot.tscn" id="10_058ip"]
+[ext_resource type="PackedScene" uid="uid://dsd7gtk3nr6st" path="res://Scenes/BaseGame/Objects/Interactables/UnlockRobot.tscn" id="10_058ip"]
 [ext_resource type="PackedScene" uid="uid://dnej86nyl6187" path="res://Scenes/BaseGame/Objects/Interactables/Switch.tscn" id="11_bsi66"]
 [ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Interactables/UnblockerMagnet.tscn" id="12_bsi66"]
 [ext_resource type="TileSet" uid="uid://7mkrt23k2ulc" path="res://Assets/Tilemaps/Objects/Hazards/LightningTrap.tres" id="hazard_tiles"]
@@ -173,6 +174,11 @@ sections = 3
 
 [node name="Collectible" parent="." unique_id=2004278028 instance=ExtResource("8_nap4l")]
 position = Vector2(32, 168)
+sprite_texture = ExtResource("9_a5nhw")
+artifact_version = 5
+sprite_vframes = 9
+sprite_animated = true
+sprite_frame_durations = Array[float]([1.0, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1])
 
 [node name="Door" parent="." unique_id=71259409 instance=ExtResource("9_jqf27")]
 position = Vector2(132, 175.99998)
@@ -201,6 +207,7 @@ start_open = true
 
 [node name="UnlockRobot" parent="." unique_id=1385442905 instance=ExtResource("10_058ip")]
 position = Vector2(24, 130)
+form = 5
 
 [node name="Switch" parent="." unique_id=602230310 instance=ExtResource("11_bsi66")]
 position = Vector2(144, 0)

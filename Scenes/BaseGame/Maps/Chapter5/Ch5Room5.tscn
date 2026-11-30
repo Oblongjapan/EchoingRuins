@@ -2,8 +2,9 @@
 
 [ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Interactables/Updraft.tscn" id="1_m0mvc"]
 [ext_resource type="Texture2D" uid="uid://cdp1s8ne7kmn8" path="res://Assets/Tilemaps/Terrain/Dev Terrain 64x64.png" id="1_r871y"]
-[ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Interactables/UnlockRobot.tscn" id="6_ttbh2"]
+[ext_resource type="PackedScene" uid="uid://dsd7gtk3nr6st" path="res://Scenes/BaseGame/Objects/Interactables/UnlockRobot.tscn" id="6_ttbh2"]
 [ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Collectibles/Collectible.tscn" id="7_ohjaq"]
+[ext_resource type="Texture2D" uid="uid://b8tfjwvtaf1le" path="res://Assets/Tilemaps/Objects/Collectibles/Lore Collectible7.png" id="8_ttbh2"]
 [ext_resource type="TileSet" uid="uid://7mkrt23k2ulc" path="res://Assets/Tilemaps/Objects/Hazards/LightningTrap.tres" id="hazard_tiles"]
 [ext_resource type="Script" uid="uid://djrd57of11tgm" path="res://Scripts/BaseGame/Objects/Hazards/LightningTrap.gd" id="lightning_script"]
 [ext_resource type="TileSet" uid="uid://b5p0ovw0nhw7c" path="res://Terrains.tres" id="terrain_shared"]
@@ -63,7 +64,13 @@ script = ExtResource("lightning_script")
 
 [node name="UnlockRobot" parent="." unique_id=76506813 instance=ExtResource("6_ttbh2")]
 position = Vector2(104, 114)
+form = 5
 
 [node name="Collectible" parent="." unique_id=1657973577 instance=ExtResource("7_ohjaq")]
 position = Vector2(232, 56)
+sprite_texture = ExtResource("8_ttbh2")
+artifact_version = 1
+sprite_vframes = 9
+sprite_animated = true
+sprite_frame_durations = Array[float]([0.3, 0.3, 0.05, 0.3, 0.1, 0.1, 0.1, 0.1, 0.4])
 auto_collect = true

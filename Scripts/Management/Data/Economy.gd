@@ -12,6 +12,19 @@ const CAPS := {"frames": 99, "parts": 999, "circuits": 999, "ichor": 999}
 const STORY_FORMS := ["SCOUT", "WARRIOR", "GUARDIAN", "WARRIOR_PLUS", "GUARDIAN_PLUS"]
 const FORM_WARRIOR_PLUS := "WARRIOR_PLUS"
 const FORM_GUARDIAN_PLUS := "GUARDIAN_PLUS"
+const UPGRADE_MILESTONES := [1, 2, 10, 20, 25]
+const LORE_UNLOCK_MILESTONES := {
+	4: &"LoreUnlock1",
+	6: &"LoreUnlock2",
+	8: &"LoreUnlock3",
+	12: &"LoreUnlock4",
+	15: &"LoreUnlock5",
+	18: &"LoreUnlock6",
+	23: &"LoreUnlock7",
+	27: &"LoreUnlock8",
+	28: &"LoreUnlock9",
+	30: &"LoreUnlock10",
+}
 const SAVE_PATH := "user://economy.cfg"
 const SAVE_SECTION := "totals"
 
@@ -23,11 +36,16 @@ var _forms_unlocked := {}
 var collectibles_gathered := 0
 var workers_unlocked := 0
 var _story_forms := {}
+var _lore_unlocks: Dictionary = {}
 ## Upgrade switches. Both stay on until the Upgrade System can unlock them (they will default to off then).
 ## Shift Cancel: actions started before a Shapeshift (Shield Toss, Slash Combo, Hammer Smash, Block Stance) keep playing out.
 var shift_cancel_unlocked := true
 ## Shift Jump: Shapeshifting in the air out of the Scout gives an extra air jump.
-var shift_jump_unlocked := true
+var shift_jump_unlocked := false
+var scout_drop_through_unlocked := false
+var scout_angled_shot_unlocked := false
+var warrior_rocket_jump_unlocked := false
+var guardian_angled_toss_unlocked := false
 var _save_queued := false
 
 
@@ -38,6 +56,7 @@ func _init() -> void:
 
 func _ready() -> void:
 	_load()
+	_load_story_progress()
 
 
 func get_amount(key: String) -> int:
@@ -54,11 +73,21 @@ func set_form_unlocked(form: String, unlocked: bool) -> void:
 
 func add_collectible() -> void:
 	collectibles_gathered += 1
+	for milestone: int in LORE_UNLOCK_MILESTONES:
+		if collectibles_gathered >= milestone:
+			_lore_unlocks[LORE_UNLOCK_MILESTONES[milestone]] = true
+	_refresh_track_upgrades()
+	_save_story_progress()
 	story_changed.emit()
 
 
-func add_worker() -> void:
-	workers_unlocked += 1
+func is_lore_unlocked(lore_unlock: StringName) -> bool:
+	return _lore_unlocks.get(lore_unlock, false)
+
+
+func add_worker(amount: int) -> void:
+	workers_unlocked += maxi(amount, 0)
+	_save_story_progress()
 	story_changed.emit()
 
 
@@ -70,6 +99,7 @@ func set_story_form_unlocked(form: String, unlocked := true) -> void:
 	if is_story_form_unlocked(form) == unlocked:
 		return
 	_story_forms[form] = unlocked
+	_save_story_progress()
 	story_changed.emit()
 
 
@@ -78,7 +108,48 @@ func reset_story_progress() -> void:
 	collectibles_gathered = 0
 	workers_unlocked = 0
 	_story_forms.clear()
+	_lore_unlocks.clear()
+	_refresh_track_upgrades()
+	_save_story_progress()
 	story_changed.emit()
+
+
+func _refresh_track_upgrades() -> void:
+	scout_drop_through_unlocked = collectibles_gathered >= 1
+	scout_angled_shot_unlocked = collectibles_gathered >= 2
+	shift_jump_unlocked = collectibles_gathered >= 10
+	warrior_rocket_jump_unlocked = collectibles_gathered >= 20
+	guardian_angled_toss_unlocked = collectibles_gathered >= 25
+
+
+func _load_story_progress() -> void:
+	var data := ProgressSave.get_story_data()
+	collectibles_gathered = maxi(0, int(data.get("collectibles", 0)))
+	workers_unlocked = maxi(0, int(data.get("workers", 0)))
+	for form: String in data.get("robot_forms", []):
+		_story_forms[form] = true
+	for lore_unlock: String in data.get("lore_unlocks", []):
+		_lore_unlocks[StringName(lore_unlock)] = true
+	for milestone: int in LORE_UNLOCK_MILESTONES:
+		if collectibles_gathered >= milestone:
+			_lore_unlocks[LORE_UNLOCK_MILESTONES[milestone]] = true
+	_refresh_track_upgrades()
+
+
+func _save_story_progress() -> void:
+	var robot_forms: Array[String] = []
+	for form: String in _story_forms:
+		if _story_forms[form]:
+			robot_forms.append(form)
+	var lore_unlocks: Array[String] = []
+	for lore_unlock: StringName in _lore_unlocks:
+		lore_unlocks.append(str(lore_unlock))
+	ProgressSave.save_story_data({
+		"collectibles": collectibles_gathered,
+		"workers": workers_unlocked,
+		"robot_forms": robot_forms,
+		"lore_unlocks": lore_unlocks,
+	})
 
 
 ## Returns how much was actually added (less than amount if the cap was hit).

@@ -71,11 +71,10 @@ func enable_debug_upgrades() -> void:
 	can_hammer_smash = true
 	can_rocket_jump = true
 
-# The directional variants (Action + down, Special + down) stay locked until the Warrior+ is unlocked in the story.
+# Hammer Smash unlocks with the Warrior boss; Rocket Jump is a Special upgrade on the Collectible track.
 func _apply_story_unlocks() -> void:
-	var unlocked := Economy.is_story_form_unlocked(Economy.FORM_WARRIOR_PLUS)
-	can_hammer_smash = unlocked
-	can_rocket_jump = unlocked
+	can_hammer_smash = Economy.is_story_form_unlocked(Economy.FORM_WARRIOR_PLUS)
+	can_rocket_jump = Economy.warrior_rocket_jump_unlocked
 
 func set_facing(direction: int) -> void:
 	super.set_facing(direction)

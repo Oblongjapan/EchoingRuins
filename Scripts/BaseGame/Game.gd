@@ -54,6 +54,9 @@ var _fade_tween: Tween
 var _respawning := false
 var _fading := false
 var _first_spawn_done := false
+var _restoring_progress := false
+var _progress_messages: Array[String] = []
+var _playing_progress_messages := false
 
 func _ready() -> void:
 	add_to_group("game")
@@ -88,8 +91,12 @@ func _ready() -> void:
 		push_error("Game needs at least one Chapter node (the first is the start).")
 		return
 	_watch_progress_boss()
-	_set_chapter(chapters[0])
-	respawn()
+	var saved_game := ProgressSave.get_game_data() if ProgressSave.consume_continue_request() else {}
+	if bool(saved_game.get("available", false)):
+		_restore_progress(saved_game)
+	else:
+		_set_chapter(chapters[0])
+		respawn()
 
 func _create_fade_layer() -> void:
 	var layer := CanvasLayer.new()
@@ -202,6 +209,62 @@ func update_visited_rooms() -> void:
 	if room != null:
 		visited_rooms[RuinsMap.room_key(room)] = true
 
+func show_progress_message(message: String) -> void:
+	_progress_messages.append(message)
+	_drain_progress_messages()
+
+func show_artifact_and_upgrade_unlocked() -> void:
+	show_progress_message("Artifact Found")
+	show_progress_message("Upgrade   Unlocked")
+
+func _drain_progress_messages() -> void:
+	if _playing_progress_messages:
+		return
+	_playing_progress_messages = true
+	while not _progress_messages.is_empty():
+		chapter_reveal.show_chapter(_progress_messages.pop_front())
+		await chapter_reveal.wait_until_finished()
+	_playing_progress_messages = false
+
+func _restore_progress(data: Dictionary) -> void:
+	_restoring_progress = true
+	Story.restore_active_links()
+	chapter3_boss_defeated = bool(data.get("chapter3_boss_defeated", false))
+	for room_key: String in data.get("visited_rooms", {}):
+		visited_rooms[room_key] = true
+	var reached_checkpoints: Array = data.get("reached_checkpoints", [])
+	for reached_checkpoint in checkpoints:
+		if reached_checkpoints.has(str(get_path_to(reached_checkpoint))):
+			reached_checkpoint.reach()
+	var saved_chapter_checkpoints: Dictionary = data.get("latest_checkpoint_by_chapter", {})
+	for chapter in chapters:
+		var saved_checkpoint_path := str(saved_chapter_checkpoints.get(str(get_path_to(chapter)), ""))
+		for candidate_checkpoint in checkpoints:
+			if candidate_checkpoint.reached and str(get_path_to(candidate_checkpoint)) == saved_checkpoint_path:
+				_latest_checkpoint_by_chapter[chapter] = candidate_checkpoint
+				break
+	var latest_path := str(data.get("latest_checkpoint", ""))
+	var latest_checkpoint: Checkpoint
+	for candidate_checkpoint in checkpoints:
+		if str(get_path_to(candidate_checkpoint)) == latest_path:
+			latest_checkpoint = candidate_checkpoint
+			break
+	_restoring_progress = false
+	if latest_checkpoint == null:
+		_set_chapter(chapters[0])
+		respawn()
+		return
+	_latest_checkpoint = latest_checkpoint
+	var checkpoint_chapter: Chapter
+	for chapter in chapters:
+		if chapter.is_ancestor_of(latest_checkpoint):
+			checkpoint_chapter = chapter
+			break
+	if checkpoint_chapter != null:
+		_latest_checkpoint_by_chapter[checkpoint_chapter] = latest_checkpoint
+		_set_chapter(checkpoint_chapter)
+	_respawn_at(latest_checkpoint.get_respawn_position())
+
 func _respawn_at(spawn_position: Vector2) -> void:
 	if _respawning:
 		return
@@ -292,7 +355,11 @@ func _watch_progress_boss() -> void:
 		return
 	for area in chapter.find_children("*", "Area2D", true, false):
 		if area.has_signal("boss_defeated"):
-			area.connect("boss_defeated", func() -> void: chapter3_boss_defeated = true)
+			area.connect("boss_defeated", func() -> void:
+				chapter3_boss_defeated = true
+				if _latest_checkpoint != null:
+					_save_checkpoint_progress()
+			)
 
 func get_active_player() -> PlayerCharacter:
 	return character_manager.get("active_player") as PlayerCharacter
@@ -378,9 +445,29 @@ func _respawn_after_death(sequence: int) -> void:
 func _on_checkpoint_reached(chapter: Chapter, checkpoint: Checkpoint) -> void:
 	_latest_checkpoint = checkpoint
 	_latest_checkpoint_by_chapter[chapter] = checkpoint
+	if not _restoring_progress:
+		_save_checkpoint_progress()
 	# Checkpoints only move the game's current chapter forward.
 	if chapters.find(chapter) > chapters.find(current_chapter):
 		_set_chapter(chapter)
+
+func _save_checkpoint_progress() -> void:
+	var reached_checkpoints: Array[String] = []
+	for checkpoint in checkpoints:
+		if checkpoint.reached:
+			reached_checkpoints.append(str(get_path_to(checkpoint)))
+	var latest_by_chapter: Dictionary = {}
+	for chapter: Chapter in _latest_checkpoint_by_chapter:
+		var checkpoint := _latest_checkpoint_by_chapter[chapter] as Checkpoint
+		if checkpoint != null:
+			latest_by_chapter[str(get_path_to(chapter))] = str(get_path_to(checkpoint))
+	ProgressSave.save_game_data({
+		"latest_checkpoint": str(get_path_to(_latest_checkpoint)),
+		"reached_checkpoints": reached_checkpoints,
+		"latest_checkpoint_by_chapter": latest_by_chapter,
+		"visited_rooms": visited_rooms.duplicate(true),
+		"chapter3_boss_defeated": chapter3_boss_defeated,
+	})
 
 func _set_chapter(chapter: Chapter) -> void:
 	if chapter == current_chapter:

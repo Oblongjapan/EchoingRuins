@@ -1,0 +1,227 @@
+[gd_scene format=4 uid="uid://1s46ip54g0px"]
+
+[ext_resource type="Script" path="res://Scripts/BaseGame/UI/UnlockTrack.gd" id="1_mx6bh"]
+[ext_resource type="Theme" uid="uid://d222jy22fkcmw" path="res://Assets/Tilemaps/UI/Button Theme.tres" id="2_dfra4"]
+[ext_resource type="Texture2D" uid="uid://sdlb04hq7l18" path="res://Assets/Tilemaps/UI/Menu Frame.png" id="3_hwegg"]
+[ext_resource type="Texture2D" uid="uid://cw4bajnjiy7mn" path="res://Assets/Tilemaps/Terrain/Fire Room Floor, Walls and Platforms.png" id="4_dfra4"]
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_hwegg"]
+tile_data = PackedInt32Array(65536, 65537, 1, 1, 1, 0, 65537, 262145, 0, 2, 131073, 0, 65538, 262145, 2, 65539, 65537, 1)
+
+[sub_resource type="TileMapPattern" id="TileMapPattern_dfra4"]
+tile_data = PackedInt32Array(0, 65537, 1, 1, 65537, 1, 2, 65537, 1, 3, 65537, 1)
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_6ojpg"]
+texture = ExtResource("4_dfra4")
+0:0/0 = 0
+0:2/0 = 0
+2:0/0 = 0
+1:1/0 = 0
+2:2/0 = 0
+4:0/0 = 0
+4:2/0 = 0
+
+[sub_resource type="TileSet" id="TileSet_5scpi"]
+sources/1 = SubResource("TileSetAtlasSource_6ojpg")
+pattern_0 = SubResource("TileMapPattern_hwegg")
+pattern_1 = SubResource("TileMapPattern_dfra4")
+
+[node name="UnlockTrack" type="CanvasLayer" unique_id=1719916446]
+process_mode = 3
+layer = 21
+script = ExtResource("1_mx6bh")
+
+[node name="Box" type="Control" parent="." unique_id=942257319]
+texture_filter = 1
+layout_mode = 3
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -48.0
+offset_top = -119.0
+offset_right = 48.0
+offset_bottom = -23.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme = ExtResource("2_dfra4")
+
+[node name="Frame" type="TextureRect" parent="Box" unique_id=1223372644]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("3_hwegg")
+
+[node name="Text" type="Control" parent="Box" unique_id=337468868]
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Box/Text" unique_id=943348895]
+layout_mode = 0
+offset_right = 91.0
+offset_bottom = 32.0
+theme_override_constants/separation = 0
+
+[node name="Collection" type="HBoxContainer" parent="Box/Text/VBoxContainer" unique_id=947987926]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="spacer" type="Control" parent="Box/Text/VBoxContainer/Collection" unique_id=826944060]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Box/Text/VBoxContainer/Collection" unique_id=2043228531]
+z_index = 99
+custom_minimum_size = Vector2(64, 24)
+custom_maximum_size = Vector2(64, 32)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
+theme_override_constants/line_spacing = -3
+theme_override_font_sizes/font_size = 8
+text = " Arti fact s
+ Gath ered"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Amount" type="Label" parent="Box/Text/VBoxContainer/Collection" unique_id=1719983104]
+z_index = 99
+custom_minimum_size = Vector2(32, 24)
+custom_maximum_size = Vector2(32, 32)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
+theme_override_constants/line_spacing = -3
+theme_override_font_sizes/font_size = 12
+text = "XX/30"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="RewardDetails" type="HBoxContainer" parent="Box/Text/VBoxContainer" unique_id=1859165981]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="spacer" type="Control" parent="Box/Text/VBoxContainer/RewardDetails" unique_id=2007046240]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Box/Text/VBoxContainer/RewardDetails" unique_id=97669575]
+z_index = 99
+custom_minimum_size = Vector2(32, 32)
+custom_maximum_size = Vector2(32, 32)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
+theme_override_constants/line_spacing = 0
+theme_override_font_sizes/font_size = 8
+text = " Rewa rd"
+autowrap_mode = 3
+
+[node name="Details" type="Label" parent="Box/Text/VBoxContainer/RewardDetails" unique_id=608712271]
+z_index = 99
+custom_minimum_size = Vector2(64, 32)
+custom_maximum_size = Vector2(64, 32)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
+theme_override_constants/line_spacing = -3
+theme_override_font_sizes/font_size = 8
+text = "upgrade
+details
+3 lines"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Track Visuals" type="HBoxContainer" parent="Box/Text/VBoxContainer" unique_id=1920019136]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="TileMapLayer" type="TileMapLayer" parent="Box/Text/VBoxContainer/Track Visuals" unique_id=380195900]
+position = Vector2(14, 0)
+tile_map_data = PackedByteArray("AAAAAAEAAQABAAEAAAABAAAAAQAAAAAAAAABAAEAAQAEAAAAAAACAAAAAQACAAAAAAACAAEAAQAEAAIAAAADAAEAAQABAAEAAAAEAAEAAQABAAEAAAAFAAAAAQAAAAAAAAAFAAEAAQAEAAAAAAAGAAAAAQACAAAAAAAGAAEAAQAEAAIAAAAMAAEAAQABAAEAAAANAAAAAQAAAAAAAAANAAEAAQAEAAAAAAAOAAAAAQACAAAAAAAOAAEAAQAEAAIAAAAPAAEAAQABAAEAAAAQAAEAAQABAAEAAAARAAEAAQABAAEAAAASAAEAAQABAAEAAAATAAEAAQABAAEAAAAUAAEAAQABAAEAAAAVAAAAAQAAAAAAAAAVAAEAAQAEAAAAAAAWAAAAAQACAAAAAAAWAAEAAQAEAAIAAAAXAAEAAQABAAEAAAAHAAEAAQABAAEAAAAIAAEAAQABAAEAAAAJAAEAAQABAAEAAAAKAAEAAQABAAEAAAALAAEAAQABAAEAAAAYAAEAAQABAAEAAAAZAAEAAQABAAEAAAAaAAEAAQABAAEAAAAbAAEAAQABAAEAAAAcAAEAAQABAAEAAAAdAAAAAQAAAAAAAAAdAAEAAQAEAAAAAAAeAAAAAQACAAAAAAAeAAEAAQAEAAIAAAAfAAEAAQABAAEAAAAgAAEAAQABAAEAAAAhAAEAAQABAAEAAAAiAAEAAQABAAEAAAAjAAEAAQABAAEAAAAkAAEAAQABAAEAAAAlAAAAAQAAAAAAAAAlAAEAAQAEAAAAAAAmAAAAAQACAAAAAAAmAAEAAQAEAAIAAAAnAAEAAQABAAEAAAAoAAEAAQABAAEAAAApAAEAAQABAAEAAAAqAAEAAQABAAEAAAArAAEAAQABAAEAAAAsAAEAAQABAAEAAAAtAAAAAQAAAAAAAAAtAAEAAQAEAAAAAAAuAAAAAQACAAAAAAAuAAEAAQAEAAIAAAAvAAEAAQABAAEAAAAwAAEAAQABAAEAAAAxAAEAAQABAAEAAAAyAAEAAQABAAEAAAAzAAEAAQABAAEAAAA0AAEAAQABAAEAAAA1AAEAAQABAAEAAAA2AAEAAQABAAEAAAA3AAEAAQABAAEAAAA4AAEAAQABAAEAAAA5AAAAAQAAAAAAAAA5AAEAAQAEAAAAAAA6AAAAAQACAAAAAAA6AAEAAQAEAAIAAAA7AAEAAQABAAEAAAA8AAEAAQABAAEAAAA9AAEAAQABAAEAAAA+AAEAAQABAAEAAAA/AAEAAQABAAEAAABAAAEAAQABAAEAAABBAAEAAQABAAEAAABCAAEAAQABAAEAAABDAAEAAQABAAEAAABEAAEAAQABAAEAAABFAAAAAQAAAAAAAABFAAEAAQAEAAAAAABGAAAAAQACAAAAAABGAAEAAQAEAAIAAABHAAEAAQABAAEAAABIAAEAAQABAAEAAABJAAEAAQABAAEAAABKAAEAAQABAAEAAABLAAEAAQABAAEAAABMAAEAAQABAAEAAABNAAAAAQAAAAAAAABNAAEAAQAEAAAAAABOAAAAAQACAAAAAABOAAEAAQAEAAIAAABPAAEAAQABAAEAAABQAAEAAQABAAEAAABRAAEAAQABAAEAAABSAAEAAQABAAEAAABTAAEAAQABAAEAAABUAAEAAQABAAEAAABVAAEAAQABAAEAAABWAAEAAQABAAEAAABXAAEAAQABAAEAAABYAAEAAQABAAEAAABZAAAAAQAAAAAAAABZAAEAAQAEAAAAAABaAAAAAQACAAAAAABaAAEAAQAEAAIAAABbAAEAAQABAAEAAABcAAEAAQABAAEAAABdAAEAAQABAAEAAABeAAEAAQABAAEAAABfAAEAAQABAAEAAABgAAEAAQABAAEAAABhAAAAAQAAAAAAAABhAAEAAQAEAAAAAABiAAAAAQACAAAAAABiAAEAAQAEAAIAAABjAAEAAQABAAEAAABkAAEAAQABAAEAAABlAAEAAQABAAEAAABmAAEAAQABAAEAAABnAAEAAQABAAEAAABoAAEAAQABAAEAAABpAAAAAQAAAAAAAABpAAEAAQAEAAAAAABqAAAAAQACAAAAAABqAAEAAQAEAAIAAABrAAEAAQABAAEAAABsAAEAAQABAAEAAABtAAAAAQAAAAAAAABtAAEAAQAEAAAAAABuAAAAAQACAAAAAABuAAEAAQAEAAIAAABvAAEAAQABAAEAAABwAAEAAQABAAEAAABxAAEAAQABAAEAAAByAAEAAQABAAEAAABzAAEAAQABAAEAAAB0AAEAAQABAAEAAAB1AAAAAQAAAAAAAAB1AAEAAQAEAAAAAAB2AAAAAQACAAAAAAD//wEAAQAAAAAAAAD//wIAAQAEAAIAABB2AAEAAQAEAAAAABB3AAEAAQACAAAAAAA=")
+tile_set = SubResource("TileSet_5scpi")
+
+[node name="Spacer" type="Control" parent="Box/Text/VBoxContainer" unique_id=1776497312]
+custom_minimum_size = Vector2(16, 24)
+layout_mode = 2
+
+[node name="TrackPosition" type="HBoxContainer" parent="Box/Text/VBoxContainer" unique_id=128404182]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="spacer" type="Control" parent="Box/Text/VBoxContainer/TrackPosition" unique_id=1882646726]
+layout_mode = 2
+
+[node name="Current" type="Label" parent="Box/Text/VBoxContainer/TrackPosition" unique_id=1520519237]
+z_index = 99
+custom_minimum_size = Vector2(48, 24)
+custom_maximum_size = Vector2(64, 32)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
+theme_override_constants/line_spacing = -3
+theme_override_font_sizes/font_size = 12
+text = "[X1]"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Next" type="Label" parent="Box/Text/VBoxContainer/TrackPosition" unique_id=1217784004]
+z_index = 99
+custom_minimum_size = Vector2(48, 24)
+custom_maximum_size = Vector2(48, 32)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
+theme_override_constants/line_spacing = -3
+theme_override_font_sizes/font_size = 12
+text = "[X2]"
+horizontal_alignment = 2
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Background1" type="ColorRect" parent="." unique_id=892725830]
+z_index = -1
+custom_minimum_size = Vector2(112, 144)
+offset_left = 24.0
+offset_right = 132.0
+offset_bottom = 40.0
+color = Color(0, 0, 0, 1)
+
+[node name="Background2" type="ColorRect" parent="." unique_id=1029622848]
+z_index = 1
+custom_minimum_size = Vector2(24, 144)
+offset_right = 24.0
+offset_bottom = 144.0
+color = Color(0, 0, 0, 1)
+
+[node name="Background3" type="ColorRect" parent="." unique_id=643454544]
+z_index = 1
+custom_minimum_size = Vector2(24, 144)
+offset_left = 136.0
+offset_right = 160.0
+offset_bottom = 144.0
+color = Color(0, 0, 0, 1)
+
+[node name="Background4" type="TextureRect" parent="." unique_id=700103475]
+texture_filter = 3
+offset_left = 24.0
+offset_top = 17.0
+offset_right = 30.0
+offset_bottom = 129.0
+texture = ExtResource("3_hwegg")
+expand_mode = 1
+stretch_mode = 1
+
+[node name="Background5" type="TextureRect" parent="." unique_id=1989125250]
+texture_filter = 3
+offset_left = 130.0
+offset_top = 17.0
+offset_right = 136.0
+offset_bottom = 129.0
+texture = ExtResource("3_hwegg")
+expand_mode = 1
+stretch_mode = 1
+flip_h = true

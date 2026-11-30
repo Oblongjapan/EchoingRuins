@@ -1,0 +1,70 @@
+Reward Track:
+
+'UnlockTrack.tscn' is a menu scene that will be used for displaying how many Collectibles that the player has unlocked, and what rewards they have unlocked, and which are coming up.
+
+- The amount of Collectibles that the player has collected across the whole game is displayed in 'UnlockTrack/Box/Text/VBoxContainer/Collection/Title'. It displays the player's total Collectibles acquired compared to the total across the game. It displays "XX/30" but the XX should be replaced with the player's amount collected.
+- 'UnlockTrack/Box/Text/VBoxContainer/RewardDetails/Details' displays the text string associated with the reward on the Track location.
+- 'UnlockTrack/Box/Text/VBoxContainer/Track Visuals/TileMapLayer' is a tile map that visualizes the reward track. The track is meant to represent how many collectibles have been gathered. At 1 collectible gathered, the TileMapLayer will be position at [-8,0]. For each collectible value increase along the track, the TileMapLayer shifts 64 pixels to the left (larger negative value). It goes all the way up to 30 collectibles. When at 0 collectibles, the TileMapLayer cannot shift any further than X = +14. 
+- 'UnlockTrack/Box/Text/VBoxContainer/TrackPosition' contains 2 labels. 'Current' displays the collectible amount associated with the track location being displayed. 'Next' displays 1 value higher than the current display. 
+
+When arriving on the screen, it should snap to the Track Location that associates with their current Collectible amount, but the player is able to navigate left and right to scroll the track to the next collectible value, previewing the reward track ahead or behind. When the track is scrolled, update the 'Current' and 'Next' as well as the correct reward details for that location on the reward track. Display no text if there are no rewards on that track location. 15 of the 30 track locations have rewards associated with them. 10 are "LoreUnlockX" that grant access to lore text in a scene that is not implemented yet. Just hook up the unlocks. The other 5 rewards are upgrades that will display 3 lines of text. They use very particular line breaks and spacing mid word. These are intentional to accommodate the font limitations. Ensure that the 3 lines text strings are included as written without any spaces or line breaks omitted. 
+
+Reward Track:
+1 = Scout Upgrade 1
+2 = Scout Upgrade 2
+4 = LoreUnlock1
+6 = LoreUnlock2
+8 = LoreUnlock3
+10 = Shapeshift Upgrade
+12 = LoreUnlock4
+15 = LoreUnlock5
+18 = LoreUnlock6
+20 = Warrior Upgrade
+23 = LoreUnlock7
+25 = Guardian Upgrade
+27 = LoreUnlock8
+28 = LoreUnlock9
+30 = LoreUnlock10
+
+Track upgrades are unavailable until their collectible milestone is reached. Warrior Hammer Smash and Guardian Kite stance remain tied to defeating their respective bosses, not to the collectible track.
+At track locations 20 and 25, show "???" until the Warrior and Guardian forms are first unlocked. At upgrade milestones 1, 2, 10, 20 and 25, show "Upgrade   Unlocked" after the "Artifact Found" message finishes.
+
+
+Upgrade Details text strings are listed below.
+-----
+Warrior
+-----
+Wa rrio r
+Upgr ade
+Ro cket Jump
+-------
+
+------
+Guardian
+------
+Gu ardi an
+Upgr ade
+ Angl ed   Toss
+
+-----
+Scout 1
+-----
+ Scou t
+Upgr ade
+ Drop    Thro ugh
+
+-----
+Scout 2
+-----
+
+ Scou t
+Upgr ade
+ Angl ed   Shot
+
+
+----
+Shapeshift
+-----
+ Shap eshi ft
+Upgr ade
+ Shif t   Jump

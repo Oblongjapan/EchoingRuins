@@ -5,19 +5,31 @@ signal restart_checkpoint_requested
 signal quick_travel_requested(checkpoint: Checkpoint)
 
 const RUINS_MAP_SCENE: PackedScene = preload("res://Scenes/Management/RuinsMap.tscn")
+const UNLOCK_TRACK_SCENE: PackedScene = preload("res://Scenes/BaseGame/UI/UnlockTrack.tscn")
+const OPTIONS_MENU_SCENE: PackedScene = preload("res://Scenes/BaseGame/UI/OptionsMenu.tscn")
 const INPUT_BLOCKER_SCRIPT := preload("res://Scripts/BaseGame/UI/InputBlocker.gd")
 ## Seconds between the steps of the scripted Quick Travel.
 const SCRIPTED_STEP_TIME := 0.5
 
 @onready var map_button: Button = $Root/VBoxContainer/Map
-@onready var shift_order_button: Button = $Root/VBoxContainer/ShiftOrder
+@onready var extra_button: Button = $Root/VBoxContainer/Extra
+@onready var extra_menu: VBoxContainer = $Root/ExtraMenu
+@onready var shift_order_button: Button = $Root/ExtraMenu/ShiftOrder
+@onready var reward_track_button: Button = $Root/ExtraMenu/RewardTrack
+@onready var options_button: Button = $Root/ExtraMenu/Options
+@onready var back_button: Button = $Root/ExtraMenu/Back
+@onready var main_menu: VBoxContainer = $Root/VBoxContainer
 @onready var restart_button: Button = $Root/VBoxContainer/Restart
 @onready var quick_travel_button: Button = $Root/VBoxContainer/QuickTravel
 @onready var exit_button: Button = $Root/VBoxContainer/Exit
 
 var _menu_items: Array[CanvasItem] = []
 var _ruins_map: RuinsMap
+var _unlock_track: CanvasLayer
+var _options_canvas_layer: CanvasLayer
+var _options_menu: OptionsMenu
 var _hud: GameHud
+var _extra_menu_open := false
 var _opened_for_shift_order := false
 var _is_open := false
 
@@ -32,14 +44,18 @@ func _ready() -> void:
 	_set_menu_visible(_is_open)
 
 	map_button.pressed.connect(_open_ruins_map.bind(false))
+	extra_button.pressed.connect(_open_extra_menu)
 	shift_order_button.pressed.connect(_open_shift_order)
+	reward_track_button.pressed.connect(_open_unlock_track)
+	options_button.pressed.connect(_open_options_menu)
+	back_button.pressed.connect(_show_main_menu)
 	restart_button.pressed.connect(_on_restart_checkpoint_pressed)
 	quick_travel_button.pressed.connect(_open_ruins_map.bind(true))
 	exit_button.pressed.connect(_on_exit_pressed)
 	_update_quick_travel_button()
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _ruins_map != null or _hud != null or event.is_echo():
+	if _ruins_map != null or _unlock_track != null or _options_menu != null or _hud != null or event.is_echo():
 		return
 	if _is_open and event.is_action_pressed("action"):
 		var focus_owner := get_viewport().gui_get_focus_owner()
@@ -52,7 +68,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not toggle and not back:
 		return
 	if _is_open:
-		close()
+		if back and _extra_menu_open:
+			_show_main_menu()
+		else:
+			close()
 	else:
 		open()
 	get_viewport().set_input_as_handled()
@@ -62,13 +81,17 @@ func is_open() -> bool:
 
 func open() -> void:
 	_is_open = true
+	_extra_menu_open = false
 	get_tree().paused = true
 	_update_quick_travel_button()
 	_set_menu_visible(true)
+	extra_menu.hide()
+	main_menu.show()
 	map_button.grab_focus()
 
 func close() -> void:
 	_is_open = false
+	_extra_menu_open = false
 	_set_menu_visible(false)
 	# The press that closed the menu is still "just pressed" for the next physics tick, so resuming right away
 	# would also trigger that button's action on the character (B is the Guardian's shield toss, for example).
@@ -108,6 +131,55 @@ func _on_travel_requested(checkpoint: Checkpoint) -> void:
 	close()
 	quick_travel_requested.emit(checkpoint)
 
+func _open_extra_menu() -> void:
+	_extra_menu_open = true
+	main_menu.hide()
+	extra_menu.show()
+	shift_order_button.grab_focus()
+
+func _show_main_menu() -> void:
+	_extra_menu_open = false
+	extra_menu.hide()
+	main_menu.show()
+	extra_button.grab_focus()
+
+func _open_unlock_track() -> void:
+	_set_menu_visible(false)
+	_unlock_track = UNLOCK_TRACK_SCENE.instantiate() as CanvasLayer
+	_unlock_track.connect(&"closed", _on_unlock_track_closed, CONNECT_ONE_SHOT)
+	add_child(_unlock_track)
+
+func _on_unlock_track_closed() -> void:
+	if is_instance_valid(_unlock_track):
+		_unlock_track.queue_free()
+	_unlock_track = null
+	if _is_open:
+		_set_menu_visible(true)
+		_open_extra_menu()
+		reward_track_button.grab_focus()
+
+func _open_options_menu() -> void:
+	_set_menu_visible(false)
+	_options_canvas_layer = CanvasLayer.new()
+	_options_canvas_layer.layer = 21
+	_options_canvas_layer.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(_options_canvas_layer)
+	_options_menu = OPTIONS_MENU_SCENE.instantiate() as OptionsMenu
+	_options_menu.process_mode = Node.PROCESS_MODE_ALWAYS
+	_options_menu.setup_embedded()
+	_options_menu.closed.connect(_on_options_menu_closed, CONNECT_ONE_SHOT)
+	_options_canvas_layer.add_child(_options_menu)
+
+func _on_options_menu_closed() -> void:
+	if is_instance_valid(_options_canvas_layer):
+		_options_canvas_layer.queue_free()
+	_options_canvas_layer = null
+	_options_menu = null
+	if _is_open:
+		_set_menu_visible(true)
+		_open_extra_menu()
+		options_button.grab_focus()
+
 # Quick Travel stays hidden until the story unlocks it (the debug menu's unlocked checkpoints also show it).
 func _update_quick_travel_button() -> void:
 	var game := get_tree().get_first_node_in_group("game") as Game
@@ -121,7 +193,7 @@ func play_scripted_quick_travel(checkpoint: Checkpoint) -> void:
 	add_child(blocker)
 	open()
 	await _wait_scripted_step()
-	for button: Button in [map_button, shift_order_button, restart_button, quick_travel_button]:
+	for button: Button in [map_button, extra_button, restart_button, quick_travel_button]:
 		button.grab_focus()
 		await _wait_scripted_step()
 	quick_travel_button.pressed.emit()
@@ -156,6 +228,7 @@ func open_shift_order() -> void:
 	if _is_open:
 		return
 	_is_open = true
+	_extra_menu_open = false
 	_opened_for_shift_order = true
 	get_tree().paused = true
 	_open_shift_order()
@@ -167,6 +240,7 @@ func _on_shift_order_closed(_order: Array[String]) -> void:
 		close()
 		return
 	_set_menu_visible(true)
+	_open_extra_menu()
 	shift_order_button.grab_focus()
 
 func _on_restart_checkpoint_pressed() -> void:
