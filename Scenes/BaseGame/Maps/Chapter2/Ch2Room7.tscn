@@ -10,6 +10,7 @@
 [ext_resource type="TileSet" uid="uid://7mkrt23k2ulc" path="res://Assets/Tilemaps/Objects/Hazards/LightningTrap.tres" id="hazard_tiles"]
 [ext_resource type="Script" uid="uid://djrd57of11tgm" path="res://Scripts/BaseGame/Objects/Hazards/LightningTrap.gd" id="lightning_script"]
 [ext_resource type="Script" uid="uid://b4q07cqagdixh" path="res://Scripts/BaseGame/Story/StoryText.gd" id="story_text"]
+[ext_resource type="Script" path="res://Scripts/BaseGame/Story/UnlockEchoCutscene.gd" id="unlock_echo_cutscene"]
 [ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Interactables/StoryTrigger.tscn" id="story_trigger"]
 
 [sub_resource type="Resource" id="Resource_intro_alien"]
@@ -65,6 +66,10 @@ You can hold Down when pressing [Z] to perform your Upgraded Action. Blast Hamme
 
 Check out the Details of any of your Robot Forms in the pause menu, through Extra > Robot Details."
 metadata/_custom_type_script = "uid://b4q07cqagdixh"
+
+[sub_resource type="Resource" id="Resource_warrior_plus_unlock_cutscene"]
+script = ExtResource("unlock_echo_cutscene")
+has_behind_echo = true
 
 [node name="MapSection" type="Node2D" unique_id=1430627421]
 
@@ -123,6 +128,8 @@ area_size = Vector2(164, 164)
 link_id = 74
 texts = Array[ExtResource("story_text")]([SubResource("Resource_warrior_plus_1"), SubResource("Resource_warrior_plus_2"), SubResource("Resource_warrior_plus_3"), SubResource("Resource_warrior_plus_4"), SubResource("Resource_warrior_plus_5"), SubResource("Resource_warrior_plus_6"), SubResource("Resource_5scpi")])
 click_cooldown = 1.0
+use_cutscene = true
+cutscene = SubResource("Resource_warrior_plus_unlock_cutscene")
 
 [node name="BossDefeatChanges" type="Node" parent="." unique_id=1773152046 node_paths=PackedStringArray("boss_trigger", "terrain", "ladder")]
 script = ExtResource("boss_defeat_changes")
