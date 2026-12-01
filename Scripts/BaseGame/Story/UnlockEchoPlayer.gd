@@ -88,11 +88,49 @@ func run_moves(text_index: int) -> void:
 			await _appear_echo(form)
 
 
+## The echoes fade away as the Alien's picture shifts into the player's form, which takes its place.
 func finish() -> void:
-	if is_instance_valid(_root):
-		_root.queue_free()
+	var root := _root
 	_root = null
+	var shift_target := _find_hidden_active_player()
 	super.finish()
+	if not is_instance_valid(root):
+		return
+	var fade_tween := _fade_out_echoes(root)
+	_shift_alien_into(shift_target)
+	if fade_tween != null:
+		await fade_tween.finished
+	root.queue_free()
+
+
+func _find_hidden_active_player() -> PlayerCharacter:
+	var game := _host.get_tree().get_first_node_in_group("game") as Game
+	if game == null:
+		return null
+	var player: PlayerCharacter = game.character_manager.active_player
+	return player if _hidden_players.has(player) else null
+
+
+# Dissolves the Alien's picture with the Shift Strands while the player, already in the unlocked form, materializes.
+# Called once the player is visible again.
+func _shift_alien_into(player: PlayerCharacter) -> void:
+	if player == null or not is_instance_valid(player) or not is_instance_valid(_alien):
+		return
+	var game := _host.get_tree().get_first_node_in_group("game") as Game
+	var strands: ShiftStrands = game.character_manager.shift_strands
+	var look: Dictionary = strands.capture(_alien)
+	_alien.free()
+	strands.begin_shift(look, player, false)
+
+
+func _fade_out_echoes(root: Node) -> Tween:
+	var echoes := root.find_children("*", "RecordingEcho", false, false)
+	if echoes.is_empty():
+		return null
+	var tween := _host.create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS).set_parallel(true)
+	for echo: RecordingEcho in echoes:
+		tween.tween_method(echo.set_fade, 1.0, 0.0, ECHO_FADE_TIME)
+	return tween
 
 
 func _find_robot(room: Node2D, host: Node) -> UnlockRobot:

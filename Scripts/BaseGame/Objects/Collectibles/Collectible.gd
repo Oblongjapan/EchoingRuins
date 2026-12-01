@@ -133,6 +133,8 @@ func _play_sound() -> AudioStreamPlayer2D:
 		return null
 	var audio := AudioStreamPlayer2D.new()
 	audio.stream = pickup_sound
+	# A story or tutorial triggered by this pickup pauses the tree; the chime must still play right away.
+	audio.process_mode = Node.PROCESS_MODE_ALWAYS
 	audio.bus = &"SFX"
 	audio.volume_db = SoundLevels.db(&"collectible_pickup")
 	add_child(audio)
