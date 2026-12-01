@@ -10,3 +10,8 @@ extends Resource
 @export var terrain_node_name: StringName = &"Terrain"
 ## Hides the real player while the cutscene plays, since the actors stand in for them.
 @export var hide_player := true
+
+
+## Makes the object that stages this cutscene. A StoryCutscene with its own staging overrides this.
+func create_player() -> StoryCutscenePlayer:
+	return StoryCutscenePlayer.new()

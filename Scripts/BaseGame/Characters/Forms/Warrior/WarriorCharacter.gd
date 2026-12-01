@@ -358,7 +358,7 @@ func _on_animation_finished(_animation_name: StringName) -> void:
 	sword_pivot.rotation = 0.0
 	hammer_pivot.rotation = 0.0
 	_update_weapon_facing(get_facing())
-	if lingering:
+	if lingering and not fixed_lingering:
 		end_lingering()
 
 func _update_weapon_facing(direction: int) -> void:

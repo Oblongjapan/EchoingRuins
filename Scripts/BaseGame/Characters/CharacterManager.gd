@@ -16,6 +16,8 @@ const SCOUT_ID := "scout"
 const WARRIOR_ID := "warrior"
 const GUARDIAN_ID := "guardian"
 const TIME_SHIFT_SECONDS := 5.0
+## How long a form that was tagged out stays on screen, vulnerable, in the Better Way fight.
+const TAG_OUT_SECONDS := 3.0
 ## How long the right shift button is held to open the Shift Order menu instead of shifting.
 const SHIFT_ORDER_HOLD_SECONDS := .5
 ## How long the active card flashes after a tap before the characters switch.
@@ -77,6 +79,10 @@ var _shift_hold_time := 0.0
 var _debug_upgrades_enabled := false
 # While true the player is held in the Alien form by hold_alien_form, so shifting is disabled.
 var _form_locked := false
+## True during the Better Way fight (see Game.better_way_rules_active): Time Shift is off, and tagging out leaves the
+## old form on screen for TAG_OUT_SECONDS, vulnerable. Tagging out of the Scout in the air still gives the Shift Jump.
+var better_way_rules := false
+var _better_way_can_switch := true
 func _ready() -> void:
 	shift_strands = ShiftStrands.new()
 	shift_strands.is_shift_ongoing = func() -> bool: return _shift_pending
@@ -85,6 +91,7 @@ func _ready() -> void:
 	recording_hud.set_script(RECORDING_HUD_SCRIPT)
 	add_child(recording_hud)
 	debug_menu.loadout_changed.connect(_on_loadout_changed)
+	debug_menu.all_unlocks_requested.connect(_enable_all_debug_content)
 	_replace_player(loadout[current_character_index], Vector2.ZERO, Vector2.ZERO)
 	camera.make_current()
 	_update_camera_position(true)
@@ -219,11 +226,11 @@ func _set_debug_menu_open(open: bool) -> void:
 
 func _enable_all_debug_content() -> void:
 	_debug_upgrades_enabled = true
-	for form: String in ["SCOUT", "WARRIOR", "GUARDIAN"]:
-		Economy.set_form_unlocked(form, true)
-	# The directional variants stay locked in the story until their + form is unlocked.
-	Economy.set_story_form_unlocked(Economy.FORM_WARRIOR_PLUS)
-	Economy.set_story_form_unlocked(Economy.FORM_GUARDIAN_PLUS)
+	Economy.unlock_everything()
+	# Quick Travel to Ch1Room3 and the Final Choice there, which starts the Confront or Better Way ending (it
+	# normally opens after the Room's story scenes).
+	Story.quick_travel_unlocked = true
+	Story.set_link(Story.LINK_FINAL_CHOICE_READY)
 	Economy.shift_cancel_unlocked = true
 	Economy.shift_jump_unlocked = true
 	var all_characters: Array[String] = [SCOUT_ID, WARRIOR_ID, GUARDIAN_ID]
@@ -245,7 +252,7 @@ func _is_dying() -> bool:
 	return game != null and game.is_dying
 
 func _time_shift() -> void:
-	if _form_locked or _is_dying() or not is_instance_valid(active_player) or active_player.is_shoot_animation_active():
+	if better_way_rules or _form_locked or _is_dying() or not is_instance_valid(active_player) or active_player.is_shoot_animation_active():
 		return
 	var character_id := loadout[current_character_index]
 	if character_id == SCOUT_ID:
@@ -431,6 +438,9 @@ func _shift_character() -> void:
 	# Swapping the character away would cut the death animation short.
 	if _form_locked or _is_dying() or not is_instance_valid(active_player) or active_player.is_shoot_animation_active() or loadout.size() < 2:
 		return
+	# Without robots left to send in, the one in play can't be tagged out.
+	if better_way_rules and not _better_way_can_switch:
+		return
 
 	var inherited_velocity := active_player.velocity
 	if _can_shift_jump():
@@ -524,6 +534,78 @@ func release_alien_form(preferred_id := "") -> void:
 	debug_menu.set_active_character(loadout[current_character_index])
 	_notify_character_ui()
 
+## Holds the player in the form of `character_id` (a cutscene's Alien) until release_form_hold(), with shifting
+## disabled. The loadout is left untouched.
+func hold_form(character_id: String, shapeshift_effect := false) -> void:
+	if not is_instance_valid(active_player) or not CHARACTER_SCENES.has(character_id):
+		return
+	_form_locked = true
+	if loadout[current_character_index] != character_id:
+		var look := {}
+		if shapeshift_effect:
+			look = shift_strands.capture(active_player)
+		_change_form_in_place(character_id)
+		if shapeshift_effect:
+			shift_strands.begin_shift(look, active_player, false)
+
+## Puts the player in `character_id`'s form with its body centered on `center`, held in it (no shifting) until
+## release_form_hold(). It falls from there. Tagged-out forms still on screen go away.
+func drop_in_form(character_id: String, center: Vector2) -> void:
+	if not CHARACTER_SCENES.has(character_id):
+		return
+	for player in _get_players():
+		if player.lingering or player.replaying:
+			player.queue_free()
+	_form_locked = true
+	_replace_player(character_id, center, Vector2.ZERO, false)
+	active_player.global_position += center - active_player.get_center()
+	active_player.reset_physics_interpolation()
+
+## Whether the player is held in a form by hold_form() or drop_in_form().
+func is_form_held() -> bool:
+	return _form_locked
+
+## Ends hold_form() and puts the loadout's active form at `spawn_center` (where its body will be centered).
+func release_form_hold(spawn_center: Vector2) -> void:
+	_form_locked = false
+	respawn_at(spawn_center)
+
+## Makes `character_id` the first in the shift order, the one the player controls once the active form is replaced.
+func put_form_first(character_id: String) -> void:
+	var index := loadout.find(character_id)
+	if index == -1:
+		return
+	var order: Array[String] = []
+	for offset in loadout.size():
+		order.append(loadout[(index + offset) % loadout.size()])
+	loadout = order
+	current_character_index = 0
+	debug_menu.set_loadout(loadout)
+	debug_menu.set_active_character(loadout[0])
+	_notify_character_ui()
+
+## Turns the Better Way fight rules on or off (see `better_way_rules`). `can_switch` is whether there are robots left
+## to tag in. Turning them on also clears the Time Shift recordings, which can't be used.
+func set_better_way_rules(active: bool, can_switch: bool) -> void:
+	var newly_active := active and not better_way_rules
+	better_way_rules = active
+	_better_way_can_switch = can_switch
+	if newly_active:
+		clear_recordings()
+
+## The robot in play was lost: the next form of the shift order stands up with its body centered on `spawn_center`.
+func spawn_next_robot_at(spawn_center: Vector2) -> void:
+	if loadout.is_empty():
+		return
+	current_character_index = (current_character_index + 1) % loadout.size()
+	_replace_player(loadout[current_character_index], spawn_center, Vector2.ZERO, false)
+	active_player.global_position += spawn_center - active_player.get_center()
+	active_player.reset_physics_interpolation()
+	debug_menu.set_active_character(loadout[current_character_index])
+	_notify_character_ui()
+	_update_camera_position(true)
+	camera.snap_to_target()
+
 # Swaps the active player's form without a Shapeshift: same spot and facing, no leftover from Shift Cancel.
 func _change_form_in_place(character_id: String) -> void:
 	var previous_center_x := active_player.get_center().x
@@ -563,6 +645,7 @@ func _remove_cameras(player: PlayerCharacter) -> void:
 
 # Restarts the active character with its body centered on a spawn point and clears any Time Shift ghosts.
 func respawn_at(spawn_center: Vector2) -> void:
+	_form_locked = false
 	for player in _get_players():
 		if player.replaying or player.lingering:
 			player.queue_free()
@@ -616,7 +699,10 @@ func _replace_player(
 		previous_center_x = previous_player.get_center().x
 		facing = previous_player.get_facing()
 		active_player.drop_carried()
-		if shapeshifting and Economy.shift_cancel_unlocked and active_player.is_shift_cancellable():
+		if shapeshifting and better_way_rules:
+			_remove_cameras(active_player)
+			active_player.begin_lingering(TAG_OUT_SECONDS)
+		elif shapeshifting and Economy.shift_cancel_unlocked and active_player.is_shift_cancellable():
 			_remove_cameras(active_player)
 			active_player.begin_lingering()
 		else:

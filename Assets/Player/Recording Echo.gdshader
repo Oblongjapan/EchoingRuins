@@ -14,6 +14,8 @@ uniform float plane_top = 0.0;
 uniform float plane_height = 16.0;
 // -1 when the part is drawn mirrored, so slices slide the same way in the world.
 uniform float flip = 1.0;
+// Fades the whole character in and out (cutscenes).
+uniform float fade : hint_range(0.0, 1.0) = 1.0;
 
 varying vec2 world_pos;
 varying vec2 axis_x;
@@ -56,6 +58,6 @@ void fragment() {
 	vec2 inside_axes = step(region_px.xy, source) * step(source, region_px.xy + region_px.zw);
 	vec4 color = texture(TEXTURE, source * TEXTURE_PIXEL_SIZE);
 	color.rgb = mix(color.rgb, tint, 0.15 * step(0.5, abs(slide)));
-	color.a *= inside_axes.x * inside_axes.y * (1.0 - cut_gap) * 0.9;
+	color.a *= inside_axes.x * inside_axes.y * (1.0 - cut_gap) * 0.9 * fade;
 	COLOR = color;
 }

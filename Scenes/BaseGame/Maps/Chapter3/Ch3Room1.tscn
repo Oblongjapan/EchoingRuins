@@ -10,6 +10,7 @@
 [ext_resource type="Texture2D" uid="uid://oqtwwsh25eo" path="res://Assets/Tilemaps/Objects/Collectibles/Lore Collectible6.png" id="9_67ym1"]
 [ext_resource type="TileSet" uid="uid://7mkrt23k2ulc" path="res://Assets/Tilemaps/Objects/Hazards/LightningTrap.tres" id="hazard_tiles"]
 [ext_resource type="Script" uid="uid://b4q07cqagdixh" path="res://Scripts/BaseGame/Story/StoryText.gd" id="story_text"]
+[ext_resource type="Script" path="res://Scripts/BaseGame/Story/UnlockEchoCutscene.gd" id="unlock_echo_cutscene"]
 [ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Interactables/StoryTrigger.tscn" id="story_trigger"]
 
 [sub_resource type="Resource" id="Resource_guardian_1"]
@@ -46,6 +47,10 @@ The Shield Toss special can be used as a moving platform.
 
 You also unlocked the Shift Cancel Upgrade.
 Shapeshifting after certain actions let them finish playing out while you control the next form."
+
+[sub_resource type="Resource" id="Resource_guardian_unlock_cutscene"]
+script = ExtResource("unlock_echo_cutscene")
+echo_form = 3
 
 [node name="MapSection" type="Node2D" unique_id=1430627421]
 
@@ -104,3 +109,5 @@ sprite_frame_durations = Array[float]([0.2, 0.2, 0.2, 0.2, 0.2, 0.2])
 position = Vector2(160, 136)
 link_id = 75
 texts = Array[ExtResource("story_text")]([SubResource("Resource_guardian_1"), SubResource("Resource_guardian_2"), SubResource("Resource_guardian_3"), SubResource("Resource_guardian_4"), SubResource("Resource_guardian_5"), SubResource("Resource_guardian_6")])
+use_cutscene = true
+cutscene = SubResource("Resource_guardian_unlock_cutscene")

@@ -22,10 +22,14 @@ const STORY_TRIGGER_GROUP := &"story_trigger"
 ## Frames nothing story-related has to be going on before an unlock message appears, so a cutscene that
 ## starts right after another one still holds the message back.
 const STORY_CALM_FRAMES := 45
+## Marks a tagged-out form that was lost in the Better Way fight, so that more hits on it don't cost more lives.
+const LOST_FORM_META := &"better_way_lost"
 
 signal chapter_changed(chapter: Chapter)
 ## Emitted whenever the player is put back at a checkpoint or spawn point.
 signal player_respawned
+## Emitted in a Better Way fight once a defeated robot has been replaced by the next form, in the middle of the level.
+signal robot_replaced
 
 @onready var character_manager: Node = $CharacterManager
 @onready var pause_menu: GamePauseMenu = $PauseLayer/GamePauseMenu
@@ -43,7 +47,15 @@ var all_checkpoints_unlocked := false
 var health := MAX_HEALTH
 var damage_cooldown := 0.0
 var is_dying := false
+## True while a boss fight is going on (its intro included). Quick Travel is unavailable meanwhile.
+var boss_fight_active := false
 var death_sequence := 0
+## True during the Better Way fight against MAJ: there are no Hearts; every hit takes out the robot in play, and the
+## player has `lives` more robots to send in, one form after the other.
+var better_way_rules_active := false
+## Robots still waiting to be sent in. Zero means the robot in play is the last one.
+var lives := 0
+var _better_way_spawn_center := Vector2.ZERO
 var damage_audio: AudioStreamPlayer
 var dying_audio: AudioStreamPlayer
 var _latest_checkpoint: Checkpoint
@@ -322,6 +334,7 @@ func _respawn_at(spawn_position: Vector2) -> void:
 	death_sequence += 1
 	character_manager.respawn_at(spawn_position)
 	_reset_level_state()
+	end_better_way_rules()
 	health = MAX_HEALTH
 	hud.set_health(health, MAX_HEALTH)
 	damage_cooldown = 0.0
@@ -345,10 +358,17 @@ func _fade_screen(alpha: float, duration: float) -> void:
 	if _fade_tween != null:
 		_fade_tween.kill()
 	_fading = true
-	_fade_tween = create_tween()
+	_fade_tween = create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
 	_fade_tween.tween_property(_fade_rect, "color:a", alpha, duration)
 	await _fade_tween.finished
 	_fading = false
+
+## Fades the screen to black (and back in) for scripted moments, even while the game is paused. Returns once done.
+func fade_to_black(duration: float) -> void:
+	await _fade_screen(1.0, duration)
+
+func fade_from_black(duration: float) -> void:
+	await _fade_screen(0.0, duration)
 
 ## True while the player is being put at a checkpoint and the screen is still fading out or back in.
 func is_screen_transitioning() -> bool:
@@ -457,10 +477,21 @@ func add_camera_bounds(polygon: PackedVector2Array, bounds_name: StringName = &"
 func take_player_hit(player: PlayerCharacter, source: Node = null) -> bool:
 	# A Shift Cancelled form takes no damage, but any hit interrupts the rest of its action.
 	if is_instance_valid(player) and player.lingering:
-		player.end_lingering()
+		lingering_form_hit(player)
 		return false
 	if is_dying or _respawning or player != character_manager.active_player or damage_cooldown > 0.0:
 		return false
+	if better_way_rules_active:
+		# The Alien, freed for a Hack Moment, can't be hit: no robot to lose.
+		if bool(character_manager.call("is_form_held")):
+			return false
+		damage_audio.play()
+		if lives > 0:
+			_lose_robot(player)
+		else:
+			health = 0
+			_start_dying(player)
+		return true
 	player.apply_damage_feedback(source)
 	damage_audio.play()
 	health -= 1
@@ -470,13 +501,83 @@ func take_player_hit(player: PlayerCharacter, source: Node = null) -> bool:
 		_start_dying(player)
 	return true
 
-## Kills the active player outright, whatever their health (bottomless pits, instant-kill traps).
+## Called when a form that has been tagged out, and is still on screen (lingering), is hit. In the Better Way fight
+## that form is lost along with one of the robots waiting to be sent in; otherwise it just stops what it was doing.
+func lingering_form_hit(player: PlayerCharacter) -> void:
+	if not is_instance_valid(player) or not player.lingering:
+		return
+	if not better_way_rules_active:
+		player.end_lingering()
+		return
+	if player.has_meta(LOST_FORM_META):
+		return
+	player.set_meta(LOST_FORM_META, true)
+	damage_audio.play()
+	_spend_life()
+	player.collision_layer = 0
+	player.begin_dying()
+	get_tree().create_timer(PlayerCharacter.DEATH_ANIMATION_DURATION, false).timeout.connect(func() -> void:
+		if is_instance_valid(player):
+			player.end_lingering()
+	)
+
+## Kills the active player outright, whatever their health (bottomless pits, instant-kill traps). In the Better Way
+## fight the pit only takes the robot in play, unless there are none left to send in.
 func kill_player(player: PlayerCharacter) -> void:
 	if is_dying or _respawning or player != character_manager.active_player:
+		return
+	# The Alien, freed for a Hack Moment, that walks into a pit is put back in the middle of the level.
+	if better_way_rules_active and bool(character_manager.call("is_form_held")):
+		character_manager.call("drop_in_form", "alien", _better_way_spawn_center)
+		return
+	if better_way_rules_active and lives > 0:
+		damage_audio.play()
+		_lose_robot(player)
 		return
 	health = 0
 	hud.set_health(health, MAX_HEALTH)
 	_start_dying(player)
+
+## Starts the Better Way fight rules (see better_way_rules_active) with `starting_lives` robots in reserve. Robots
+## that are lost are replaced by the next form standing at `spawn_center`. The rules end when the player is put back
+## at a checkpoint, or with end_better_way_rules().
+func begin_better_way_rules(starting_lives: int, spawn_center: Vector2) -> void:
+	better_way_rules_active = true
+	lives = maxi(starting_lives, 0)
+	_better_way_spawn_center = spawn_center
+	damage_cooldown = 0.0
+	character_manager.call("set_better_way_rules", true, lives > 0)
+	hud.set_lives(lives, true)
+
+func end_better_way_rules() -> void:
+	if not better_way_rules_active:
+		return
+	better_way_rules_active = false
+	lives = 0
+	character_manager.call("set_better_way_rules", false, true)
+	hud.set_lives(0, false)
+	hud.set_health(health, MAX_HEALTH)
+
+func _spend_life() -> void:
+	lives = maxi(lives - 1, 0)
+	character_manager.call("set_better_way_rules", true, lives > 0)
+	hud.set_lives(lives, true)
+
+# The robot in play goes down; the next form takes its place in the middle of the level.
+func _lose_robot(player: PlayerCharacter) -> void:
+	_spend_life()
+	is_dying = true
+	player.begin_dying()
+	dying_audio.play()
+	death_sequence += 1
+	var sequence := death_sequence
+	await get_tree().create_timer(PlayerCharacter.DEATH_ANIMATION_DURATION, false).timeout
+	if sequence != death_sequence or not better_way_rules_active:
+		return
+	character_manager.call("spawn_next_robot_at", _better_way_spawn_center)
+	is_dying = false
+	damage_cooldown = DAMAGE_COOLDOWN
+	robot_replaced.emit()
 
 func _start_dying(player: PlayerCharacter) -> void:
 	is_dying = true

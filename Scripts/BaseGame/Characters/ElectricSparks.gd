@@ -27,6 +27,9 @@ class Spark:
 	var age := 0.0
 	var life := 0.3
 
+## While true the charge never drains, so the electricity crackles at full strength until stop().
+var looping := false
+
 var _half_size := Vector2(6.0, 8.0)
 var _duration := 0.0
 var _remaining := 0.0
@@ -52,7 +55,13 @@ func start(duration: float, half_size: Vector2) -> void:
 	_step()
 	queue_redraw()
 
+## Crackles over a body that reaches `half_size` pixels from this node's origin until stop() is called.
+func start_looping(half_size: Vector2) -> void:
+	looping = true
+	start(1.0, half_size)
+
 func stop() -> void:
+	looping = false
 	_remaining = 0.0
 	_arcs.clear()
 	_sparks.clear()
@@ -61,7 +70,8 @@ func stop() -> void:
 	queue_redraw()
 
 func _process(delta: float) -> void:
-	_remaining -= delta
+	if not looping:
+		_remaining -= delta
 	if _remaining <= 0.0:
 		stop()
 		return

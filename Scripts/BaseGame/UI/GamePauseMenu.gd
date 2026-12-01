@@ -206,7 +206,10 @@ func _on_options_menu_closed() -> void:
 # Quick Travel stays hidden until the story unlocks it (the debug menu's unlocked checkpoints also show it).
 func _update_quick_travel_button() -> void:
 	var game := get_tree().get_first_node_in_group("game") as Game
-	quick_travel_button.visible = Story.quick_travel_unlocked or (game != null and game.all_checkpoints_unlocked)
+	quick_travel_button.visible = (
+		(Story.quick_travel_unlocked or (game != null and game.all_checkpoints_unlocked))
+		and not (game != null and game.boss_fight_active)
+	)
 
 ## Quick Travel to a checkpoint without the player's hands on it, for the story: the inputs are locked while the
 ## menu opens, moves down to Quick Travel, opens it, picks the checkpoint and confirms the travel. Returns once the

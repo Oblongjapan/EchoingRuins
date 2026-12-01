@@ -8,6 +8,8 @@ extends Node2D
 ## - FirstWall can be pushed against, or jumped on. MidWall and TopWall float higher, like stairs.
 ## - FlameCarpet is a trail of flames the FirstWall leaves behind it, from the tile under MAJ.
 ## - A Guardian blocking the FirstWall slows the course down, so MAJ gets closer to the walls.
+## - MAJ herself drifts a bit faster than the base speed of the course (maj_speed_bonus), so she also slowly closes in
+##   on her walls, up to max_catch_up_tiles.
 ## - When the player passes MAJ (or drops into the carpet) the walls close up under MAJ and open out again on
 ##   the player's new side, so the course always pushes toward the player.
 ##
@@ -44,6 +46,10 @@ var speed_scale := 1.0
 var blocked_speed_fraction := 0.5
 ## The most the course can fall behind MAJ because of blocking.
 var max_lag_tiles := 2.0
+## MAJ moves this much faster than the course's base speed (0.25 is 25% faster), so she closes in on her own walls...
+var maj_speed_bonus := 0.0
+## ...until she has gained this many tiles on them. From then on they all move at her speed.
+var max_catch_up_tiles := 1.0
 var expand_time := 1.2
 var converge_time := 0.9
 ## The closest to a Kill Pit that the player is ever pushed by a side switch.
@@ -72,6 +78,8 @@ var _expand_from := 0.0
 var _expand_to := 0.0
 var _converge_from: Array[float] = []
 var _lag := 0.0
+## How far MAJ has gained on the walls by moving faster than the course's base speed.
+var _lead := 0.0
 
 class Wall:
 	var body: StaticBody2D
@@ -179,6 +187,7 @@ func step(delta: float) -> void:
 			if _phase_time >= expand_time:
 				state = State.ADVANCING
 				_lag = 0.0
+				_lead = 0.0
 				expanded.emit()
 		State.CONVERGING:
 			if _phase_time >= converge_time:
@@ -195,18 +204,22 @@ func _step_expanding(delta: float) -> void:
 
 func _step_advancing(delta: float) -> void:
 	var course_speed := speed * speed_scale
+	var maj_speed := course_speed * (1.0 + maj_speed_bonus)
 	var max_lag := max_lag_tiles * TILE_SIZE
+	var max_lead := max_catch_up_tiles * TILE_SIZE
 	blocked = _is_first_wall_blocked()
 	var wall_speed := course_speed
 	if blocked and _lag < max_lag:
 		wall_speed *= blocked_speed_fraction
 	if _is_at_pit():
 		course_speed = 0.0
+		maj_speed = 0.0
 		wall_speed = 0.0
 	_lag = minf(_lag + (course_speed - wall_speed) * delta, max_lag)
-	maj_x += direction * course_speed * delta
+	_lead = minf(_lead + (maj_speed - course_speed) * delta, max_lead)
+	maj_x += direction * maj_speed * delta
 	for wall in _walls:
-		wall.distance = wall.base_distance - _lag
+		wall.distance = maxf(wall.base_distance - _lag - _lead, 0.0)
 
 func _step_converging(delta: float) -> void:
 	_phase_time += delta
@@ -218,6 +231,7 @@ func _begin_expanding() -> void:
 	state = State.EXPANDING
 	_phase_time = 0.0
 	_lag = 0.0
+	_lead = 0.0
 	_expand_from = maj_x
 	_expand_to = _clamp_maj_x(maj_x)
 	_carpet_origin = direction * _expand_to - TILE_SIZE * 0.5
