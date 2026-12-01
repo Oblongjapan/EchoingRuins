@@ -88,6 +88,9 @@ const MAX_SCRIPTED_STEPS := 24
 @onready var location_label: Label = $BottomBar/BottomStrip/Label
 @onready var back_button: Button = $BackButton
 @onready var confirm_prompt: Node2D = $ConfirmPrompt
+@onready var confirm_label: Label = $ConfirmPrompt/Panel/Label
+@onready var _cursor: MenuCursorSizer = $CursorSizer
+@onready var _callouts: ButtonCallouts = $ButtonCallouts
 
 var _highlight_flash_time := 0.0
 var _game: Game
@@ -104,6 +107,8 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	highlight.hide()
 	confirm_prompt.hide()
+	_cursor.follow(highlight)
+	_callouts.set_texts("", "Back")
 	back_button.pressed.connect(_on_back_pressed)
 	for cell in tile_map_layer.get_used_cells():
 		_full_tiles[cell] = {
@@ -182,6 +187,7 @@ func _get_new_direction_action(event: InputEvent) -> StringName:
 func setup(game: Game, quick_travel := false) -> void:
 	_game = game
 	_quick_travel = quick_travel
+	_callouts.set_texts("Travel" if quick_travel else "", "Back")
 	var player := game.get_active_player()
 	_current_room_key = ""
 	if player != null:
@@ -309,7 +315,7 @@ func _select_cell(cell: Vector2i) -> void:
 	location_label.text = "Chapter %s - Room %s\n%s" % [
 		chapter_name.trim_prefix("Chapter"),
 		room_name.trim_prefix("Room"),
-		"Press Z to travel" if _checkpoints_by_cell.has(cell) else "No checkpoint here",
+		Controls.format_text("Press [Action] to travel") if _checkpoints_by_cell.has(cell) else "No checkpoint here",
 	]
 
 # Moves to the next visible checkpoint in the pressed direction.
@@ -355,6 +361,7 @@ func _add_rect(map_cell: Vector2i, color: Color, rects: Array[ColorRect]) -> voi
 
 func _show_confirm_prompt(checkpoint: Checkpoint) -> void:
 	_pending_checkpoint = checkpoint
+	confirm_label.text = Controls.format_text("Travel to this\ncheckpoint?\n[Action]: Yes    [Special]: No")
 	highlight.hide()
 	confirm_prompt.show()
 

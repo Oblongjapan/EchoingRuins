@@ -8,6 +8,9 @@ const RUINS_MAP_SCENE: PackedScene = preload("res://Scenes/Management/RuinsMap.t
 const UNLOCK_TRACK_SCENE: PackedScene = preload("res://Scenes/BaseGame/UI/UnlockTrack.tscn")
 const ROBOT_DETAILS_SCENE: PackedScene = preload("res://Scenes/BaseGame/UI/RobotDetails.tscn")
 const OPTIONS_MENU_SCENE: PackedScene = preload("res://Scenes/BaseGame/UI/OptionsMenu.tscn")
+# Loaded when opened: their scripts reach Game (through Collectible), which would make a cycle of preloads.
+const DISCOVERIES_MENU_PATH := "res://Scenes/BaseGame/UI/DiscoveriesMenu.tscn"
+const CONTROLS_MENU_PATH := "res://Scenes/BaseGame/UI/ControlsMenu.tscn"
 const INPUT_BLOCKER_SCRIPT := preload("res://Scripts/BaseGame/UI/InputBlocker.gd")
 ## Seconds between the steps of the scripted Quick Travel.
 const SCRIPTED_STEP_TIME := 0.5
@@ -15,11 +18,11 @@ const SCRIPTED_STEP_TIME := 0.5
 @onready var map_button: Button = $Root/VBoxContainer/Map
 @onready var extra_button: Button = $Root/VBoxContainer/Extra
 @onready var extra_menu: VBoxContainer = $Root/ExtraMenu
-@onready var shift_order_button: Button = $Root/ExtraMenu/ShiftOrder
 @onready var reward_track_button: Button = $Root/ExtraMenu/RewardTrack
 @onready var robot_details_button: Button = $Root/ExtraMenu/RobotDetails
+@onready var discoveries_button: Button = $Root/ExtraMenu/Discoveries
+@onready var controls_button: Button = $Root/ExtraMenu/Controls
 @onready var options_button: Button = $Root/ExtraMenu/Options
-@onready var back_button: Button = $Root/ExtraMenu/Back
 @onready var main_menu: VBoxContainer = $Root/VBoxContainer
 @onready var restart_button: Button = $Root/VBoxContainer/Restart
 @onready var quick_travel_button: Button = $Root/VBoxContainer/QuickTravel
@@ -29,11 +32,12 @@ var _menu_items: Array[CanvasItem] = []
 var _ruins_map: RuinsMap
 var _unlock_track: CanvasLayer
 var _robot_details: CanvasLayer
+var _discoveries_menu: CanvasLayer
+var _controls_menu: CanvasLayer
 var _options_canvas_layer: CanvasLayer
 var _options_menu: OptionsMenu
 var _hud: GameHud
 var _extra_menu_open := false
-var _opened_for_shift_order := false
 var _is_open := false
 
 func _ready() -> void:
@@ -48,11 +52,11 @@ func _ready() -> void:
 
 	map_button.pressed.connect(_open_ruins_map.bind(false))
 	extra_button.pressed.connect(_open_extra_menu)
-	shift_order_button.pressed.connect(_open_shift_order)
 	reward_track_button.pressed.connect(_open_unlock_track)
 	robot_details_button.pressed.connect(_open_robot_details)
+	discoveries_button.pressed.connect(_open_discoveries_menu)
+	controls_button.pressed.connect(_open_controls_menu)
 	options_button.pressed.connect(_open_options_menu)
-	back_button.pressed.connect(_show_main_menu)
 	restart_button.pressed.connect(_on_restart_checkpoint_pressed)
 	quick_travel_button.pressed.connect(_open_ruins_map.bind(true))
 	exit_button.pressed.connect(_on_exit_pressed)
@@ -63,7 +67,7 @@ func _exit_tree() -> void:
 		_robot_details.queue_free()
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _ruins_map != null or _unlock_track != null or _robot_details != null or _options_menu != null or _hud != null or event.is_echo():
+	if _ruins_map != null or _unlock_track != null or _robot_details != null or _discoveries_menu != null or _controls_menu != null or _options_menu != null or _hud != null or event.is_echo():
 		return
 	if _is_open and event.is_action_pressed("action"):
 		var focus_owner := get_viewport().gui_get_focus_owner()
@@ -143,7 +147,7 @@ func _open_extra_menu() -> void:
 	_extra_menu_open = true
 	main_menu.hide()
 	extra_menu.show()
-	shift_order_button.grab_focus()
+	reward_track_button.grab_focus()
 
 func _show_main_menu() -> void:
 	_extra_menu_open = false
@@ -203,6 +207,36 @@ func _on_options_menu_closed() -> void:
 		_open_extra_menu()
 		options_button.grab_focus()
 
+func _open_discoveries_menu() -> void:
+	_set_menu_visible(false)
+	_discoveries_menu = (load(DISCOVERIES_MENU_PATH) as PackedScene).instantiate() as CanvasLayer
+	_discoveries_menu.connect(&"closed", _on_discoveries_menu_closed, CONNECT_ONE_SHOT)
+	add_child(_discoveries_menu)
+
+func _on_discoveries_menu_closed() -> void:
+	if is_instance_valid(_discoveries_menu):
+		_discoveries_menu.queue_free()
+	_discoveries_menu = null
+	if _is_open:
+		_set_menu_visible(true)
+		_open_extra_menu()
+		discoveries_button.grab_focus()
+
+func _open_controls_menu() -> void:
+	_set_menu_visible(false)
+	_controls_menu = (load(CONTROLS_MENU_PATH) as PackedScene).instantiate() as CanvasLayer
+	_controls_menu.connect(&"closed", _on_controls_menu_closed, CONNECT_ONE_SHOT)
+	add_child(_controls_menu)
+
+func _on_controls_menu_closed() -> void:
+	if is_instance_valid(_controls_menu):
+		_controls_menu.queue_free()
+	_controls_menu = null
+	if _is_open:
+		_set_menu_visible(true)
+		_open_extra_menu()
+		controls_button.grab_focus()
+
 # Quick Travel stays hidden until the story unlocks it (the debug menu's unlocked checkpoints also show it).
 func _update_quick_travel_button() -> void:
 	var game := get_tree().get_first_node_in_group("game") as Game
@@ -239,35 +273,23 @@ func play_scripted_quick_travel(checkpoint: Checkpoint) -> void:
 func _wait_scripted_step() -> void:
 	await get_tree().create_timer(SCRIPTED_STEP_TIME).timeout
 
-## Hides the menu and lets the player reorder the character cards on the HUD until they back out.
-func _open_shift_order() -> void:
+## Freezes the game and lets the player reorder the character cards on the HUD (held Shapeshift button), skipping the
+## pause menu. Backing out resumes the game.
+func open_shift_order() -> void:
 	var game := get_tree().get_first_node_in_group("game") as Game
-	if game == null:
+	if _is_open or game == null:
 		return
+	_is_open = true
+	_extra_menu_open = false
+	get_tree().paused = true
 	_hud = game.hud
 	_set_menu_visible(false)
 	_hud.reorder_finished.connect(_on_shift_order_closed, CONNECT_ONE_SHOT)
 	_hud.begin_reorder()
 
-## Freezes the game and goes straight to reordering, skipping the pause menu. Backing out resumes the game.
-func open_shift_order() -> void:
-	if _is_open:
-		return
-	_is_open = true
-	_extra_menu_open = false
-	_opened_for_shift_order = true
-	get_tree().paused = true
-	_open_shift_order()
-
 func _on_shift_order_closed(_order: Array[String]) -> void:
 	_hud = null
-	if _opened_for_shift_order:
-		_opened_for_shift_order = false
-		close()
-		return
-	_set_menu_visible(true)
-	_open_extra_menu()
-	shift_order_button.grab_focus()
+	close()
 
 func _on_restart_checkpoint_pressed() -> void:
 	close()

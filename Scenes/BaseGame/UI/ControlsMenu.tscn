@@ -1,14 +1,16 @@
 [gd_scene format=3 uid="uid://8jofinm1cr1h"]
 
-[ext_resource type="Script" uid="uid://iajf3qpsfw2p" path="res://Scripts/BaseGame/UI/TutorialExplainer.gd" id="1_8sr2j"]
+[ext_resource type="Script" path="res://Scripts/BaseGame/UI/ControlsMenu.gd" id="1_8sr2j"]
 [ext_resource type="Theme" uid="uid://d222jy22fkcmw" path="res://Assets/Tilemaps/UI/Button Theme.tres" id="2_7xddn"]
 [ext_resource type="Texture2D" uid="uid://sdlb04hq7l18" path="res://Assets/Tilemaps/UI/Menu Frame.png" id="3_vprg3"]
 [ext_resource type="FontFile" uid="uid://cicnfrefjud1q" path="res://Assets/Fonts/Ithaca-LVB75.ttf" id="4_a768t"]
 [ext_resource type="Texture2D" uid="uid://cmn8mhpv51dkx" path="res://Assets/Tilemaps/UI/Gamepad.png" id="5_7xddn"]
+[ext_resource type="PackedScene" path="res://Scenes/BaseGame/UI/MenuCursorSizer.tscn" id="6_cursor"]
+[ext_resource type="PackedScene" path="res://Scenes/BaseGame/UI/ButtonCallouts.tscn" id="7_callouts"]
 
 [node name="ControlsMenu" type="CanvasLayer" unique_id=1719916446]
 process_mode = 3
-layer = 20
+layer = 21
 script = ExtResource("1_8sr2j")
 
 [node name="Box" type="Control" parent="." unique_id=942257319]
@@ -565,3 +567,12 @@ text = "Y"
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
+
+[node name="CursorSizer" parent="." instance=ExtResource("6_cursor")]
+offset_left = 30.0
+offset_top = 28.0
+offset_right = 72.0
+offset_bottom = 56.0
+follow_focus = false
+
+[node name="ButtonCallouts" parent="." instance=ExtResource("7_callouts")]

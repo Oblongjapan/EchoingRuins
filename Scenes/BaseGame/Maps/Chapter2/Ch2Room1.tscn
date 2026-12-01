@@ -45,9 +45,9 @@ script = ExtResource("story_text")
 frame = 1
 text = "You can now Shapeshift and Time shift.
 
-Shapeshift - [Right Shift] / [R1 on Pad] cycles through your available robots.
+Shapeshift - [Shapeshift] cycles through your available robots.
 
-Timeshift - [Left Shift] / [L1 on pad] Record the actions of one robot to be triggered later by the scout robot.
+Timeshift - [Timeshift] Record the actions of one robot to be triggered later by the scout robot.
 Record Warrior's actions for Scout to replay later."
 metadata/_custom_type_script = "uid://b4q07cqagdixh"
 

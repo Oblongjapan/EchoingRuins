@@ -12,6 +12,9 @@ extends StoryCutscene
 ## Adds a second echo standing behind the Alien, which the Alien turns around to face when it speaks.
 @export var has_behind_echo := false
 @export var behind_echo_form := StoryCutsceneActor.Form.SCOUT
+## Terrain row of the cells everybody stands in, with their feet on the bottom edge of the cell (the floor is the tile
+## below). Use it when the floor under the UnlockRobot isn't the one they should stand on. -1 finds the floor by itself.
+@export var stand_cell_row := -1
 
 
 func create_player() -> StoryCutscenePlayer:

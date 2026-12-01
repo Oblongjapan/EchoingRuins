@@ -27,6 +27,7 @@ const BAND_HEIGHT := 24.0
 const CHOICE_FONT_SIZE := 9
 const BUTTON_FONT_SIZE := 10
 const BUTTON_SIZE := Vector2(32.0, 18.0)
+const CURSOR_SCENE: PackedScene = preload("res://Scenes/BaseGame/UI/MenuCursorSizer.tscn")
 
 @onready var _box: Control = $Box
 @onready var _text: Label = $Box/Text
@@ -37,6 +38,7 @@ var _shown_at_msec := 0
 var _lockout_msec := SKIP_LOCKOUT_MSEC
 var _yes_button: Button
 var _no_button: Button
+var _choice_cursor: MenuCursorSizer
 var _yes_selected := false
 
 func _ready() -> void:
@@ -52,9 +54,10 @@ func play(lines: Array, lockout_msec := SKIP_LOCKOUT_MSEC) -> void:
 ## Shows one text and returns once the player dismisses it. A text that doesn't fit the text area is split into pages
 ## at word boundaries and each page waits for its own dismissal. The frame stays up afterwards.
 func show_line(line: Dictionary, lockout_msec := SKIP_LOCKOUT_MSEC) -> void:
+	ChapterReveal.dismiss_all(get_tree())
 	_box.show()
 	_lockout_msec = lockout_msec
-	for page in TextPaginator.split(_text, str(line["text"])):
+	for page in TextPaginator.split(_text, Controls.format_text(str(line["text"]))):
 		_text.text = page
 		_shown_at_msec = Time.get_ticks_msec()
 		_waiting = true
@@ -67,16 +70,19 @@ func hide_box() -> void:
 ## Shows a header, a question and YES / NO buttons, and returns true if the player confirmed YES.
 ## Left / right (or the mouse) pick a button, Z or Enter confirms it, and X cancels, which counts as NO.
 func ask_choice(header: String, question: String, default_yes: bool, lockout_msec := SKIP_LOCKOUT_MSEC) -> bool:
-	_build_choice_layout(header, question)
+	ChapterReveal.dismiss_all(get_tree())
+	_build_choice_layout(Controls.format_text(header), Controls.format_text(question))
 	_yes_selected = default_yes
 	_update_choice_focus()
 	_box.show()
+	_update_choice_focus()
 	_shown_at_msec = Time.get_ticks_msec()
 	_lockout_msec = lockout_msec
 	_choosing = true
 	var confirmed: bool = await _choice_made
 	_choosing = false
 	_box.hide()
+	_choice_cursor.queue_free()
 	return confirmed
 
 func _build_choice_layout(header: String, question: String) -> void:
@@ -117,6 +123,8 @@ func _build_choice_layout(header: String, question: String) -> void:
 	_no_button = _make_choice_button("NO", false, empty_icon)
 	buttons.add_child(_yes_button)
 	buttons.add_child(_no_button)
+	_choice_cursor = CURSOR_SCENE.instantiate() as MenuCursorSizer
+	add_child(_choice_cursor)
 
 func _make_choice_button(label: String, confirms: bool, icon: Texture2D) -> Button:
 	var button := Button.new()

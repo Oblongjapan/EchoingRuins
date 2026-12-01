@@ -12,6 +12,8 @@
 [ext_resource type="Texture2D" uid="uid://d0ip7wdu2irh" path="res://Assets/Player/Guardian/Guardian kiteShield.png" id="8_d53yi"]
 [ext_resource type="Texture2D" uid="uid://cvorlpwm4rroc" path="res://Assets/Player/Guardian/Guardian noShield.png" id="9_dbmjp"]
 [ext_resource type="Texture2D" path="res://Assets/Player/Guardian/GuardianKiteShieldToss.tres" id="10_maywb"]
+[ext_resource type="PackedScene" path="res://Scenes/BaseGame/UI/MenuCursorSizer.tscn" id="11_cursor"]
+[ext_resource type="PackedScene" path="res://Scenes/BaseGame/UI/ButtonCallouts.tscn" id="12_callouts"]
 
 [node name="RobotDetails" type="CanvasLayer" unique_id=1719916446]
 process_mode = 3
@@ -170,7 +172,7 @@ theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
 theme_override_constants/line_spacing = -3
 theme_override_fonts/font = ExtResource("4_dbmjp")
 theme_override_font_sizes/font_size = 8
-text = "Action [Z]"
+text = "Action [Action]"
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
@@ -184,7 +186,7 @@ theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
 theme_override_constants/line_spacing = -3
 theme_override_fonts/font = ExtResource("4_dbmjp")
 theme_override_font_sizes/font_size = 8
-text = "Special [X]"
+text = "Special [Special]"
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
@@ -317,7 +319,7 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
 theme_override_fonts/font = ExtResource("4_dbmjp")
 theme_override_font_sizes/font_size = 8
-text = "Action [Z]"
+text = "Action [Action]"
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
@@ -330,7 +332,7 @@ layout_mode = 2
 theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
 theme_override_fonts/font = ExtResource("4_dbmjp")
 theme_override_font_sizes/font_size = 8
-text = "Special [X]"
+text = "Special [Special]"
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
@@ -467,7 +469,7 @@ theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
 theme_override_constants/line_spacing = -3
 theme_override_fonts/font = ExtResource("4_dbmjp")
 theme_override_font_sizes/font_size = 8
-text = "Action [Z]"
+text = "Action [Action]"
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
@@ -481,7 +483,7 @@ theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
 theme_override_constants/line_spacing = -3
 theme_override_fonts/font = ExtResource("4_dbmjp")
 theme_override_font_sizes/font_size = 8
-text = "Special [X]"
+text = "Special [Special]"
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
@@ -620,7 +622,7 @@ theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
 theme_override_constants/line_spacing = -3
 theme_override_fonts/font = ExtResource("4_dbmjp")
 theme_override_font_sizes/font_size = 8
-text = "Action [Z]"
+text = "Action [Action]"
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
@@ -634,7 +636,7 @@ theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
 theme_override_constants/line_spacing = -3
 theme_override_fonts/font = ExtResource("4_dbmjp")
 theme_override_font_sizes/font_size = 8
-text = "Special [X]"
+text = "Special [Special]"
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
@@ -738,3 +740,8 @@ text = "Angled Toss the Shield higher or lower by holding Up or Down when pressi
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
+
+[node name="CursorSizer" parent="." instance=ExtResource("11_cursor")]
+follow_focus = false
+
+[node name="ButtonCallouts" parent="." instance=ExtResource("12_callouts")]

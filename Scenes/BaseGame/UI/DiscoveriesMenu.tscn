@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://xcybip2lgm5o"]
 
-[ext_resource type="Script" uid="uid://iajf3qpsfw2p" path="res://Scripts/BaseGame/UI/TutorialExplainer.gd" id="1_uboy4"]
+[ext_resource type="Script" path="res://Scripts/BaseGame/UI/DiscoveriesMenu.gd" id="1_uboy4"]
 [ext_resource type="Theme" uid="uid://d222jy22fkcmw" path="res://Assets/Tilemaps/UI/Button Theme.tres" id="2_a42rg"]
 [ext_resource type="Texture2D" uid="uid://sdlb04hq7l18" path="res://Assets/Tilemaps/UI/Menu Frame.png" id="3_5ig4n"]
 [ext_resource type="FontFile" uid="uid://cicnfrefjud1q" path="res://Assets/Fonts/Ithaca-LVB75.ttf" id="4_7vxu0"]
@@ -12,11 +12,12 @@
 [ext_resource type="Texture2D" uid="uid://oqtwwsh25eo" path="res://Assets/Tilemaps/Objects/Collectibles/Lore Collectible6.png" id="10_nqnrf"]
 [ext_resource type="Texture2D" uid="uid://mmbos1jwr554" path="res://Assets/Tilemaps/Objects/Collectibles/Lore Collectible5.png" id="11_hfuyd"]
 [ext_resource type="Texture2D" uid="uid://rtffolp2wdg3" path="res://Assets/Tilemaps/UI/Chapter reveal.png" id="12_w2hye"]
-[ext_resource type="Texture2D" uid="uid://dag8cegjvg2pw" path="res://Assets/Tilemaps/Intro Cinematic/Small scanner ICon.png" id="13_w2hye"]
+[ext_resource type="PackedScene" path="res://Scenes/BaseGame/UI/MenuCursorSizer.tscn" id="13_cursor"]
+[ext_resource type="PackedScene" path="res://Scenes/BaseGame/UI/ButtonCallouts.tscn" id="14_callouts"]
 
 [node name="DiscoveriesMenu" type="CanvasLayer" unique_id=1719916446]
 process_mode = 3
-layer = 20
+layer = 21
 script = ExtResource("1_uboy4")
 
 [node name="Box" type="Control" parent="." unique_id=942257319]
@@ -391,12 +392,11 @@ horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
 
-[node name="CursorSizer" type="TextureRect" parent="." unique_id=375407946]
-texture_filter = 3
-offset_left = 32.0
-offset_top = 72.0
-offset_right = 64.0
-offset_bottom = 104.0
-scale = Vector2(0.7, 1)
-texture = ExtResource("13_w2hye")
-expand_mode = 2
+[node name="CursorSizer" parent="." unique_id=375407946 instance=ExtResource("13_cursor")]
+offset_left = 31.0
+offset_top = 74.0
+offset_right = 55.0
+offset_bottom = 102.0
+follow_focus = false
+
+[node name="ButtonCallouts" parent="." instance=ExtResource("14_callouts")]

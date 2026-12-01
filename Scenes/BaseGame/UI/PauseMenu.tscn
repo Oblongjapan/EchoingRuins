@@ -1,6 +1,8 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://Scripts/BaseGame/UI/PauseMenu.gd" id="1_script"]
+[ext_resource type="PackedScene" path="res://Scenes/BaseGame/UI/MenuCursorSizer.tscn" id="2_cursor"]
+[ext_resource type="PackedScene" path="res://Scenes/BaseGame/UI/ButtonCallouts.tscn" id="3_callouts"]
 
 [sub_resource type="Theme" id="Theme_pause"]
 default_font_size = 8
@@ -76,3 +78,7 @@ text = "Main Menu"
 [node name="ExitButton" type="Button" parent="Root/CenterContainer/Panel/Margin/VBox"]
 layout_mode = 2
 text = "Exit Game"
+
+[node name="CursorSizer" parent="Root" instance=ExtResource("2_cursor")]
+
+[node name="ButtonCallouts" parent="Root" instance=ExtResource("3_callouts")]

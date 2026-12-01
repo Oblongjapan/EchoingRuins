@@ -4,6 +4,8 @@
 [ext_resource type="Theme" uid="uid://d222jy22fkcmw" path="res://Assets/Tilemaps/UI/Button Theme.tres" id="3_nyhcl"]
 [ext_resource type="Script" uid="uid://c01gqkf6bf10r" path="res://Scripts/BaseGame/UI/GamePauseMenu.gd" id="3_script"]
 [ext_resource type="Texture2D" uid="uid://che41cqvcagv8" path="res://Assets/Tilemaps/UI/Menu Button frame.png" id="4_pxmti"]
+[ext_resource type="PackedScene" path="res://Scenes/BaseGame/UI/MenuCursorSizer.tscn" id="5_cursor"]
+[ext_resource type="PackedScene" path="res://Scenes/BaseGame/UI/ButtonCallouts.tscn" id="6_callouts"]
 
 [node name="GamePauseMenu" type="Node2D" unique_id=24665234]
 process_mode = 3
@@ -63,14 +65,6 @@ scale = Vector2(1.2910237, 1.2910237)
 theme = ExtResource("3_nyhcl")
 theme_override_constants/separation = -5
 
-[node name="ShiftOrder" type="Button" parent="Root/ExtraMenu" unique_id=891906023]
-custom_minimum_size = Vector2(96, 0)
-layout_mode = 2
-theme_override_font_sizes/font_size = 12
-text = "SHIFT ORDER"
-flat = true
-icon_alignment = 1
-
 [node name="RewardTrack" type="Button" parent="Root/ExtraMenu" unique_id=1547820505]
 custom_minimum_size = Vector2(96, 0)
 layout_mode = 2
@@ -87,19 +81,27 @@ text = "ROBOT DETAILS"
 flat = true
 icon_alignment = 1
 
+[node name="Discoveries" type="Button" parent="Root/ExtraMenu"]
+custom_minimum_size = Vector2(96, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "DISCOVERIES"
+flat = true
+icon_alignment = 1
+
+[node name="Controls" type="Button" parent="Root/ExtraMenu"]
+custom_minimum_size = Vector2(96, 0)
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+text = "CONTROLS"
+flat = true
+icon_alignment = 1
+
 [node name="Options" type="Button" parent="Root/ExtraMenu"]
 custom_minimum_size = Vector2(96, 0)
 layout_mode = 2
 theme_override_font_sizes/font_size = 12
 text = "OPTIONS"
-flat = true
-icon_alignment = 1
-
-[node name="Back" type="Button" parent="Root/ExtraMenu" unique_id=1309106651]
-custom_minimum_size = Vector2(96, 0)
-layout_mode = 2
-theme_override_font_sizes/font_size = 12
-text = "BACK"
 flat = true
 icon_alignment = 1
 
@@ -126,3 +128,8 @@ theme_override_font_sizes/font_size = 12
 text = "EXIT GAME"
 flat = true
 icon_alignment = 1
+
+[node name="CursorSizer" parent="." node_paths=PackedStringArray("focus_root") instance=ExtResource("5_cursor")]
+focus_root = NodePath("../Root")
+
+[node name="ButtonCallouts" parent="." instance=ExtResource("6_callouts")]

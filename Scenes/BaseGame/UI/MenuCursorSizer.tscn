@@ -1,0 +1,17 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/BaseGame/UI/MenuCursorSizer.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://dag8cegjvg2pw" path="res://Assets/Tilemaps/Intro Cinematic/Small scanner ICon.png" id="2_scanner"]
+
+[node name="CursorSizer" type="NinePatchRect"]
+texture_filter = 1
+offset_right = 24.0
+offset_bottom = 28.0
+mouse_filter = 2
+texture = ExtResource("2_scanner")
+patch_margin_left = 6
+patch_margin_top = 7
+patch_margin_right = 6
+patch_margin_bottom = 7
+draw_center = false
+script = ExtResource("1_script")

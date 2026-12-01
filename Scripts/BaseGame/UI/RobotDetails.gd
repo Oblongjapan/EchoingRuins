@@ -59,6 +59,8 @@ const DETAIL_SPRITE_PATHS := [
 @onready var _scout_icon: Sprite2D = $Box/PageDisplay/MainPage/HBoxContainer/Scout
 @onready var _warrior_icon: Sprite2D = $Box/PageDisplay/MainPage/HBoxContainer/Warrior
 @onready var _guardian_icon: Sprite2D = $Box/PageDisplay/MainPage/HBoxContainer/Guardian
+@onready var _cursor: MenuCursorSizer = $CursorSizer
+@onready var _callouts: ButtonCallouts = $ButtonCallouts
 
 var _selected_form := "SCOUT"
 var _selected_detail := 0
@@ -76,6 +78,9 @@ func _ready() -> void:
 	_showing_visitor = not Economy.is_story_form_unlocked("SCOUT")
 	for page_path: String in DETAIL_PAGE_PATHS.values():
 		(get_node(page_path) as Control).hide()
+	_format_input_callouts()
+	Controls.input_method_changed.connect(_format_input_callouts)
+	Controls.bindings_changed.connect(_format_input_callouts)
 	if _showing_visitor:
 		_show_details("ALIEN", true)
 	else:
@@ -158,6 +163,23 @@ func _update_main_page() -> void:
 	_set_robot_icon(_scout_icon, "SCOUT", 0)
 	_set_robot_icon(_warrior_icon, "WARRIOR", 1)
 	_set_robot_icon(_guardian_icon, "GUARDIAN", 2)
+	var selected_icon := _scout_icon
+	if _selected_form == "WARRIOR":
+		selected_icon = _warrior_icon
+	elif _selected_form == "GUARDIAN":
+		selected_icon = _guardian_icon
+	_cursor.follow_sprite(selected_icon)
+	_callouts.set_texts("Details", "Back")
+
+
+# The input labels of the details pages ("Action [Action]") show the key or button of the input method used last.
+func _format_input_callouts() -> void:
+	for page_path: String in DETAIL_PAGE_PATHS.values():
+		for label_name in ["Name", "Name2"]:
+			var label := get_node("%s/ButtonCallout/%s" % [page_path, label_name]) as Label
+			if not label.has_meta("template"):
+				label.set_meta("template", label.text)
+			label.text = Controls.format_text(str(label.get_meta("template")))
 
 
 func _show_details(form: String, visitor := false) -> void:
@@ -169,6 +191,7 @@ func _show_details(form: String, visitor := false) -> void:
 	page.show()
 	(page.get_node("Name") as Label).text = FORM_NAMES[form]
 	_update_detail_page(form, page)
+	_callouts.set_texts("", "Back")
 
 
 func _show_main_page() -> void:
@@ -188,6 +211,7 @@ func _update_detail_page(form: String, page: Control) -> void:
 		sprite.scale = Vector2.ONE * (1.2 if index == _selected_detail else 1.0)
 		sprite.modulate = Color(1.0, 1.0, 0.65) if index == _selected_detail else Color.WHITE
 		index += 1
+	_cursor.follow_sprite(page.get_node(DETAIL_SPRITE_PATHS[_selected_detail]) as Sprite2D)
 
 
 func _move_detail_selection(horizontal: int, vertical: int) -> void:

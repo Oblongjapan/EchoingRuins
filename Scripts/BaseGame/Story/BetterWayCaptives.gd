@@ -197,11 +197,16 @@ func face_toward(speaker: Form) -> void:
 	var target := _captives.get(speaker) as Captive
 	if target == null:
 		return
+	face_point(target.feet.x, speaker)
+
+
+## Turns everybody (except the one in `skip`, when it is a Form) to face the given X.
+func face_point(x: float, skip := -1) -> void:
 	for form: Form in _captives:
-		if form == speaker:
+		if form == skip:
 			continue
 		var captive := _captives[form] as Captive
-		captive.flip = target.feet.x < captive.feet.x
+		captive.flip = x < captive.feet.x
 		_set_feet(captive, captive.feet)
 
 

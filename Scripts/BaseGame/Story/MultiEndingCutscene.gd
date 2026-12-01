@@ -4,6 +4,7 @@ extends StoryCutscene
 ## final chapter. Nobody moves; they just stand where they are while the player clicks through the text.
 
 func _init() -> void:
+	camera_raise_tiles = 2.0
 	actors = [
 		_actor(&"alien", StoryCutsceneActor.Form.ALIEN, false, Vector2i(15, 30), true),
 		_actor(&"scout", StoryCutsceneActor.Form.SCOUT, false, Vector2i(17, 26), false),

@@ -4,6 +4,8 @@ extends Node
 const SAVE_PATH := "user://progress.cfg"
 
 var continue_requested := false
+# While on, nothing is written to the file: the run carries on in memory only (see suspend_writes).
+var _writes_suspended := false
 
 
 func has_save() -> bool:
@@ -11,6 +13,20 @@ func has_save() -> bool:
 	if not _load_config(config):
 		return false
 	return bool(config.get_value("game", "available", false))
+
+
+## Stops updating the saved file for the rest of the session (or until resume_writes), so Continue after closing the
+## game goes back to what was saved before. The Final Choice uses it: the ending the player picks isn't kept.
+func suspend_writes() -> void:
+	_writes_suspended = true
+
+
+func resume_writes() -> void:
+	_writes_suspended = false
+
+
+func are_writes_suspended() -> bool:
+	return _writes_suspended
 
 
 func get_story_data() -> Dictionary:
@@ -32,6 +48,7 @@ func save_game_data(data: Dictionary) -> void:
 
 
 func clear_game_data() -> void:
+	_writes_suspended = false
 	var config := ConfigFile.new()
 	if FileAccess.file_exists(SAVE_PATH) and not _load_config(config):
 		return
@@ -80,6 +97,8 @@ func _load_config(config: ConfigFile) -> bool:
 
 
 func _save_config(config: ConfigFile) -> void:
+	if _writes_suspended:
+		return
 	var error := config.save(SAVE_PATH)
 	if error != OK:
 		push_warning("ProgressSave: could not save %s (error %d)." % [SAVE_PATH, error])

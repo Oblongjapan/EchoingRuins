@@ -91,6 +91,7 @@ func _ready() -> void:
 	recording_hud.set_script(RECORDING_HUD_SCRIPT)
 	add_child(recording_hud)
 	debug_menu.loadout_changed.connect(_on_loadout_changed)
+	Controls.shift_order_changed.connect(_notify_character_ui)
 	debug_menu.all_unlocks_requested.connect(_enable_all_debug_content)
 	_replace_player(loadout[current_character_index], Vector2.ZERO, Vector2.ZERO)
 	camera.make_current()
@@ -129,18 +130,17 @@ func _process(delta: float) -> void:
 func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("action") and not event.is_echo():
 		_try_queue_action()
-	if event.is_action_pressed("shift_left") or event.is_action_pressed("shift_right"):
+	var shapeshift_pressed := event.is_action_pressed("shift_right") or _is_key_press(event, "shapeshift")
+	var timeshift_pressed := event.is_action_pressed("shift_left") or _is_key_press(event, "timeshift")
+	if shapeshift_pressed or timeshift_pressed:
 		if not debug_menu.panel.visible:
-			if event.is_action_pressed("shift_left"):
+			if timeshift_pressed:
 				_time_shift()
 			else:
 				_begin_shift_hold()
 			get_viewport().set_input_as_handled()
 		return
-	if event.is_action_released("shift_right"):
-		_end_shift_hold()
-		return
-	if event is InputEventKey and not event.pressed and event.keycode == KEY_SHIFT and event.location != KEY_LOCATION_LEFT:
+	if event.is_action_released("shift_right") or _is_key_release(event, "shapeshift"):
 		_end_shift_hold()
 		return
 	if not event is InputEventKey or not event.pressed or event.echo:
@@ -156,12 +156,15 @@ func _input(event: InputEvent) -> void:
 	elif key_event.keycode == KEY_ESCAPE and debug_menu.panel.visible:
 		_set_debug_menu_open(false)
 		get_viewport().set_input_as_handled()
-	elif key_event.keycode == KEY_SHIFT and not debug_menu.panel.visible:
-		if key_event.location == KEY_LOCATION_LEFT:
-			_time_shift()
-		else:
-			_begin_shift_hold()
-		get_viewport().set_input_as_handled()
+
+# The keyboard keys of Shapeshift and Timeshift are the player's bindings (Left and Right Shift by default).
+func _is_key_press(event: InputEvent, input_id: String) -> bool:
+	var key := event as InputEventKey
+	return key != null and key.pressed and not key.echo and Controls.matches_key(key, input_id)
+
+func _is_key_release(event: InputEvent, input_id: String) -> bool:
+	var key := event as InputEventKey
+	return key != null and not key.pressed and Controls.matches_key(key, input_id)
 
 # Tapping the right shift button shifts to the next character on release; holding it opens the Shift Order menu instead.
 func _begin_shift_hold() -> void:
@@ -434,9 +437,15 @@ func _ignore_ghost_collisions() -> void:
 			if a != b and (a.replaying or b.replaying or a.lingering or b.lingering):
 				a.add_collision_exception_with(b)
 
+# A shot in progress holds the form in place, unless Shift Cancel lets it finish beside the next form.
+func _is_shoot_blocking_shift() -> bool:
+	return active_player.is_shoot_animation_active() and not (
+		Economy.shift_cancel_unlocked and active_player.is_shift_cancellable()
+	)
+
 func _shift_character() -> void:
 	# Swapping the character away would cut the death animation short.
-	if _form_locked or _is_dying() or not is_instance_valid(active_player) or active_player.is_shoot_animation_active() or loadout.size() < 2:
+	if _form_locked or _is_dying() or not is_instance_valid(active_player) or _is_shoot_blocking_shift() or loadout.size() < 2:
 		return
 	# Without robots left to send in, the one in play can't be tagged out.
 	if better_way_rules and not _better_way_can_switch:
@@ -446,7 +455,7 @@ func _shift_character() -> void:
 	if _can_shift_jump():
 		inherited_velocity.y = SHIFT_JUMP_VELOCITY
 		_shift_jump_used = true
-	current_character_index = (current_character_index + 1) % loadout.size()
+	current_character_index = _next_character_index()
 	var previous_player := active_player
 	var previous_look := shift_strands.capture(previous_player)
 	_replace_player(
@@ -491,7 +500,25 @@ func _on_loadout_changed(characters: Array[String]) -> void:
 	_notify_character_ui()
 
 func _notify_character_ui() -> void:
-	character_changed.emit(loadout, loadout[current_character_index])
+	character_changed.emit(_get_shift_order(), loadout[current_character_index])
+
+# The loadout lists the forms in the order Shapeshift walks through them, unless the shift order is inverted: then it
+# walks the loadout backwards, so the player-facing order (the HUD, the Shift Order menu) is the loadout reversed
+# after its first form.
+func _get_shift_order() -> Array[String]:
+	if not Controls.shift_order_inverted or loadout.size() < 3:
+		return loadout
+	return _reversed_after_first(loadout)
+
+func _reversed_after_first(forms: Array[String]) -> Array[String]:
+	var reversed: Array[String] = [forms[0]]
+	for index in range(forms.size() - 1, 0, -1):
+		reversed.append(forms[index])
+	return reversed
+
+func _next_character_index() -> int:
+	var step := loadout.size() - 1 if Controls.shift_order_inverted else 1
+	return (current_character_index + step) % loadout.size()
 
 ## Makes a Character playable for the rest of the run (an UnlockRobot was used). Unlocking the Scout upgrades the
 ## Alien, taking over its place in the shift order. Any other Character joins the end of the loadout.
@@ -597,7 +624,7 @@ func set_better_way_rules(active: bool, can_switch: bool) -> void:
 func spawn_next_robot_at(spawn_center: Vector2) -> void:
 	if loadout.is_empty():
 		return
-	current_character_index = (current_character_index + 1) % loadout.size()
+	current_character_index = _next_character_index()
 	_replace_player(loadout[current_character_index], spawn_center, Vector2.ZERO, false)
 	active_player.global_position += spawn_center - active_player.get_center()
 	active_player.reset_physics_interpolation()
@@ -622,10 +649,10 @@ func set_shift_order(order: Array[String]) -> void:
 		if not loadout.has(character_id):
 			return
 	var change_active := order[0] != loadout[current_character_index]
-	if change_active and (not is_instance_valid(active_player) or active_player.is_shoot_animation_active()):
+	if change_active and (not is_instance_valid(active_player) or _is_shoot_blocking_shift()):
 		_notify_character_ui()
 		return
-	loadout = order.duplicate()
+	loadout = _reversed_after_first(order) if Controls.shift_order_inverted and order.size() >= 3 else order.duplicate()
 	current_character_index = 0
 	if change_active:
 		_replace_player(loadout[0], active_player.global_position, active_player.velocity)

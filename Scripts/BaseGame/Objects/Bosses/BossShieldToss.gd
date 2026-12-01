@@ -1,6 +1,7 @@
 extends Area2D
 ## The shield the Guardian boss throws: it slowly flies in a straight line to the point it was aimed at (it
-## passes through platforms), then slowly returns to the boss. Players it touches are hit, so a player can
+## passes through platforms), then slowly returns to the boss. The shield sprite stays flat (horizontal) however
+## steep the throw is. Players it touches are hit, so a player can
 ## jump over it. A Guardian's raised shield stops it, because it is in the 'projectile' group.
 ## The boss waits for this node to leave the tree before it picks up the shield again.
 
@@ -21,7 +22,6 @@ func launch(boss: Node2D, to_target: Vector2) -> void:
 	_boss = boss
 	_distance = to_target.length()
 	_direction = to_target.normalized()
-	rotation = _direction.angle()
 	reset_physics_interpolation()
 
 func _physics_process(delta: float) -> void:

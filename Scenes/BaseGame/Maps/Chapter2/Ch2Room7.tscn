@@ -6,12 +6,14 @@
 [ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Bosses/BossFightTrigger.tscn" id="4_yboa1"]
 [ext_resource type="PackedScene" uid="uid://c5br88a61xqkr" path="res://Scenes/BaseGame/Objects/Interactables/Barrier.tscn" id="7_umess"]
 [ext_resource type="Texture2D" uid="uid://cem17jvm2c0u5" path="res://Assets/Tilemaps/Terrain/Barrier.png" id="8_5524y"]
+[ext_resource type="Script" uid="uid://4oc6r248bpex" path="res://Scripts/BaseGame/Story/StoryCutsceneActor.gd" id="11_iqspd"]
+[ext_resource type="Script" uid="uid://c8a551igv6p8t" path="res://Scripts/BaseGame/Story/StoryCutsceneMove.gd" id="12_8gwtg"]
 [ext_resource type="Script" uid="uid://df54touuttkni" path="res://Scripts/BaseGame/Objects/Bosses/BossDefeatChanges.gd" id="boss_defeat_changes"]
 [ext_resource type="TileSet" uid="uid://7mkrt23k2ulc" path="res://Assets/Tilemaps/Objects/Hazards/LightningTrap.tres" id="hazard_tiles"]
 [ext_resource type="Script" uid="uid://djrd57of11tgm" path="res://Scripts/BaseGame/Objects/Hazards/LightningTrap.gd" id="lightning_script"]
 [ext_resource type="Script" uid="uid://b4q07cqagdixh" path="res://Scripts/BaseGame/Story/StoryText.gd" id="story_text"]
-[ext_resource type="Script" path="res://Scripts/BaseGame/Story/UnlockEchoCutscene.gd" id="unlock_echo_cutscene"]
 [ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Interactables/StoryTrigger.tscn" id="story_trigger"]
+[ext_resource type="Script" uid="uid://bfygo2b56v2un" path="res://Scripts/BaseGame/Story/UnlockEchoCutscene.gd" id="unlock_echo_cutscene"]
 
 [sub_resource type="Resource" id="Resource_intro_alien"]
 script = ExtResource("story_text")
@@ -23,11 +25,18 @@ script = ExtResource("story_text")
 speaker = 2
 text = "Now I must consider a more... PERMANENT solution."
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_hwp8w"]
+[sub_resource type="Resource" id="Resource_i1ywf"]
+script = ExtResource("story_text")
+frame = 1
+text = "Boss Combat
+Boss enemies are powerful versions of your playable forms. You won't stand a chance without teamwork. Use Shapeshift right after a Special attack to keep the pressure on. Your Stasis Ball can slow them down."
+metadata/_custom_type_script = "uid://b4q07cqagdixh"
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_1itjn"]
 resource_local_to_scene = true
 size = Vector2(16, 64)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_77ixh"]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_clvw2"]
 size = Vector2(4, 48)
 
 [sub_resource type="Resource" id="Resource_warrior_plus_1"]
@@ -61,7 +70,7 @@ text = "Find the Guardian... in the Blast Furnace... In the southeast sector."
 script = ExtResource("story_text")
 frame = 1
 text = "You Unlocked an Upgrade for your Warrior Form. 
-You can hold Down when pressing [Z] to perform your Upgraded Action. Blast Hammer allows your to destroy Barriers, unlocking new parts of the Ruins.
+You can hold Down when pressing [Action] to perform your Upgraded Action. Blast Hammer allows your to destroy Barriers, unlocking new parts of the Ruins.
 
 
 Check out the Details of any of your Robot Forms in the pause menu, through Extra > Robot Details."
@@ -70,6 +79,7 @@ metadata/_custom_type_script = "uid://b4q07cqagdixh"
 [sub_resource type="Resource" id="Resource_warrior_plus_unlock_cutscene"]
 script = ExtResource("unlock_echo_cutscene")
 has_behind_echo = true
+stand_cell_row = 12
 
 [node name="MapSection" type="Node2D" unique_id=1430627421]
 
@@ -91,12 +101,13 @@ sections = 2
 [node name="BossFightTrigger" parent="." unique_id=1581566794 instance=ExtResource("4_yboa1")]
 position = Vector2(26, 176)
 require_landing = true
-intro_dialogue = Array[ExtResource("story_text")]([SubResource("Resource_intro_alien"), SubResource("Resource_intro_boss")])
+intro_dialogue = Array[ExtResource("story_text")]([SubResource("Resource_intro_alien"), SubResource("Resource_intro_boss"), SubResource("Resource_i1ywf")])
 click_cooldown = 1.0
+intro_camera_raise_tiles = 2.0
 spawn_unlock_station = true
 
 [node name="CollisionShape2D" parent="BossFightTrigger" index="0"]
-shape = SubResource("RectangleShape2D_hwp8w")
+shape = SubResource("RectangleShape2D_1itjn")
 
 [node name="BossSpawnPoint" parent="BossFightTrigger" index="1"]
 position = Vector2(110, 27)
@@ -119,7 +130,7 @@ opening_delay = 0.0
 
 [node name="CollisionShape2D" parent="Barrier" index="0" unique_id=580186623]
 position = Vector2(2, 24)
-shape = SubResource("RectangleShape2D_77ixh")
+shape = SubResource("RectangleShape2D_clvw2")
 
 [node name="StoryTriggerWarriorPlusUnlocked" parent="." unique_id=1509907304 instance=ExtResource("story_trigger")]
 position = Vector2(80, 176)

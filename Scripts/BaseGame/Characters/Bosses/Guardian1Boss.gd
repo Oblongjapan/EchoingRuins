@@ -258,7 +258,12 @@ func _end_shield_flash() -> void:
 # back by the hit, unlike the airborne moves.
 func _on_hurt(source: Node) -> void:
 	_hurt_elapsed = 0.0
-	if _can_interrupt():
+	if _action == Action.FIRE and _motion != Motion.SCRIPTED:
+		# The Fire Pattern carries on uninterrupted; the retreat starts once it has finished (see _react_to_hit).
+		_hit_pending = true
+		_pending_block = false
+		_escaping = _tier() != Tier.TOP
+	elif _can_interrupt():
 		_serial += 1
 		_hit_pending = true
 		_pending_block = false
@@ -326,11 +331,14 @@ func _fight_loop() -> void:
 # with its shield up, so the player can't chain hits; hits during the guard restart it.
 func _react_to_hit() -> void:
 	_hit_pending = false
+	_pending_block = false
 	_motion = Motion.STAND
 	_set_block(false)
 	_end_summon()
 	_set_shield(Shield.FRONT)
 	if _escaping:
+		_invincible = true
+		_refresh_contact()
 		_escaping = false
 		if await _wait(hurt_pose_time):
 			await _fan_movement()
@@ -632,8 +640,8 @@ func _relocate_and_block() -> void:
 	if not held:
 		return
 
-# Throws the shield straight ahead, flat like the player's Shield Toss, leaving the boss without a shield
-# until it comes back.
+# Throws the shield toward where the player stands, with the shield kept flat like the player's Shield Toss,
+# leaving the boss without a shield until it comes back.
 func _shield_toss() -> void:
 	var player := RoomUtil.get_active_player(get_tree())
 	var direction := signf(player.get_center().x - global_position.x) if player != null else facing
@@ -649,7 +657,14 @@ func _shield_toss() -> void:
 	var toss := TOSS_SCENE.instantiate() as Node2D
 	_room.add_child(toss)
 	toss.global_position = global_position + Vector2(SHIELD_FRONT_OFFSET.x * facing, SHIELD_FRONT_OFFSET.y)
-	toss.call("launch", self, Vector2(facing * toss_distance, 0.0))
+	var aim := Vector2(facing, 0.0)
+	player = RoomUtil.get_active_player(get_tree())
+	if player != null:
+		var to_player := player.get_center() - toss.global_position
+		# Only aims forward, so the shield never flies back through the boss.
+		if not to_player.is_zero_approx() and to_player.x * facing >= 0.0:
+			aim = to_player.normalized()
+	toss.call("launch", self, aim * toss_distance)
 	_toss = toss
 	_toss_pose = TossPose.RELEASE
 	_toss_pose_time = 0.0
