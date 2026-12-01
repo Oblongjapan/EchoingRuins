@@ -20,6 +20,11 @@ const SOUNDS := [
 	{"key": &"ui_click", "group": "UI", "label": "UI click", "path": "res://Audio/SFX/Switch trigger.wav"},
 	{"key": &"recording_tick", "group": "UI", "label": "Recording tick", "generator": &"recording_tick"},
 	{"key": &"take_damage", "group": "Gameplay", "label": "Take damage (player, enemies, bosses)", "path": "res://Audio/SFX/TakeDamage.mp3"},
+	{"key": &"shield_block", "group": "Gameplay", "label": "Shield block", "path": "res://Audio/SFX/Shield Block.wav"},
+	{"key": &"sword_strike", "group": "Gameplay", "label": "Sword strike", "path": "res://Audio/SFX/Sword Strike.wav"},
+	{"key": &"lunge_strike_1", "group": "Gameplay", "label": "Lunge strike 1", "path": "res://Audio/SFX/Lunge strike 1.wav"},
+	{"key": &"lunge_strike_2", "group": "Gameplay", "label": "Lunge strike 2", "path": "res://Audio/SFX/Lunge strike 2.wav"},
+	{"key": &"lunge_strike_3", "group": "Gameplay", "label": "Lunge strike 3", "path": "res://Audio/SFX/Lunge strike 3.wav"},
 	{"key": &"dying", "group": "Gameplay", "label": "Dying", "path": "res://Audio/SFX/Dying.mp3"},
 	{"key": &"collectible_pickup", "group": "Gameplay", "label": "Collectible pickup", "path": "res://Audio/Music/Collectiblepickup.wav"},
 	{"key": &"door_open", "group": "Objects", "label": "Door opening", "path": "res://Audio/SFX/Door opening.wav"},
@@ -44,6 +49,11 @@ static var _shared: SoundLevels
 @export_range(-40.0, 24.0, 0.1, "suffix:dB") var recording_tick_db := 0.0
 @export_group("Gameplay")
 @export_range(-40.0, 24.0, 0.1, "suffix:dB") var take_damage_db := 0.0
+@export_range(-40.0, 24.0, 0.1, "suffix:dB") var shield_block_db := 0.0
+@export_range(-40.0, 24.0, 0.1, "suffix:dB") var sword_strike_db := 0.0
+@export_range(-40.0, 24.0, 0.1, "suffix:dB") var lunge_strike_1_db := 0.0
+@export_range(-40.0, 24.0, 0.1, "suffix:dB") var lunge_strike_2_db := 0.0
+@export_range(-40.0, 24.0, 0.1, "suffix:dB") var lunge_strike_3_db := 0.0
 @export_range(-40.0, 24.0, 0.1, "suffix:dB") var dying_db := 0.0
 @export_range(-40.0, 24.0, 0.1, "suffix:dB") var collectible_pickup_db := 0.0
 @export_group("Objects")

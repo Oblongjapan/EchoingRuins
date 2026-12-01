@@ -13,12 +13,22 @@ const HAMMER_SMASH_ANIMATION := &"HammerSmash"
 const HAMMER_BLAST_ANIMATION := &"HammerBlast"
 # Hammer head centers and shaft angles for each 32x32 HammerSmash sprite frame.
 const HAMMER_SMASH_TIP_POSITIONS := [
-	Vector2(24.5, 27.5),
+	Vector2(0, 27.5),
 	Vector2(5.5, 10.5),
 	Vector2(7.5, 4.5),
-	Vector2(10.5, 11.5),
+	Vector2(29.5, 23.5),
 ]
-const HAMMER_SMASH_TIP_ANGLES := [0.436332, -2.443461, -2.129302, -2.443461]
+const HAMMER_SMASH_TIP_ANGLES := [0.436332, -2.443461, -2.129302, 0.436332]
+const LUNGE_STRIKE_SOUNDS: Array[AudioStream] = [
+	preload("res://Audio/SFX/Lunge strike 1.wav"),
+	preload("res://Audio/SFX/Lunge strike 2.wav"),
+	preload("res://Audio/SFX/Lunge strike 3.wav"),
+]
+const LUNGE_STRIKE_SOUND_LEVELS: Array[StringName] = [
+	&"lunge_strike_1",
+	&"lunge_strike_2",
+	&"lunge_strike_3",
+]
 
 @export_group("Abilities")
 ## Action [Z]: a single sword slash.
@@ -42,6 +52,8 @@ const HAMMER_SMASH_TIP_ANGLES := [0.436332, -2.443461, -2.129302, -2.443461]
 @onready var sword_pivot: Node2D = $SwordPivot
 @onready var sword: Sprite2D = $SwordPivot/Sword
 @onready var sword_hitbox: Area2D = $SwordPivot/SwordHitbox
+@onready var sword_hitbox_shape: CollisionShape2D = $SwordPivot/SwordHitbox/CollisionShape2D
+@onready var sword_strike_audio: AudioStreamPlayer2D = $SwordStrikeAudio
 @onready var lunge_hitboxes: Array[Area2D] = [
 	$SwordPivot/LungeHitbox1,
 	$SwordPivot/LungeHitbox2,
@@ -60,6 +72,8 @@ const HAMMER_SMASH_TIP_ANGLES := [0.436332, -2.443461, -2.129302, -2.443461]
 var knockback_multiplier := 1.0
 var _locked_facing := 1
 var _sword_pivot_right_position := Vector2.ZERO
+var _sword_hitbox_rest_position := Vector2.ZERO
+var _sword_hitbox_shape_center := Vector2.ZERO
 var _hammer_facing_right_position := Vector2.ZERO
 var _hammer_pivot_rest_position := Vector2.ZERO
 var _hammer_pivot_rest_rotation := 0.0
@@ -70,6 +84,7 @@ var _previous_facing_locked := false
 var _hit_targets: Array[Node] = []
 var _attack_active := false
 var _attack_damage := 1
+var _basic_sword_strike_stream: AudioStream
 var _slash_combo_strike_index := 0
 var _lunge_segment_end_frame := -1
 var _rocket_jump_active := false
@@ -99,6 +114,7 @@ func is_attacking() -> bool:
 # Getting hit knocks the Warrior out of a Slash Combo.
 func apply_damage_feedback(source: Node = null) -> void:
 	super.apply_damage_feedback(source)
+	sword_strike_audio.stop()
 	_attack_sprite_animation = &""
 	_rocket_jump_active = false
 	_rocket_jump_launched = false
@@ -127,11 +143,16 @@ func _ready() -> void:
 	_apply_story_unlocks()
 	Economy.story_changed.connect(_apply_story_unlocks)
 	_sword_pivot_right_position = sword_pivot.position
+	_sword_hitbox_rest_position = sword_hitbox.position
+	_sword_hitbox_shape_center = sword_hitbox.to_local(sword_hitbox_shape.global_position)
 	_hammer_facing_right_position = hammer_facing.position
 	_hammer_pivot_rest_position = hammer_pivot.position
 	_hammer_pivot_rest_rotation = hammer_pivot.rotation
 	_hammer_hitbox_center_in_pivot = hammer_pivot.to_local(hammer_hitbox_shape.global_position)
 	_update_weapon_facing(get_facing())
+	_basic_sword_strike_stream = sword_strike_audio.stream
+	sword_strike_audio.position = animated_sprite.position
+	sword_strike_audio.volume_db = SoundLevels.db(&"sword_strike")
 	sword_hitbox.add_to_group("weapon_hitbox")
 	sword_hitbox.body_entered.connect(_on_sword_contact)
 	sword_hitbox.area_entered.connect(_on_sword_contact)
@@ -221,13 +242,25 @@ func _on_attack_sprite_finished() -> void:
 
 func _on_attack_sprite_frame_changed() -> void:
 	if animated_sprite.animation == ATTACK_ANIMATION:
-		sword_hitbox.set_deferred("monitoring", _attack_active and animated_sprite.frame > 0)
+		if _attack_active and animated_sprite.frame >= 2:
+			if animated_sprite.frame == 2:
+				_center_sword_hitbox_on_warrior()
+			else:
+				sword_hitbox.position = _sword_hitbox_rest_position
+			sword_hitbox.set_deferred("monitoring", true)
+		else:
+			sword_hitbox.position = _sword_hitbox_rest_position
+			sword_hitbox.set_deferred("monitoring", false)
 	elif animated_sprite.animation == HAMMER_SMASH_ANIMATION:
 		_update_hammer_smash_hitbox()
 	if animated_sprite.animation == LUNGE_ANIMATION \
 			and _lunge_segment_end_frame >= 0 \
 			and animated_sprite.frame > _lunge_segment_end_frame:
 		_stop_lunge_segment()
+
+func _center_sword_hitbox_on_warrior() -> void:
+	var shape_offset := _sword_hitbox_shape_center.rotated(sword_hitbox.rotation) * sword_hitbox.scale
+	sword_hitbox.position = sword_pivot.to_local(collision_shape.global_position) - shape_offset
 
 func _update_hammer_smash_hitbox() -> void:
 	var frame := animated_sprite.frame
@@ -331,8 +364,12 @@ func _start_attack(animation_name: StringName) -> void:
 
 # Called when a swing begins. Each Slash Combo strike plays the Lunge animation from its start.
 func _begin_swing() -> void:
-	if animation_player.current_animation == &"SlashCombo" and _slash_combo_strike_index >= 3:
-		return
+	var combo_strike_index := -1
+	if animation_player.current_animation == &"SlashCombo":
+		if _slash_combo_strike_index >= LUNGE_STRIKE_SOUNDS.size():
+			return
+		combo_strike_index = _slash_combo_strike_index
+	_play_sword_strike_sound(combo_strike_index)
 	_hit_targets.clear()
 	if animation_player.current_animation == &"SlashCombo":
 		var start_frame := _slash_combo_strike_index * 6
@@ -340,6 +377,15 @@ func _begin_swing() -> void:
 		_slash_combo_strike_index += 1
 		_lunge_segment_end_frame = end_frame
 		_play_attack_sprite(LUNGE_ANIMATION, start_frame)
+
+func _play_sword_strike_sound(combo_strike_index: int) -> void:
+	if combo_strike_index >= 0:
+		sword_strike_audio.stream = LUNGE_STRIKE_SOUNDS[combo_strike_index]
+		sword_strike_audio.volume_db = SoundLevels.db(LUNGE_STRIKE_SOUND_LEVELS[combo_strike_index])
+	else:
+		sword_strike_audio.stream = _basic_sword_strike_stream
+		sword_strike_audio.volume_db = SoundLevels.db(&"sword_strike")
+	sword_strike_audio.play()
 
 # Called by the RocketJump animation when the hammer lands: the blast hits and the launch frees the Warrior to move.
 func _rocket_launch() -> void:
@@ -388,6 +434,7 @@ func _on_animation_finished(_animation_name: StringName) -> void:
 	_attack_sprite_animation = &""
 	_lunge_segment_end_frame = -1
 	sword.visible = false
+	sword_hitbox.position = _sword_hitbox_rest_position
 	hammer.visible = false
 	sword_hitbox.set_deferred("monitoring", false)
 	for hitbox in lunge_hitboxes:

@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://cna8lkidhmqby"
+path="res://.godot/imported/Lunge strike 3.wav-5740a9a9758ef94add33f562610e5bbf.sample"
+
+[deps]
+
+source_file="res://Audio/SFX/Lunge strike 3.wav"
+dest_files=["res://.godot/imported/Lunge strike 3.wav-5740a9a9758ef94add33f562610e5bbf.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

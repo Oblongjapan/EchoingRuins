@@ -92,6 +92,9 @@ texture = ExtResource("2_dxbb1")
 13:9/0 = 0
 14:9/0 = 0
 15:9/0 = 0
+16:9/0 = 0
+17:9/0 = 0
+17:10/0 = 0
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_oijio"]
 texture = ExtResource("3_38lpq")

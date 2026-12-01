@@ -3,7 +3,7 @@
 [ext_resource type="PackedScene" uid="uid://ctasgwl2d0v68" path="res://Scenes/BaseGame/Characters/Forms/Alien/Alien.tscn" id="1_v5dxb"]
 [ext_resource type="Script" uid="uid://dd62267ipjqub" path="res://Scripts/BaseGame/Characters/Forms/Warrior/WarriorCharacter.gd" id="2_5tcid"]
 [ext_resource type="SpriteFrames" uid="uid://qdwua72ywj4p" path="res://Assets/Player/Warrior/WarriorSpriteFrames.tres" id="3_frames"]
-[ext_resource type="Script" uid="uid://67m64u46uoh0" path="res://Scripts/BaseGame/Characters/Forms/Warrior/WarriorHitboxDebug.gd" id="4_hitbox_debug"]
+[ext_resource type="AudioStream" uid="uid://cmpb8ouwg6u3u" path="res://Audio/SFX/Sword Strike.wav" id="4_sword_strike"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_sword_hitbox"]
 size = Vector2(19.503082, 10)
@@ -358,7 +358,6 @@ monitoring = false
 [node name="CollisionShape2D" type="CollisionShape2D" parent="BlastArea" index="0" unique_id=1483758478]
 shape = SubResource("CircleShape2D_blast")
 
-[node name="HitboxDebugOverlay" type="Node2D" parent="." index="8" unique_id=84630582]
-z_index = 10
-script = ExtResource("4_hitbox_debug")
-hitbox_area_paths = Array[NodePath]([NodePath("../SwordPivot/SwordHitbox"), NodePath("../SwordPivot/LungeHitbox1"), NodePath("../SwordPivot/LungeHitbox2"), NodePath("../SwordPivot/LungeHitbox3"), NodePath("../HammerFacing/HammerPivot/HammerHitbox"), NodePath("../BlastArea")])
+[node name="SwordStrikeAudio" type="AudioStreamPlayer2D" parent="." index="8"]
+stream = ExtResource("4_sword_strike")
+bus = &"SFX"
