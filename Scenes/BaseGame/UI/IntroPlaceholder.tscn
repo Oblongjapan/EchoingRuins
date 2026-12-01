@@ -660,7 +660,7 @@ stretch_mode = 4
 
 [node name="Icon" type="Sprite2D" parent="TextureRect" unique_id=1500862148]
 visible = false
-position = Vector2(24, 24)
+position = Vector2(6.571953, 7.4073935)
 texture = ExtResource("5_knm56")
 hframes = 3
 vframes = 2
@@ -680,6 +680,7 @@ theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
 theme_override_constants/line_spacing = 0
 theme_override_fonts/font = ExtResource("8_ithaca")
 theme_override_font_sizes/font_size = 8
+text = "Hmm. I should be able to detect signs of life from here."
 vertical_alignment = 1
 autowrap_mode = 3
 
@@ -697,6 +698,10 @@ theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
 theme_override_constants/line_spacing = 0
 theme_override_fonts/font = ExtResource("8_ithaca")
 theme_override_font_sizes/font_size = 8
+text = "Planet: 3
+Last Visit: 1000 Years
+Last Known Inhabitants:
+Intelligent Life"
 vertical_alignment = 1
 autowrap_mode = 3
 
@@ -720,8 +725,8 @@ custom_maximum_size = Vector2(54, 24)
 layout_mode = 0
 offset_left = 67.0
 offset_top = 119.000015
-offset_right = 113.0
-offset_bottom = 139.00002
+offset_right = 124.0
+offset_bottom = 123.000015
 scale = Vector2(0.70414144, 0.70414144)
 theme = ExtResource("2_theme")
 theme_override_constants/line_spacing = 4

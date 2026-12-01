@@ -42,7 +42,6 @@ start_open = true
 [node name="UnlockRobot" parent="." unique_id=2114869391 instance=ExtResource("6_sxbqj")]
 position = Vector2(128, 306)
 form = 5
-cinematic_animation = "Ch4Play"
 robot_dance = true
 activated_animation = &"Dance"
 

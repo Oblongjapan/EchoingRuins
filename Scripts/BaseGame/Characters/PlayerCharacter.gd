@@ -189,6 +189,8 @@ var carry_changed_frame := -1
 ## True for a Shift Cancelled form: the player shapeshifted away mid-action, so this character plays the action out
 ## beside the active one on frozen inputs, then disappears. Any hit ends it early.
 var lingering := false
+## Emitted just before a lingering character disappears, while it is still in the scene.
+signal lingering_ended(player: PlayerCharacter)
 var _lingering_input_state: Dictionary = {}
 var _lingering_time_left := 0.0
 ## While true the keyboard's [Z] action is ignored (a queued action is waiting for the last Shapeshift).
@@ -243,7 +245,10 @@ func buffer_action() -> void:
 	_action_buffered = true
 
 func end_lingering() -> void:
+	if is_queued_for_deletion():
+		return
 	lingering = false
+	lingering_ended.emit(self)
 	set_physics_process(false)
 	drop_carried()
 	queue_free()

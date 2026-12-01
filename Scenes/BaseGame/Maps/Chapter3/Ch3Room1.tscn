@@ -90,7 +90,6 @@ cooldown_time = 0.0
 [node name="UnlockRobot" parent="." unique_id=724078316 instance=ExtResource("6_rilva")]
 position = Vector2(160, 136)
 form = 2
-cinematic_animation = "Ch3Play"
 sprite_texture = ExtResource("8_guardian_pile")
 
 [node name="Collectible" parent="." unique_id=93692681 instance=ExtResource("7_rilva")]

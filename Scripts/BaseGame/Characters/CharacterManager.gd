@@ -75,7 +75,7 @@ var _shift_jump_used := false
 var _action_queued := false
 var _shift_hold_time := 0.0
 var _debug_upgrades_enabled := false
-# While true the player is held in the Alien form by play_alien_form, so shifting is disabled.
+# While true the player is held in the Alien form by hold_alien_form, so shifting is disabled.
 var _form_locked := false
 func _ready() -> void:
 	shift_strands = ShiftStrands.new()
@@ -499,19 +499,30 @@ func unlock_character(character_id: String) -> void:
 	_on_loadout_changed(new_loadout)
 	debug_menu.set_loadout(loadout)
 
-## Turns the player into the Alien for a number of seconds, frozen in place, then back into the loadout's active
-## Character. The loadout is left untouched. UnlockRobots use it right before their cinematic.
-func play_alien_form(seconds: float) -> void:
+## Turns the player into the Alien, frozen in place, and holds it there (shifting is disabled) until
+## release_alien_form is called. The loadout is left untouched. UnlockRobots use it for their cinematic.
+func hold_alien_form() -> void:
 	if _form_locked or not is_instance_valid(active_player):
 		return
 	_form_locked = true
 	if loadout[current_character_index] != ALIEN_ID:
 		_change_form_in_place(ALIEN_ID)
 	active_player.set_physics_process(false)
-	await get_tree().create_timer(seconds).timeout
-	if is_instance_valid(active_player):
-		_change_form_in_place(loadout[current_character_index])
+
+## Ends hold_alien_form. The player becomes `preferred_id` if it is in the loadout, otherwise the loadout's active
+## Character.
+func release_alien_form(preferred_id := "") -> void:
+	if not _form_locked:
+		return
 	_form_locked = false
+	if not is_instance_valid(active_player):
+		return
+	var preferred_index := loadout.find(preferred_id)
+	if preferred_index != -1:
+		current_character_index = preferred_index
+	_change_form_in_place(loadout[current_character_index])
+	debug_menu.set_active_character(loadout[current_character_index])
+	_notify_character_ui()
 
 # Swaps the active player's form without a Shapeshift: same spot and facing, no leftover from Shift Cancel.
 func _change_form_in_place(character_id: String) -> void:
@@ -591,6 +602,7 @@ func _replace_player(
 		return
 	if _debug_upgrades_enabled:
 		new_player.enable_debug_upgrades()
+	new_player.lingering_ended.connect(shift_strands.dissolve_in_place)
 
 	_end_recording()
 	# Shapeshifting back into a form that is still finishing a Shift Cancelled action replaces that leftover.

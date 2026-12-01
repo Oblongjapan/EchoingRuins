@@ -86,7 +86,6 @@ script = ExtResource("lightning_script")
 [node name="UnlockRobot" parent="." unique_id=559729657 instance=ExtResource("8_se80q")]
 position = Vector2(202, 136)
 form = 1
-cinematic_animation = "Ch2Play"
 sprite_texture = ExtResource("10_k4n6r")
 
 [node name="UnblockerMagnet" parent="." unique_id=820596914 instance=ExtResource("10_645ne")]
