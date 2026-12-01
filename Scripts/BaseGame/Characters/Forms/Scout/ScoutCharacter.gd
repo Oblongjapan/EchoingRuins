@@ -12,11 +12,20 @@ const FLOOR_PROBE_DOWN := 3.0
 @export_group("")
 
 var _drop_through_remaining := 0.0
+# The base Alien scene shares this script; only Scout.tscn adds jump audio.
+@onready var jump_audio: AudioStreamPlayer2D = get_node_or_null("JumpAudio") as AudioStreamPlayer2D
 
 func _ready() -> void:
 	super._ready()
 	_apply_story_unlocks()
 	Economy.story_changed.connect(_apply_story_unlocks)
+	if jump_audio != null:
+		jump_audio.volume_db = SoundLevels.db(&"scout_jump")
+
+func _launch_jump() -> void:
+	super._launch_jump()
+	if jump_audio != null:
+		jump_audio.play()
 
 
 func enable_debug_upgrades() -> void:

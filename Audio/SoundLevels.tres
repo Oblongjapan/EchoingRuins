@@ -12,6 +12,7 @@ unlock_robot_db = 0.20000000000000284
 ui_click_db = 4.799999999999997
 recording_tick_db = -3.1000000000000014
 take_damage_db = 2.799999999999997
+scout_jump_db = -40.0
 dying_db = 4.5
 collectible_pickup_db = 4.399999999999999
 door_open_db = 4.399999999999999

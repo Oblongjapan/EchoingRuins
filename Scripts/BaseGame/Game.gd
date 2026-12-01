@@ -162,7 +162,7 @@ func _update_area_music() -> void:
 	Music.set_area(current)
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_R:
+	if OS.is_debug_build() and event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_R:
 		respawn()
 		get_viewport().set_input_as_handled()
 

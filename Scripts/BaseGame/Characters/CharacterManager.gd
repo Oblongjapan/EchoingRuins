@@ -220,6 +220,8 @@ func _open_shift_order() -> void:
 	game.pause_menu.open_shift_order()
 
 func _toggle_debug_menu() -> void:
+	if not OS.is_debug_build():
+		return
 	_set_debug_menu_open(not debug_menu.panel.visible)
 
 func _set_debug_menu_open(open: bool) -> void:
@@ -228,6 +230,8 @@ func _set_debug_menu_open(open: bool) -> void:
 		player.set_physics_process(not open)
 
 func _enable_all_debug_content() -> void:
+	if not OS.is_debug_build():
+		return
 	_debug_upgrades_enabled = true
 	Economy.unlock_everything()
 	# Quick Travel to Ch1Room3 and the Final Choice there, which starts the Confront or Better Way ending (it

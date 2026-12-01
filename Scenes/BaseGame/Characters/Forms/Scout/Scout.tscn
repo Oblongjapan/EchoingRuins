@@ -2,6 +2,7 @@
 
 [ext_resource type="PackedScene" uid="uid://ctasgwl2d0v68" path="res://Scenes/BaseGame/Characters/Forms/Alien/Alien.tscn" id="1_alien"]
 [ext_resource type="SpriteFrames" uid="uid://csycqo0cbxgyi" path="res://Assets/Player/SCout/ScoutSpriteFrames.tres" id="3_scout_frames"]
+[ext_resource type="AudioStream" uid="uid://bx1mdonil248l" path="res://Audio/SFX/Jump.wav" id="4_jump"]
 
 [node name="Scout" unique_id=1909100927 instance=ExtResource("1_alien")]
 character_name = "Scout"
@@ -21,3 +22,8 @@ frame_progress = 0.0
 [node name="Projectile" parent="." index="2" unique_id=1716521885]
 visible = true
 position = Vector2(64, 125)
+
+[node name="JumpAudio" type="AudioStreamPlayer2D" parent="." index="3"]
+stream = ExtResource("4_jump")
+bus = &"SFX"
+position = Vector2(51, 119)
