@@ -1,0 +1,29 @@
+
+MAJ Boss Fight:
+- When MAJ and her Obstacle Course are both drifting toward the play, have MAJ be slightly faster than the base Obstacle Course speed
+- A new 'Floor' ProjectileHeight should be implemented to give MAJ another attack option.
+- When MAJ fires projectiles, she should fire them earlier into the Obstacle course flow, and should fire twice as many from various Projectile heights. Ensure that guardian form can block them.
+- When MAJ's X value gets closer to the player's she should slowly shift her position downward to be only 1 tile of Y height above the player's location, so its easier for them to reach MAJ.
+
+
+A Better Way Boss Fight Rules:
+- When the player does the alternate ending version of the boss fight, there should be different rules for the player's health and Robot Form management. Instead of having 4 Hearts shared across 3 robot forms, the player will instead have 20, 25, or 30 'lives' of single hit Robots. The UI will add a "x[N]" counter next to the player HUD to show how many lives the player has left. A single hit kills one of the lives. Landing into the auto kill pit will take one life, but will not game over the player. After the active robot dies to the kill pit, another robot will of the next form will spawn in the middle of the level as MAJ resets her Obstacle Course. 
+- The player is not able to use the Timeshift mechanic (Left Shift).
+- The Shapeshift mechanic is replaced by the Shift Cancelling mechanic. When you tag out to the next Robot Form, the previous form will longer on the screen for 3 seconds, even if they were doing a move that was not shift cancellable. They remain vulnerable during these 3 seconds. If hit, they die and remove 1 of the players lives. If the 3 seconds end without then tagged out Robot getting hit, it disappears and does not remove a life from the player's remaining lives.
+- If the player runs out of remaining lives, they are unable to switch forms, and getting hit will result in them losing, and going through the normal restart checkpointflow.
+
+
+A Better Way Intro:
+- The player character changes to Alien form when the cutscene begins.
+- During the into dialogue sequence in the BetterWayIntro, the Dialogue Box should show along the bottom of the viewport unlike the usual top positioning, so MAJ is not blocked. Individual character movements will occur between each string of dialogue text. 
+	- Before StoryText 0, the usual 'running back and forth looking for MAJ' behaviour happens.
+	- Before StoryText 1, MAJ appears floating in the air near the top of the viewport. She appears using alpha modulation.
+	- Before StoryText 2, echo shader versions of Warrior appear to the left of Alien, and Scout then Guardian echo shader versions appear to the right of Alien.
+	- Before StoryText 4, the Warrior echo plays a Slash animation.
+	- Before StoryText 5, the Electicity VFX from the LightningTrap hazards is played looping on Alien's character model. After 1 second of it playing on Alien, it also starts playing on all of the other robot forms simultaneously, as all 4 player characters slowly float up into the air with the electricity persisting.
+	- Before StoryText 6, several instances of the basic Enemy characters will drop from the top of the level and land on the terrain and start running back and forth across various locations. The timings and spacings for these should be staggered so they aren't all in the same space. Only 8 workers should be displayed in this manner. After 5 seconds of them running around, play the StoryText.
+	- Before StoryText 7, shift the camera back up to the height where the Alien and other robot forms are being held in lighting in the same height as MAJ is floating.
+	- Before combat begins, Alien and the 3 trapped robot forms should float up toward the middle of the stage (X value) and at a height that is 1 tile above the highest height MAJ floats during gameplay. These 4 characters should be locked there during the boss fight. As they are floating up, 3 of the 8 'Enemy' characters that are running around should play the Shapeshift VFX while transforming into each of the 3 robot forms. The screen quickly fades to black as the camera and player character reposition for the start of the combat, with the player controlling a Scout form under the special Fight Rules.
+
+A Better Way Outro:
+- After the player wins the combat vs MAJ, the 4 playable characters should be released from the LightningTraps as they slowly descend back to the ground level. Once there reach the bottom, play the story dialogue for the outro, while making all other character forms face the one who last spoke.

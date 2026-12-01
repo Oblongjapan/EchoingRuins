@@ -8,12 +8,16 @@ extends Node2D
 ## - SlidingPattern/FirstWall, MidWall, TopWall and FlameCarpet: Area2Ds that lay out the Obstacle Course
 ##   (each holds a RectangleShape2D). Their Background tiles are placeholders: they are taken out of the Background
 ##   so the Room starts out open, and the course draws itself with the same tile art.
-## - ProjectileHeights: Marker2Ds (any names) whose height MAJ's projectiles fly at.
+## - ProjectileHeights: Marker2Ds (any names) whose height MAJ's projectiles fly at. The one named Floor flies along
+##   the ground; without it MAJ still gets a Floor height of her own.
 ## - BossSprite: an Area2D whose CollisionShape2D marks where MAJ's hurtbox sits at her default height.
 
 const COURSE_NODES: Array[String] = [
 	"SlidingPattern/FirstWall", "SlidingPattern/MidWall", "SlidingPattern/TopWall", "SlidingPattern/FlameCarpet",
 ]
+const FLOOR_HEIGHT_NAME := "Floor"
+## How far above the floor's surface the projectiles of the default Floor height fly.
+const FLOOR_PROJECTILE_RISE := 12.0
 
 @export var kill_pit_size := Vector2(32.0, 32.0)
 
@@ -51,6 +55,17 @@ func get_marker_positions(path: String) -> Array[Vector2]:
 		positions.append(marker.global_position)
 	positions.sort_custom(func(a: Vector2, b: Vector2) -> bool: return a.y < b.y)
 	return positions
+
+## The heights MAJ's projectiles can fly at, from top to bottom: the ProjectileHeights markers, plus a 'Floor' height
+## at the player's chest level when the Room doesn't have a marker named Floor.
+func get_projectile_heights() -> Array[float]:
+	var heights: Array[float] = []
+	for marker_position in get_marker_positions("ProjectileHeights"):
+		heights.append(marker_position.y)
+	if get_node_or_null("AnchorPoints/ProjectileHeights/" + FLOOR_HEIGHT_NAME) == null:
+		heights.append(get_floor_y() - FLOOR_PROJECTILE_RISE)
+	heights.sort()
+	return heights
 
 ## The x range between the two pits (the side walls of the floor), in global coordinates.
 func get_floor_span() -> Vector2:

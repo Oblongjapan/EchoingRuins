@@ -88,6 +88,11 @@ func _physics_process(_delta: float) -> void:
 	_show_frame()
 
 
+## Fades the character in or out (1 is fully visible). Cutscenes use it to make an echo appear.
+func set_fade(alpha: float) -> void:
+	(_sprite.material as ShaderMaterial).set_shader_parameter("fade", alpha)
+
+
 ## A single pose that stays put: where the character stands (its origin) and which way it faces. Used by cutscenes,
 ## which build the echo with a one entry trail (see still_trail()) and then reposition it with this.
 func show_still(at: Vector2, flip_h: bool) -> void:

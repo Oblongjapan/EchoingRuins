@@ -9,6 +9,7 @@ var _direction := 1.0
 
 func _ready() -> void:
 	add_to_group("projectile")
+	add_to_group("boss_projectile")
 
 ## Call after adding to the tree.
 func launch(direction: float, launch_speed: float) -> void:

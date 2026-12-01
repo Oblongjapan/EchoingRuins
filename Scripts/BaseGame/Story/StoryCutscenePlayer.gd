@@ -20,8 +20,21 @@ var _terrain: TileMapLayer
 # Actor id -> {"node": Node2D, "sprite": AnimatedSprite2D, "echo": bool, "flip": bool, "position": Vector2}.
 var _actors := {}
 var _hidden_players: Array[CanvasItem] = []
+## The StoryTexts being played, set by StoryPlayer, so a cutscene can react to who is speaking.
+var texts: Array = []
 
 
+## Whether the DialogueBox sits along the bottom of the screen instead of the top.
+func uses_bottom_dialogue() -> bool:
+	return false
+
+
+## Whether the text on screen is put away while the actors move, rather than staying up until the next text.
+func hides_text_during_moves() -> bool:
+	return false
+
+
+## A cutscene with a lot to set up can await things in here: StoryTrigger waits for it before the first text.
 func start(cutscene: StoryCutscene, host: Node) -> void:
 	_cutscene = cutscene
 	_host = host

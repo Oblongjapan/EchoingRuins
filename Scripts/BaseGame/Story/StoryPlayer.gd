@@ -23,8 +23,14 @@ static func play(
 	var cooldown_msec := roundi(click_cooldown * 1000.0)
 	var dialogue = null
 	var tutorial = null
+	if cutscene != null:
+		cutscene.texts = texts
 	for index in texts.size():
 		if cutscene != null:
+			if cutscene.hides_text_during_moves():
+				for overlay in [dialogue, tutorial]:
+					if overlay != null:
+						overlay.hide_box()
 			await cutscene.run_moves(index)
 		var entry := texts[index] as StoryText
 		if entry == null:
@@ -44,6 +50,8 @@ static func play(
 				dialogue = DIALOGUE_SCENE.instantiate()
 				dialogue.add_to_group(TEXT_BOX_GROUP)
 				host.add_child(dialogue)
+				if cutscene != null and cutscene.uses_bottom_dialogue():
+					dialogue.set_bottom_aligned(true)
 			await dialogue.show_line({"text": entry.text, "speaker": entry.get_speaker_frame(boss)}, cooldown_msec)
 	for overlay in [dialogue, tutorial]:
 		if overlay != null:

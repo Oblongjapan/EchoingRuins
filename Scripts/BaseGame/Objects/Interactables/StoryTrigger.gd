@@ -29,6 +29,8 @@ const GROUP := &"story_trigger"
 @export_range(0, 99, 1) var link_id := 0
 ## Never reacts to the player; waits for another node to call play().
 @export var manual_start := false
+## Plays every time it is asked to, even after it was seen (a boss fight's intro, which plays on each try).
+@export var always_replay := false
 @export_group("Text Display")
 @export var show_text := true
 ## The texts that play in order (at most 8).
@@ -70,7 +72,7 @@ func _ready() -> void:
 	collision_layer = 0
 	collision_mask = 1
 	add_to_group(GROUP)
-	_played = Story.has_trigger_played(_get_key())
+	_played = not always_replay and Story.has_trigger_played(_get_key())
 	if link_id > 0:
 		add_to_group(Door.LINK_GROUP_PREFIX + str(link_id))
 	set_physics_process(not manual_start)
@@ -103,26 +105,28 @@ func play() -> void:
 	_busy = true
 	_playing = true
 	_played = true
-	Story.mark_trigger_played(_get_key())
+	if not always_replay:
+		Story.mark_trigger_played(_get_key())
 	var tree := get_tree()
 	var was_paused := tree.paused
 	tree.paused = true
 
 	var cutscene_player: StoryCutscenePlayer
 	if use_cutscene and cutscene != null:
-		cutscene_player = StoryCutscenePlayer.new()
-		cutscene_player.start(cutscene, self)
+		cutscene_player = cutscene.create_player()
+		await cutscene_player.start(cutscene, self)
 	if show_text and not texts.is_empty():
 		await StoryPlayer.play(self, texts, click_cooldown, null, cutscene_player)
 	elif cutscene_player != null:
 		await _run_all_moves(cutscene_player)
 		await StoryPlayer.settle_input(self)
 	if cutscene_player != null:
-		cutscene_player.finish()
+		await cutscene_player.finish()
 
 	tree.paused = was_paused
 	_playing = false
 	_busy = false
+	_played = not always_replay
 	_finish()
 
 

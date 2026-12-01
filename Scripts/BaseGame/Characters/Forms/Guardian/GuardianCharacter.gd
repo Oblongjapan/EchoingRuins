@@ -100,7 +100,12 @@ func try_take_hit(source: Node = null) -> bool:
 
 func _is_blocking_enemy_attack(source: Node) -> bool:
 	var attacker := source as Node2D
-	if not blocking or attacker == null or not (attacker.is_in_group("enemy") or attacker.is_in_group("enemy_projectile")) or _is_shield_overhead():
+	var is_blockable := attacker != null and (
+		attacker.is_in_group("enemy")
+		or attacker.is_in_group("enemy_projectile")
+		or attacker.is_in_group("boss_projectile")
+	)
+	if not blocking or not is_blockable or _is_shield_overhead():
 		return false
 	return (attacker.global_position.x - get_center().x) * block_facing >= 0.0
 
@@ -191,7 +196,7 @@ func _move(delta: float) -> void:
 	elif fall_animation == FALL_ANIMATION and is_airborne() and OVERHEAD_SPRITE_ANIMATIONS.has(animated_sprite.animation):
 		# Slow falls don't switch animations by themselves, which would leave the shield drawn overhead.
 		_play_air_animation(FALL_ANIMATION)
-	if lingering and not blocking and _toss_animation_remaining <= 0.0:
+	if lingering and not fixed_lingering and not blocking and _toss_animation_remaining <= 0.0:
 		end_lingering()
 
 # Picks the sprite sheet and the animations the base character plays for standing, walking and falling.

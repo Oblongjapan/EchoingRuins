@@ -189,6 +189,8 @@ var carry_changed_frame := -1
 ## True for a Shift Cancelled form: the player shapeshifted away mid-action, so this character plays the action out
 ## beside the active one on frozen inputs, then disappears. Any hit ends it early.
 var lingering := false
+## True while a lingering character stays for a fixed time rather than until its action is over.
+var fixed_lingering := false
 var _lingering_input_state: Dictionary = {}
 var _lingering_time_left := 0.0
 ## While true the keyboard's [Z] action is ignored (a queued action is waiting for the last Shapeshift).
@@ -232,11 +234,13 @@ func enable_debug_upgrades() -> void:
 func is_airborne() -> bool:
 	return not is_on_floor() and not _is_ladder_climbing
 
-## Keeps this character playing out its current action after the player shapeshifts away.
-func begin_lingering() -> void:
+## Keeps this character playing out its current action after the player shapeshifts away. With `fixed_seconds` it
+## stays on screen, idle or not, for exactly that long instead (the Better Way fight's Shift Cancelling).
+func begin_lingering(fixed_seconds := 0.0) -> void:
 	lingering = true
+	fixed_lingering = fixed_seconds > 0.0
 	_lingering_input_state = _get_lingering_input_state()
-	_lingering_time_left = _get_lingering_duration()
+	_lingering_time_left = fixed_seconds if fixed_lingering else _get_lingering_duration()
 
 ## Lets the next physics frame see a fresh [Z] action press, as if the key had just been hit.
 func buffer_action() -> void:
@@ -307,7 +311,11 @@ func take_hit(source: Node = null) -> void:
 
 func try_take_hit(_source: Node = null) -> bool:
 	if lingering:
-		end_lingering()
+		var lingering_game := get_tree().get_first_node_in_group("game")
+		if lingering_game != null and lingering_game.has_method("lingering_form_hit"):
+			lingering_game.call("lingering_form_hit", self)
+		else:
+			end_lingering()
 		return true
 	if replaying:
 		return false

@@ -13,6 +13,9 @@ const STORY_FORMS := ["SCOUT", "WARRIOR", "GUARDIAN", "WARRIOR_PLUS", "GUARDIAN_
 const FORM_WARRIOR_PLUS := "WARRIOR_PLUS"
 const FORM_GUARDIAN_PLUS := "GUARDIAN_PLUS"
 const UPGRADE_MILESTONES := [1, 2, 10, 20, 25]
+## What the whole game holds: 30 Collectibles (the last lore milestone) and 6 Generic robots that free 5 Workers each.
+const MAX_COLLECTIBLES := 30
+const MAX_WORKERS := 30
 const LORE_UNLOCK_MILESTONES := {
 	4: &"LoreUnlock1",
 	6: &"LoreUnlock2",
@@ -93,6 +96,22 @@ func add_worker(amount: int) -> void:
 
 func is_story_form_unlocked(form: String) -> bool:
 	return _story_forms.get(form, false)
+
+
+## Debug: every Collectible gathered (and the upgrades and lore they unlock), every Worker freed and every Robot Form
+## unlocked, as if the whole game had been played.
+func unlock_everything() -> void:
+	collectibles_gathered = MAX_COLLECTIBLES
+	workers_unlocked = MAX_WORKERS
+	for form: String in STORY_FORMS:
+		_story_forms[form] = true
+	for milestone: int in LORE_UNLOCK_MILESTONES:
+		_lore_unlocks[LORE_UNLOCK_MILESTONES[milestone]] = true
+	for form: String in ["SCOUT", "WARRIOR", "GUARDIAN"]:
+		set_form_unlocked(form, true)
+	_refresh_track_upgrades()
+	_save_story_progress()
+	story_changed.emit()
 
 
 func set_story_form_unlocked(form: String, unlocked := true) -> void:

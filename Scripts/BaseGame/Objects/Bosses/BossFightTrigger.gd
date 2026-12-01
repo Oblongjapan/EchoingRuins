@@ -89,6 +89,7 @@ func _start_fight() -> void:
 			boss.queue_free()
 		Music.play_regular_music()
 		_fight_started = false
+		_set_fight_active(false)
 		return
 	_boss = boss
 	boss.connect("defeated", _on_boss_defeated)
@@ -134,6 +135,7 @@ func _start_fight() -> void:
 		boss.call("begin_combat")
 
 func _on_boss_defeated(_defeated_boss: Node) -> void:
+	_set_fight_active(false)
 	Music.play_regular_music()
 	_is_boss_defeated = true
 	Story.mark_boss_defeated(_get_boss_key())
@@ -184,13 +186,21 @@ func _replace_boss_with_station(resting_boss: Node) -> void:
 
 func _trigger_fight() -> void:
 	_fight_started = true
+	_set_fight_active(true)
 	Music.fade_out(3.0)
 	_start_fight.call_deferred()
+
+# Quick Travel is blocked while a fight is on.
+func _set_fight_active(active: bool) -> void:
+	var game := get_tree().get_first_node_in_group("game") as Game
+	if game != null:
+		game.boss_fight_active = active
 
 # If the player dies mid-fight the boss is removed and the trigger is armed again.
 func _on_player_respawned() -> void:
 	if _is_boss_defeated or not _fight_started:
 		return
+	_set_fight_active(false)
 	Music.play_regular_music()
 	if is_instance_valid(_boss):
 		_boss.queue_free()

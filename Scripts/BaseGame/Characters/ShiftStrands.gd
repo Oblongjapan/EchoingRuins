@@ -17,7 +17,7 @@ const STRAND_HEIGHT_FACTOR := 1.3
 ## Returns true while Shapeshifts are still being performed one after another.
 var is_shift_ongoing: Callable
 
-var _target: PlayerCharacter
+var _target: Node2D
 var _target_body := Rect2()
 var _form := 0.0
 var _form_started := false
@@ -33,8 +33,9 @@ func _ready() -> void:
 
 
 ## Copies how `player` looks right now so it can dissolve after it is gone. Call before the player is replaced and
-## give the result to begin_shift(). Empty when there is nothing to dissolve.
-func capture(player: PlayerCharacter) -> Dictionary:
+## give the result to begin_shift(). Empty when there is nothing to dissolve. Besides Characters, anything with an
+## `animated_sprite`, a `collision_shape` and a `_get_visible_body_rect()` works (see CutsceneBody).
+func capture(player: Node2D) -> Dictionary:
 	var progress := 0.0
 	if player == _target:
 		if not _form_started:
@@ -42,7 +43,7 @@ func capture(player: PlayerCharacter) -> Dictionary:
 		progress = 1.0 - _form
 	var origin := player.global_position
 	var root := Node2D.new()
-	root.z_index = player.animated_sprite.z_index + 1
+	root.z_index = _get_animated_sprite(player).z_index + 1
 	var parts: Array[Sprite2D] = []
 	for source in _get_sprites(player):
 		if not source.is_visible_in_tree():
@@ -70,7 +71,7 @@ func capture(player: PlayerCharacter) -> Dictionary:
 
 ## Starts the animation for a Shapeshift into `player`. `ghost` is what capture() returned for the Character that was
 ## left, unless that Character stays behind (Shift Cancelled), which needs no dissolving.
-func begin_shift(ghost: Dictionary, player: PlayerCharacter, old_stays: bool) -> void:
+func begin_shift(ghost: Dictionary, player: Node2D, old_stays: bool) -> void:
 	_release_target()
 	_target = player
 	_target_body = _get_body(player)
@@ -180,7 +181,7 @@ func _clear() -> void:
 	set_process(false)
 
 
-func _get_sprites(player: PlayerCharacter) -> Array[CanvasItem]:
+func _get_sprites(player: Node2D) -> Array[CanvasItem]:
 	var sprites: Array[CanvasItem] = []
 	for node in player.find_children("*", "", true, false):
 		if node is AnimatedSprite2D or node is Sprite2D:
@@ -250,15 +251,20 @@ func _get_local_rect(sprite: CanvasItem) -> Rect2:
 
 
 # The strands cannot rise above the top of the character's sprite, which is as far as the shader can draw.
-func _get_strand_height(player: PlayerCharacter, body: Rect2) -> float:
-	var sprite_top := player.animated_sprite.position.y + _get_local_rect(player.animated_sprite).position.y
+func _get_strand_height(player: Node2D, body: Rect2) -> float:
+	var animated_sprite := _get_animated_sprite(player)
+	var sprite_top := animated_sprite.position.y + _get_local_rect(animated_sprite).position.y
 	var headroom := body.end.y - sprite_top
 	return clampf(body.size.y * STRAND_HEIGHT_FACTOR, maxf(body.size.y, 1.0), maxf(headroom, body.size.y))
 
 
 # The character's visible body, but ending at the bottom of its collision shape, where its feet touch the ground.
-func _get_body(player: PlayerCharacter) -> Rect2:
-	var body := player._get_visible_body_rect()
-	var shape := player.collision_shape
+func _get_body(player: Node2D) -> Rect2:
+	var body: Rect2 = player.call(&"_get_visible_body_rect")
+	var shape := player.get(&"collision_shape") as CollisionShape2D
 	var bottom := shape.position.y + shape.shape.get_rect().end.y
 	return Rect2(body.position, Vector2(body.size.x, maxf(bottom - body.position.y, 1.0)))
+
+
+func _get_animated_sprite(player: Node2D) -> AnimatedSprite2D:
+	return player.get(&"animated_sprite") as AnimatedSprite2D

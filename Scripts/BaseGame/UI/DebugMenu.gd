@@ -3,6 +3,8 @@ class_name DebugMenu
 
 signal loadout_changed(characters: Array[String])
 signal all_checkpoints_toggled(enabled: bool)
+## The All Unlocks button was pressed.
+signal all_unlocks_requested
 
 const MAX_LOADOUT_SIZE := 3
 const CHARACTER_NAMES := {
@@ -33,7 +35,7 @@ func _ready() -> void:
 	_update_menu()
 
 func _on_checkpoints_toggled() -> void:
-	set_all_checkpoints_enabled(not all_checkpoints_enabled)
+	all_unlocks_requested.emit()
 
 func set_all_checkpoints_enabled(enabled: bool) -> void:
 	if all_checkpoints_enabled == enabled:
@@ -78,7 +80,7 @@ func _update_menu() -> void:
 	_update_button(scout_button, "scout")
 	_update_button(warrior_button, "warrior")
 	_update_button(guardian_button, "guardian")
-	checkpoints_button.text = "%s All Checkpoints" % ("[x]" if all_checkpoints_enabled else "[ ]")
+	checkpoints_button.text = "%s All Unlocks" % ("[x]" if all_checkpoints_enabled else "[ ]")
 	status_label.text = "%d/3 | %s active" % [
 		selected_characters.size(),
 		CHARACTER_NAMES.get(active_character, active_character),

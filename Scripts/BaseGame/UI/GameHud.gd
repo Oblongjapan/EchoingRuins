@@ -13,6 +13,10 @@ const FOCUS_TIME := 0.2
 ## How long the flash from tapping the shift button takes to fade.
 const FLASH_FADE := 0.15
 const TUCKED_TINT := Color(0.4, 0.4, 0.45)
+const LIVES_FONT: FontFile = preload("res://Assets/Fonts/Ithaca-LVB75.ttf")
+const LIVES_COLOR := Color(0.9137255, 0.9372549, 0.9254902, 1.0)
+## Where the Better Way fight's lives counter sits, in the Overlay's coordinates: next to the health bar.
+const LIVES_POSITION := Vector2(44.0, 2.0)
 
 @export var icon_alien: Texture2D
 @export var icon_scout: Texture2D
@@ -43,6 +47,7 @@ var _overlay_rest_position: Vector2
 var _card_tween: Tween
 var _focus_tween: Tween
 var _fill_tween: Tween
+var _lives_label: Label
 
 
 func _ready() -> void:
@@ -55,6 +60,26 @@ func _ready() -> void:
 		card.visible = false
 		var fill := card.get_node("Fill") as CanvasItem
 		fill.material = fill.material.duplicate()
+	_lives_label = Label.new()
+	_lives_label.name = "Lives"
+	_lives_label.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_lives_label.position = LIVES_POSITION
+	_lives_label.add_theme_font_override("font", LIVES_FONT)
+	_lives_label.add_theme_font_size_override("font_size", 8)
+	_lives_label.add_theme_color_override("font_color", LIVES_COLOR)
+	_lives_label.add_theme_color_override("font_outline_color", Color.BLACK)
+	_lives_label.add_theme_constant_override("outline_size", 2)
+	_lives_label.visible = false
+	_overlay.add_child(_lives_label)
+
+
+## The Better Way fight counts lives instead of Hearts: a "x[N]" counter replaces the Hearts while `active`.
+func set_lives(lives: int, active: bool) -> void:
+	_lives_label.text = "x%d" % lives
+	_lives_label.visible = active
+	for heart in _hearts:
+		if active:
+			heart.visible = false
 
 
 ## Fills the active card from the top down as the shift button is held. 0 clears it.
