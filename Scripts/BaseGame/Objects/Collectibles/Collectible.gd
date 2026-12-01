@@ -101,7 +101,7 @@ func collect() -> void:
 		Economy.add(key, amounts[key])
 	var upgrade_unlocked := false
 	if counts_toward_story and respawn_time <= 0.0:
-		Economy.add_collectible()
+		Economy.add_collectible(artifact_version)
 		upgrade_unlocked = Economy.UPGRADE_MILESTONES.has(Economy.collectibles_gathered)
 	collected.emit(amounts)
 	_players.clear()

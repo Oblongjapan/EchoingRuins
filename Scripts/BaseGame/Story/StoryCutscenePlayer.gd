@@ -13,6 +13,7 @@ const FORM_SCENES: Dictionary = {
 }
 const IDLE_ANIMATIONS: Array[StringName] = [&"idle", &"Idle"]
 const ACTOR_Z_INDEX := 5
+const RAISE_TO_SHOW_ACTORS_TIME := 0.6
 
 var _host: Node
 var _cutscene: StoryCutscene
@@ -53,6 +54,17 @@ func start(cutscene: StoryCutscene, host: Node) -> void:
 	for actor in cutscene.actors:
 		if actor != null:
 			_spawn_actor(actor)
+	if cutscene.camera_raise_tiles > 0.0:
+		await _raise_camera_for_actors(cutscene.camera_raise_tiles * float(_terrain.tile_set.tile_size.y))
+
+
+# Glides the camera up by `distance` pixels from where it is now.
+func _raise_camera_for_actors(distance: float) -> void:
+	var game := _host.get_tree().get_first_node_in_group("game") as Game
+	if game == null:
+		return
+	var camera: BoundedFollowCamera = game.character_manager.camera
+	await game.pan_camera_to(camera.get_screen_center_position() + Vector2(0.0, -distance), RAISE_TO_SHOW_ACTORS_TIME)
 
 
 ## Walks the actors of every move that comes before text `text_index`, and returns once they have all arrived.

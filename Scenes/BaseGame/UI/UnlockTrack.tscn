@@ -5,6 +5,8 @@
 [ext_resource type="Texture2D" uid="uid://sdlb04hq7l18" path="res://Assets/Tilemaps/UI/Menu Frame.png" id="3_hwegg"]
 [ext_resource type="Texture2D" uid="uid://cw4bajnjiy7mn" path="res://Assets/Tilemaps/Terrain/Fire Room Floor, Walls and Platforms.png" id="4_dfra4"]
 [ext_resource type="FontFile" uid="uid://cicnfrefjud1q" path="res://Assets/Fonts/Ithaca-LVB75.ttf" id="4_hwegg"]
+[ext_resource type="PackedScene" path="res://Scenes/BaseGame/UI/MenuCursorSizer.tscn" id="5_cursor"]
+[ext_resource type="PackedScene" path="res://Scenes/BaseGame/UI/ButtonCallouts.tscn" id="6_callouts"]
 
 [sub_resource type="TileMapPattern" id="TileMapPattern_hwegg"]
 tile_data = PackedInt32Array(65536, 65537, 1, 1, 1, 0, 65537, 262145, 0, 2, 131073, 0, 65538, 262145, 2, 65539, 65537, 1)
@@ -232,3 +234,8 @@ texture = ExtResource("3_hwegg")
 expand_mode = 1
 stretch_mode = 1
 flip_h = true
+
+[node name="CursorSizer" parent="." instance=ExtResource("5_cursor")]
+follow_focus = false
+
+[node name="ButtonCallouts" parent="." instance=ExtResource("6_callouts")]

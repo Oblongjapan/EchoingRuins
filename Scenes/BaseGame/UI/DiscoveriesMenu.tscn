@@ -1,0 +1,402 @@
+[gd_scene format=3 uid="uid://xcybip2lgm5o"]
+
+[ext_resource type="Script" path="res://Scripts/BaseGame/UI/DiscoveriesMenu.gd" id="1_uboy4"]
+[ext_resource type="Theme" uid="uid://d222jy22fkcmw" path="res://Assets/Tilemaps/UI/Button Theme.tres" id="2_a42rg"]
+[ext_resource type="Texture2D" uid="uid://sdlb04hq7l18" path="res://Assets/Tilemaps/UI/Menu Frame.png" id="3_5ig4n"]
+[ext_resource type="FontFile" uid="uid://cicnfrefjud1q" path="res://Assets/Fonts/Ithaca-LVB75.ttf" id="4_7vxu0"]
+[ext_resource type="PackedScene" uid="uid://e15hh6q316y2" path="res://Scenes/BaseGame/Objects/Collectibles/MenuFakeCollectible.tscn" id="5_ana3m"]
+[ext_resource type="Texture2D" uid="uid://b8tfjwvtaf1le" path="res://Assets/Tilemaps/Objects/Collectibles/Lore Collectible7.png" id="6_ana3m"]
+[ext_resource type="Texture2D" uid="uid://bgxpw1ukefsg1" path="res://Assets/Tilemaps/Objects/Collectibles/Lore Collectible.png" id="7_w2hye"]
+[ext_resource type="Texture2D" uid="uid://3mvpy4bcctlj" path="res://Assets/Tilemaps/Objects/Collectibles/Lore Collectible3.png" id="8_ri8yw"]
+[ext_resource type="Texture2D" uid="uid://dt72tlakd2bb0" path="res://Assets/Tilemaps/Objects/Collectibles/Lore Collectible4.png" id="9_kpn7j"]
+[ext_resource type="Texture2D" uid="uid://oqtwwsh25eo" path="res://Assets/Tilemaps/Objects/Collectibles/Lore Collectible6.png" id="10_nqnrf"]
+[ext_resource type="Texture2D" uid="uid://mmbos1jwr554" path="res://Assets/Tilemaps/Objects/Collectibles/Lore Collectible5.png" id="11_hfuyd"]
+[ext_resource type="Texture2D" uid="uid://rtffolp2wdg3" path="res://Assets/Tilemaps/UI/Chapter reveal.png" id="12_w2hye"]
+[ext_resource type="PackedScene" path="res://Scenes/BaseGame/UI/MenuCursorSizer.tscn" id="13_cursor"]
+[ext_resource type="PackedScene" path="res://Scenes/BaseGame/UI/ButtonCallouts.tscn" id="14_callouts"]
+
+[node name="DiscoveriesMenu" type="CanvasLayer" unique_id=1719916446]
+process_mode = 3
+layer = 21
+script = ExtResource("1_uboy4")
+
+[node name="Box" type="Control" parent="." unique_id=942257319]
+texture_filter = 1
+layout_mode = 3
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -57.0
+offset_top = -96.0
+offset_right = 55.0
+offset_bottom = -48.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme = ExtResource("2_a42rg")
+
+[node name="Frame" type="TextureRect" parent="Box" unique_id=1223372644]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("3_5ig4n")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Box" unique_id=1211470772]
+layout_mode = 0
+offset_left = 7.0
+offset_top = -25.0
+offset_right = 105.0
+offset_bottom = 73.0
+theme_override_constants/separation = 0
+
+[node name="HBoxContainer" type="HBoxContainer" parent="Box/VBoxContainer" unique_id=537230285]
+custom_minimum_size = Vector2(0, 16)
+layout_mode = 2
+
+[node name="Text" type="Label" parent="Box/VBoxContainer/HBoxContainer" unique_id=286644205]
+z_index = 99
+custom_minimum_size = Vector2(96, 16)
+custom_maximum_size = Vector2(96, 98)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
+theme_override_constants/line_spacing = 0
+theme_override_fonts/font = ExtResource("4_7vxu0")
+theme_override_font_sizes/font_size = 16
+text = "DISCOVERIES"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Collectibles" type="Node2D" parent="Box/VBoxContainer" unique_id=1682553822]
+
+[node name="Type1" parent="Box/VBoxContainer/Collectibles" unique_id=660453349 instance=ExtResource("5_ana3m")]
+position = Vector2(37, 22)
+sprite_texture = ExtResource("6_ana3m")
+artifact_version = 1
+sprite_vframes = 9
+sprite_default_frame_duration = 0.166667
+sprite_frame_durations = Array[float]([0.3, 0.3, 0.05, 0.3, 0.1, 0.1, 0.1, 0.1, 0.4])
+auto_collect = false
+counts_toward_story = false
+
+[node name="Type2" parent="Box/VBoxContainer/Collectibles" unique_id=5149400 instance=ExtResource("5_ana3m")]
+position = Vector2(48, 41)
+auto_collect = false
+counts_toward_story = false
+
+[node name="Type3" parent="Box/VBoxContainer/Collectibles" unique_id=259869248 instance=ExtResource("5_ana3m")]
+position = Vector2(19, 40)
+sprite_texture = ExtResource("7_w2hye")
+artifact_version = 3
+sprite_vframes = 4
+sprite_default_frame_duration = 0.166667
+sprite_frame_durations = Array[float]([1.0, 0.166667, 0.16, 0.16])
+auto_collect = false
+counts_toward_story = false
+
+[node name="Type4" parent="Box/VBoxContainer/Collectibles" unique_id=2099606903 instance=ExtResource("5_ana3m")]
+position = Vector2(12, 22)
+sprite_texture = ExtResource("8_ri8yw")
+artifact_version = 4
+sprite_vframes = 9
+sprite_default_frame_duration = 0.166667
+sprite_frame_durations = Array[float]([1.0, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1])
+auto_collect = false
+counts_toward_story = false
+
+[node name="Type5" parent="Box/VBoxContainer/Collectibles" unique_id=246443129 instance=ExtResource("5_ana3m")]
+position = Vector2(77, 40)
+sprite_texture = ExtResource("9_kpn7j")
+artifact_version = 5
+sprite_vframes = 9
+sprite_default_frame_duration = 0.166667
+sprite_frame_durations = Array[float]([1.0, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1])
+auto_collect = false
+counts_toward_story = false
+
+[node name="Type6" parent="Box/VBoxContainer/Collectibles" unique_id=138821157 instance=ExtResource("5_ana3m")]
+position = Vector2(62, 22)
+sprite_texture = ExtResource("10_nqnrf")
+artifact_version = 6
+sprite_vframes = 6
+sprite_default_frame_duration = 0.166667
+sprite_frame_durations = Array[float]([0.2, 0.2, 0.2, 0.2, 0.2, 0.2])
+auto_collect = false
+counts_toward_story = false
+
+[node name="Type7" parent="Box/VBoxContainer/Collectibles" unique_id=1919105461 instance=ExtResource("5_ana3m")]
+position = Vector2(86, 23)
+sprite_texture = ExtResource("11_hfuyd")
+artifact_version = 7
+sprite_vframes = 13
+sprite_default_frame_duration = 0.166667
+sprite_frame_durations = Array[float]([0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1])
+auto_collect = false
+counts_toward_story = false
+
+[node name="LoreTriggers" type="Node2D" parent="Box/VBoxContainer" unique_id=844902351]
+
+[node name="LoreUnlock1" type="TextureRect" parent="Box/VBoxContainer/LoreTriggers" unique_id=1707446210]
+texture_filter = 3
+offset_left = 5.0
+offset_top = 57.0
+offset_right = 21.0
+offset_bottom = 73.0
+texture = ExtResource("12_w2hye")
+expand_mode = 4
+
+[node name="Text" type="Label" parent="Box/VBoxContainer/LoreTriggers/LoreUnlock1" unique_id=1517537537]
+z_index = 99
+custom_minimum_size = Vector2(16, 8)
+layout_mode = 0
+offset_top = 3.0
+offset_right = 16.0
+offset_bottom = 12.0
+theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
+theme_override_constants/line_spacing = 0
+theme_override_fonts/font = ExtResource("4_7vxu0")
+theme_override_font_sizes/font_size = 8
+text = " #1"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="LoreUnlock2" type="TextureRect" parent="Box/VBoxContainer/LoreTriggers" unique_id=1946815462]
+texture_filter = 3
+offset_left = 23.0
+offset_top = 57.0
+offset_right = 39.0
+offset_bottom = 73.0
+texture = ExtResource("12_w2hye")
+expand_mode = 4
+
+[node name="Text" type="Label" parent="Box/VBoxContainer/LoreTriggers/LoreUnlock2" unique_id=856160174]
+z_index = 99
+custom_minimum_size = Vector2(16, 8)
+layout_mode = 0
+offset_top = 3.0
+offset_right = 16.0
+offset_bottom = 12.0
+theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
+theme_override_constants/line_spacing = 0
+theme_override_fonts/font = ExtResource("4_7vxu0")
+theme_override_font_sizes/font_size = 8
+text = "#2"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="LoreUnlock3" type="TextureRect" parent="Box/VBoxContainer/LoreTriggers" unique_id=1417353299]
+texture_filter = 3
+offset_left = 41.0
+offset_top = 57.0
+offset_right = 57.0
+offset_bottom = 73.0
+texture = ExtResource("12_w2hye")
+expand_mode = 4
+
+[node name="Text" type="Label" parent="Box/VBoxContainer/LoreTriggers/LoreUnlock3" unique_id=351888663]
+z_index = 99
+custom_minimum_size = Vector2(16, 8)
+layout_mode = 0
+offset_top = 3.0
+offset_right = 16.0
+offset_bottom = 12.0
+theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
+theme_override_constants/line_spacing = 0
+theme_override_fonts/font = ExtResource("4_7vxu0")
+theme_override_font_sizes/font_size = 8
+text = " #3"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="LoreUnlock4" type="TextureRect" parent="Box/VBoxContainer/LoreTriggers" unique_id=855283550]
+texture_filter = 3
+offset_left = 59.0
+offset_top = 57.0
+offset_right = 75.0
+offset_bottom = 73.0
+texture = ExtResource("12_w2hye")
+expand_mode = 4
+
+[node name="Text" type="Label" parent="Box/VBoxContainer/LoreTriggers/LoreUnlock4" unique_id=1025580197]
+z_index = 99
+custom_minimum_size = Vector2(16, 8)
+layout_mode = 0
+offset_top = 3.0
+offset_right = 16.0
+offset_bottom = 12.0
+theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
+theme_override_constants/line_spacing = 0
+theme_override_fonts/font = ExtResource("4_7vxu0")
+theme_override_font_sizes/font_size = 8
+text = " #4"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="LoreUnlock5" type="TextureRect" parent="Box/VBoxContainer/LoreTriggers" unique_id=1197893474]
+texture_filter = 3
+offset_left = 77.0
+offset_top = 57.0
+offset_right = 93.0
+offset_bottom = 73.0
+texture = ExtResource("12_w2hye")
+expand_mode = 4
+
+[node name="Text" type="Label" parent="Box/VBoxContainer/LoreTriggers/LoreUnlock5" unique_id=1160323644]
+z_index = 99
+custom_minimum_size = Vector2(16, 8)
+layout_mode = 0
+offset_top = 3.0
+offset_right = 16.0
+offset_bottom = 12.0
+theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
+theme_override_constants/line_spacing = 0
+theme_override_fonts/font = ExtResource("4_7vxu0")
+theme_override_font_sizes/font_size = 8
+text = " #5"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="LoreUnlock6" type="TextureRect" parent="Box/VBoxContainer/LoreTriggers" unique_id=218553660]
+texture_filter = 3
+offset_left = 5.0
+offset_top = 77.0
+offset_right = 21.0
+offset_bottom = 93.0
+texture = ExtResource("12_w2hye")
+expand_mode = 4
+
+[node name="Text" type="Label" parent="Box/VBoxContainer/LoreTriggers/LoreUnlock6" unique_id=2117644291]
+z_index = 99
+custom_minimum_size = Vector2(16, 8)
+layout_mode = 0
+offset_top = 3.0
+offset_right = 16.0
+offset_bottom = 12.0
+theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
+theme_override_constants/line_spacing = 0
+theme_override_fonts/font = ExtResource("4_7vxu0")
+theme_override_font_sizes/font_size = 8
+text = " #6"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="LoreUnlock7" type="TextureRect" parent="Box/VBoxContainer/LoreTriggers" unique_id=1962397312]
+texture_filter = 3
+offset_left = 23.0
+offset_top = 77.0
+offset_right = 39.0
+offset_bottom = 93.0
+texture = ExtResource("12_w2hye")
+expand_mode = 4
+
+[node name="Text" type="Label" parent="Box/VBoxContainer/LoreTriggers/LoreUnlock7" unique_id=2123074877]
+z_index = 99
+custom_minimum_size = Vector2(16, 8)
+layout_mode = 0
+offset_top = 3.0
+offset_right = 16.0
+offset_bottom = 12.0
+theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
+theme_override_constants/line_spacing = 0
+theme_override_fonts/font = ExtResource("4_7vxu0")
+theme_override_font_sizes/font_size = 8
+text = " #7"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="LoreUnlock8" type="TextureRect" parent="Box/VBoxContainer/LoreTriggers" unique_id=1260058635]
+texture_filter = 3
+offset_left = 41.0
+offset_top = 77.0
+offset_right = 57.0
+offset_bottom = 93.0
+texture = ExtResource("12_w2hye")
+expand_mode = 4
+
+[node name="Text" type="Label" parent="Box/VBoxContainer/LoreTriggers/LoreUnlock8" unique_id=1349762968]
+z_index = 99
+custom_minimum_size = Vector2(16, 8)
+layout_mode = 0
+offset_top = 3.0
+offset_right = 16.0
+offset_bottom = 12.0
+theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
+theme_override_constants/line_spacing = 0
+theme_override_fonts/font = ExtResource("4_7vxu0")
+theme_override_font_sizes/font_size = 8
+text = " #8"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="LoreUnlock9" type="TextureRect" parent="Box/VBoxContainer/LoreTriggers" unique_id=191673904]
+texture_filter = 3
+offset_left = 59.0
+offset_top = 77.0
+offset_right = 75.0
+offset_bottom = 93.0
+texture = ExtResource("12_w2hye")
+expand_mode = 4
+
+[node name="Text" type="Label" parent="Box/VBoxContainer/LoreTriggers/LoreUnlock9" unique_id=730168108]
+z_index = 99
+custom_minimum_size = Vector2(16, 8)
+layout_mode = 0
+offset_top = 3.0
+offset_right = 16.0
+offset_bottom = 12.0
+theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
+theme_override_constants/line_spacing = 0
+theme_override_fonts/font = ExtResource("4_7vxu0")
+theme_override_font_sizes/font_size = 8
+text = " #9"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="LoreUnlock10" type="TextureRect" parent="Box/VBoxContainer/LoreTriggers" unique_id=605734725]
+texture_filter = 3
+offset_left = 77.0
+offset_top = 77.0
+offset_right = 93.0
+offset_bottom = 93.0
+texture = ExtResource("12_w2hye")
+expand_mode = 4
+
+[node name="Text" type="Label" parent="Box/VBoxContainer/LoreTriggers/LoreUnlock10" unique_id=2014395006]
+z_index = 99
+custom_minimum_size = Vector2(16, 8)
+layout_mode = 0
+offset_top = 3.0
+offset_right = 16.0
+offset_bottom = 12.0
+theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
+theme_override_constants/line_spacing = 0
+theme_override_fonts/font = ExtResource("4_7vxu0")
+theme_override_font_sizes/font_size = 8
+text = " #10"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="CursorSizer" parent="." unique_id=375407946 instance=ExtResource("13_cursor")]
+offset_left = 31.0
+offset_top = 74.0
+offset_right = 55.0
+offset_bottom = 102.0
+follow_focus = false
+
+[node name="ButtonCallouts" parent="." instance=ExtResource("14_callouts")]

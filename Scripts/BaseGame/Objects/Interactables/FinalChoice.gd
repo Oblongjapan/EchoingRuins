@@ -96,6 +96,8 @@ func _ask() -> void:
 
 
 func _confirm(better_way: bool) -> void:
+	# The choice isn't saved, so after closing the game the player returns to before it and can pick the other ending.
+	ProgressSave.suspend_writes()
 	_done = true
 	_players.clear()
 	_update_prompt()

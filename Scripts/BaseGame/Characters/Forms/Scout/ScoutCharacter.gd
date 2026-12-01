@@ -30,6 +30,12 @@ func _apply_story_unlocks() -> void:
 func _before_move(delta: float) -> void:
 	_update_drop_through(delta)
 	super._before_move(delta)
+	if lingering and not fixed_lingering and not _shoot_animation_active:
+		end_lingering()
+
+# The shoot animation plays out beside the next form, so shooting doesn't delay a Shapeshift.
+func is_shift_cancellable() -> bool:
+	return _shoot_animation_active
 
 func _update_drop_through(delta: float) -> void:
 	if _drop_through_remaining > 0.0:

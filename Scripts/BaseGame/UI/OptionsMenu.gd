@@ -26,7 +26,14 @@ func setup_embedded() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("special") and not event.is_echo():
+	if event.is_echo():
+		return
+	if event.is_action_pressed("action"):
+		var focus_owner := get_viewport().gui_get_focus_owner()
+		if focus_owner is Button and is_ancestor_of(focus_owner):
+			get_viewport().set_input_as_handled()
+			(focus_owner as Button).pressed.emit()
+	elif event.is_action_pressed("special"):
 		get_viewport().set_input_as_handled()
 		_on_back_pressed()
 

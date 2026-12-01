@@ -6,6 +6,8 @@
 [ext_resource type="Texture2D" uid="uid://che41cqvcagv8" path="res://Assets/Tilemaps/UI/Menu Button frame.png" id="4_bj373"]
 [ext_resource type="Script" uid="uid://myaclq757201" path="res://Scripts/Management/RuinsMap.gd" id="4_script"]
 [ext_resource type="Texture2D" uid="uid://0vmrg5vdywn7" path="res://Assets/Tilemaps/UI/Ruins Map Border.png" id="4_ueluj"]
+[ext_resource type="PackedScene" path="res://Scenes/BaseGame/UI/MenuCursorSizer.tscn" id="5_cursor"]
+[ext_resource type="PackedScene" path="res://Scenes/BaseGame/UI/ButtonCallouts.tscn" id="6_callouts"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_dvsya"]
 texture = ExtResource("1_g0ae1")
@@ -178,3 +180,8 @@ theme_override_font_sizes/font_size = 8
 text = "X"
 flat = true
 icon_alignment = 1
+
+[node name="CursorSizer" parent="." instance=ExtResource("5_cursor")]
+follow_focus = false
+
+[node name="ButtonCallouts" parent="." instance=ExtResource("6_callouts")]

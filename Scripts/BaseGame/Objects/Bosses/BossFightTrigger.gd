@@ -21,6 +21,7 @@ const UNLOCK_ROBOT_SCENE := preload("res://Scenes/BaseGame/Objects/Interactables
 const PLAYER_BLOCK_LAYER := 8
 ## Seconds the camera takes to pan to the middle of the room before the intro dialogue.
 const CAMERA_PAN_TIME := 1.0
+const TILE_HEIGHT := 16.0
 
 ## Which boss appears. Any scene whose script extends BossEnemy.gd works.
 @export var boss_scene: PackedScene
@@ -38,6 +39,9 @@ const CAMERA_PAN_TIME := 1.0
 @export var intro_dialogue: Array[StoryText] = []
 ## Seconds after each text appears during which clicks are ignored.
 @export_range(0.0, 2.0, 0.05, "suffix:s") var click_cooldown := StoryPlayer.DEFAULT_CLICK_COOLDOWN
+## Raises the camera this many tiles above the middle of the room during the intro, so the DialogueBox doesn't
+## cover the characters.
+@export_range(0.0, 10.0, 0.5, "suffix:tiles") var intro_camera_raise_tiles := 0.0
 ## StoryTriggers in the Room (with Manual Start) played after the intro texts. The first one whose Link ID is on
 ## plays, so list one per version of the intro.
 @export var intro_story_triggers: Array[NodePath] = []
@@ -125,6 +129,7 @@ func _start_fight() -> void:
 	if game is Game:
 		var room := RoomUtil.get_room(self)
 		var focus := RoomUtil.get_room_bounds(room).get_center() if room != null else (boss as Node2D).global_position
+		focus.y -= intro_camera_raise_tiles * TILE_HEIGHT
 		await (game as Game).pan_camera_to(focus, CAMERA_PAN_TIME)
 
 	await StoryPlayer.play(self, intro_dialogue, click_cooldown, boss)

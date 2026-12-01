@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" uid="uid://c206o3l5l2rvy" path="res://Scripts/BaseGame/UI/OptionsMenu.gd" id="1_script"]
 [ext_resource type="Theme" uid="uid://d222jy22fkcmw" path="res://Assets/Tilemaps/UI/Button Theme.tres" id="2_theme"]
+[ext_resource type="PackedScene" path="res://Scenes/BaseGame/UI/MenuCursorSizer.tscn" id="3_cursor"]
+[ext_resource type="PackedScene" path="res://Scenes/BaseGame/UI/ButtonCallouts.tscn" id="4_callouts"]
 
 [node name="OptionsMenu" type="Control" unique_id=961226016]
 texture_filter = 1
@@ -85,3 +87,7 @@ layout_mode = 2
 text = "Back"
 flat = true
 icon_alignment = 1
+
+[node name="CursorSizer" parent="." instance=ExtResource("3_cursor")]
+
+[node name="ButtonCallouts" parent="." instance=ExtResource("4_callouts")]

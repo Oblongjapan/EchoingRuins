@@ -7,19 +7,19 @@ const MAX_COLLECTIBLES := 30
 const REWARDS := {
 	1: " Scout\n Upgrade\n Drop Through",
 	2: " Scout\n Upgrade\n Angled Shot",
-	4: "LoreUnlock1",
-	6: "LoreUnlock2",
-	8: "LoreUnlock3",
+	4: "Discovery",
+	6: "Discovery",
+	8: "Discovery",
 	10: " Shapeshift\n Upgrade\n Shift Jump",
-	12: "LoreUnlock4",
-	15: "LoreUnlock5",
-	18: "LoreUnlock6",
+	12: "Discovery",
+	15: "Discovery",
+	18: "Discovery",
 	20: "Warrior\n Upgrade\n RocketJump",
-	23: "LoreUnlock7",
+	23: "Discovery",
 	25: "Guardian \n Upgrade\n Angled Toss",
-	27: "LoreUnlock8",
-	28: "LoreUnlock9",
-	30: "LoreUnlock10",
+	27: "Discovery",
+	28: "Discovery",
+	30: "Discovery",
 }
 
 @onready var _amount_label: Label = $Box/Text/VBoxContainer/Collection/Amount
@@ -27,6 +27,8 @@ const REWARDS := {
 @onready var _track: TileMapLayer = $"Box/Text/VBoxContainer/Track Visuals/TileMapLayer"
 @onready var _current_label: Label = $Box/Text/VBoxContainer/TrackPosition/Current
 @onready var _next_label: Label = $Box/Text/VBoxContainer/TrackPosition/Next
+@onready var _cursor: MenuCursorSizer = $CursorSizer
+@onready var _callouts: ButtonCallouts = $ButtonCallouts
 
 var _track_location := 0
 var _held_axis_actions: Dictionary = {}
@@ -36,6 +38,9 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	_track_location = clampi(Economy.collectibles_gathered, 0, MAX_COLLECTIBLES)
 	_refresh_track()
+	# The reward at the current position is what the cursor wraps.
+	_cursor.follow(_details_label)
+	_callouts.set_texts("", "Back")
 
 
 func _unhandled_input(event: InputEvent) -> void:

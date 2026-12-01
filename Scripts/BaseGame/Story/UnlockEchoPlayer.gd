@@ -45,6 +45,8 @@ func start(cutscene: StoryCutscene, host: Node) -> void:
 	var column := _terrain.local_to_map(_terrain.to_local(robot.global_position)).x
 	var from_row := _terrain.local_to_map(_terrain.to_local(bottom - Vector2(0.0, 1.0))).y
 	var floor_row := _find_floor_row(column, from_row)
+	if unlock_cutscene.stand_cell_row >= 0:
+		floor_row = unlock_cutscene.stand_cell_row + 1
 	_alien_feet = _get_feet(bottom, column, floor_row, ALIEN_TILE_OFFSET)
 	_echo_feet[unlock_cutscene.echo_form] = _get_feet(bottom, column, floor_row, ECHO_TILE_OFFSET)
 	_waiting_echoes.append(unlock_cutscene.echo_form)

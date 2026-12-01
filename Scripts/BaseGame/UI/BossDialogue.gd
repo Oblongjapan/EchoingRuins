@@ -46,6 +46,7 @@ func play(lines: Array, lockout_msec := SKIP_LOCKOUT_MSEC) -> void:
 ## at word boundaries and each page waits for its own dismissal. The box stays up afterwards, so the next line can
 ## follow without a flicker. `lockout_msec` is how long clicks are ignored after each page appears.
 func show_line(line: Dictionary, lockout_msec := SKIP_LOCKOUT_MSEC) -> void:
+	ChapterReveal.dismiss_all(get_tree())
 	_speaker.frame = int(line["speaker"])
 	_box.show()
 	_lockout_msec = lockout_msec

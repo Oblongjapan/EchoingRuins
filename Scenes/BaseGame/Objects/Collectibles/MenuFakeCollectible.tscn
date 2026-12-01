@@ -1,0 +1,26 @@
+[gd_scene format=3 uid="uid://e15hh6q316y2"]
+
+[ext_resource type="Script" uid="uid://bfe72uxer6xq4" path="res://Scripts/BaseGame/Objects/Collectibles/Collectible.gd" id="1_vreq3"]
+[ext_resource type="Texture2D" uid="uid://1xu6jf3ccief" path="res://Assets/Tilemaps/Objects/Collectibles/Lore Collectible2.png" id="2_15otm"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_inspect"]
+size = Vector2(14, 14)
+
+[node name="Collectible" type="Area2D" unique_id=660453349]
+texture_filter = 3
+collision_layer = 0
+script = ExtResource("1_vreq3")
+sprite_texture = ExtResource("2_15otm")
+artifact_version = 2
+sprite_vframes = 3
+sprite_animated = true
+sprite_default_frame_duration = 0.11236
+sprite_frame_durations = Array[float]([0.11236, 0.11236, 0.11236])
+auto_collect = true
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1899630969]
+texture = ExtResource("2_15otm")
+vframes = 3
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1062344642]
+shape = SubResource("RectangleShape2D_inspect")

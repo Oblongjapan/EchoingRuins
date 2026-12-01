@@ -50,7 +50,7 @@ theme_override_constants/line_spacing = 0
 theme_override_fonts/font = ExtResource("4_ithaca")
 theme_override_font_sizes/font_size = 9
 text = "You Unlocked an Upgrade for your Warrior Form. 
-You can hold Down when pressing [Z] to perform your Upgraded Action. Hammer Blast allows your to destroy Barriers, unlocking new parts of the Ruins.
+You can hold Down when pressing [Action] to perform your Upgraded Action. Hammer Blast allows your to destroy Barriers, unlocking new parts of the Ruins.
 
 
 Check out the Details of any of your Robot Forms in the pause menu, through Extra > Robot Details."

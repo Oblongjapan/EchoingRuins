@@ -1,0 +1,578 @@
+[gd_scene format=3 uid="uid://8jofinm1cr1h"]
+
+[ext_resource type="Script" path="res://Scripts/BaseGame/UI/ControlsMenu.gd" id="1_8sr2j"]
+[ext_resource type="Theme" uid="uid://d222jy22fkcmw" path="res://Assets/Tilemaps/UI/Button Theme.tres" id="2_7xddn"]
+[ext_resource type="Texture2D" uid="uid://sdlb04hq7l18" path="res://Assets/Tilemaps/UI/Menu Frame.png" id="3_vprg3"]
+[ext_resource type="FontFile" uid="uid://cicnfrefjud1q" path="res://Assets/Fonts/Ithaca-LVB75.ttf" id="4_a768t"]
+[ext_resource type="Texture2D" uid="uid://cmn8mhpv51dkx" path="res://Assets/Tilemaps/UI/Gamepad.png" id="5_7xddn"]
+[ext_resource type="PackedScene" path="res://Scenes/BaseGame/UI/MenuCursorSizer.tscn" id="6_cursor"]
+[ext_resource type="PackedScene" path="res://Scenes/BaseGame/UI/ButtonCallouts.tscn" id="7_callouts"]
+
+[node name="ControlsMenu" type="CanvasLayer" unique_id=1719916446]
+process_mode = 3
+layer = 21
+script = ExtResource("1_8sr2j")
+
+[node name="Box" type="Control" parent="." unique_id=942257319]
+texture_filter = 1
+layout_mode = 3
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -57.0
+offset_top = -96.0
+offset_right = 55.0
+offset_bottom = -48.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme = ExtResource("2_7xddn")
+
+[node name="Frame" type="TextureRect" parent="Box" unique_id=1223372644]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("3_vprg3")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Box" unique_id=353480092]
+layout_mode = 0
+offset_left = 7.0
+offset_top = -25.0
+offset_right = 137.0
+offset_bottom = 76.0
+theme_override_constants/separation = -2
+
+[node name="HBoxContainer" type="HBoxContainer" parent="Box/VBoxContainer" unique_id=1073703558]
+layout_mode = 2
+
+[node name="Text" type="Label" parent="Box/VBoxContainer/HBoxContainer" unique_id=2043228531]
+z_index = 99
+custom_minimum_size = Vector2(96, 12)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
+theme_override_constants/line_spacing = 0
+theme_override_fonts/font = ExtResource("4_a768t")
+theme_override_font_sizes/font_size = 9
+text = "CONTROL SETTINGS"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Options" type="HBoxContainer" parent="Box/VBoxContainer" unique_id=1187152440]
+custom_maximum_size = Vector2(100, -1)
+layout_mode = 2
+theme_override_constants/separation = 2
+alignment = 1
+
+[node name="ShiftOrder" type="Label" parent="Box/VBoxContainer/Options" unique_id=762551087]
+z_index = 99
+custom_minimum_size = Vector2(32, 16)
+custom_maximum_size = Vector2(36, 16)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
+theme_override_constants/line_spacing = 0
+theme_override_fonts/font = ExtResource("4_a768t")
+theme_override_font_sizes/font_size = 7
+text = "Inverse Shift Order"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Customize" type="Label" parent="Box/VBoxContainer/Options" unique_id=1058872589]
+z_index = 99
+custom_minimum_size = Vector2(32, 16)
+custom_maximum_size = Vector2(48, 16)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
+theme_override_constants/line_spacing = 0
+theme_override_fonts/font = ExtResource("4_a768t")
+theme_override_font_sizes/font_size = 8
+text = "Customize Keybinds"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="ResetControls" type="Label" parent="Box/VBoxContainer/Options" unique_id=372538138]
+z_index = 99
+custom_minimum_size = Vector2(32, 16)
+custom_maximum_size = Vector2(48, 16)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
+theme_override_constants/line_spacing = 0
+theme_override_fonts/font = ExtResource("4_a768t")
+theme_override_font_sizes/font_size = 8
+text = "Reset to Default"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="SchemeNames" type="HBoxContainer" parent="Box/VBoxContainer" unique_id=1916474811]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="spacer" type="Control" parent="Box/VBoxContainer/SchemeNames" unique_id=1798986076]
+custom_minimum_size = Vector2(28, 0)
+layout_mode = 2
+
+[node name="Text" type="Label" parent="Box/VBoxContainer/SchemeNames" unique_id=240488090]
+z_index = 99
+custom_minimum_size = Vector2(24, 12)
+custom_maximum_size = Vector2(24, 12)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
+theme_override_constants/line_spacing = 0
+theme_override_fonts/font = ExtResource("4_a768t")
+theme_override_font_sizes/font_size = 7
+text = "Keyboard"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Text2" type="Label" parent="Box/VBoxContainer/SchemeNames" unique_id=307244752]
+z_index = 99
+custom_minimum_size = Vector2(24, 12)
+custom_maximum_size = Vector2(24, 12)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
+theme_override_constants/line_spacing = 0
+theme_override_fonts/font = ExtResource("4_a768t")
+theme_override_font_sizes/font_size = 7
+text = "Gamepad"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Control" type="Control" parent="Box/VBoxContainer" unique_id=1442270529]
+custom_minimum_size = Vector2(0, 2)
+layout_mode = 2
+
+[node name="GameplayCallouts" type="HBoxContainer" parent="Box/VBoxContainer" unique_id=1320185091]
+layout_mode = 2
+theme_override_constants/separation = 5
+
+[node name="ActionNames" type="VBoxContainer" parent="Box/VBoxContainer/GameplayCallouts" unique_id=1087542832]
+layout_mode = 2
+theme_override_constants/separation = -3
+
+[node name="Text1" type="Label" parent="Box/VBoxContainer/GameplayCallouts/ActionNames" unique_id=460870715]
+z_index = 99
+custom_minimum_size = Vector2(32, 12)
+custom_maximum_size = Vector2(32, 12)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
+theme_override_constants/line_spacing = 0
+theme_override_fonts/font = ExtResource("4_a768t")
+theme_override_font_sizes/font_size = 8
+text = "Action"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Text2" type="Label" parent="Box/VBoxContainer/GameplayCallouts/ActionNames" unique_id=1920823273]
+z_index = 99
+custom_minimum_size = Vector2(32, 12)
+custom_maximum_size = Vector2(32, 12)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
+theme_override_constants/line_spacing = 0
+theme_override_fonts/font = ExtResource("4_a768t")
+theme_override_font_sizes/font_size = 8
+text = "Special"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Text3" type="Label" parent="Box/VBoxContainer/GameplayCallouts/ActionNames" unique_id=1142562881]
+z_index = 99
+custom_minimum_size = Vector2(32, 12)
+custom_maximum_size = Vector2(32, 12)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
+theme_override_constants/line_spacing = 0
+theme_override_fonts/font = ExtResource("4_a768t")
+theme_override_font_sizes/font_size = 8
+text = "Interact"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Text4" type="Label" parent="Box/VBoxContainer/GameplayCallouts/ActionNames" unique_id=400124175]
+z_index = 99
+custom_minimum_size = Vector2(32, 12)
+custom_maximum_size = Vector2(32, 12)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
+theme_override_constants/line_spacing = 0
+theme_override_fonts/font = ExtResource("4_a768t")
+theme_override_font_sizes/font_size = 8
+text = "Shapeshift"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Text5" type="Label" parent="Box/VBoxContainer/GameplayCallouts/ActionNames" unique_id=1233840480]
+z_index = 99
+custom_minimum_size = Vector2(32, 12)
+custom_maximum_size = Vector2(32, 12)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
+theme_override_constants/line_spacing = 0
+theme_override_fonts/font = ExtResource("4_a768t")
+theme_override_font_sizes/font_size = 8
+text = "Timeshift"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Text6" type="Label" parent="Box/VBoxContainer/GameplayCallouts/ActionNames" unique_id=689102960]
+z_index = 99
+custom_minimum_size = Vector2(32, 12)
+custom_maximum_size = Vector2(32, 12)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
+theme_override_constants/line_spacing = 0
+theme_override_fonts/font = ExtResource("4_a768t")
+theme_override_font_sizes/font_size = 8
+text = "Pause"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="KeyboardCallouts" type="VBoxContainer" parent="Box/VBoxContainer/GameplayCallouts" unique_id=1274711466]
+layout_mode = 2
+theme_override_constants/separation = -3
+
+[node name="ActionCallout" type="Label" parent="Box/VBoxContainer/GameplayCallouts/KeyboardCallouts" unique_id=1938388227]
+z_index = 99
+custom_minimum_size = Vector2(16, 12)
+custom_maximum_size = Vector2(16, 12)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
+theme_override_constants/line_spacing = 0
+theme_override_fonts/font = ExtResource("4_a768t")
+theme_override_font_sizes/font_size = 6
+text = "Z"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="SpecialCallout" type="Label" parent="Box/VBoxContainer/GameplayCallouts/KeyboardCallouts" unique_id=2099142055]
+z_index = 99
+custom_minimum_size = Vector2(16, 12)
+custom_maximum_size = Vector2(16, 12)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
+theme_override_constants/line_spacing = 0
+theme_override_fonts/font = ExtResource("4_a768t")
+theme_override_font_sizes/font_size = 6
+text = "X"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="InteractCallout" type="Label" parent="Box/VBoxContainer/GameplayCallouts/KeyboardCallouts" unique_id=1723034547]
+z_index = 99
+custom_minimum_size = Vector2(16, 12)
+custom_maximum_size = Vector2(16, 12)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
+theme_override_constants/line_spacing = 0
+theme_override_fonts/font = ExtResource("4_a768t")
+theme_override_font_sizes/font_size = 6
+text = "C"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="ShapeshiftCallout" type="Label" parent="Box/VBoxContainer/GameplayCallouts/KeyboardCallouts" unique_id=1564782193]
+z_index = 99
+custom_minimum_size = Vector2(16, 12)
+custom_maximum_size = Vector2(16, 12)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
+theme_override_constants/line_spacing = 0
+theme_override_fonts/font = ExtResource("4_a768t")
+theme_override_font_sizes/font_size = 6
+text = "R. Shift"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="TimeshiftCallout" type="Label" parent="Box/VBoxContainer/GameplayCallouts/KeyboardCallouts" unique_id=779435639]
+z_index = 99
+custom_minimum_size = Vector2(16, 12)
+custom_maximum_size = Vector2(16, 12)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
+theme_override_constants/line_spacing = 0
+theme_override_fonts/font = ExtResource("4_a768t")
+theme_override_font_sizes/font_size = 6
+text = "L. Shift"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="PauseCallout" type="Label" parent="Box/VBoxContainer/GameplayCallouts/KeyboardCallouts" unique_id=1931600420]
+z_index = 99
+custom_minimum_size = Vector2(16, 12)
+custom_maximum_size = Vector2(16, 12)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
+theme_override_constants/line_spacing = 0
+theme_override_fonts/font = ExtResource("4_a768t")
+theme_override_font_sizes/font_size = 6
+text = "Enter"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Control" type="Control" parent="Box/VBoxContainer/GameplayCallouts" unique_id=1100801841]
+custom_minimum_size = Vector2(8, 0)
+layout_mode = 2
+
+[node name="GamepadCallouts" type="VBoxContainer" parent="Box/VBoxContainer/GameplayCallouts" unique_id=1430538893]
+layout_mode = 2
+theme_override_constants/separation = -3
+
+[node name="ActionCallout" type="Label" parent="Box/VBoxContainer/GameplayCallouts/GamepadCallouts" unique_id=1278984027]
+z_index = 99
+custom_minimum_size = Vector2(16, 12)
+custom_maximum_size = Vector2(16, 12)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
+theme_override_constants/line_spacing = 0
+theme_override_fonts/font = ExtResource("4_a768t")
+theme_override_font_sizes/font_size = 6
+text = "A"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="SpecialCallout" type="Label" parent="Box/VBoxContainer/GameplayCallouts/GamepadCallouts" unique_id=1152222547]
+z_index = 99
+custom_minimum_size = Vector2(16, 12)
+custom_maximum_size = Vector2(16, 12)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
+theme_override_constants/line_spacing = 0
+theme_override_fonts/font = ExtResource("4_a768t")
+theme_override_font_sizes/font_size = 6
+text = "X"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="InteractCallout" type="Label" parent="Box/VBoxContainer/GameplayCallouts/GamepadCallouts" unique_id=613873603]
+z_index = 99
+custom_minimum_size = Vector2(16, 12)
+custom_maximum_size = Vector2(16, 12)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
+theme_override_constants/line_spacing = 0
+theme_override_fonts/font = ExtResource("4_a768t")
+theme_override_font_sizes/font_size = 6
+text = "B"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="ShapeshiftCallout" type="Label" parent="Box/VBoxContainer/GameplayCallouts/GamepadCallouts" unique_id=57264666]
+z_index = 99
+custom_minimum_size = Vector2(16, 12)
+custom_maximum_size = Vector2(16, 12)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
+theme_override_constants/line_spacing = 0
+theme_override_fonts/font = ExtResource("4_a768t")
+theme_override_font_sizes/font_size = 6
+text = "R"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="TimeshiftCallout" type="Label" parent="Box/VBoxContainer/GameplayCallouts/GamepadCallouts" unique_id=1314067496]
+z_index = 99
+custom_minimum_size = Vector2(16, 12)
+custom_maximum_size = Vector2(16, 12)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
+theme_override_constants/line_spacing = 0
+theme_override_fonts/font = ExtResource("4_a768t")
+theme_override_font_sizes/font_size = 6
+text = "L"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="PauseCallout" type="Label" parent="Box/VBoxContainer/GameplayCallouts/GamepadCallouts" unique_id=564174314]
+z_index = 99
+custom_minimum_size = Vector2(16, 12)
+custom_maximum_size = Vector2(16, 12)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
+theme_override_constants/line_spacing = 0
+theme_override_fonts/font = ExtResource("4_a768t")
+theme_override_font_sizes/font_size = 6
+text = "Y"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="SaveChanges" type="HBoxContainer" parent="Box/VBoxContainer" unique_id=1799116720]
+layout_mode = 2
+
+[node name="Control" type="Control" parent="Box/VBoxContainer/SaveChanges" unique_id=1412812384]
+custom_minimum_size = Vector2(40, 0)
+layout_mode = 2
+
+[node name="Save" type="Label" parent="Box/VBoxContainer/SaveChanges" unique_id=1075595888]
+z_index = 99
+custom_minimum_size = Vector2(36, 12)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
+theme_override_constants/line_spacing = 0
+theme_override_fonts/font = ExtResource("4_a768t")
+theme_override_font_sizes/font_size = 8
+text = "SAVE CHANGES"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="GamepadVisual" type="TextureRect" parent="." unique_id=2036564228]
+visible = false
+z_index = 101
+texture_filter = 3
+offset_left = 23.0
+offset_top = 21.0
+offset_right = 87.0
+offset_bottom = 53.0
+offset_transform_scale = Vector2(4, 4)
+texture = ExtResource("5_7xddn")
+
+[node name="Text1" type="Label" parent="GamepadVisual" unique_id=865513955]
+modulate = Color(0, 0, 0, 1)
+z_index = 99
+custom_minimum_size = Vector2(16, 10)
+custom_maximum_size = Vector2(16, 10)
+layout_mode = 0
+offset_top = -1.0
+offset_right = 16.0
+offset_bottom = 9.0
+theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
+theme_override_constants/line_spacing = 0
+theme_override_fonts/font = ExtResource("4_a768t")
+theme_override_font_sizes/font_size = 5
+text = "L"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Text2" type="Label" parent="GamepadVisual" unique_id=232133876]
+modulate = Color(0, 0, 0, 1)
+z_index = 99
+custom_minimum_size = Vector2(16, 10)
+custom_maximum_size = Vector2(16, 10)
+layout_mode = 0
+offset_left = 48.0
+offset_top = -1.0
+offset_right = 64.0
+offset_bottom = 9.0
+theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
+theme_override_constants/line_spacing = 0
+theme_override_fonts/font = ExtResource("4_a768t")
+theme_override_font_sizes/font_size = 5
+text = "R"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Text3" type="Label" parent="GamepadVisual" unique_id=149296929]
+modulate = Color(0, 0, 0, 1)
+z_index = 99
+custom_minimum_size = Vector2(16, 10)
+custom_maximum_size = Vector2(16, 10)
+layout_mode = 0
+offset_left = 29.0
+offset_top = 12.0
+offset_right = 45.0
+offset_bottom = 22.0
+theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
+theme_override_constants/line_spacing = 0
+theme_override_fonts/font = ExtResource("4_a768t")
+theme_override_font_sizes/font_size = 6
+text = "X"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Text4" type="Label" parent="GamepadVisual" unique_id=1437256918]
+modulate = Color(0, 0, 0, 1)
+z_index = 99
+custom_minimum_size = Vector2(16, 10)
+custom_maximum_size = Vector2(16, 10)
+layout_mode = 0
+offset_left = 39.0
+offset_top = 20.0
+offset_right = 55.0
+offset_bottom = 30.0
+theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
+theme_override_constants/line_spacing = 0
+theme_override_fonts/font = ExtResource("4_a768t")
+theme_override_font_sizes/font_size = 6
+text = "A"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Text5" type="Label" parent="GamepadVisual" unique_id=1827513603]
+modulate = Color(0, 0, 0, 1)
+z_index = 99
+custom_minimum_size = Vector2(16, 10)
+custom_maximum_size = Vector2(16, 10)
+layout_mode = 0
+offset_left = 49.0
+offset_top = 14.0
+offset_right = 65.0
+offset_bottom = 24.0
+theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
+theme_override_constants/line_spacing = 0
+theme_override_fonts/font = ExtResource("4_a768t")
+theme_override_font_sizes/font_size = 6
+text = "B"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Text6" type="Label" parent="GamepadVisual" unique_id=143159956]
+modulate = Color(0, 0, 0, 1)
+z_index = 99
+custom_minimum_size = Vector2(16, 10)
+custom_maximum_size = Vector2(16, 10)
+layout_mode = 0
+offset_left = 40.0
+offset_top = 6.0
+offset_right = 56.0
+offset_bottom = 16.0
+theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
+theme_override_constants/line_spacing = 0
+theme_override_fonts/font = ExtResource("4_a768t")
+theme_override_font_sizes/font_size = 6
+text = "Y"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="CursorSizer" parent="." instance=ExtResource("6_cursor")]
+offset_left = 30.0
+offset_top = 28.0
+offset_right = 72.0
+offset_bottom = 56.0
+follow_focus = false
+
+[node name="ButtonCallouts" parent="." instance=ExtResource("7_callouts")]

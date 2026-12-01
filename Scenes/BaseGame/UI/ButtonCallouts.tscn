@@ -1,0 +1,53 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/BaseGame/UI/ButtonCallouts.gd" id="1_script"]
+[ext_resource type="Theme" uid="uid://d222jy22fkcmw" path="res://Assets/Tilemaps/UI/Button Theme.tres" id="2_theme"]
+[ext_resource type="FontFile" uid="uid://cicnfrefjud1q" path="res://Assets/Fonts/Ithaca-LVB75.ttf" id="3_font"]
+
+[node name="ButtonCallouts" type="Control"]
+texture_filter = 1
+layout_mode = 3
+anchors_preset = 0
+offset_top = 129.0
+offset_right = 160.0
+offset_bottom = 143.0
+mouse_filter = 2
+theme = ExtResource("2_theme")
+script = ExtResource("1_script")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 0.5)
+
+[node name="Row" type="HBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="Confirm" type="Label" parent="Row"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 8
+text = "[Z] Confirm"
+vertical_alignment = 1
+
+[node name="Back" type="Label" parent="Row"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
+theme_override_fonts/font = ExtResource("3_font")
+theme_override_font_sizes/font_size = 8
+text = "[X] Back"
+vertical_alignment = 1

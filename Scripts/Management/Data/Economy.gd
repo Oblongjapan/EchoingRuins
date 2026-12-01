@@ -16,6 +16,8 @@ const UPGRADE_MILESTONES := [1, 2, 10, 20, 25]
 ## What the whole game holds: 30 Collectibles (the last lore milestone) and 6 Generic robots that free 5 Workers each.
 const MAX_COLLECTIBLES := 30
 const MAX_WORKERS := 30
+## The Artifact types the Discoveries menu shows.
+const ARTIFACT_TYPES := [1, 2, 3, 4, 5, 6, 7]
 const LORE_UNLOCK_MILESTONES := {
 	4: &"LoreUnlock1",
 	6: &"LoreUnlock2",
@@ -40,6 +42,7 @@ var collectibles_gathered := 0
 var workers_unlocked := 0
 var _story_forms := {}
 var _lore_unlocks: Dictionary = {}
+var _collected_types: Dictionary = {}
 ## Upgrade switches. Both stay on until the Upgrade System can unlock them (they will default to off then).
 ## Shift Cancel: actions started before a Shapeshift (Shield Toss, Slash Combo, Hammer Smash, Block Stance) keep playing out.
 var shift_cancel_unlocked := true
@@ -74,14 +77,21 @@ func set_form_unlocked(form: String, unlocked: bool) -> void:
 	_forms_unlocked[form] = unlocked
 
 
-func add_collectible() -> void:
+func add_collectible(artifact_type := 0) -> void:
 	collectibles_gathered += 1
+	if artifact_type in ARTIFACT_TYPES:
+		_collected_types[artifact_type] = true
 	for milestone: int in LORE_UNLOCK_MILESTONES:
 		if collectibles_gathered >= milestone:
 			_lore_unlocks[LORE_UNLOCK_MILESTONES[milestone]] = true
 	_refresh_track_upgrades()
 	_save_story_progress()
 	story_changed.emit()
+
+
+## Whether an Artifact of type 1 to 7 (Collectible.ArtifactVersion) was ever gathered.
+func has_collected_type(artifact_type: int) -> bool:
+	return _collected_types.get(artifact_type, false)
 
 
 func is_lore_unlocked(lore_unlock: StringName) -> bool:
@@ -107,6 +117,8 @@ func unlock_everything() -> void:
 		_story_forms[form] = true
 	for milestone: int in LORE_UNLOCK_MILESTONES:
 		_lore_unlocks[LORE_UNLOCK_MILESTONES[milestone]] = true
+	for artifact_type: int in ARTIFACT_TYPES:
+		_collected_types[artifact_type] = true
 	for form: String in ["SCOUT", "WARRIOR", "GUARDIAN"]:
 		set_form_unlocked(form, true)
 	_refresh_track_upgrades()
@@ -128,8 +140,18 @@ func reset_story_progress() -> void:
 	workers_unlocked = 0
 	_story_forms.clear()
 	_lore_unlocks.clear()
+	_collected_types.clear()
 	_refresh_track_upgrades()
 	_save_story_progress()
+	story_changed.emit()
+
+
+## Replaces the story progress with the saved file again, for a Continue after progress that wasn't saved.
+func reload_story_progress() -> void:
+	_story_forms.clear()
+	_lore_unlocks.clear()
+	_collected_types.clear()
+	_load_story_progress()
 	story_changed.emit()
 
 
@@ -149,6 +171,8 @@ func _load_story_progress() -> void:
 		_story_forms[form] = true
 	for lore_unlock: String in data.get("lore_unlocks", []):
 		_lore_unlocks[StringName(lore_unlock)] = true
+	for artifact_type in data.get("artifact_types", []):
+		_collected_types[int(artifact_type)] = true
 	for milestone: int in LORE_UNLOCK_MILESTONES:
 		if collectibles_gathered >= milestone:
 			_lore_unlocks[LORE_UNLOCK_MILESTONES[milestone]] = true
@@ -163,11 +187,15 @@ func _save_story_progress() -> void:
 	var lore_unlocks: Array[String] = []
 	for lore_unlock: StringName in _lore_unlocks:
 		lore_unlocks.append(str(lore_unlock))
+	var artifact_types: Array[int] = []
+	for artifact_type: int in _collected_types:
+		artifact_types.append(artifact_type)
 	ProgressSave.save_story_data({
 		"collectibles": collectibles_gathered,
 		"workers": workers_unlocked,
 		"robot_forms": robot_forms,
 		"lore_unlocks": lore_unlocks,
+		"artifact_types": artifact_types,
 	})
 
 

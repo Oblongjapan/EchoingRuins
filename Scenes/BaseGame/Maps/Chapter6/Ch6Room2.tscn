@@ -10,6 +10,7 @@
 [ext_resource type="Script" uid="uid://c8a551igv6p8t" path="res://Scripts/BaseGame/Story/StoryCutsceneMove.gd" id="10_swhls"]
 [ext_resource type="Script" uid="uid://c2uvcyu2eym3y" path="res://Scripts/BaseGame/Story/BetterWayIntroCutscene.gd" id="betterway_intro_cutscene"]
 [ext_resource type="Script" uid="uid://b7tykl3xmj728" path="res://Scripts/BaseGame/Story/BetterWayOutroCutscene.gd" id="betterway_outro_cutscene"]
+[ext_resource type="Script" path="res://Scripts/BaseGame/Story/ConfrontCutscene.gd" id="confront_cutscene"]
 [ext_resource type="TileSet" uid="uid://7mkrt23k2ulc" path="res://Assets/Tilemaps/Objects/Hazards/LightningTrap.tres" id="hazard_tiles"]
 [ext_resource type="Script" uid="uid://djrd57of11tgm" path="res://Scripts/BaseGame/Objects/Hazards/LightningTrap.gd" id="lightning_script"]
 [ext_resource type="Script" uid="uid://b4q07cqagdixh" path="res://Scripts/BaseGame/Story/StoryText.gd" id="story_text"]
@@ -208,6 +209,13 @@ text = "I'm afraid I cannot stay. I must take the lessons learned here and try t
 [sub_resource type="Resource" id="Resource_betterway_outro_cutscene"]
 script = ExtResource("betterway_outro_cutscene")
 
+[sub_resource type="Resource" id="Resource_confront_intro_cutscene"]
+script = ExtResource("confront_cutscene")
+
+[sub_resource type="Resource" id="Resource_confront_outro_cutscene"]
+script = ExtResource("confront_cutscene")
+is_outro = true
+
 [sub_resource type="AtlasTexture" id="AtlasTexture_tq3yy"]
 atlas = ExtResource("9_1hkep")
 region = Rect2(224, 0, 32, 32)
@@ -368,6 +376,8 @@ manual_start = true
 always_replay = true
 texts = Array[ExtResource("story_text")]([SubResource("Resource_confront_intro_1"), SubResource("Resource_confront_intro_2"), SubResource("Resource_confront_intro_3"), SubResource("Resource_confront_intro_4")])
 click_cooldown = 1.0
+use_cutscene = true
+cutscene = SubResource("Resource_confront_intro_cutscene")
 
 [node name="StoryTriggerBetterWayIntro" parent="." unique_id=2129322492 instance=ExtResource("story_trigger")]
 visible = false
@@ -389,6 +399,8 @@ link_id = 80
 manual_start = true
 texts = Array[ExtResource("story_text")]([SubResource("Resource_confront_outro_1"), SubResource("Resource_confront_outro_2"), SubResource("Resource_confront_outro_3")])
 click_cooldown = 1.0
+use_cutscene = true
+cutscene = SubResource("Resource_confront_outro_cutscene")
 
 [node name="StoryTriggerBetterWayOutro" parent="." unique_id=387246074 instance=ExtResource("story_trigger")]
 visible = false

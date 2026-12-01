@@ -44,6 +44,24 @@ var _revealed_chapters := {}
 
 
 func _ready() -> void:
+	_load_progress()
+
+
+## Replaces what the run knows with the saved file again, for a Continue after progress that wasn't saved (see
+## ProgressSave.suspend_writes).
+func reload_from_save() -> void:
+	_active_links.clear()
+	_played_triggers.clear()
+	_persistent_switch_links.clear()
+	_unlocked_stations.clear()
+	_defeated_bosses.clear()
+	_collected_artifacts.clear()
+	_used_key_objects.clear()
+	_revealed_chapters.clear()
+	_load_progress()
+
+
+func _load_progress() -> void:
 	var data := ProgressSave.get_story_data()
 	for link_id: int in data.get("active_links", []):
 		_active_links[link_id] = true
