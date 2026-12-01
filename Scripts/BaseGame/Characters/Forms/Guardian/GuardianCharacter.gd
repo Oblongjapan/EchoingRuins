@@ -65,6 +65,7 @@ const OVERHEAD_SPRITE_ANIMATIONS: Array[StringName] = [FLOAT_ANIMATION, OVERHEAD
 @export_group("")
 
 @onready var held_shield: HeldShield = $HeldShield
+@onready var block_audio: AudioStreamPlayer2D = $BlockAudio
 
 var blocking := false
 var block_facing := 1
@@ -150,6 +151,7 @@ func _ready() -> void:
 	Economy.story_changed.connect(_apply_story_unlocks)
 	add_collision_exception_with(held_shield)
 	held_shield.contacted.connect(_on_block_contact)
+	block_audio.volume_db = SoundLevels.db(&"shield_block")
 	_set_blocking(false)
 	_refresh_sprite_frames()
 
@@ -375,6 +377,7 @@ func _set_blocking(active: bool) -> void:
 	if not active:
 		return
 
+	block_audio.play()
 	block_facing = get_facing()
 	_update_block_position()
 	held_shield.reset_physics_interpolation()
