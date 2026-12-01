@@ -6,7 +6,7 @@ extends Node2D
 ## The boss calls start() and then step() every physics frame. MAJ hovers at `maj_x` (the course sets it) and the
 ## walls trail her toward the player, `base_distance` pixels away each (taken from the authored layout):
 ## - FirstWall can be pushed against, or jumped on. MidWall and TopWall float higher, like stairs.
-## - FlameCarpet is a trail of flames the FirstWall leaves behind it, from the tile under MAJ.
+## - FlameCarpet is a trail of bubbling muck the FirstWall leaves behind it, from the tile under MAJ.
 ## - A Guardian blocking the FirstWall slows the course down, so MAJ gets closer to the walls.
 ## - MAJ herself drifts a bit faster than the base speed of the course (maj_speed_bonus), so she also slowly closes in
 ##   on her walls, up to max_catch_up_tiles.
@@ -36,7 +36,19 @@ const MIN_PUSH_OVERLAP := 1.0
 const BLOCK_CONTACT_TOLERANCE := 2.5
 ## The player has passed MAJ once they stand this far beyond her.
 const PASS_DISTANCE := 8.0
-const CARPET_COLOR := Color(1.0, 0.45, 0.1, 0.85)
+## The Bubbling Muck Carpet sheet: frames side by side, the last of which is the puddle fading out. The sheet is
+## drawn for a course advancing toward the left, so the nearest frame to the FirstWall is on the sheet's left.
+const MUCK_SHEET: Texture2D = preload("res://Assets/Tilemaps/Terrain/Background Objects/BUbbling Muck Caarpet.png")
+const MUCK_FRAME_WIDTH := 32
+const MUCK_BUBBLE := &"bubble"
+const MUCK_FADE := &"fade"
+## The obstacle sheet: the three walls side by side, each drawn at the bottom of its own 16 px column.
+const WALL_SHEET: Texture2D = preload("res://Assets/Tilemaps/Terrain/Background Objects/MAJ obstacles.png")
+const WALL_FRAMES: Array[Rect2] = [Rect2(0, 0, 16, 48), Rect2(16, 16, 16, 32), Rect2(32, 16, 16, 32)]
+## The walls are fully faded in this far into expanding, so they are solid by the time they push the player.
+const WALL_FADE_IN_SHARE := 0.4
+## The walls start fading out this far into converging, so the player is not carried on invisible walls.
+const WALL_FADE_OUT_START := 0.5
 
 ## Base speed of MAJ and the course in pixels per second.
 var speed := 7.0
@@ -54,6 +66,8 @@ var expand_time := 1.2
 var converge_time := 0.9
 ## The closest to a Kill Pit that the player is ever pushed by a side switch.
 var pit_margin := 24.0
+## Frames per second of the muck's bubbling animation. Set before setup().
+var muck_fps := 5.0
 
 var state := State.IDLE
 ## Direction the course advances: toward the player, -1 left and 1 right.
@@ -65,7 +79,7 @@ var blocked := false
 var _room: BossPitRoom
 var _manager: Node
 var _walls: Array[Wall] = []
-var _carpet_sprites: Array[Node2D] = []
+var _carpet_sprites: Array[AnimatedSprite2D] = []
 var _carpet_marker: Node2D
 var _carpet_rect := Rect2()
 var _carpet_y := 0.0
@@ -124,7 +138,7 @@ func setup(room: BossPitRoom) -> void:
 		wall.size = rect.size
 		wall.center_y = rect.get_center().y
 		wall.base_distance = absf(boss_x - rect.get_center().x)
-		_build_wall_body(wall, rect)
+		_build_wall_body(wall, rect, _walls.size())
 		_walls.append(wall)
 	_build_carpet(room.get_shape_rect(CARPET_PATH))
 	clear()
@@ -141,6 +155,7 @@ func start(new_direction: int, from_x: float) -> void:
 		wall.shape.set_deferred("disabled", false)
 		wall.body.visible = true
 	_begin_expanding()
+	_update_wall_fade()
 
 ## Takes the course away (MAJ was hit, or the fight is over).
 func clear() -> void:
@@ -180,6 +195,7 @@ func step(delta: float) -> void:
 			_step_converging(delta)
 	_apply_walls()
 	_update_carpet()
+	_update_wall_fade()
 	match state:
 		State.ADVANCING:
 			_check_player()
@@ -282,7 +298,7 @@ func _check_player() -> void:
 	if burned or passed:
 		_begin_converging()
 
-# --- Flame Carpet ---
+# --- Muck Carpet ---
 
 func _build_carpet(rect: Rect2) -> void:
 	_carpet_y = rect.position.y
@@ -290,15 +306,32 @@ func _build_carpet(rect: Rect2) -> void:
 	_carpet_max_length = rect.size.x
 	_carpet_marker = Node2D.new()
 	add_child(_carpet_marker)
-	for i in roundi(_carpet_max_length / TILE_SIZE):
-		var tile := Node2D.new()
-		tile.add_child(_make_fallback_sprite(CARPET_COLOR))
-		var tile_center := rect.position + Vector2((i + 0.5) * TILE_SIZE, TILE_SIZE * 0.5)
-		var art := _room.make_tile_sprite(tile_center)
-		if art != null:
-			tile.add_child(art)
-		_carpet_marker.add_child(tile)
-		_carpet_sprites.append(tile)
+	var frame_count := MUCK_SHEET.get_width() / MUCK_FRAME_WIDTH
+	var frames := SpriteFrames.new()
+	frames.remove_animation(&"default")
+	frames.add_animation(MUCK_BUBBLE)
+	frames.set_animation_speed(MUCK_BUBBLE, muck_fps)
+	frames.add_animation(MUCK_FADE)
+	for i in frame_count:
+		var frame := AtlasTexture.new()
+		frame.atlas = MUCK_SHEET
+		frame.region = Rect2(i * MUCK_FRAME_WIDTH, 0, MUCK_FRAME_WIDTH, MUCK_SHEET.get_height())
+		# The last frame is the fading puddle, which only the far end of the trail shows.
+		frames.add_frame(MUCK_FADE if i == frame_count - 1 else MUCK_BUBBLE, frame)
+	for i in ceili(_carpet_max_length / MUCK_FRAME_WIDTH):
+		var sprite := AnimatedSprite2D.new()
+		sprite.sprite_frames = frames
+		sprite.centered = false
+		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+		_play_muck(sprite, MUCK_BUBBLE)
+		_carpet_marker.add_child(sprite)
+		_carpet_sprites.append(sprite)
+
+# Every section starts at its own point in the animation, so they don't all bubble in step.
+func _play_muck(sprite: AnimatedSprite2D, animation: StringName) -> void:
+	sprite.play(animation)
+	if animation == MUCK_BUBBLE:
+		sprite.set_frame_and_progress(randi() % sprite.sprite_frames.get_frame_count(MUCK_BUBBLE), randf())
 
 # The trail runs from the back of the FirstWall toward MAJ, and ends where the course began.
 func _update_carpet() -> void:
@@ -309,21 +342,28 @@ func _update_carpet() -> void:
 	_carpet_rect = Rect2(Vector2(minf(rear_x, tail_x), _carpet_y), Vector2(length, _carpet_height))
 	_carpet_marker.global_position = _carpet_rect.get_center()
 	_carpet_marker.visible = state == State.ADVANCING or state == State.EXPANDING
+	var last_section := ceili(length / MUCK_FRAME_WIDTH) - 1
 	for i in _carpet_sprites.size():
 		var sprite := _carpet_sprites[i]
-		var covered := clampf(length - i * TILE_SIZE, 0.0, TILE_SIZE)
+		var covered := clampf(length - i * MUCK_FRAME_WIDTH, 0.0, MUCK_FRAME_WIDTH)
 		sprite.visible = covered > 0.0
 		if covered <= 0.0:
 			continue
-		var left := rear_x - direction * i * TILE_SIZE
+		var animation := MUCK_FADE if i == last_section else MUCK_BUBBLE
+		if sprite.animation != animation:
+			_play_muck(sprite, animation)
+		# The sheet is drawn for a course moving left, so it is mirrored when the course moves right.
+		sprite.flip_h = direction > 0
+		var left := rear_x - direction * i * MUCK_FRAME_WIDTH
 		if direction > 0:
 			left -= covered
-		sprite.global_position = Vector2(left, _carpet_y)
-		sprite.scale.x = covered / TILE_SIZE
+		var frame_height := float(MUCK_SHEET.get_height())
+		sprite.global_position = Vector2(left, _carpet_y + _carpet_height - frame_height)
+		sprite.scale.x = covered / MUCK_FRAME_WIDTH
 
 # --- Walls ---
 
-func _build_wall_body(wall: Wall, rect: Rect2) -> void:
+func _build_wall_body(wall: Wall, rect: Rect2, index: int) -> void:
 	var body := StaticBody2D.new()
 	body.collision_layer = WALL_COLLISION_LAYER
 	body.collision_mask = 0
@@ -333,28 +373,28 @@ func _build_wall_body(wall: Wall, rect: Rect2) -> void:
 	rectangle.size = rect.size
 	shape.shape = rectangle
 	body.add_child(shape)
-	for column in roundi(rect.size.x / TILE_SIZE):
-		for row in roundi(rect.size.y / TILE_SIZE):
-			var offset := Vector2(column, row) * TILE_SIZE
-			var backing := _make_fallback_sprite(Color(0.5, 0.5, 0.6))
-			backing.position = offset - rect.size * 0.5
-			body.add_child(backing)
-			var sprite := _room.make_tile_sprite(rect.position + offset + Vector2(TILE_SIZE, TILE_SIZE) * 0.5)
-			if sprite != null:
-				sprite.position = offset - rect.size * 0.5
-				body.add_child(sprite)
+	var art := Sprite2D.new()
+	var frame := AtlasTexture.new()
+	frame.atlas = WALL_SHEET
+	frame.region = WALL_FRAMES[mini(index, WALL_FRAMES.size() - 1)]
+	art.texture = frame
+	art.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	body.add_child(art)
 	add_child(body)
 	body.global_position = rect.get_center()
 	wall.body = body
 	wall.shape = shape
 
-func _make_fallback_sprite(color: Color) -> Sprite2D:
-	var image := Image.create_empty(int(TILE_SIZE), int(TILE_SIZE), false, Image.FORMAT_RGBA8)
-	image.fill(color)
-	var sprite := Sprite2D.new()
-	sprite.texture = ImageTexture.create_from_image(image)
-	sprite.centered = false
-	return sprite
+# The walls phase out as they close up under MAJ, and phase back in once they open out on the player's new side.
+func _update_wall_fade() -> void:
+	var alpha := 1.0
+	match state:
+		State.EXPANDING:
+			alpha = smoothstep(0.0, WALL_FADE_IN_SHARE, _phase_time / expand_time)
+		State.CONVERGING:
+			alpha = 1.0 - smoothstep(WALL_FADE_OUT_START, 1.0, _phase_time / converge_time)
+	for wall in _walls:
+		wall.body.modulate.a = alpha
 
 # Moves the walls to where the course puts them, carrying whatever stands on them and pushing whatever
 # they run into.

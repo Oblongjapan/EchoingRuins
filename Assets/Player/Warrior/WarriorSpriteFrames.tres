@@ -45,10 +45,6 @@ region = Rect2(0, 0, 32, 32)
 atlas = ExtResource("4_blast")
 region = Rect2(32, 0, 32, 32)
 
-[sub_resource type="AtlasTexture" id="HammerBlast_2"]
-atlas = ExtResource("4_blast")
-region = Rect2(64, 0, 32, 32)
-
 [sub_resource type="AtlasTexture" id="HammerBlast_3"]
 atlas = ExtResource("4_blast")
 region = Rect2(96, 0, 32, 32)
@@ -225,10 +221,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("HammerBlast_1")
 }, {
-"duration": 1.0,
-"texture": SubResource("HammerBlast_2")
-}, {
-"duration": 5.0,
+"duration": 2.1,
 "texture": SubResource("HammerBlast_3")
 }, {
 "duration": 1.0,
@@ -245,21 +238,21 @@ animations = [{
 "speed": 8.0
 }, {
 "frames": [{
-"duration": 0.4,
+"duration": 0.6,
 "texture": SubResource("HammerSmash_0")
 }, {
-"duration": 0.4,
+"duration": 0.6,
 "texture": SubResource("HammerSmash_1")
 }, {
-"duration": 1.4,
+"duration": 0.6,
 "texture": SubResource("HammerSmash_2")
 }, {
-"duration": 1.0,
+"duration": 0.6,
 "texture": SubResource("HammerSmash_3")
 }],
 "loop": 0,
 "name": &"HammerSmash",
-"speed": 4.444444
+"speed": 5.44
 }, {
 "frames": [{
 "duration": 1.0,

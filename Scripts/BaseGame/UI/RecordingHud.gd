@@ -3,7 +3,6 @@ extends CanvasLayer
 const ICON_CENTER := Vector2(12.0, 132.0)
 const ICON_RADIUS := 7.0
 const TICKS_PER_SECOND := 2
-const SAMPLE_RATE := 22050
 
 var _icon: Control
 var _tick_player: AudioStreamPlayer
@@ -22,9 +21,10 @@ func _ready() -> void:
 	_icon.draw.connect(_draw_icon)
 	add_child(_icon)
 
-	_tick_streams = [_make_tick(1800.0), _make_tick(1200.0)]
+	_tick_streams = [RecordingTick.make(1800.0), RecordingTick.make(1200.0)]
 	_tick_player = AudioStreamPlayer.new()
 	_tick_player.bus = &"SFX"
+	_tick_player.volume_db = SoundLevels.db(&"recording_tick")
 	add_child(_tick_player)
 
 func start(color: Color) -> void:
@@ -58,19 +58,3 @@ func _draw_icon() -> void:
 	var angle := -PI / 2.0 + TAU * (1.0 - _remaining)
 	_icon.draw_line(ICON_CENTER, ICON_CENTER + Vector2.from_angle(angle) * (ICON_RADIUS - 3.0), Color.WHITE, 1.0)
 	_icon.draw_circle(ICON_CENTER, 1.0, Color.WHITE)
-
-func _make_tick(frequency: float) -> AudioStreamWAV:
-	var sample_count := int(SAMPLE_RATE * 0.05)
-	var data := PackedByteArray()
-	data.resize(sample_count * 2)
-	for i in sample_count:
-		var t := float(i) / SAMPLE_RATE
-		var envelope := exp(-t * 90.0)
-		var sample := (sin(TAU * frequency * t) * 0.6 + randf_range(-0.3, 0.3)) * envelope
-		data.encode_s16(i * 2, int(clampf(sample, -1.0, 1.0) * 32767.0))
-	var stream := AudioStreamWAV.new()
-	stream.format = AudioStreamWAV.FORMAT_16_BITS
-	stream.mix_rate = SAMPLE_RATE
-	stream.stereo = false
-	stream.data = data
-	return stream

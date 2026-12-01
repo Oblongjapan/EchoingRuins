@@ -11,6 +11,9 @@ config_version=5
 [application]
 
 config/name="GameOff2026"
+boot_splash/show_image=true
+boot_splash/image="res://Assets/Tilemaps/UI/Scout Loading Splash.png"
+boot_splash/fullsize=false
 run/main_scene="res://Scenes/BaseGame/UI/MainMenu.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 
@@ -32,6 +35,10 @@ window/size/viewport_height=144
 window/size/window_width_override=1906
 window/size/window_height_override=932
 window/stretch/mode="canvas_items"
+
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/sound_level_mixer/plugin.cfg")
 
 [input]
 
@@ -91,4 +98,6 @@ common/physics_interpolation=true
 
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
+textures/canvas_textures/default_texture_filter=3
+textures/default_filters/use_nearest_mipmap_filter=true
 2d/snap/snap_2d_vertices_to_pixel=true

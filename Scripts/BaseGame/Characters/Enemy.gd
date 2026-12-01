@@ -98,6 +98,7 @@ func _ready() -> void:
 	_damage_audio = AudioStreamPlayer2D.new()
 	_damage_audio.stream = TAKE_DAMAGE_SOUND
 	_damage_audio.bus = &"SFX"
+	_damage_audio.volume_db = SoundLevels.db(&"take_damage")
 	add_child(_damage_audio)
 	_set_direction(float(initial_direction))
 	if start_chasing:

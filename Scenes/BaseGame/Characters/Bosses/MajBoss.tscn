@@ -1,27 +1,80 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://Scripts/BaseGame/Characters/Bosses/MajBoss.gd" id="1_boss"]
-[ext_resource type="Texture2D" path="res://Assets/Player/Dev Scout Idle.png" id="2_idle"]
+[ext_resource type="Texture2D" path="res://Assets/Player/MAJ Spritesheet.png" id="2_maj"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_idle1"]
-atlas = ExtResource("2_idle")
-region = Rect2(0, 0, 16, 16)
+atlas = ExtResource("2_maj")
+region = Rect2(0, 64, 32, 32)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_idle2"]
-atlas = ExtResource("2_idle")
-region = Rect2(16, 0, 16, 16)
+atlas = ExtResource("2_maj")
+region = Rect2(32, 64, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_summon1"]
+atlas = ExtResource("2_maj")
+region = Rect2(0, 96, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_summon2"]
+atlas = ExtResource("2_maj")
+region = Rect2(32, 96, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_summon3"]
+atlas = ExtResource("2_maj")
+region = Rect2(64, 96, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_summon4"]
+atlas = ExtResource("2_maj")
+region = Rect2(96, 96, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_pile"]
+atlas = ExtResource("2_maj")
+region = Rect2(0, 128, 32, 32)
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_boss"]
 animations = [{
 "frames": [{
-"duration": 1.5,
+"duration": 1.0,
 "texture": SubResource("AtlasTexture_idle1")
 }, {
-"duration": 1.6,
+"duration": 1.0,
 "texture": SubResource("AtlasTexture_idle2")
 }],
 "loop": true,
 "name": &"idle",
+"speed": 4.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_summon1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_summon2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_summon3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_summon4")
+}],
+"loop": false,
+"name": &"summon",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_summon4")
+}],
+"loop": false,
+"name": &"fall",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_pile")
+}],
+"loop": false,
+"name": &"pile",
 "speed": 5.0
 }]
 
@@ -35,22 +88,12 @@ size = Vector2(12, 12)
 collision_mask = 0
 script = ExtResource("1_boss")
 max_health = 2
+hack_moment_cinematic = &"MAJ_Hack"
 gravity_scale = 0.0
 speaker_frame = 26
 contact_damage = false
 
-[node name="StateIndicator" type="ColorRect" parent="."]
-visible = false
-z_index = 3
-offset_left = -8.0
-offset_top = -8.0
-offset_right = 8.0
-offset_bottom = 8.0
-mouse_filter = 2
-color = Color(1, 1, 1, 0.7)
-
 [node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
-self_modulate = Color(0.85, 0.4, 1, 1)
 z_index = 2
 texture_filter = 1
 sprite_frames = SubResource("SpriteFrames_boss")

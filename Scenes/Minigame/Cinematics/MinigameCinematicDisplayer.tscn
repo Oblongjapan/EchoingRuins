@@ -8,6 +8,141 @@
 [ext_resource type="AudioStream" uid="uid://b6yij5w5567oe" path="res://Audio/SFX/Fire.wav" id="5_s586b"]
 [ext_resource type="Texture2D" uid="uid://b3bjafwnfhsyj" path="res://Assets/Player/Guardian/Guardian pile.png" id="5_y1mvr"]
 [ext_resource type="Script" uid="uid://c2i57cy2pa8l8" path="res://Scripts/Minigame/Cinematics/MinigameCinematic.gd" id="6_cine"]
+[ext_resource type="Texture2D" path="res://Assets/Tilemaps/UI/Robot Cinematic/MAJ Hack.png" id="7_maj_hack"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_maj_hack_0"]
+atlas = ExtResource("7_maj_hack")
+region = Rect2(0, 0, 160, 144)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_maj_hack_1"]
+atlas = ExtResource("7_maj_hack")
+region = Rect2(160, 0, 160, 144)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_maj_hack_2"]
+atlas = ExtResource("7_maj_hack")
+region = Rect2(320, 0, 160, 144)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_maj_hack_3"]
+atlas = ExtResource("7_maj_hack")
+region = Rect2(480, 0, 160, 144)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_maj_hack_4"]
+atlas = ExtResource("7_maj_hack")
+region = Rect2(640, 0, 160, 144)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_maj_hack_5"]
+atlas = ExtResource("7_maj_hack")
+region = Rect2(800, 0, 160, 144)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_maj_hack_6"]
+atlas = ExtResource("7_maj_hack")
+region = Rect2(960, 0, 160, 144)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_maj_hack_7"]
+atlas = ExtResource("7_maj_hack")
+region = Rect2(1120, 0, 160, 144)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_maj_hack_8"]
+atlas = ExtResource("7_maj_hack")
+region = Rect2(1280, 0, 160, 144)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_maj_hack_9"]
+atlas = ExtResource("7_maj_hack")
+region = Rect2(1440, 0, 160, 144)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_maj_hack_10"]
+atlas = ExtResource("7_maj_hack")
+region = Rect2(1600, 0, 160, 144)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_maj_hack_11"]
+atlas = ExtResource("7_maj_hack")
+region = Rect2(1760, 0, 160, 144)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_maj_hack_12"]
+atlas = ExtResource("7_maj_hack")
+region = Rect2(1920, 0, 160, 144)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_maj_hack_13"]
+atlas = ExtResource("7_maj_hack")
+region = Rect2(2080, 0, 160, 144)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_maj_hack_14"]
+atlas = ExtResource("7_maj_hack")
+region = Rect2(2240, 0, 160, 144)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_maj_hack_15"]
+atlas = ExtResource("7_maj_hack")
+region = Rect2(2400, 0, 160, 144)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_maj_hack_16"]
+atlas = ExtResource("7_maj_hack")
+region = Rect2(2560, 0, 160, 144)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_maj_hack_17"]
+atlas = ExtResource("7_maj_hack")
+region = Rect2(2720, 0, 160, 144)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_maj_hack"]
+animations = [{
+"frames": [{
+"duration": 5.0,
+"texture": SubResource("AtlasTexture_maj_hack_0")
+}, {
+"duration": 5.0,
+"texture": SubResource("AtlasTexture_maj_hack_1")
+}, {
+"duration": 5.0,
+"texture": SubResource("AtlasTexture_maj_hack_2")
+}, {
+"duration": 0.8,
+"texture": SubResource("AtlasTexture_maj_hack_3")
+}, {
+"duration": 0.8,
+"texture": SubResource("AtlasTexture_maj_hack_4")
+}, {
+"duration": 0.8,
+"texture": SubResource("AtlasTexture_maj_hack_5")
+}, {
+"duration": 0.8,
+"texture": SubResource("AtlasTexture_maj_hack_6")
+}, {
+"duration": 0.8,
+"texture": SubResource("AtlasTexture_maj_hack_7")
+}, {
+"duration": 0.8,
+"texture": SubResource("AtlasTexture_maj_hack_8")
+}, {
+"duration": 0.8,
+"texture": SubResource("AtlasTexture_maj_hack_9")
+}, {
+"duration": 0.8,
+"texture": SubResource("AtlasTexture_maj_hack_10")
+}, {
+"duration": 0.8,
+"texture": SubResource("AtlasTexture_maj_hack_11")
+}, {
+"duration": 0.8,
+"texture": SubResource("AtlasTexture_maj_hack_12")
+}, {
+"duration": 0.8,
+"texture": SubResource("AtlasTexture_maj_hack_13")
+}, {
+"duration": 0.8,
+"texture": SubResource("AtlasTexture_maj_hack_14")
+}, {
+"duration": 0.8,
+"texture": SubResource("AtlasTexture_maj_hack_15")
+}, {
+"duration": 4.0,
+"texture": SubResource("AtlasTexture_maj_hack_16")
+}, {
+"duration": 3.0,
+"texture": SubResource("AtlasTexture_maj_hack_17")
+}],
+"loop": 0,
+"name": &"MAJ_Hack",
+"speed": 5.0
+}]
 
 [sub_resource type="Animation" id="Animation_ekt6t"]
 resource_name = "Play"
@@ -726,6 +861,14 @@ z_index = -5
 texture_filter = 3
 position = Vector2(14.999996, 38)
 texture = ExtResource("1_ekt6t")
+centered = false
+
+[node name="MajHack" type="AnimatedSprite2D" parent="." unique_id=1264882738]
+visible = false
+z_index = 20
+texture_filter = 3
+sprite_frames = SubResource("SpriteFrames_maj_hack")
+animation = &"MAJ_Hack"
 centered = false
 
 [node name="MinigameHider" type="Sprite2D" parent="." unique_id=1099553542]

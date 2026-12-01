@@ -424,3 +424,5 @@ offset_right = 160.0
 offset_bottom = 144.0
 mouse_filter = 2
 color = Color(0, 0, 0, 0)
+
+[node name="UnlockAudio" type="AudioStreamPlayer" parent="." unique_id=1209165425]

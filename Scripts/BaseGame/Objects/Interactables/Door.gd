@@ -51,6 +51,7 @@ func _ready() -> void:
 		_open_audio = AudioStreamPlayer2D.new()
 		_open_audio.stream = load(OPEN_SOUND)
 		_open_audio.bus = &"SFX"
+		_open_audio.volume_db = SoundLevels.db(&"door_open")
 		add_child(_open_audio)
 
 # Local y above which the door is hidden: the door's closed top edge, i.e. the

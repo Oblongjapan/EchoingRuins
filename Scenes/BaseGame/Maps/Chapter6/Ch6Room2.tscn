@@ -6,13 +6,15 @@
 [ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Bosses/BossFightTrigger.tscn" id="4_trigger"]
 [ext_resource type="PackedScene" path="res://Scenes/BaseGame/Characters/Bosses/MajBoss.tscn" id="5_maj"]
 [ext_resource type="Texture2D" uid="uid://bi40v4qn56s6b" path="res://Assets/Tilemaps/Terrain/Background Objects/BUbbling Muck.png" id="9_1hkep"]
+[ext_resource type="Script" uid="uid://4oc6r248bpex" path="res://Scripts/BaseGame/Story/StoryCutsceneActor.gd" id="9_83lhw"]
+[ext_resource type="Script" uid="uid://c8a551igv6p8t" path="res://Scripts/BaseGame/Story/StoryCutsceneMove.gd" id="10_swhls"]
+[ext_resource type="Script" uid="uid://c2uvcyu2eym3y" path="res://Scripts/BaseGame/Story/BetterWayIntroCutscene.gd" id="betterway_intro_cutscene"]
+[ext_resource type="Script" uid="uid://b7tykl3xmj728" path="res://Scripts/BaseGame/Story/BetterWayOutroCutscene.gd" id="betterway_outro_cutscene"]
 [ext_resource type="TileSet" uid="uid://7mkrt23k2ulc" path="res://Assets/Tilemaps/Objects/Hazards/LightningTrap.tres" id="hazard_tiles"]
 [ext_resource type="Script" uid="uid://djrd57of11tgm" path="res://Scripts/BaseGame/Objects/Hazards/LightningTrap.gd" id="lightning_script"]
 [ext_resource type="Script" uid="uid://b4q07cqagdixh" path="res://Scripts/BaseGame/Story/StoryText.gd" id="story_text"]
 [ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Interactables/StoryTrigger.tscn" id="story_trigger"]
 [ext_resource type="TileSet" uid="uid://b5p0ovw0nhw7c" path="res://Terrains.tres" id="terrain_shared"]
-[ext_resource type="Script" path="res://Scripts/BaseGame/Story/BetterWayIntroCutscene.gd" id="betterway_intro_cutscene"]
-[ext_resource type="Script" path="res://Scripts/BaseGame/Story/BetterWayOutroCutscene.gd" id="betterway_outro_cutscene"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_background"]
 texture = ExtResource("1_ygqfs")
@@ -99,7 +101,7 @@ size = Vector2(160, 16)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_3oi2h"]
 size = Vector2(16, 16)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_xlv8a"]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_mulbc"]
 resource_local_to_scene = true
 size = Vector2(400, 240)
 
@@ -164,6 +166,9 @@ script = ExtResource("story_text")
 text = "They have their own sparks. Their own free will."
 metadata/_custom_type_script = "uid://b4q07cqagdixh"
 
+[sub_resource type="Resource" id="Resource_betterway_intro_cutscene"]
+script = ExtResource("betterway_intro_cutscene")
+
 [sub_resource type="Resource" id="Resource_confront_outro_1"]
 script = ExtResource("story_text")
 text = "This power that MAJ held... With the proper host, could be a true weapon of peace."
@@ -199,6 +204,9 @@ text = "What's next for you, Visitor? Will you stay to help us rebuild?"
 [sub_resource type="Resource" id="Resource_better_outro_5"]
 script = ExtResource("story_text")
 text = "I'm afraid I cannot stay. I must take the lessons learned here and try to prevent such tragedies from occurring elsewhere."
+
+[sub_resource type="Resource" id="Resource_betterway_outro_cutscene"]
+script = ExtResource("betterway_outro_cutscene")
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_tq3yy"]
 atlas = ExtResource("9_1hkep")
@@ -264,12 +272,6 @@ animations = [{
 "speed": 5.0
 }]
 
-[sub_resource type="Resource" id="Resource_betterway_intro_cutscene"]
-script = ExtResource("betterway_intro_cutscene")
-
-[sub_resource type="Resource" id="Resource_betterway_outro_cutscene"]
-script = ExtResource("betterway_outro_cutscene")
-
 [node name="MapSection" type="Node2D" unique_id=1430627421]
 script = ExtResource("3_pitroom")
 
@@ -315,6 +317,7 @@ position = Vector2(184, 144)
 shape = SubResource("RectangleShape2D_b3jnh")
 
 [node name="FlameCarpet" type="Area2D" parent="AnchorPoints/SlidingPattern" unique_id=674261579]
+z_index = -1
 position = Vector2(208, 232)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="AnchorPoints/SlidingPattern/FlameCarpet" unique_id=2104561846]
@@ -345,12 +348,13 @@ position = Vector2(264, 130)
 boss_scene = ExtResource("5_maj")
 seal_room = true
 require_landing = true
+fade_music_before_intro = false
 intro_dialogue = Array[ExtResource("story_text")]([])
 intro_story_triggers = Array[NodePath]([NodePath("../StoryTriggerConfrontIntro"), NodePath("../StoryTriggerBetterWayIntro")])
 outro_story_triggers = Array[NodePath]([NodePath("../StoryTriggerConfrontOutro"), NodePath("../StoryTriggerBetterWayOutro")])
 
 [node name="CollisionShape2D" parent="BossFightTrigger" index="0"]
-shape = SubResource("RectangleShape2D_xlv8a")
+shape = SubResource("RectangleShape2D_mulbc")
 
 [node name="BossSpawnPoint" parent="BossFightTrigger" index="1"]
 position = Vector2(0, -30)

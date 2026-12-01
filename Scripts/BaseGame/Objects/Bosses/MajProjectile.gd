@@ -4,12 +4,21 @@ extends Area2D
 
 @export var speed := 70.0
 @export var lifetime := 8.0
+@export var visual_rotation_speed := 0.5
 
 var _direction := 1.0
+
+@onready var _visual: Node2D = $Visual
+
 
 func _ready() -> void:
 	add_to_group("projectile")
 	add_to_group("boss_projectile")
+
+
+func _process(delta: float) -> void:
+	_visual.rotation += visual_rotation_speed * delta
+
 
 ## Call after adding to the tree.
 func launch(direction: float, launch_speed: float) -> void:

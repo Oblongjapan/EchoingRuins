@@ -38,6 +38,8 @@ const SLOWED_MODULATE := Color(0.6, 0.8, 1.0)
 @export_range(22, 26, 1) var speaker_frame: int = Frames.SPEAKER_WARRIOR
 ## Whether touching the boss hurts the player.
 @export var contact_damage := true
+## Optional animation in the Minigame cinematic to use for this boss's Hack Moment.
+@export var hack_moment_cinematic: StringName = &""
 @export_group("")
 
 @onready var animated_sprite: AnimatedSprite2D = $AnimatedSprite2D
@@ -76,6 +78,7 @@ func _ready() -> void:
 	_damage_audio = AudioStreamPlayer2D.new()
 	_damage_audio.stream = TAKE_DAMAGE_SOUND
 	_damage_audio.bus = &"SFX"
+	_damage_audio.volume_db = SoundLevels.db(&"take_damage")
 	add_child(_damage_audio)
 
 ## Starts the fight: from now on the boss is always performing one of its behavior patterns.
@@ -285,6 +288,7 @@ func _start_hack_moment() -> void:
 	layer.process_mode = Node.PROCESS_MODE_ALWAYS
 	var minigame := (load(MINIGAME_SCENE_PATH) as PackedScene).instantiate()
 	minigame.set("hack_moment", true)
+	minigame.set("hack_moment_cinematic", hack_moment_cinematic)
 	layer.add_child(minigame)
 	get_tree().current_scene.add_child(layer)
 	get_tree().paused = true

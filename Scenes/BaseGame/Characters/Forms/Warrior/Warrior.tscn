@@ -27,7 +27,7 @@ tracks/0/path = NodePath("SwordPivot:rotation")
 tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/keys = {
-"times": PackedFloat32Array(0, 0.5),
+"times": PackedFloat32Array(0, 0.4),
 "transitions": PackedFloat32Array(1, 1),
 "update": 0,
 "values": [0, 0]
@@ -44,25 +44,13 @@ tracks/1/keys = {
 "update": 1,
 "values": [true, false]
 }
-tracks/2/type = "value"
+tracks/2/type = "method"
 tracks/2/imported = false
 tracks/2/enabled = true
-tracks/2/path = NodePath("SwordPivot/SwordHitbox:monitoring")
+tracks/2/path = NodePath(".")
 tracks/2/interp = 1
 tracks/2/loop_wrap = true
 tracks/2/keys = {
-"times": PackedFloat32Array(0, 0.0625, 0.4375),
-"transitions": PackedFloat32Array(1, 1, 1),
-"update": 1,
-"values": [false, true, false]
-}
-tracks/3/type = "method"
-tracks/3/imported = false
-tracks/3/enabled = true
-tracks/3/path = NodePath(".")
-tracks/3/interp = 1
-tracks/3/loop_wrap = true
-tracks/3/keys = {
 "times": PackedFloat32Array(0),
 "transitions": PackedFloat32Array(1),
 "values": [{
@@ -70,13 +58,13 @@ tracks/3/keys = {
 "method": &"_begin_swing"
 }]
 }
-tracks/4/type = "value"
-tracks/4/imported = false
-tracks/4/enabled = true
-tracks/4/path = NodePath(".:lunge_moving")
-tracks/4/interp = 1
-tracks/4/loop_wrap = true
-tracks/4/keys = {
+tracks/3/type = "value"
+tracks/3/imported = false
+tracks/3/enabled = true
+tracks/3/path = NodePath(".:lunge_moving")
+tracks/3/interp = 1
+tracks/3/loop_wrap = true
+tracks/3/keys = {
 "times": PackedFloat32Array(0, 0.1),
 "transitions": PackedFloat32Array(1, 1),
 "update": 1,
@@ -86,18 +74,6 @@ tracks/4/keys = {
 [sub_resource type="Animation" id="Animation_hammer_smash"]
 resource_name = "HammerSmash"
 length = 0.9
-tracks/0/type = "value"
-tracks/0/imported = false
-tracks/0/enabled = true
-tracks/0/path = NodePath("HammerFacing/HammerPivot/HammerHitbox:monitoring")
-tracks/0/interp = 1
-tracks/0/loop_wrap = true
-tracks/0/keys = {
-"times": PackedFloat32Array(0, 0.675),
-"transitions": PackedFloat32Array(1, 1),
-"update": 1,
-"values": [false, true]
-}
 
 [sub_resource type="Animation" id="Animation_rocket_jump"]
 resource_name = "RocketJump"
@@ -300,14 +276,16 @@ position_smoothing_speed = 15.0
 position = Vector2(51.000004, 119.00001)
 scale = Vector2(1.2, 1.2)
 sprite_frames = ExtResource("3_frames")
-animation = &"HammerBlast"
-frame_progress = 0.29152
+animation = &"HammerSmash"
+frame = 0
+frame_progress = 0.0
 
 [node name="SwordPivot" type="Node2D" parent="." index="2" unique_id=13114942]
 z_index = 2
 position = Vector2(54.999992, 124.99999)
 
 [node name="Sword" type="Sprite2D" parent="SwordPivot" index="0" unique_id=2144109635]
+visible = false
 texture_filter = 1
 position = Vector2(6.0099335, 1.9699711)
 
@@ -355,15 +333,18 @@ z_index = 2
 position = Vector2(54.999996, 123.99999)
 
 [node name="HammerPivot" type="Node2D" parent="HammerFacing" index="0" unique_id=1310693024]
+position = Vector2(-0.9999962, 3.0000076)
 rotation = -0.349066
 
 [node name="Hammer" type="Polygon2D" parent="HammerFacing/HammerPivot" index="0" unique_id=262736077]
+visible = false
 color = Color(0.6, 0.2, 0.9, 1)
 polygon = PackedVector2Array(0, -4, 16, -4, 16, 4, 0, 4)
 
 [node name="HammerHitbox" type="Area2D" parent="HammerFacing/HammerPivot" index="1" unique_id=2122230996]
+position = Vector2(-0.6840434, 1.8793931)
+rotation = 0.7853982
 collision_layer = 0
-monitoring = false
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="HammerFacing/HammerPivot/HammerHitbox" index="0" unique_id=431530244]
 position = Vector2(8, 0)

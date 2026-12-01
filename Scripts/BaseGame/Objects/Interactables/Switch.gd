@@ -51,6 +51,7 @@ func _ready() -> void:
 		_trigger_audio = AudioStreamPlayer2D.new()
 		_trigger_audio.stream = load(TRIGGER_SOUND)
 		_trigger_audio.bus = &"SFX"
+		_trigger_audio.volume_db = SoundLevels.db(&"switch_trigger")
 		add_child(_trigger_audio)
 	if toggle_mode and sync_across_rooms:
 		for id in _get_link_ids():

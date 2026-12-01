@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://bfe72uxer6xq4" path="res://Scripts/BaseGame/Objects/Collectibles/Collectible.gd" id="1_collectible"]
 [ext_resource type="PackedScene" uid="uid://b6w61ei7ikvdm" path="res://Scenes/BaseGame/UI/InteractPrompt.tscn" id="2_prompt"]
 [ext_resource type="Texture2D" uid="uid://1xu6jf3ccief" path="res://Assets/Tilemaps/Objects/Collectibles/Lore Collectible2.png" id="2_rnkdb"]
+[ext_resource type="AudioStream" path="res://Audio/Music/Collectiblepickup.wav" id="3_pickup"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_inspect"]
 size = Vector2(14, 14)
@@ -18,6 +19,7 @@ sprite_animated = true
 sprite_default_frame_duration = 0.11236
 sprite_frame_durations = Array[float]([0.11236, 0.11236, 0.11236])
 auto_collect = true
+pickup_sound = ExtResource("3_pickup")
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=1899630969]
 texture = ExtResource("2_rnkdb")
