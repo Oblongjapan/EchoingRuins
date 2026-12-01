@@ -94,7 +94,6 @@ require_landing = true
 intro_dialogue = Array[ExtResource("story_text")]([SubResource("Resource_intro_alien"), SubResource("Resource_intro_boss")])
 click_cooldown = 1.0
 spawn_unlock_station = true
-unlock_station_cinematic = "Ch2Play"
 
 [node name="CollisionShape2D" parent="BossFightTrigger" index="0"]
 shape = SubResource("RectangleShape2D_hwp8w")

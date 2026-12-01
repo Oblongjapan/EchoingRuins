@@ -23,6 +23,8 @@ var _form := 0.0
 var _form_started := false
 var _target_parts: Dictionary = {}
 var _ghosts: Array[Dictionary] = []
+# Dissolving copies that stay where they are instead of following the active Character.
+var _standing: Array[Dictionary] = []
 var _strand_height := 24.0
 
 
@@ -36,11 +38,37 @@ func _ready() -> void:
 ## give the result to begin_shift(). Empty when there is nothing to dissolve. Besides Characters, anything with an
 ## `animated_sprite`, a `collision_shape` and a `_get_visible_body_rect()` works (see CutsceneBody).
 func capture(player: Node2D) -> Dictionary:
+	# Dissolving parts ride along on the active Character, so they have to leave it before it is replaced.
+	for entry in _ghosts:
+		var held: Node2D = entry["root"]
+		entry["origin"] = held.global_position
+		held.get_parent().remove_child(held)
 	var progress := 0.0
 	if player == _target:
 		if not _form_started:
 			return {}
 		progress = 1.0 - _form
+	return _make_ghost(player, progress)
+
+
+## Dissolves `player` where it stands, for a Character that disappears without a Shapeshift (a Shift Cancelled form
+## whose action is done). Call before it is freed.
+func dissolve_in_place(player: PlayerCharacter) -> void:
+	var ghost := _make_ghost(player, 0.0)
+	if ghost.is_empty() or player.get_parent() == null:
+		if not ghost.is_empty():
+			(ghost["root"] as Node).free()
+		return
+	var root: Node2D = ghost["root"]
+	player.get_parent().add_child(root)
+	root.global_position = ghost["origin"]
+	root.reset_physics_interpolation()
+	_standing.append(ghost)
+	_update_ghost(ghost)
+	set_process(true)
+
+
+func _make_ghost(player: Node2D, progress: float) -> Dictionary:
 	var origin := player.global_position
 	var root := Node2D.new()
 	root.z_index = _get_animated_sprite(player).z_index + 1
@@ -83,23 +111,28 @@ func begin_shift(ghost: Dictionary, player: Node2D, old_stays: bool) -> void:
 			(ghost["root"] as Node).free()
 		else:
 			_strand_height = minf(_strand_height, ghost["strand_height"])
-			add_child(ghost["root"])
-			(ghost["root"] as Node2D).global_position = ghost["origin"]
 			_ghosts.append(ghost)
-	# Every ghost follows the new Character from now on, since the old one is gone.
-	var new_origin := player.global_position
+	# Every ghost rides along on the new Character from now on, since the old one is gone. As its child it is moved
+	# and interpolated exactly like the Character, so it never shows up anywhere else.
 	for entry in _ghosts:
-		entry["offset"] = (entry["root"] as Node2D).global_position - new_origin
-		_update_ghost(entry, new_origin)
+		var root: Node2D = entry["root"]
+		player.add_child(root)
+		root.position = (entry["origin"] as Vector2) - player.global_position
+		root.reset_physics_interpolation()
+		_update_ghost(entry)
 	set_process(true)
-	_update_target(player.global_position)
+	_update_target()
 
 
 func _process(delta: float) -> void:
-	if _target == null or not is_instance_valid(_target) or not _target.is_inside_tree():
-		_clear()
+	_update_standing(delta)
+	if _target == null:
+		set_process(not _standing.is_empty())
 		return
-	var origin := _target.global_position
+	if not is_instance_valid(_target) or not _target.is_inside_tree():
+		_clear()
+		set_process(not _standing.is_empty())
+		return
 	var dissolving := false
 	for entry in _ghosts:
 		if entry["progress"] < 1.0:
@@ -119,23 +152,38 @@ func _process(delta: float) -> void:
 			(entry["root"] as Node).queue_free()
 			_ghosts.remove_at(i)
 			continue
-		_update_ghost(entry, origin)
-	_update_target(origin)
+		_update_ghost(entry)
+	_update_target()
 	if _form >= 1.0 and _ghosts.is_empty():
 		_release_target()
 		_target = null
-		set_process(false)
+		set_process(not _standing.is_empty())
 
 
-func _update_ghost(entry: Dictionary, target_origin: Vector2) -> void:
-	var root: Node2D = entry["root"]
-	root.global_position = target_origin + (entry["offset"] as Vector2)
+func _update_standing(delta: float) -> void:
+	for i in range(_standing.size() - 1, -1, -1):
+		var entry := _standing[i]
+		if not is_instance_valid(entry["root"]):
+			_standing.remove_at(i)
+			continue
+		entry["progress"] = minf(1.0, entry["progress"] + delta / DISSOLVE_SECONDS)
+		if entry["progress"] >= 1.0:
+			entry["alpha"] = maxf(0.0, entry["alpha"] - delta / FORM_SECONDS * 1.5)
+		if entry["alpha"] <= 0.0:
+			(entry["root"] as Node).queue_free()
+			_standing.remove_at(i)
+			continue
+		_update_ghost(entry)
+
+
+func _update_ghost(entry: Dictionary) -> void:
 	for part: Sprite2D in entry["parts"]:
-		_apply(part, entry["progress"], entry["alpha"], root.global_position + (entry["anchor"] as Vector2), entry["half_width"], entry["body_height"], 1.0)
+		var anchor := part.transform.affine_inverse() * (entry["anchor"] as Vector2)
+		_apply(part, entry["progress"], entry["alpha"], anchor, entry["half_width"], entry["body_height"], entry["strand_height"], 1.0)
 
 
-func _update_target(origin: Vector2) -> void:
-	var anchor := origin + Vector2(_target_body.get_center().x, _target_body.end.y)
+func _update_target() -> void:
+	var feet := _target.global_transform * Vector2(_target_body.get_center().x, _target_body.end.y)
 	var alpha := smoothstep(0.0, FORM_FADE_IN, _form) if _form_started else 0.0
 	for sprite in _get_sprites(_target):
 		if not sprite.is_visible_in_tree():
@@ -147,11 +195,13 @@ func _update_target(origin: Vector2) -> void:
 			material.shader = STRANDS_SHADER
 			sprite.material = material
 			_target_parts[sprite] = material
-		_apply(sprite, 1.0 - _form, alpha, anchor, _target_body.size.x * 0.5, _target_body.size.y, -1.0)
+		var anchor := (sprite as Node2D).global_transform.affine_inverse() * feet
+		_apply(sprite, 1.0 - _form, alpha, anchor, _target_body.size.x * 0.5, _target_body.size.y, _strand_height, -1.0)
 
 
+# `anchor` is the middle of the feet in the sprite's own coordinates, so the shader finds it wherever the sprite is drawn.
 # `spin_direction` is 1 for strands that climb (a Character leaving) and -1 for strands that come down (one arriving).
-func _apply(sprite: CanvasItem, progress: float, alpha: float, anchor: Vector2, half_width: float, body_height: float, spin_direction: float) -> void:
+func _apply(sprite: CanvasItem, progress: float, alpha: float, anchor: Vector2, half_width: float, body_height: float, strand_height: float, spin_direction: float) -> void:
 	var material := sprite.material as ShaderMaterial
 	var rect := _get_local_rect(sprite)
 	material.set_shader_parameter("progress", progress)
@@ -159,7 +209,7 @@ func _apply(sprite: CanvasItem, progress: float, alpha: float, anchor: Vector2, 
 	material.set_shader_parameter("anchor", anchor)
 	material.set_shader_parameter("half_width", maxf(half_width, 1.0))
 	material.set_shader_parameter("body_height", maxf(body_height, 1.0))
-	material.set_shader_parameter("strand_height", _strand_height)
+	material.set_shader_parameter("strand_height", strand_height)
 	material.set_shader_parameter("spin_direction", spin_direction)
 	material.set_shader_parameter("rect", Vector4(rect.position.x, rect.position.y, rect.size.x, rect.size.y))
 	material.set_shader_parameter("flip", -1.0 if sprite.get("flip_h") else 1.0)
@@ -176,7 +226,8 @@ func _clear() -> void:
 	_release_target()
 	_target = null
 	for entry in _ghosts:
-		(entry["root"] as Node).queue_free()
+		if is_instance_valid(entry["root"]):
+			(entry["root"] as Node).queue_free()
 	_ghosts.clear()
 	set_process(false)
 

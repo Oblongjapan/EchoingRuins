@@ -1,14 +1,15 @@
 class_name UnlockRobot
 extends Area2D
 ## A deactivated robot the player can interact with to unlock a Robot Form, like a defeated boss's Hack Moment.
-## Place it in a level and pick the type it unlocks. Using it turns the player into the Alien for a second, then plays
-## the SparkshiftCinematic animation picked in Cinematic Animation (one per Chapter). A Puzzle Number above 0
-## first plays that Minigame puzzle ("Puzzle1", "Puzzle2", ...), and the unlock only happens once the player has
-## solved it.
+## Place it in a level and pick the type it unlocks. Using it turns the player into the Alien for a second, fades the
+## screen to black and plays the SparkshiftCinematic animation of that robot (Scout, Warrior or Guardian, the Plus
+## forms use their base form's). The last frame is held, then the game fades back in with the player in the unlocked
+## form. A Puzzle Number above 0 first plays that Minigame puzzle ("Puzzle1", "Puzzle2", ...), and the unlock only
+## happens once the player has solved it.
 ##
 ## Scout, Warrior and Guardian make that Robot Form playable (the Scout upgrades the Alien). Warrior+ and Guardian+
 ## unlock the directional variants of that form's Action and Special. Generic doesn't add a form: it frees a Worker,
-## which counts as its own currency for GlobalTriggers.
+## which counts as its own currency for GlobalTriggers, and has no cinematic.
 
 signal unlocked(form: String)
 
@@ -17,6 +18,9 @@ enum Form { SCOUT, WARRIOR, GUARDIAN, WARRIOR_PLUS, GUARDIAN_PLUS, GENERIC }
 const MINIGAME_SCENE_PATH := "res://Scenes/Minigame/Minigame.tscn"
 const CINEMATIC_SCENE_PATH := "res://Scenes/BaseGame/UI/SparkshiftCinematic.tscn"
 const ENEMY_SCENE_PATH := "res://Scenes/BaseGame/Characters/Enemy.tscn"
+const SCOUT_ANIMATION := &"Scout"
+const WARRIOR_ANIMATION := &"Warrior"
+const GUARDIAN_ANIMATION := &"Guardian"
 const DANCE_ANIMATION := &"Dance"
 const ENEMY_SPRITESHEET := preload("res://Assets/Player/Enemy/Enemy spritesheet.png")
 const ROBOT_PILE_REGION := Rect2(0, 192, 32, 32)
@@ -30,8 +34,6 @@ const INACTIVE_MODULATE := Color(0.5, 0.5, 0.5)
 @export var form := Form.SCOUT
 ## 0 skips the Minigame; N plays the Minigame's 'Puzzle[N]' and has to be solved first.
 @export_range(0, 99, 1) var puzzle_number := 0
-## The SparkshiftCinematic animation to play, one per Chapter the station can be in.
-@export_enum("Ch1Play", "Ch2Play", "Ch3Play", "Ch4Play", "Ch5Play") var cinematic_animation := "Ch1Play"
 ## Generic robots only: once unlocked, the robot pile turns into the dancing Enemy sprite.
 @export var robot_dance := false
 ## Optional replacement texture; empty keeps the texture set on the scene's Sprite2D.
@@ -90,7 +92,16 @@ func _play_unlock() -> void:
 	_update_prompt()
 	if puzzle_number > 0:
 		await _play_puzzle()
-	await _play_cinematic()
+	var animation := _get_cinematic_animation()
+	if animation.is_empty():
+		_complete_unlock()
+	else:
+		await _play_cinematic(animation)
+	unlocked.emit(get_form_name())
+
+
+# Everything the unlock changes, done while the cinematic still covers the screen.
+func _complete_unlock() -> void:
 	_running = false
 	_unlocked = true
 	_players.clear()
@@ -98,7 +109,30 @@ func _play_unlock() -> void:
 	_show_activated_animation()
 	_apply_unlock()
 	Story.mark_station_unlocked(_get_station_key())
-	unlocked.emit(get_form_name())
+
+
+# The SparkshiftCinematic animation of the unlocked robot; Generic robots have none.
+func _get_cinematic_animation() -> StringName:
+	match form:
+		Form.SCOUT:
+			return SCOUT_ANIMATION
+		Form.WARRIOR, Form.WARRIOR_PLUS:
+			return WARRIOR_ANIMATION
+		Form.GUARDIAN, Form.GUARDIAN_PLUS:
+			return GUARDIAN_ANIMATION
+	return &""
+
+
+# The Character the player ends up as when the unlock is done; empty if the unlock doesn't add a form.
+func _get_unlocked_character_id() -> String:
+	match form:
+		Form.SCOUT:
+			return "scout"
+		Form.WARRIOR, Form.WARRIOR_PLUS:
+			return "warrior"
+		Form.GUARDIAN, Form.GUARDIAN_PLUS:
+			return "guardian"
+	return ""
 
 
 # Instantiates the Minigame scene on top of the paused game to play the puzzle. It dismisses itself and reports
@@ -115,25 +149,32 @@ func _play_puzzle() -> void:
 	get_tree().paused = false
 
 
-# The player turns into the Alien for a second, then the chosen SparkshiftCinematic animation plays on top of the
-# paused game.
-func _play_cinematic() -> void:
+# The player turns into the Alien for a second, then the screen fades to black over the paused game and the robot's
+# SparkshiftCinematic animation plays. Once it ends, the unlock is applied behind its held last frame and the game
+# fades back in, with the player in the unlocked form.
+func _play_cinematic(animation: StringName) -> void:
+	var cinematic := (load(CINEMATIC_SCENE_PATH) as PackedScene).instantiate() as SparkshiftCinematic
+	if not cinematic.has_animation(animation):
+		push_error("%s: SparkshiftCinematic has no animation named '%s'." % [get_path(), animation])
+		cinematic.free()
+		_complete_unlock()
+		return
+
 	var game := get_tree().get_first_node_in_group("game") as Game
 	if game != null:
-		await game.character_manager.play_alien_form(ALIEN_FORM_SECONDS)
+		game.character_manager.hold_alien_form()
+		await get_tree().create_timer(ALIEN_FORM_SECONDS).timeout
 
-	var cinematic := (load(CINEMATIC_SCENE_PATH) as PackedScene).instantiate()
-	var animation_player := cinematic.get_node("AnimationPlayer") as AnimationPlayer
-	if not animation_player.has_animation(cinematic_animation):
-		push_error("%s: SparkshiftCinematic has no animation named '%s'." % [get_path(), cinematic_animation])
-		cinematic.free()
-		return
 	var layer := _make_overlay_layer()
 	layer.add_child(cinematic)
 	get_tree().current_scene.add_child(layer)
 	get_tree().paused = true
-	animation_player.play(cinematic_animation)
-	await animation_player.animation_finished
+	await cinematic.fade_to_black()
+	await cinematic.play_unlock(animation)
+	_complete_unlock()
+	if game != null:
+		game.character_manager.release_alien_form(_get_unlocked_character_id())
+	await cinematic.fade_into_game()
 	layer.queue_free()
 	get_tree().paused = false
 

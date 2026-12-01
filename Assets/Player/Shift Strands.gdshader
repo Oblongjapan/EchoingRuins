@@ -7,7 +7,7 @@ shader_type canvas_item;
 uniform float progress : hint_range(0.0, 1.0) = 0.0;
 // Share of pixels that are drawn; the rest blink out at random, so a sprite fades by pixels instead of smoothly.
 uniform float alpha : hint_range(0.0, 1.0) = 1.0;
-// World position of the middle of the character's feet.
+// The middle of the character's feet, in the sprite's own coordinates.
 uniform vec2 anchor = vec2(0.0);
 uniform float half_width = 8.0;
 uniform float body_height = 16.0;
@@ -29,6 +29,7 @@ varying vec2 world_pos;
 varying vec2 axis_x;
 varying vec2 axis_y;
 varying vec4 tint;
+varying flat vec2 feet_world;
 
 float hash(vec2 p) {
 	return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453);
@@ -46,6 +47,7 @@ vec4 texel_at(sampler2D tex, vec2 uv, vec2 texel_size, vec2 sprite_pos, mat2 axe
 
 void vertex() {
 	tint = COLOR;
+	feet_world = (MODEL_MATRIX * vec4(anchor, 0.0, 1.0)).xy;
 	local_pos = VERTEX;
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 0.0, 1.0)).xy;
 	axis_x = MODEL_MATRIX[0].xy;
@@ -53,7 +55,7 @@ void vertex() {
 }
 
 void fragment() {
-	vec2 feet = floor(anchor);
+	vec2 feet = floor(feet_world);
 	float d = floor(world_pos.x) - feet.x + 0.5;
 	float h = feet.y - floor(world_pos.y) - 0.5;
 	float hn = clamp(h / strand_height, 0.0, 1.0);

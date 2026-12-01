@@ -44,8 +44,6 @@ const CAMERA_PAN_TIME := 1.0
 ## unlocking Hack Moment and unlocks the form below.
 @export var spawn_unlock_station := false
 @export var unlock_station_form := UnlockRobot.Form.WARRIOR_PLUS
-## The SparkshiftCinematic animation the station plays, one per Chapter.
-@export_enum("Ch1Play", "Ch2Play", "Ch3Play", "Ch4Play", "Ch5Play") var unlock_station_cinematic := "Ch1Play"
 ## StoryTriggers in the Room (with Manual Start) played after the final blow, for a boss with a story ending (MAJ).
 ## The first one whose Link ID is on plays.
 @export var outro_story_triggers: Array[NodePath] = []
@@ -148,7 +146,6 @@ func _restore_unlock_station() -> void:
 			return
 	var station := UNLOCK_ROBOT_SCENE.instantiate() as UnlockRobot
 	station.form = unlock_station_form
-	station.cinematic_animation = unlock_station_cinematic
 	get_parent().add_child(station)
 	station.global_position = ($BossSpawnPoint as Node2D).global_position
 
@@ -177,7 +174,6 @@ func _replace_boss_with_station(resting_boss: Node) -> void:
 		return
 	var station := UNLOCK_ROBOT_SCENE.instantiate() as UnlockRobot
 	station.form = unlock_station_form
-	station.cinematic_animation = unlock_station_cinematic
 	resting_boss.get_parent().add_child(station)
 	station.global_position = (resting_boss as Node2D).global_position
 	station.use_sprite_of(resting_boss.get("animated_sprite") as AnimatedSprite2D)

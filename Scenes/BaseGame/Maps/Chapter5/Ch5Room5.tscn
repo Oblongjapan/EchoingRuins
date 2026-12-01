@@ -65,7 +65,6 @@ script = ExtResource("lightning_script")
 [node name="UnlockRobot" parent="." unique_id=76506813 instance=ExtResource("6_ttbh2")]
 position = Vector2(104, 114)
 form = 5
-cinematic_animation = "Ch5Play"
 robot_dance = true
 activated_animation = &"Dance"
 
