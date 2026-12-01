@@ -64,6 +64,8 @@ var recording_trail: Array[Dictionary] = []
 var recording_sprite: AnimatedSprite2D
 var recording_sprite_offset := Vector2.ZERO
 var recording_hud: CanvasLayer
+# The twisting strands drawn over every Shapeshift; purely visual.
+var shift_strands: ShiftStrands
 var _shift_held := false
 var _shift_pending := false
 # Taps made while an earlier one is still flashing, shifted one after another so rapid taps each count.
@@ -76,6 +78,9 @@ var _debug_upgrades_enabled := false
 # While true the player is held in the Alien form by play_alien_form, so shifting is disabled.
 var _form_locked := false
 func _ready() -> void:
+	shift_strands = ShiftStrands.new()
+	shift_strands.is_shift_ongoing = func() -> bool: return _shift_pending
+	add_child(shift_strands)
 	recording_hud = CanvasLayer.new()
 	recording_hud.set_script(RECORDING_HUD_SCRIPT)
 	add_child(recording_hud)
@@ -432,11 +437,14 @@ func _shift_character() -> void:
 		inherited_velocity.y = SHIFT_JUMP_VELOCITY
 		_shift_jump_used = true
 	current_character_index = (current_character_index + 1) % loadout.size()
+	var previous_player := active_player
+	var previous_look := shift_strands.capture(previous_player)
 	_replace_player(
 		loadout[current_character_index],
 		active_player.global_position,
 		inherited_velocity,
 	)
+	shift_strands.begin_shift(previous_look, active_player, previous_player.lingering)
 	debug_menu.set_active_character(loadout[current_character_index])
 	_notify_character_ui()
 

@@ -59,6 +59,12 @@ enum SwitchMode {
 			_update_physics_processing()
 ## When on, the flames always reach their full length instead of being stopped by walls and platforms (boss rooms).
 @export var pierce_terrain := false
+## When on, the flames come out as soon as the level loads and stay out at full length, ignoring the player, overheating and linked switches.
+@export var always_on := false:
+	set(value):
+		always_on = value
+		if is_node_ready():
+			_update_physics_processing()
 ## One rendered clip with three sections: the start, a middle that loops while the fire burns, and a release that plays when the flames retract.
 @export var fire_sound: AudioStream
 ## Played when overheating forces the flames to retract. Defaults to res://Audio/SFX/Steam.wav when left empty.
@@ -335,10 +341,10 @@ func set_checkpoint_completed() -> void:
 
 # Switches also drive manual_trigger throwers, which otherwise only fire when a script calls ignite().
 func _is_forced_on() -> bool:
-	return _switches_pressed > 0 and switch_mode == SwitchMode.ALWAYS_ON_WHILE_ACTIVE
+	return always_on or (_switches_pressed > 0 and switch_mode == SwitchMode.ALWAYS_ON_WHILE_ACTIVE)
 
 func _is_forced_off() -> bool:
-	return _switches_pressed > 0 and switch_mode == SwitchMode.ALWAYS_OFF_WHILE_ACTIVE
+	return not always_on and _switches_pressed > 0 and switch_mode == SwitchMode.ALWAYS_OFF_WHILE_ACTIVE
 
 func _set_state(value: State) -> void:
 	if value != _state:

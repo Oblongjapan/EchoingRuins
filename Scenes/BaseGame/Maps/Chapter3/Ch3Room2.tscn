@@ -11,6 +11,7 @@
 [ext_resource type="Texture2D" uid="uid://dwfhgncdb68l6" path="res://Assets/Player/Enemy/Enemy spritesheet.png" id="10_jqw7s"]
 [ext_resource type="TileSet" uid="uid://7mkrt23k2ulc" path="res://Assets/Tilemaps/Objects/Hazards/LightningTrap.tres" id="hazard_tiles"]
 [ext_resource type="Script" uid="uid://djrd57of11tgm" path="res://Scripts/BaseGame/Objects/Hazards/LightningTrap.gd" id="lightning_script"]
+[ext_resource type="Script" path="res://Scripts/BaseGame/Objects/Hazards/FireCarpet.gd" id="fire_carpet_script"]
 
 [node name="MapSection2" type="Node2D" unique_id=1430627421]
 
@@ -34,9 +35,18 @@ tile_set = ExtResource("2_7gagc")
 [node name="Hazards" type="TileMapLayer" parent="." unique_id=1545506589]
 texture_filter = 3
 position = Vector2(16, 0)
-tile_map_data = PackedByteArray("AAAAACQABAAAAAAAAAABACQABAAAAAAAAAACACQABAAAAAAAAAAEACQABAAAAAAAAAAFACQABAAAAAAAAAAGACQABAAAAAAAAAA=")
 tile_set = ExtResource("hazard_tiles")
 script = ExtResource("lightning_script")
+
+[node name="FireCarpet" type="Node2D" parent="."]
+position = Vector2(16, 296)
+script = ExtResource("fire_carpet_script")
+thrower_count = 12
+
+[node name="FireCarpet2" type="Node2D" parent="."]
+position = Vector2(144, 296)
+script = ExtResource("fire_carpet_script")
+thrower_count = 12
 
 [node name="Switch" parent="." unique_id=602230310 instance=ExtResource("6_rol6e")]
 position = Vector2(0, 128)

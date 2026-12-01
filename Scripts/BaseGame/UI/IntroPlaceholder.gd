@@ -13,12 +13,13 @@ const IDLE_LOOP_MATCH_KEYS := 5
 @onready var _box: TextureRect = $TextureRect
 @onready var _arrow: Polygon2D = $ContinueArrow
 @onready var _background: Sprite2D = $Background
-@onready var _label: Label = $Label
-@onready var _box_icon: TextureRect = $TextureRect/Icon
+@onready var _label: Label = $TextureRect/Dialogue
 
 var _next_hold := 0
 var _waiting := false
 var _finished := false
+var _pages := PackedStringArray()
+var _page := 0
 var _frame_times: Array[float] = []
 var _frame_values: Array[int] = []
 var _idle_start := 0.0
@@ -26,8 +27,6 @@ var _idle_length := 0.0
 var _idle_elapsed := 0.0
 
 func _ready() -> void:
-	# Run after the AnimationPlayer so the label's vertical centering isn't overwritten by its position track.
-	process_priority = 100
 	_anim.animation_finished.connect(func(_name: StringName) -> void: _finished = true)
 	var animation := _anim.get_animation(_anim.autoplay)
 	var track := animation.find_track(^"Background:frame", Animation.TYPE_VALUE)
@@ -39,7 +38,6 @@ func _ready() -> void:
 	flash.tween_property(_arrow, "modulate:a", 1.0, 0.4)
 
 func _process(delta: float) -> void:
-	_center_label_on_box()
 	if _waiting:
 		_idle_elapsed += delta
 		_update_idle_background()
@@ -49,19 +47,15 @@ func _process(delta: float) -> void:
 	if _anim.current_animation_position >= HOLD_TIMES[_next_hold]:
 		_hold()
 
-# The label shrinks to fit its text, so its vertical alignment can't center it; position it on the box instead.
-func _center_label_on_box() -> void:
-	# Only the dialogue box (the one showing the icon) is centered; the intro cards keep their authored positions.
-	if not _box_icon.visible:
-		return
-	var box_center_y := _box.position.y + _box.size.y * _box.scale.y / 2.0
-	_label.position.y = roundf(box_center_y - _label.size.y * _label.scale.y / 2.0)
-
 func _hold() -> void:
 	_anim.pause()
 	_arrow.position = _box.position + _box.size * _box.scale - ARROW_INSET
 	_arrow.show()
 	_waiting = true
+	# Text that doesn't fit the dialogue box is split into pages that each wait for a button press.
+	_pages = TextPaginator.split(_label, _label.text)
+	_page = 0
+	_label.text = _pages[0]
 	_start_idle_background(_anim.current_animation_position)
 
 # While paused, loop a repeated sequence of background frames around the hold point.
@@ -128,6 +122,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	get_viewport().set_input_as_handled()
 	if _waiting:
+		if _page < _pages.size() - 1:
+			_page += 1
+			_label.text = _pages[_page]
+			return
 		_next_hold += 1
 		_arrow.hide()
 		if _next_hold < HOLD_TIMES.size():

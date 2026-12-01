@@ -6,9 +6,10 @@
 [ext_resource type="Texture2D" uid="uid://dag8cegjvg2pw" path="res://Assets/Tilemaps/Intro Cinematic/Small scanner ICon.png" id="4_5gigb"]
 [ext_resource type="Texture2D" uid="uid://cw4bnv1q0kfjp" path="res://Assets/Tilemaps/UI/In Game Text Box.png" id="4_q6wyh"]
 [ext_resource type="Texture2D" uid="uid://bdauprjqx4nhp" path="res://Assets/Tilemaps/Intro Cinematic/Spaceship.png" id="4_tr8lc"]
-[ext_resource type="Texture2D" uid="uid://sukotdyjfiet" path="res://Assets/Tilemaps/Intro Cinematic/Intro Alien Icon.png" id="5_knm56"]
+[ext_resource type="Texture2D" uid="uid://cdrs40wkjf2d0" path="res://Assets/Tilemaps/UI/Speaker Icons.png" id="5_knm56"]
 [ext_resource type="Texture2D" uid="uid://rtffolp2wdg3" path="res://Assets/Tilemaps/UI/Chapter reveal.png" id="5_q6wyh"]
 [ext_resource type="FontFile" uid="uid://csabjox63clyu" path="res://Assets/Fonts/AGoblinAppears-o2aV.ttf" id="7_jbgv3"]
+[ext_resource type="FontFile" uid="uid://cicnfrefjud1q" path="res://Assets/Fonts/Ithaca-LVB75.ttf" id="8_ithaca"]
 [ext_resource type="Texture2D" uid="uid://dp7enahnav3ei" path="res://Assets/Tilemaps/Intro Cinematic/Cinematic Fadeout.png" id="10_cra3x"]
 
 [sub_resource type="Animation" id="Animation_5gigb"]
@@ -69,24 +70,10 @@ tracks/4/path = NodePath("Label:text")
 tracks/4/interp = 1
 tracks/4/loop_wrap = true
 tracks/4/keys = {
-"times": PackedFloat32Array(0, 10.023609, 18.11964, 22.025412, 26.021782, 30.011074, 33.9962, 37.93706, 42.069344),
-"transitions": PackedFloat32Array(1.5691671, 1, 1, 1, 1, 1, 1, 1, 1),
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1.5691671),
 "update": 1,
-"values": ["G a l a x y : M W - X 0 8 ", "P l a n e t : 3
-L a s t  V i s i t : 1000 Y e a r s
-L a s t K n o w n  I n h a b i t a n t s: 
-I n t e l l i g e n t  L i f e ", "H m m.  I  s h o u l d  
-b e   a b l e   t o  d e t e c t 
-s i g n s   o f   l i f e  
-f r o m  h e r e.", "I t's   o n l y 
-d e t e c t ing 
-t e c h n o l o g y.  
-S t r a n g e...", "O u r  s i m u l a t i o n s  a l l     
- p r e d i c t e d   t h a t  t h e 
- s p e c i e s   w o u l d   s t i l l  
- b e   t h r i v i n g.", " W a s   t h e r e   a   t h r e a t   t h a t   w e   m i s s e d ?", "P e r h a p s   t h i s   c o u l d 
-b e   a   C o d e   O m e g a .", "E i t h e r  w a y,  my 
-d i r e c t i v e   i s   c l e a r .", "I  m u s t  i n v e s t i g a t e  any  p o t e n t i a l  t h r e a t   t o   t h e  u n i v e r s e."]
+"values": ["G a l a x y : M W - X 0 8 "]
 }
 tracks/5/type = "value"
 tracks/5/imported = false
@@ -95,10 +82,10 @@ tracks/5/path = NodePath("Label:visible")
 tracks/5/interp = 1
 tracks/5/loop_wrap = true
 tracks/5/keys = {
-"times": PackedFloat32Array(0.0666666, 9.95, 10.08, 18.03, 18.2, 21.98, 22.1, 25.98, 26.1, 46.09767),
-"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"times": PackedFloat32Array(0.0666666, 9.95),
+"transitions": PackedFloat32Array(1, 1),
 "update": 1,
-"values": [true, false, true, false, true, false, true, false, true, false]
+"values": [true, false]
 }
 tracks/6/type = "value"
 tracks/6/imported = false
@@ -146,7 +133,7 @@ tracks/9/keys = {
 "times": PackedFloat32Array(0, 9.986929, 9.99051, 14.206237, 18.116524, 18.123238),
 "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1),
 "update": 0,
-"values": [Vector2(0.47821507, 0.47821507), Vector2(0.47821507, 0.47821507), Vector2(0.54, 0.54), Vector2(0.54, 0.54), Vector2(0.54, 0.54), Vector2(0.7608082, 0.54)]
+"values": [Vector2(0.47821507, 0.47821507), Vector2(0.47821507, 0.47821507), Vector2(1, 1), Vector2(1, 1), Vector2(1, 1), Vector2(1, 1)]
 }
 tracks/10/type = "value"
 tracks/10/imported = false
@@ -170,7 +157,7 @@ tracks/11/keys = {
 "times": PackedFloat32Array(0, 9.987931, 9.99051, 14.190298, 18.116526, 18.123238),
 "transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1),
 "update": 0,
-"values": [Vector2(52.000004, 3.0000007), Vector2(52.000004, 3.0000007), Vector2(51.000004, 6.0000005), Vector2(51.000004, 6.0000005), Vector2(51.000004, 6.0000005), Vector2(41.000004, 115.00001)]
+"values": [Vector2(52.000004, 3.0000007), Vector2(52.000004, 3.0000007), Vector2(24, 0), Vector2(24, 0), Vector2(24, 0), Vector2(24, 96)]
 }
 tracks/12/type = "value"
 tracks/12/imported = false
@@ -182,7 +169,7 @@ tracks/12/keys = {
 "times": PackedFloat32Array(18.123238),
 "transitions": PackedFloat32Array(1),
 "update": 0,
-"values": [Vector2(6.571953, 7.4073935)]
+"values": [Vector2(24, 24)]
 }
 tracks/13/type = "value"
 tracks/13/imported = false
@@ -191,10 +178,10 @@ tracks/13/path = NodePath("Label:position")
 tracks/13/interp = 1
 tracks/13/loop_wrap = true
 tracks/13/keys = {
-"times": PackedFloat32Array(0, 9.978307, 9.993275, 9.996466, 18.041876, 18.105215, 18.114292, 22.023552, 22.025316, 26.021482, 26.021875, 47.98951),
-"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1),
+"times": PackedFloat32Array(0, 9.978307, 9.993275, 9.996466),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
 "update": 0,
-"values": [Vector2(60, 10), Vector2(60, 10), Vector2(66, 10), Vector2(60.999996, 10), Vector2(60.999996, 10), Vector2(60.999996, 10), Vector2(73, 119), Vector2(73, 119), Vector2(80, 119), Vector2(80, 119), Vector2(73, 119), Vector2(73, 119)]
+"values": [Vector2(60, 10), Vector2(60, 10), Vector2(66, 10), Vector2(60.999996, 10)]
 }
 tracks/14/type = "value"
 tracks/14/imported = false
@@ -215,10 +202,10 @@ tracks/15/path = NodePath("Label:custom_maximum_size")
 tracks/15/interp = 1
 tracks/15/loop_wrap = true
 tracks/15/keys = {
-"times": PackedFloat32Array(10.020247, 18.11613, 18.122986),
-"transitions": PackedFloat32Array(1, 1, 1),
+"times": PackedFloat32Array(10.020247),
+"transitions": PackedFloat32Array(1),
 "update": 0,
-"values": [Vector2(75, 36), Vector2(75, 30), Vector2(56, 30)]
+"values": [Vector2(75, 36)]
 }
 tracks/16/type = "value"
 tracks/16/imported = false
@@ -227,10 +214,10 @@ tracks/16/path = NodePath("Label:theme_override_font_sizes/font_size")
 tracks/16/interp = 1
 tracks/16/loop_wrap = true
 tracks/16/keys = {
-"times": PackedFloat32Array(-0.28423575, 0, 9.988699, 18.096073, 18.120996, 47.973713),
-"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1),
+"times": PackedFloat32Array(-0.28423575, 0, 9.988699),
+"transitions": PackedFloat32Array(1, 1, 1),
 "update": 1,
-"values": [2, 3, 2, 6, 2, 3]
+"values": [2, 3, 2]
 }
 tracks/17/type = "value"
 tracks/17/imported = false
@@ -291,6 +278,69 @@ tracks/21/keys = {
 "transitions": PackedFloat32Array(1, 1),
 "update": 1,
 "values": [false, true]
+}
+tracks/22/type = "value"
+tracks/22/imported = false
+tracks/22/enabled = true
+tracks/22/path = NodePath("TextureRect/Dialogue:text")
+tracks/22/interp = 1
+tracks/22/loop_wrap = true
+tracks/22/keys = {
+"times": PackedFloat32Array(18.11964, 22.025412, 26.021782, 30.011074, 33.9962, 37.93706, 42.069344),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1),
+"update": 1,
+"values": ["Hmm. I should be able to detect signs of life from here.", "It's only detecting technology. Strange...", "Our simulations all predicted that the species would still be thriving.", "Was there a threat that we missed?", "Perhaps this could be a Code Omega.", "Either way, my directive is clear.", "I must investigate any potential threat to the universe."]
+}
+tracks/23/type = "value"
+tracks/23/imported = false
+tracks/23/enabled = true
+tracks/23/path = NodePath("TextureRect/Dialogue:visible")
+tracks/23/interp = 1
+tracks/23/loop_wrap = true
+tracks/23/keys = {
+"times": PackedFloat32Array(0, 18.2, 21.98, 22.1, 25.98, 26.1, 46.09767),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1),
+"update": 1,
+"values": [false, true, false, true, false, true, false]
+}
+tracks/24/type = "value"
+tracks/24/imported = false
+tracks/24/enabled = true
+tracks/24/path = NodePath("TextureRect:z_index")
+tracks/24/interp = 1
+tracks/24/loop_wrap = true
+tracks/24/keys = {
+"times": PackedFloat32Array(0, 18.123238),
+"transitions": PackedFloat32Array(1, 1),
+"update": 1,
+"values": [0, 1]
+}
+tracks/25/type = "value"
+tracks/25/imported = false
+tracks/25/enabled = true
+tracks/25/path = NodePath("TextureRect/Info:text")
+tracks/25/interp = 1
+tracks/25/loop_wrap = true
+tracks/25/keys = {
+"times": PackedFloat32Array(10.023609),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": ["Planet: 3
+Last Visit: 1000 Years
+Last Known Inhabitants:
+Intelligent Life"]
+}
+tracks/26/type = "value"
+tracks/26/imported = false
+tracks/26/enabled = true
+tracks/26/path = NodePath("TextureRect/Info:visible")
+tracks/26/interp = 1
+tracks/26/loop_wrap = true
+tracks/26/keys = {
+"times": PackedFloat32Array(0, 10.08, 18.03),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 1,
+"values": [false, true, false]
 }
 
 [sub_resource type="Animation" id="Animation_q6wyh"]
@@ -608,16 +658,47 @@ scale = Vector2(0.5736584, 0.5736584)
 texture = ExtResource("4_q6wyh")
 stretch_mode = 4
 
-[node name="Icon" type="TextureRect" parent="TextureRect" unique_id=1500862148]
+[node name="Icon" type="Sprite2D" parent="TextureRect" unique_id=1500862148]
 visible = false
-layout_mode = 0
-offset_left = 6.571953
-offset_top = 7.4073935
-offset_right = 46.571953
-offset_bottom = 47.407394
-scale = Vector2(1.5578247, 2.1208892)
+position = Vector2(24, 24)
 texture = ExtResource("5_knm56")
-stretch_mode = 2
+hframes = 3
+vframes = 2
+frame = 3
+
+[node name="Dialogue" type="Label" parent="TextureRect" unique_id=1873620451]
+visible = false
+z_index = 99
+custom_minimum_size = Vector2(62, 36)
+custom_maximum_size = Vector2(62, 36)
+layout_mode = 0
+offset_left = 42.0
+offset_top = 7.0
+offset_right = 104.0
+offset_bottom = 43.0
+theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
+theme_override_constants/line_spacing = 0
+theme_override_fonts/font = ExtResource("8_ithaca")
+theme_override_font_sizes/font_size = 8
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="Info" type="Label" parent="TextureRect" unique_id=1492837560]
+visible = false
+z_index = 99
+custom_minimum_size = Vector2(96, 36)
+custom_maximum_size = Vector2(96, 36)
+layout_mode = 0
+offset_left = 8.0
+offset_top = 7.0
+offset_right = 104.0
+offset_bottom = 43.0
+theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
+theme_override_constants/line_spacing = 0
+theme_override_fonts/font = ExtResource("8_ithaca")
+theme_override_font_sizes/font_size = 8
+vertical_alignment = 1
+autowrap_mode = 3
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1007185703]
 libraries/ = SubResource("AnimationLibrary_knm56")

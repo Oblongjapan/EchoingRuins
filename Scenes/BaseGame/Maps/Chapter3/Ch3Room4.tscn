@@ -10,7 +10,7 @@
 [ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Interactables/UnblockerMagnet.tscn" id="10_qljwp"]
 [ext_resource type="TileSet" uid="uid://7mkrt23k2ulc" path="res://Assets/Tilemaps/Objects/Hazards/LightningTrap.tres" id="hazard_tiles"]
 [ext_resource type="Script" uid="uid://djrd57of11tgm" path="res://Scripts/BaseGame/Objects/Hazards/LightningTrap.gd" id="lightning_script"]
-[ext_resource type="TileSet" uid="uid://b5p0ovw0nhw7c" path="res://Terrains.tres" id="terrain_shared"]
+[ext_resource type="Script" path="res://Scripts/BaseGame/Objects/Hazards/FireCarpet.gd" id="fire_carpet_script"][ext_resource type="TileSet" uid="uid://b5p0ovw0nhw7c" path="res://Terrains.tres" id="terrain_shared"]
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_background"]
 texture = ExtResource("1_qffvm")
@@ -68,9 +68,13 @@ tile_set = ExtResource("terrain_shared")
 
 [node name="Hazards" type="TileMapLayer" parent="." unique_id=523245357]
 texture_filter = 3
-tile_map_data = PackedByteArray("AAABABEABAAAAAAAAAACABEABAAAAAAAAAADABEABAAAAAAAAAA=")
 tile_set = ExtResource("hazard_tiles")
 script = ExtResource("lightning_script")
+
+[node name="FireCarpet" type="Node2D" parent="."]
+position = Vector2(32, 136)
+script = ExtResource("fire_carpet_script")
+thrower_count = 12
 
 [node name="Ladder" parent="." unique_id=940584332 instance=ExtResource("5_1xti8")]
 position = Vector2(144, 128)
