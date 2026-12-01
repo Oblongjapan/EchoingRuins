@@ -19,7 +19,7 @@ const TOGGLE_HIT_COOLDOWN_MSEC := 250
 		hit_to_activate = value
 		if is_node_ready():
 			_update_variant()
-## How long a hit switch stays active after being hit (or a stepped switch after being left, with Timed Step). Ignored in toggle mode.
+## How long a hit switch stays active after being hit (or a stepped switch after being left, with Timed Step). A hit switch ignores further hits until this runs out. Ignored in toggle mode.
 @export_range(0.1, 60.0, 0.1, "suffix:s") var active_duration := FORCE_SWITCH_ACTIVE_DURATION
 ## A stepped-on switch stays active for active_duration after the last body leaves it, instead of releasing immediately. Stepping on it again restarts the timer. Ignored for hit and toggle switches.
 @export var timed_step := false
@@ -130,6 +130,8 @@ func activate() -> void:
 		if now >= _next_toggle_msec:
 			_next_toggle_msec = now + TOGGLE_HIT_COOLDOWN_MSEC
 			_set_pressed(not _pressed)
+		return
+	if _pressed:
 		return
 	_set_pressed(true)
 	_active_timer.start(active_duration)

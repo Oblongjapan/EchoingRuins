@@ -39,6 +39,8 @@ var _persistent_switch_links := {}
 var _unlocked_stations := {}
 var _defeated_bosses := {}
 var _collected_artifacts := {}
+var _used_key_objects := {}
+var _revealed_chapters := {}
 
 
 func _ready() -> void:
@@ -55,6 +57,10 @@ func _ready() -> void:
 		_defeated_bosses[key] = true
 	for key: String in data.get("collected_artifacts", []):
 		_collected_artifacts[key] = true
+	for key: String in data.get("used_key_objects", []):
+		_used_key_objects[key] = true
+	for key: String in data.get("revealed_chapters", []):
+		_revealed_chapters[key] = true
 	quick_travel_unlocked = bool(data.get("quick_travel_unlocked", false))
 
 
@@ -135,6 +141,29 @@ func mark_artifact_collected(key: String) -> void:
 	_save_progress()
 
 
+func has_key_object_used(key: String) -> bool:
+	return _used_key_objects.has(key)
+
+
+## Remembers that a KeyDoor was opened, and the Carryable that opened it, so neither comes back after Continue.
+func mark_key_object_used(key: String) -> void:
+	if _used_key_objects.has(key):
+		return
+	_used_key_objects[key] = true
+	_save_progress()
+
+
+func has_chapter_revealed(key: String) -> bool:
+	return _revealed_chapters.has(key)
+
+
+func mark_chapter_revealed(key: String) -> void:
+	if _revealed_chapters.has(key):
+		return
+	_revealed_chapters[key] = true
+	_save_progress()
+
+
 func restore_active_links() -> void:
 	for link_id: int in _active_links:
 		for target in get_tree().get_nodes_in_group(Door.LINK_GROUP_PREFIX + str(link_id)):
@@ -148,6 +177,8 @@ func reset() -> void:
 	_unlocked_stations.clear()
 	_defeated_bosses.clear()
 	_collected_artifacts.clear()
+	_used_key_objects.clear()
+	_revealed_chapters.clear()
 	quick_travel_unlocked = false
 	Economy.reset_story_progress()
 	_save_progress()
@@ -172,6 +203,12 @@ func _save_progress() -> void:
 	var collected_artifacts: Array[String] = []
 	for key: String in _collected_artifacts:
 		collected_artifacts.append(key)
+	var used_key_objects: Array[String] = []
+	for key: String in _used_key_objects:
+		used_key_objects.append(key)
+	var revealed_chapters: Array[String] = []
+	for key: String in _revealed_chapters:
+		revealed_chapters.append(key)
 	ProgressSave.save_story_data({
 		"active_links": active_links,
 		"played_triggers": played_triggers,
@@ -179,5 +216,7 @@ func _save_progress() -> void:
 		"unlocked_stations": unlocked_stations,
 		"defeated_bosses": defeated_bosses,
 		"collected_artifacts": collected_artifacts,
+		"used_key_objects": used_key_objects,
+		"revealed_chapters": revealed_chapters,
 		"quick_travel_unlocked": quick_travel_unlocked,
 	})

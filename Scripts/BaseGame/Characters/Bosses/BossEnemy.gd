@@ -30,11 +30,10 @@ const SLOWED_MODULATE := Color(0.6, 0.8, 1.0)
 @export_group("Boss")
 @export_range(1, 100, 1) var max_health := 7
 @export var gravity_scale := 0.9
-## Seconds a projectile hit slows the boss and doubles the damage of standard attacks.
+## Seconds a projectile hit slows the boss.
 @export var slow_duration := 3.0
 ## Speed multiplier while slowed.
-@export_range(0.1, 1.0, 0.05) var slow_time_scale := 0.5
-@export_range(1, 10, 1) var slowed_damage_multiplier := 2
+@export_range(0.1, 1.0, 0.05) var slow_time_scale := 0.75
 ## Management tileset Speaker tile shown while this boss talks in the intro dialogue.
 @export_range(22, 26, 1) var speaker_frame: int = Frames.SPEAKER_WARRIOR
 ## Whether touching the boss hurts the player.
@@ -42,7 +41,8 @@ const SLOWED_MODULATE := Color(0.6, 0.8, 1.0)
 @export_group("")
 
 @onready var animated_sprite: AnimatedSprite2D = $AnimatedSprite2D
-@onready var indicator: ColorRect = $StateIndicator
+## Optional placeholder rectangle for boss states; a boss scene without a StateIndicator node shows none.
+@onready var indicator: ColorRect = get_node_or_null("StateIndicator")
 @onready var contact_hitbox: Area2D = $ContactHitbox
 
 var _damage_audio: AudioStreamPlayer2D
@@ -130,7 +130,7 @@ func _receive_damage(amount: int, source: Node) -> void:
 	if not in_combat or is_defeated:
 		return
 	_damage_audio.play()
-	health -= amount * (slowed_damage_multiplier if is_slowed() else 1)
+	health -= amount
 	if health <= 0:
 		health = 0
 		is_defeated = true
@@ -144,11 +144,15 @@ func _receive_damage(amount: int, source: Node) -> void:
 		_pulse_indicator(INDICATOR_ORANGE, HURT_FLASH_DURATION)
 
 # The boss damages the player on contact, except while the player's own Warrior attack is active:
-# then the player's attack lands first.
+# then the player's attack lands first. A Shift Cancelled form has no such priority: touching the boss ends its action.
 func _apply_contact_damage() -> void:
-	for body in contact_hitbox.get_overlapping_bodies():
+	_hurt_players_in(contact_hitbox)
+
+# Hits every player overlapping `area`, with the same priority rule as the contact hitbox.
+func _hurt_players_in(area: Area2D) -> void:
+	for body in area.get_overlapping_bodies():
 		var player := body as PlayerCharacter
-		if player == null or player.replaying or player.is_attacking():
+		if player == null or player.replaying or (player.is_attacking() and not player.lingering):
 			continue
 		player.take_hit(self)
 
@@ -178,6 +182,8 @@ func _ignore_players() -> void:
 
 func _show_indicator(color: Color) -> void:
 	_stop_indicator()
+	if indicator == null:
+		return
 	indicator.color = color
 	indicator.visible = true
 
@@ -212,9 +218,12 @@ func _stop_indicator() -> void:
 	if _indicator_tween != null:
 		_indicator_tween.kill()
 		_indicator_tween = null
-	indicator.visible = false
+	if indicator != null:
+		indicator.visible = false
 
 func _pulse_indicator(color: Color, duration: float) -> void:
+	if indicator == null:
+		return
 	_show_indicator(color)
 	_indicator_tween = create_tween()
 	_indicator_tween.tween_interval(duration)

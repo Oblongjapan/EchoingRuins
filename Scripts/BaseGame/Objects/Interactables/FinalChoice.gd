@@ -78,6 +78,7 @@ func _ask() -> void:
 	_update_prompt()
 	var better_way := Economy.workers_unlocked >= workers_required
 	var explainer := TUTORIAL_SCENE.instantiate()
+	explainer.add_to_group(StoryPlayer.TEXT_BOX_GROUP)
 	add_child(explainer)
 	get_tree().paused = true
 	var confirmed: bool = await explainer.ask_choice(

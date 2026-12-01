@@ -19,6 +19,9 @@ var _unlocked := false
 
 
 func _ready() -> void:
+	if Story.has_key_object_used(str(get_path())):
+		queue_free()
+		return
 	add_to_group("key_door")
 
 
@@ -32,6 +35,8 @@ func try_unlock(carryable: Carryable, touch_point := Vector2.INF) -> bool:
 	if not can_unlock(carryable, touch_point):
 		return false
 	_unlocked = true
+	Story.mark_key_object_used(str(get_path()))
+	Story.mark_key_object_used(str(carryable.get_path()))
 	_play_unlock(carryable)
 	return true
 
@@ -56,5 +61,5 @@ func _play_unlock(carryable: Carryable) -> void:
 		fade.tween_property(carryable, "modulate:a", 0.0, FADE_TIME)
 	await fade.finished
 	if is_instance_valid(carryable):
-		carryable.queue_free()
+		carryable.consume()
 	queue_free()

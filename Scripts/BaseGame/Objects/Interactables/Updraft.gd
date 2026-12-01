@@ -58,6 +58,14 @@ enum SwitchMode {
 	set(value):
 		high_power = value
 		queue_redraw()
+## A purely visual current for effects such as a boss's air current: only the gust is drawn (no vent), it passes
+## through everything, and it doesn't act on players or shields. Its length is gust_length.
+@export var gust_only := false:
+	set(value):
+		gust_only = value
+		queue_redraw()
+## The length in pixels of a gust_only current.
+@export var gust_length := 96.0
 @export_group("Switch Link")
 ## Switches with the same link ID turn this updraft on or off. Leave empty for an updraft that is always on.
 @export var link_id: StringName = &""
@@ -81,6 +89,8 @@ var _overlap := PhysicsShapeQueryParameters2D.new()
 
 func _ready() -> void:
 	if Engine.is_editor_hint():
+		return
+	if gust_only:
 		return
 	add_to_group(GROUP)
 	# Runs before the players so they see this frame's current.
@@ -110,6 +120,11 @@ func is_on() -> bool:
 
 func _physics_process(delta: float) -> void:
 	if Engine.is_editor_hint():
+		return
+	if gust_only:
+		_length = move_toward(_length, gust_length, GROWTH_SPEED * delta)
+		_anim_time += delta
+		queue_redraw()
 		return
 	var target := 0.0
 	if is_on():
@@ -276,10 +291,11 @@ func _lift_players(space: PhysicsDirectSpaceState2D) -> void:
 
 func _draw() -> void:
 	var width := _width()
-	draw_rect(Rect2(-width / 2.0, -TILE_SIZE / 2.0, width, TILE_SIZE), VENT_COLOR)
-	for slat in range(1, width_tiles * 4):
-		var x := -width / 2.0 + slat * TILE_SIZE / 4.0
-		draw_line(Vector2(x, -TILE_SIZE / 2.0 + 3.0), Vector2(x, TILE_SIZE / 2.0 - 3.0), SLAT_COLOR)
+	if not gust_only:
+		draw_rect(Rect2(-width / 2.0, -TILE_SIZE / 2.0, width, TILE_SIZE), VENT_COLOR)
+		for slat in range(1, width_tiles * 4):
+			var x := -width / 2.0 + slat * TILE_SIZE / 4.0
+			draw_line(Vector2(x, -TILE_SIZE / 2.0 + 3.0), Vector2(x, TILE_SIZE / 2.0 - 3.0), SLAT_COLOR)
 	var length := float(length_tiles * TILE_SIZE) if Engine.is_editor_hint() else _length
 	if length < 1.0:
 		return

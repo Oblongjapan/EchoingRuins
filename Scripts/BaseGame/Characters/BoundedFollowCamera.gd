@@ -9,6 +9,11 @@ extends Camera2D
 ## Bounds must be at least as large as the view (viewport size / zoom) everywhere.
 
 const HOLE_PREFIX := "Hole"
+# A clamped view center that moves farther than JUMP_MIN_DISTANCE (but not past JUMP_MAX_DISTANCE, which is a
+# teleport) in one physics frame is a jump; it glides at JUMP_GLIDE_SPEED pixels per second instead.
+const JUMP_MIN_DISTANCE := 24.0
+const JUMP_MAX_DISTANCE := 300.0
+const JUMP_GLIDE_SPEED := 480.0
 
 @export var target: Node2D
 @export var boundary_polygon: Node2D
@@ -19,6 +24,8 @@ var _regions: Array[PackedVector2Array] = []
 var _holes: Array[PackedVector2Array] = []
 var _built_for_half_view := Vector2.ZERO
 var _built_for_boundary: Node2D
+var _eased_center := Vector2.ZERO
+var _has_eased_center := false
 
 
 func _ready() -> void:
@@ -50,11 +57,13 @@ func pan_to(view_center: Vector2, duration: float) -> void:
 	await tween.finished
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_INHERIT
 	reset_physics_interpolation()
+	_has_eased_center = false
 
 
 ## Rebuilds the cached camera area. Call after editing the boundary polygons at runtime.
 func refresh_bounds() -> void:
 	_built_for_boundary = null
+	_has_eased_center = false
 
 
 func _follow(delta: float, snap: bool) -> void:
@@ -62,7 +71,7 @@ func _follow(delta: float, snap: bool) -> void:
 		return
 	_ensure_regions()
 	# The view is centered on global_position + offset, so that is the point that gets clamped.
-	var view_center: Vector2 = _clamp_to_bounds(target.global_position + offset)
+	var view_center: Vector2 = _ease_jumps(_clamp_to_bounds(target.global_position + offset), delta, snap)
 	var desired_global: Vector2 = view_center - offset
 	if snap:
 		global_position = desired_global
@@ -71,6 +80,21 @@ func _follow(delta: float, snap: bool) -> void:
 	# Exponential weight keeps the follow speed independent of the physics rate.
 	var weight: float = 1.0 - exp(-follow_speed * delta)
 	global_position = global_position.lerp(desired_global, weight)
+
+
+# Clamping to the bounds flips between two far apart spots when the target is about equally far from both, like
+# in the corner of a hole. The view center then glides across at a fixed speed instead of popping across.
+func _ease_jumps(view_center: Vector2, delta: float, reset: bool) -> Vector2:
+	if reset or not _has_eased_center:
+		_eased_center = view_center
+		_has_eased_center = true
+		return view_center
+	var gap: float = _eased_center.distance_to(view_center)
+	if gap > JUMP_MIN_DISTANCE and gap <= JUMP_MAX_DISTANCE:
+		_eased_center = _eased_center.move_toward(view_center, JUMP_GLIDE_SPEED * delta)
+	else:
+		_eased_center = view_center
+	return _eased_center
 
 
 func _clamp_to_bounds(global_point: Vector2) -> Vector2:

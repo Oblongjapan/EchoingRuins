@@ -6,7 +6,7 @@
 [ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Interactables/KeyDoor.tscn" id="8_eu7ph"]
 [ext_resource type="PackedScene" uid="uid://dc7m00jaxjbp3" path="res://Scenes/BaseGame/Objects/Carryables/Carryable.tscn" id="9_xkfke"]
 [ext_resource type="PackedScene" uid="uid://p5qdcxkjhxyr" path="res://Scenes/BaseGame/Objects/Interactables/Door.tscn" id="10_xkfke"]
-[ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Collectibles/Collectible.tscn" id="11_nrhtl"]
+[ext_resource type="PackedScene" uid="uid://bmbgp6gep7cdg" path="res://Scenes/BaseGame/Objects/Collectibles/Collectible.tscn" id="11_nrhtl"]
 [ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Interactables/UnblockerMagnet.tscn" id="12_j2di0"]
 [ext_resource type="Texture2D" uid="uid://b8tfjwvtaf1le" path="res://Assets/Tilemaps/Objects/Collectibles/Lore Collectible7.png" id="12_xm3l5"]
 [ext_resource type="TileSet" uid="uid://b3tpgi4fg85uw" path="res://BGtile_set.tres" id="bg_tileset"]
@@ -50,19 +50,17 @@ forced_spawn_delay_2 = 1.2
 
 [node name="Switch" parent="." unique_id=602230310 instance=ExtResource("7_n3biy")]
 position = Vector2(112, 80)
-link_id = &"41"
-active_duration = 8.0
-timed_step = true
 
 [node name="KeyDoor" parent="." unique_id=839394695 instance=ExtResource("8_eu7ph")]
 position = Vector2(128, 112)
 link_id = &"41"
 
 [node name="Carryable" parent="." unique_id=1612209503 instance=ExtResource("9_xkfke")]
-position = Vector2(112, 88)
+position = Vector2(121, 87)
 link_id = &"41"
 auto_interact = true
-return_home_on_link_release = true
+carry_activates_link = true
+link_duration = 8.0
 
 [node name="Door" parent="." unique_id=71259409 instance=ExtResource("10_xkfke")]
 position = Vector2(316, 80)
@@ -74,7 +72,7 @@ position = Vector2(140, -2)
 sprite_texture = ExtResource("12_xm3l5")
 artifact_version = 1
 sprite_vframes = 9
-sprite_animated = true
+sprite_default_frame_duration = 0.166667
 sprite_frame_durations = Array[float]([0.3, 0.3, 0.05, 0.3, 0.1, 0.1, 0.1, 0.1, 0.4])
 
 [node name="UnblockerMagnet" parent="." unique_id=1530257911 instance=ExtResource("12_j2di0")]

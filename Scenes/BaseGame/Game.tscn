@@ -3855,6 +3855,14 @@ polygon = PackedVector2Array(396, 1505, 572, 1505, 572, 1841, 12, 1841, 12, 1505
 color = Color(0.2, 0.8, 1, 0.25)
 polygon = PackedVector2Array(-372, 400, -180, 400, -180, 464, 188, 464, 188, 736, 12, 736, 12, 640, -372, 640)
 
+[node name="Chapter2Room2ToChapter4Room1" type="Polygon2D" parent="CameraBounds" unique_id=1735202212]
+color = Color(0.2, 0.8, 1, 0.25)
+polygon = PackedVector2Array(-756, 798, -580, 798, -580, 1212, -756, 1212)
+
+[node name="Chapter2Room2ToChapter4Room1Left" type="Polygon2D" parent="CameraBounds" unique_id=1735202213]
+color = Color(0.2, 0.8, 1, 0.25)
+polygon = PackedVector2Array(-830, 1018, -580, 1018, -580, 1212, -830, 1212)
+
 [editable path="Chapter1/Checkpoint"]
 [editable path="Chapter1/Checkpoint2"]
 [editable path="Chapter1/Checkpoint3"]

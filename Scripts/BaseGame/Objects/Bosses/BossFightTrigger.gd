@@ -117,6 +117,9 @@ func _start_fight() -> void:
 		await Signal(boss, "intro_movement_finished")
 		blocker.queue_free()
 
+	if boss.has_method("prepare_intro"):
+		boss.call("prepare_intro", RoomUtil.get_active_player(get_tree()))
+
 	get_tree().paused = true
 	if game is Game:
 		var room := RoomUtil.get_room(self)

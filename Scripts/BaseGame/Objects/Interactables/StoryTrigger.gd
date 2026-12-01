@@ -17,6 +17,8 @@ extends Area2D
 ## BossFightTrigger does for its intro and outro.
 
 const MAX_TEXTS := 8
+## Every StoryTrigger in the running game is in this group.
+const GROUP := &"story_trigger"
 
 ## The area the player has to be in. The shape is centered on the StoryTrigger.
 @export var area_size := Vector2(48.0, 48.0):
@@ -67,6 +69,7 @@ func _ready() -> void:
 		return
 	collision_layer = 0
 	collision_mask = 1
+	add_to_group(GROUP)
 	_played = Story.has_trigger_played(_get_key())
 	if link_id > 0:
 		add_to_group(Door.LINK_GROUP_PREFIX + str(link_id))
@@ -81,6 +84,16 @@ func _exit_tree() -> void:
 ## Whether the Link ID is on and the StoryTrigger hasn't played yet.
 func is_available() -> bool:
 	return not _played and _is_link_active()
+
+
+## Whether the StoryTrigger is playing right now, or the player is standing in it and it is about to start.
+func is_playing_or_about_to_play() -> bool:
+	if _playing:
+		return true
+	if manual_start or not is_available():
+		return false
+	var player := RoomUtil.get_active_player(get_tree())
+	return player != null and overlaps_body(player)
 
 
 ## Plays the text and cutscene, then applies what happens when finished. Returns once everything is over.

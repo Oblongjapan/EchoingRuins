@@ -5,7 +5,7 @@
 [ext_resource type="Script" uid="uid://djrd57of11tgm" path="res://Scripts/BaseGame/Objects/Hazards/LightningTrap.gd" id="4_lightning"]
 [ext_resource type="PackedScene" uid="uid://vrxyb0yclnb8" path="res://Scenes/BaseGame/Objects/Interactables/FireThrower.tscn" id="5_wx7u0"]
 [ext_resource type="PackedScene" uid="uid://dsd7gtk3nr6st" path="res://Scenes/BaseGame/Objects/Interactables/UnlockRobot.tscn" id="6_rilva"]
-[ext_resource type="PackedScene" path="res://Scenes/BaseGame/Objects/Collectibles/Collectible.tscn" id="7_rilva"]
+[ext_resource type="PackedScene" uid="uid://bmbgp6gep7cdg" path="res://Scenes/BaseGame/Objects/Collectibles/Collectible.tscn" id="7_rilva"]
 [ext_resource type="Texture2D" uid="uid://b3bjafwnfhsyj" path="res://Assets/Player/Guardian/Guardian pile.png" id="8_guardian_pile"]
 [ext_resource type="Texture2D" uid="uid://oqtwwsh25eo" path="res://Assets/Tilemaps/Objects/Collectibles/Lore Collectible6.png" id="9_67ym1"]
 [ext_resource type="TileSet" uid="uid://7mkrt23k2ulc" path="res://Assets/Tilemaps/Objects/Hazards/LightningTrap.tres" id="hazard_tiles"]
@@ -18,7 +18,7 @@ text = "Hmmm. This model seems heavy and slow, but durable. Likely designed with
 
 [sub_resource type="Resource" id="Resource_guardian_2"]
 script = ExtResource("story_text")
-text = "The shield seems to have some interesting properties. It could likely be used as a platform, even when thrown."
+text = "The shield seems it could be used as a platform, even when thrown."
 
 [sub_resource type="Resource" id="Resource_guardian_3"]
 script = ExtResource("story_text")
@@ -32,17 +32,16 @@ text = "What's with the sub-agent? Can we at least go find my modified GR-DN? I'
 
 [sub_resource type="Resource" id="Resource_guardian_5"]
 script = ExtResource("story_text")
-text = "This 'sub-agent' should help us reach the Lower Blast Furnace. Hopefully it can help us piece together what happened here on gaia"
+text = "This 'sub-agent' should help us reach the Lower Blast Furnace. Hopefully it can help us piece together what happened here on GAIA"
 
 [sub_resource type="Resource" id="Resource_guardian_6"]
 script = ExtResource("story_text")
 frame = 1
 speaker = 3
 text = "
-
 The Guardian's Block Stance can stop hazards and enemies.
 
-The Shield Toss special can be used to provide a moving platform.
+The Shield Toss special can be used as a moving platform.
 
 
 You also unlocked the Shift Cancel Upgrade.
@@ -99,9 +98,8 @@ position = Vector2(-18, 25)
 sprite_texture = ExtResource("9_67ym1")
 artifact_version = 6
 sprite_vframes = 6
-sprite_animated = true
+sprite_default_frame_duration = 0.166667
 sprite_frame_durations = Array[float]([0.2, 0.2, 0.2, 0.2, 0.2, 0.2])
-auto_collect = true
 
 [node name="StoryTriggerGuardianUnlocked" parent="." unique_id=1781794691 instance=ExtResource("story_trigger")]
 position = Vector2(160, 136)
