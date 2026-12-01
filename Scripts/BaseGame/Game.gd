@@ -86,10 +86,12 @@ func _ready() -> void:
 	damage_audio = AudioStreamPlayer.new()
 	damage_audio.stream = TAKE_DAMAGE_SOUND
 	damage_audio.bus = &"SFX"
+	damage_audio.volume_db = SoundLevels.db(&"take_damage")
 	add_child(damage_audio)
 	dying_audio = AudioStreamPlayer.new()
 	dying_audio.stream = DYING_SOUND
 	dying_audio.bus = &"SFX"
+	dying_audio.volume_db = SoundLevels.db(&"dying")
 	add_child(dying_audio)
 	hud.set_health(health, MAX_HEALTH)
 	character_manager.character_changed.connect(hud.set_characters)

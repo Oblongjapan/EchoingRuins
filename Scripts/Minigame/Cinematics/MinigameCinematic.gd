@@ -29,6 +29,7 @@ var _shot_mode: Array[int] = [0, 0]
 @onready var _player: AnimationPlayer = $AnimationPlayer
 @onready var _button: Button = $DebugStarter/Button
 @onready var _puzzle_selector: OptionButton = $DebugStarter/OptionButton
+@onready var _maj_hack: AnimatedSprite2D = $MajHack
 
 
 func _ready() -> void:
@@ -36,6 +37,7 @@ func _ready() -> void:
 	_vfx = [$LeftHand/VFX, $RightHand/VFX]
 	_button.pressed.connect(_on_button_pressed)
 	_player.animation_finished.connect(_on_animation_finished)
+	_maj_hack.animation_finished.connect(_on_maj_hack_animation_finished)
 
 
 func configure_puzzles(puzzle_names: Array[String]) -> void:
@@ -77,9 +79,17 @@ func _on_button_pressed() -> void:
 	_player.play(&"Play")
 
 
-## Plays the Hack Moment (the 'Play_2' animation) without the Minigame being playable afterwards.
-func play_hack_moment() -> void:
+## Plays the Hack Moment without the Minigame being playable afterwards.
+func play_hack_moment(animation: StringName = &"") -> void:
 	$DebugStarter.visible = false
+	if not animation.is_empty():
+		if not _maj_hack.sprite_frames.has_animation(animation):
+			push_error("Minigame cinematic has no hack animation named '%s'." % animation)
+			_player.play(&"Play_2")
+			return
+		_maj_hack.show()
+		_maj_hack.play(animation)
+		return
 	_player.play(&"Play_2")
 
 
@@ -114,6 +124,11 @@ func _on_animation_finished(animation_name: StringName) -> void:
 		_base_positions[hand] = _hands[hand].position
 	_active = true
 	intro_finished.emit()
+
+
+func _on_maj_hack_animation_finished() -> void:
+	if _maj_hack.visible:
+		hack_moment_finished.emit()
 
 
 func _process(delta: float) -> void:

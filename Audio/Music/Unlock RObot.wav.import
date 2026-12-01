@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://bk8c1os5j03s"
+path="res://.godot/imported/Unlock RObot.wav-4a14115ac49ce116d237c4754fe54bc5.sample"
+
+[deps]
+
+source_file="res://Audio/Music/Unlock RObot.wav"
+dest_files=["res://.godot/imported/Unlock RObot.wav-4a14115ac49ce116d237c4754fe54bc5.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

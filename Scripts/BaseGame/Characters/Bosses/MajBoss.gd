@@ -23,6 +23,9 @@ const PROJECTILE_SCENE := preload("res://Scenes/BaseGame/Objects/Bosses/MajProje
 const WIN_POPUP_SCRIPT := preload("res://Scripts/BaseGame/UI/WinPopup.gd")
 const MAIN_MENU_PATH := "res://Scenes/BaseGame/UI/MainMenu.tscn"
 const IDLE_ANIMATION := &"idle"
+const SUMMON_ANIMATION := &"summon"
+const FALL_ANIMATION := &"fall"
+const PILE_ANIMATION := &"pile"
 ## MAJ is in this group while she is in the tree, so a cutscene can find her.
 const GROUP := &"maj_boss"
 const STARTUP_COLOR := Color(1.0, 0.2, 0.7, 0.8)
@@ -47,6 +50,8 @@ const RETURN_FLIGHT_TIME := 1.5
 @export_range(0.0, 1.0, 0.05) var maj_speed_bonus := 0.25
 ## Speed multiplier for each section of the fight. The last one is used if there are more sections than entries.
 @export var section_speed_scales: Array[float] = [1.0, 1.3, 1.6]
+## Frames per second of the bubbling muck the FirstWall leaves behind.
+@export var muck_fps := 5.0
 @export_group("Hover")
 ## How fast MAJ moves up to stay at the top of the screen.
 @export var rise_speed := 60.0
@@ -128,6 +133,7 @@ func _ready() -> void:
 	add_child(_startup_fill)
 
 	_course = MajObstacleCourse.new()
+	_course.muck_fps = muck_fps
 	_room.add_child(_course)
 	_course.setup(_room)
 	add_to_group(GROUP)
@@ -243,12 +249,10 @@ func _receive_damage(_amount: int, _source: Node) -> void:
 	_cancel_windup()
 	_course.clear()
 	if health > 0:
-		_pulse_indicator(INDICATOR_ORANGE, HURT_FLASH_DURATION)
 		_fly_to(Vector2(_center_x, lerpf(global_position.y, _floor_y - BODY_HALF_SIZE, 0.5)), hit_knockback_time)
 		_enter(State.KNOCKED_BACK)
 	else:
 		remove_from_group("enemy")
-		_show_indicator(INDICATOR_RED)
 		_fly_to(Vector2(_center_x, _floor_y - BODY_HALF_SIZE), defeat_knockback_time)
 		_enter(State.DEFEATING)
 
@@ -290,11 +294,20 @@ func _win() -> void:
 func _enter(new_state: State) -> void:
 	_state = new_state
 	_state_time = 0.0
+	match _state:
+		State.COURSE:
+			animated_sprite.position = Vector2.ZERO
+			_loop_animation(IDLE_ANIMATION)
+		State.KNOCKED_BACK, State.DEFEATING:
+			animated_sprite.position = Vector2.ZERO
+			_pose(FALL_ANIMATION, 0)
+		State.DEFEATED:
+			animated_sprite.position = Vector2(0.0, -8.0)
+			_pose(PILE_ANIMATION, 0)
 
 # (Re)starts the Obstacle Course from where MAJ is, advancing toward the player.
 func _start_course() -> void:
 	_resume_from_hack()
-	_stop_indicator()
 	# The first volley comes first_volley_delay seconds into the course, the ones after it every projectile_interval.
 	_projectile_clock = maxf(projectile_interval - first_volley_delay, 0.0)
 	_top_wall_latch = 0.0
@@ -383,6 +396,7 @@ func _update_projectile(dt: float) -> void:
 	_winding_up = true
 	_windup_time = 0.0
 	_startup_fill.visible = true
+	_loop_animation(SUMMON_ANIMATION)
 
 func _cancel_windup() -> void:
 	if not _winding_up:
@@ -390,6 +404,8 @@ func _cancel_windup() -> void:
 	_winding_up = false
 	_startup_fill.visible = false
 	animated_sprite.modulate = Color.WHITE
+	if _state == State.COURSE:
+		_loop_animation(IDLE_ANIMATION)
 
 # Fires projectiles_per_volley projectiles from one random side of the screen, each at a different one of the
 # preset heights (the Floor one too): the height closest to the player first, then random ones. A Guardian's raised

@@ -30,6 +30,8 @@ const CAMERA_PAN_TIME := 1.0
 ## Starts the fight once the player is standing on the ground inside the area, rather than the moment they touch it.
 ## Use it with an area that covers the whole room for a boss the player drops in on.
 @export var require_landing := false
+## Fade the regular track when the player enters the trigger, before the intro starts.
+@export var fade_music_before_intro := true
 @export_group("Intro Dialogue")
 ## The texts that play before the fight, in order. Each has a speaker (BOSS is this fight's boss) and can use the
 ## DialogueBox or the TutorialExplainer. Leave it empty for no dialogue.
@@ -183,7 +185,8 @@ func _replace_boss_with_station(resting_boss: Node) -> void:
 func _trigger_fight() -> void:
 	_fight_started = true
 	_set_fight_active(true)
-	Music.fade_out(3.0)
+	if fade_music_before_intro:
+		Music.fade_out(3.0)
 	_start_fight.call_deferred()
 
 # Quick Travel is blocked while a fight is on.

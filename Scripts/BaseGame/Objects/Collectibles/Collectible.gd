@@ -134,6 +134,7 @@ func _play_sound() -> AudioStreamPlayer2D:
 	var audio := AudioStreamPlayer2D.new()
 	audio.stream = pickup_sound
 	audio.bus = &"SFX"
+	audio.volume_db = SoundLevels.db(&"collectible_pickup")
 	add_child(audio)
 	audio.finished.connect(audio.queue_free)
 	audio.play()

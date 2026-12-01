@@ -19,6 +19,8 @@ var wisp: Node2D
 var is_completed := false
 ## Set before adding the Minigame to the tree.
 var hack_moment := false
+## Optional cinematic animation for a boss's Hack Moment.
+var hack_moment_cinematic: StringName = &""
 ## Set before adding the Minigame to the tree, to the name of a puzzle such as "Puzzle1".
 var embedded_puzzle := ""
 var _puzzle_names: Array[String] = []
@@ -89,7 +91,7 @@ func _run_hack_moment() -> void:
 	$PlaceholderUI.visible = false
 	# The game's own camera stays in charge; the cinematic is drawn in screen space.
 	($MinigameCharacterManager/Camera2D as Camera2D).enabled = false
-	_cinematic.play_hack_moment()
+	_cinematic.play_hack_moment(hack_moment_cinematic)
 	await _cinematic.hack_moment_finished
 	hack_moment_finished.emit()
 	queue_free()

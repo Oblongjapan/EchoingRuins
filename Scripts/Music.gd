@@ -5,24 +5,29 @@ const BOSS_BGM: AudioStream = preload("res://Audio/Music/Boss battle music.wav")
 const MENU_BGM: AudioStreamMP3 = preload("res://Audio/Music/Intro Loop + 8 bars intro.mp3")
 const FURNACE_BGM: AudioStreamMP3 = preload("res://Audio/Music/Furnace Room.mp3")
 const MINING_BGM: AudioStreamMP3 = preload("res://Audio/Music/Mining Sector.mp3")
-const MINING_BGM_VOLUME_DB := 8.0
+const MAJ_STRONGHOLD_BGM: AudioStreamMP3 = preload("res://Audio/Music/MAJ STRONGHOLD.mp3")
+const CINEMATIC_BGM_DUCK_DB := 10.0
 const UI_SFX: AudioStream = preload("res://Audio/SFX/Switch trigger.wav")
 const MENU_BPM := 110.0
 const BEATS_PER_BAR := 4
 const MENU_INTRO_BARS := 8
 const MENU_LOOP_OFFSET := MENU_INTRO_BARS * BEATS_PER_BAR * 60.0 / MENU_BPM
 ## Camera bounds polygons (named like the Game's chapters) that have their own music.
-const AREA_NAMES: Array[StringName] = [&"Chapter2", &"Chapter3", &"Chapter4", &"Chapter5"]
+const AREA_NAMES: Array[StringName] = [&"Chapter2", &"Chapter3", &"Chapter4", &"Chapter5", &"Chapter6"]
 
 var player: AudioStreamPlayer
 var sfx_player: AudioStreamPlayer
 var _menu_track: AudioStreamMP3
 var _area_tracks := {}
+## The SoundLevels key of every music track, by stream.
+var _track_levels := {}
 ## The track play_regular_music() plays: the default BGM, or the music of the area the player is in.
 var _regular_track: AudioStream = BGM
 ## True while the regular track is the one that should be playing, so area changes don't interrupt boss or menu music.
 var _regular_active := false
 var _volume_tween: Tween
+var _bgm_volume_before_duck_db := 0.0
+var _bgm_ducked := false
 var _bgm_bus_index: int
 var _sfx_bus_index: int
 
@@ -39,6 +44,15 @@ func _ready() -> void:
 	_area_tracks[&"Chapter3"] = _looping(FURNACE_BGM)
 	_area_tracks[&"Chapter4"] = _area_tracks[&"Chapter2"]
 	_area_tracks[&"Chapter5"] = _area_tracks[&"Chapter3"]
+	_area_tracks[&"Chapter6"] = _looping(MAJ_STRONGHOLD_BGM)
+	_track_levels = {
+		BGM: &"shifting_bgm",
+		BOSS_BGM: &"boss_bgm",
+		_menu_track: &"menu_bgm",
+		_area_tracks[&"Chapter2"]: &"mining_bgm",
+		_area_tracks[&"Chapter3"]: &"furnace_bgm",
+		_area_tracks[&"Chapter6"]: &"maj_stronghold_bgm",
+	}
 	player = AudioStreamPlayer.new()
 	player.stream = _menu_track
 	player.bus = &"BGM"
@@ -63,6 +77,7 @@ func get_sfx_volume() -> float:
 
 func play_ui_sfx() -> void:
 	sfx_player.stream = UI_SFX
+	sfx_player.volume_db = SoundLevels.db(&"ui_click")
 	sfx_player.play()
 
 func play_menu_music() -> void:
@@ -92,9 +107,33 @@ func fade_out(duration: float) -> void:
 	_volume_tween = create_tween()
 	_volume_tween.tween_property(player, "volume_db", -80.0, duration)
 
+func duck_bgm(duration: float) -> void:
+	if not _bgm_ducked:
+		_bgm_volume_before_duck_db = player.volume_db
+		_bgm_ducked = true
+	_cancel_volume_fade()
+	_volume_tween = create_tween()
+	_volume_tween.tween_property(
+		player,
+		"volume_db",
+		_bgm_volume_before_duck_db - CINEMATIC_BGM_DUCK_DB,
+		duration
+	)
+
+func restore_bgm(duration: float) -> void:
+	if not _bgm_ducked:
+		return
+	_cancel_volume_fade()
+	_volume_tween = create_tween()
+	_volume_tween.tween_property(player, "volume_db", _bgm_volume_before_duck_db, duration)
+	_volume_tween.finished.connect(_on_bgm_restored)
+
+func _on_bgm_restored() -> void:
+	_bgm_ducked = false
+
 func _play_track(stream: AudioStream) -> void:
 	_cancel_volume_fade()
-	player.volume_db = MINING_BGM_VOLUME_DB if stream == _area_tracks.get(&"Chapter2") else 0.0
+	player.volume_db = SoundLevels.db(_track_levels.get(stream, &"shifting_bgm"))
 	if player.stream == stream and player.playing:
 		return
 	player.stream = stream

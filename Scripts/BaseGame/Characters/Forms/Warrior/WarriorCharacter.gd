@@ -11,6 +11,14 @@ const LUNGE_ANIMATION := &"Lunge"
 const HURT_ANIMATION := &"Hurt"
 const HAMMER_SMASH_ANIMATION := &"HammerSmash"
 const HAMMER_BLAST_ANIMATION := &"HammerBlast"
+# Hammer head centers and shaft angles for each 32x32 HammerSmash sprite frame.
+const HAMMER_SMASH_TIP_POSITIONS := [
+	Vector2(24.5, 27.5),
+	Vector2(5.5, 10.5),
+	Vector2(7.5, 4.5),
+	Vector2(10.5, 11.5),
+]
+const HAMMER_SMASH_TIP_ANGLES := [0.436332, -2.443461, -2.129302, -2.443461]
 
 @export_group("Abilities")
 ## Action [Z]: a single sword slash.
@@ -44,6 +52,7 @@ const HAMMER_BLAST_ANIMATION := &"HammerBlast"
 @onready var hammer_pivot: Node2D = $HammerFacing/HammerPivot
 @onready var hammer: Node2D = $HammerFacing/HammerPivot/Hammer
 @onready var hammer_hitbox: Area2D = $HammerFacing/HammerPivot/HammerHitbox
+@onready var hammer_hitbox_shape: CollisionShape2D = $HammerFacing/HammerPivot/HammerHitbox/CollisionShape2D
 @onready var blast_area: Area2D = $BlastArea
 @onready var animation_player: AnimationPlayer = $AnimationPlayer
 
@@ -52,6 +61,9 @@ var knockback_multiplier := 1.0
 var _locked_facing := 1
 var _sword_pivot_right_position := Vector2.ZERO
 var _hammer_facing_right_position := Vector2.ZERO
+var _hammer_pivot_rest_position := Vector2.ZERO
+var _hammer_pivot_rest_rotation := 0.0
+var _hammer_hitbox_center_in_pivot := Vector2.ZERO
 var lunge_moving := false
 var _previous_movement_locked := false
 var _previous_facing_locked := false
@@ -116,6 +128,9 @@ func _ready() -> void:
 	Economy.story_changed.connect(_apply_story_unlocks)
 	_sword_pivot_right_position = sword_pivot.position
 	_hammer_facing_right_position = hammer_facing.position
+	_hammer_pivot_rest_position = hammer_pivot.position
+	_hammer_pivot_rest_rotation = hammer_pivot.rotation
+	_hammer_hitbox_center_in_pivot = hammer_pivot.to_local(hammer_hitbox_shape.global_position)
 	_update_weapon_facing(get_facing())
 	sword_hitbox.add_to_group("weapon_hitbox")
 	sword_hitbox.body_entered.connect(_on_sword_contact)
@@ -184,6 +199,7 @@ func _play_attack_sprite(animation_name: StringName, start_frame: int = 0) -> vo
 	animated_sprite.speed_scale = 1.0
 	animated_sprite.play(animation_name)
 	animated_sprite.set_frame_and_progress(start_frame, 0.0)
+	_on_attack_sprite_frame_changed()
 
 # The Slash Combo waits in the first Lunge frame until its next strike.
 func _hold_lunge_ready_pose() -> void:
@@ -197,13 +213,41 @@ func _on_attack_sprite_finished() -> void:
 	if _attack_sprite_animation == LUNGE_ANIMATION and animation_player.is_playing():
 		_stop_lunge_segment()
 	else:
+		if _attack_sprite_animation == ATTACK_ANIMATION:
+			sword_hitbox.set_deferred("monitoring", false)
+		elif _attack_sprite_animation == HAMMER_SMASH_ANIMATION:
+			hammer_hitbox.set_deferred("monitoring", false)
 		_attack_sprite_animation = &""
 
 func _on_attack_sprite_frame_changed() -> void:
+	if animated_sprite.animation == ATTACK_ANIMATION:
+		sword_hitbox.set_deferred("monitoring", _attack_active and animated_sprite.frame > 0)
+	elif animated_sprite.animation == HAMMER_SMASH_ANIMATION:
+		_update_hammer_smash_hitbox()
 	if animated_sprite.animation == LUNGE_ANIMATION \
 			and _lunge_segment_end_frame >= 0 \
 			and animated_sprite.frame > _lunge_segment_end_frame:
 		_stop_lunge_segment()
+
+func _update_hammer_smash_hitbox() -> void:
+	var frame := animated_sprite.frame
+	if not _attack_active or frame < 0 or frame >= HAMMER_SMASH_TIP_POSITIONS.size():
+		hammer_hitbox.set_deferred("monitoring", false)
+		return
+	var frame_texture := animated_sprite.sprite_frames.get_frame_texture(HAMMER_SMASH_ANIMATION, frame)
+	var frame_size := Vector2(frame_texture.get_size())
+	var tip_position: Vector2 = HAMMER_SMASH_TIP_POSITIONS[frame]
+	if animated_sprite.flip_h:
+		tip_position.x = frame_size.x - tip_position.x
+	var tip_local_position: Vector2 = animated_sprite.offset + (
+		tip_position - frame_size * 0.5
+	) * animated_sprite.scale
+	var tip_in_hammer_facing := hammer_facing.to_local(animated_sprite.to_global(tip_local_position))
+	var tip_angle: float = HAMMER_SMASH_TIP_ANGLES[frame]
+	hammer_pivot.rotation = tip_angle - hammer_hitbox.rotation
+	var shape_center_offset := _hammer_hitbox_center_in_pivot.rotated(hammer_pivot.rotation)
+	hammer_pivot.position = tip_in_hammer_facing - shape_center_offset
+	hammer_hitbox.set_deferred("monitoring", true)
 
 func _stop_lunge_segment() -> void:
 	if _lunge_segment_end_frame < 0:
@@ -356,7 +400,8 @@ func _on_animation_finished(_animation_name: StringName) -> void:
 	movement_locked = _previous_movement_locked
 	facing_locked = _previous_facing_locked
 	sword_pivot.rotation = 0.0
-	hammer_pivot.rotation = 0.0
+	hammer_pivot.position = _hammer_pivot_rest_position
+	hammer_pivot.rotation = _hammer_pivot_rest_rotation
 	_update_weapon_facing(get_facing())
 	if lingering and not fixed_lingering:
 		end_lingering()
