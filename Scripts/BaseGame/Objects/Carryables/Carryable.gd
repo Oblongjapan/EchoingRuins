@@ -39,6 +39,14 @@ const RETURN_HOME_TIME := 0.8
 ## While carried, the object glides back to where it started once every switch using its link_id has
 ## deactivated (for example, when a timed Switch runs out). Needs a link_id.
 @export var return_home_on_link_release := false
+@export_group("Timed Link")
+## While active, this object operates every Door, EnemySpawner and other linked object with its link_id, like a
+## pressed Switch. It becomes active when first picked up and ends after link_duration, or as soon as the object is
+## dropped anywhere but at a matching KeyDoor. Ending it sends a carried object back to where it started, and so does
+## dropping it. Needs a link_id.
+@export var carry_activates_link := false
+@export_range(0.1, 120.0, 0.1, "suffix:s") var link_duration := 8.0
+@export_group("")
 
 var _carrier: PlayerCharacter
 var _players: Array[Node2D] = []
@@ -58,6 +66,8 @@ var _active_switches := 0
 var _used := false
 var _auto_interact_blocked := false
 var _auto_interact_grace_frame := 0
+var _link_active := false
+var _link_timer: Timer
 
 @onready var _sprite: Sprite2D = $Sprite2D
 @onready var _body_shape: CollisionShape2D = $CollisionShape2D
@@ -72,6 +82,9 @@ func _ready() -> void:
 	_apply_item()
 	if Engine.is_editor_hint():
 		return
+	if Story.has_key_object_used(str(get_path())):
+		queue_free()
+		return
 	_home_position = global_position
 	add_to_group("carryable")
 	_default_mask = collision_mask
@@ -81,6 +94,11 @@ func _ready() -> void:
 	_hands_full_label.text = hands_full_text
 	if return_home_on_link_release and link_id != &"":
 		add_to_group(Door.LINK_GROUP_PREFIX + link_id)
+	if carry_activates_link and link_id != &"":
+		_link_timer = Timer.new()
+		_link_timer.one_shot = true
+		_link_timer.timeout.connect(_on_link_timeout)
+		add_child(_link_timer)
 	_interact_area.body_entered.connect(_on_body_entered)
 	_interact_area.body_exited.connect(_on_body_exited)
 
@@ -127,11 +145,13 @@ func drop() -> void:
 	velocity = Vector2.ZERO
 	_falling = true
 	dropped.emit()
-	if link_id == &"":
-		return
-	for door: KeyDoor in get_tree().get_nodes_in_group("key_door"):
-		if door.try_unlock(self):
-			return
+	if link_id != &"":
+		for door: KeyDoor in get_tree().get_nodes_in_group("key_door"):
+			if door.try_unlock(self):
+				return
+	if _link_timer != null:
+		_end_link()
+		_glide_home()
 
 
 ## Detaches from the carrier and glides back to where it started.
@@ -139,6 +159,11 @@ func return_home() -> void:
 	if _carrier == null:
 		return
 	_release()
+	dropped.emit()
+	_glide_home()
+
+
+func _glide_home() -> void:
 	velocity = Vector2.ZERO
 	_falling = false
 	# Nothing can collide with or pick up the object until it is back.
@@ -146,7 +171,6 @@ func return_home() -> void:
 	_interact_area.set_deferred("monitoring", false)
 	_players.clear()
 	_update_prompt()
-	dropped.emit()
 	if _return_tween != null:
 		_return_tween.kill()
 	_return_tween = create_tween()
@@ -154,6 +178,14 @@ func return_home() -> void:
 	await _return_tween.finished
 	collision_mask = _default_mask
 	_interact_area.monitoring = true
+
+
+## Called when this object unlocks a KeyDoor: it is removed once its timed link, if any, has ended.
+func consume() -> void:
+	visible = false
+	if _link_active:
+		await _link_timer.timeout
+	queue_free()
 
 
 ## Called by Switches with this object's link_id. Once every active switch has released, a carried
@@ -168,6 +200,8 @@ func set_switch_pressed(pressed: bool) -> void:
 func reset_to_home() -> void:
 	if _used or is_queued_for_deletion():
 		return
+	if _link_timer != null:
+		_end_link()
 	if _return_tween != null:
 		_return_tween.kill()
 	if _carrier != null:
@@ -228,6 +262,35 @@ func _pick_up(player: PlayerCharacter) -> void:
 	_interact_area.set_deferred("monitoring", false)
 	_update_prompt()
 	picked_up.emit(player)
+	if _link_timer != null and not _link_active:
+		_start_link()
+
+
+func _start_link() -> void:
+	_link_active = true
+	_link_timer.start(link_duration)
+	_signal_link(true)
+
+
+func _end_link() -> void:
+	if not _link_active:
+		return
+	_link_active = false
+	_link_timer.stop()
+	_signal_link(false)
+
+
+# Every linked object counts this object like a pressed Switch; it never signals itself.
+func _signal_link(pressed: bool) -> void:
+	for target in get_tree().get_nodes_in_group(Door.LINK_GROUP_PREFIX + link_id):
+		if target != self:
+			target.set_switch_pressed(pressed)
+
+
+func _on_link_timeout() -> void:
+	_end_link()
+	if _carrier != null:
+		return_home()
 
 
 # Sweeps from the carrier's center toward the drop spot; the sweep stops at the first collider and

@@ -7,6 +7,8 @@ const DIALOGUE_SCENE := preload("res://Scenes/BaseGame/UI/DialogueBox.tscn")
 const TUTORIAL_SCENE := preload("res://Scenes/BaseGame/UI/TutorialExplainer.tscn")
 ## Seconds after a text appears during which clicks are ignored, so a double click can't skip it.
 const DEFAULT_CLICK_COOLDOWN := 0.3
+## The overlays of a playing StoryPlayer are in this group, so other UI can wait for the text to finish.
+const TEXT_BOX_GROUP := &"text_box"
 
 
 ## Shows `texts` (Array of StoryText) and returns once the last one is dismissed. `host` gives the overlays a place
@@ -32,6 +34,7 @@ static func play(
 				dialogue.hide_box()
 			if tutorial == null:
 				tutorial = TUTORIAL_SCENE.instantiate()
+				tutorial.add_to_group(TEXT_BOX_GROUP)
 				host.add_child(tutorial)
 			await tutorial.show_line({"text": entry.text}, cooldown_msec)
 		else:
@@ -39,6 +42,7 @@ static func play(
 				tutorial.hide_box()
 			if dialogue == null:
 				dialogue = DIALOGUE_SCENE.instantiate()
+				dialogue.add_to_group(TEXT_BOX_GROUP)
 				host.add_child(dialogue)
 			await dialogue.show_line({"text": entry.text, "speaker": entry.get_speaker_frame(boss)}, cooldown_msec)
 	for overlay in [dialogue, tutorial]:

@@ -4,8 +4,8 @@ extends Area2D
 ## jump over it. A Guardian's raised shield stops it, because it is in the 'projectile' group.
 ## The boss waits for this node to leave the tree before it picks up the shield again.
 
-@export var speed := 45.0
-@export var return_speed := 55.0
+@export var speed := 67.5
+@export var return_speed := 82.5
 
 var _boss: Node2D
 var _direction := Vector2.RIGHT

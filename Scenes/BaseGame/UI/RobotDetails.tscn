@@ -124,7 +124,6 @@ custom_minimum_size = Vector2(96, 36)
 custom_maximum_size = Vector2(96, 36)
 layout_mode = 2
 theme_override_colors/font_color = Color(0.9137255, 0.9372549, 0.9254902, 1)
-theme_override_constants/line_spacing = -3
 theme_override_fonts/font = ExtResource("4_dbmjp")
 theme_override_font_sizes/font_size = 8
 text = "Form Details"

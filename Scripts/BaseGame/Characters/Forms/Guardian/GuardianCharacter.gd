@@ -3,6 +3,8 @@ extends "res://Scripts/BaseGame/Characters/PlayerCharacter.gd"
 const SHIELD_TOSS_SCENE := preload("res://Scenes/BaseGame/Objects/Projectiles/ShieldToss.tscn")
 const BLOCK_OFFSET := Vector2(11.0, -5.0)
 const BLOCK_OVERHEAD_OFFSET := Vector2(0.0, -14.0)
+## Gap left between the shield and an enemy that is pushed out past it.
+const PUSH_OUT_MARGIN := 0.5
 ## Fall speed multiplier while holding the shield overhead in a downward Updraft.
 const KITE_DOWNDRAFT_FALL_MULTIPLIER := 1.5
 ## How long a Shift Cancelled Guardian keeps blocking after the player shapeshifts away.
@@ -105,9 +107,13 @@ func _is_blocking_enemy_attack(source: Node) -> bool:
 func _is_shield_overhead() -> bool:
 	return can_kite and kite_shield_enabled and get_climb_input() > DIRECTION_INPUT_THRESHOLD
 
-# Blocking can keep going after a Shapeshift, holding the same stance and walking the way it was.
+# Blocking can keep going after a Shapeshift, holding the same stance and walking the way it was. A Shield Toss that
+# hasn't finished its throw animation plays it out too, so the Guardian doesn't vanish mid-throw.
 func is_shift_cancellable() -> bool:
-	return blocking
+	return blocking or _is_toss_animation_playing()
+
+func _is_toss_animation_playing() -> bool:
+	return _toss_animation_remaining > 0.0 and _get_active_toss() != null
 
 # A hit during the toss's startup interrupts it. Once the shield has been thrown, it carries on.
 func apply_damage_feedback(source: Node = null) -> void:
@@ -121,14 +127,17 @@ func apply_damage_feedback(source: Node = null) -> void:
 		_restore_toss_movement_lock()
 
 func _get_lingering_input_state() -> Dictionary:
+	if not blocking:
+		return {"axis": 0.0, "climb": 0.0}
 	return {
 		"axis": get_input_axis(),
 		"climb": get_climb_input(),
 		"action": true,
 	}
 
+# A lingering toss has no timer: it ends once the throw animation has played (see _move).
 func _get_lingering_duration() -> float:
-	return SHIFT_CANCEL_BLOCK_SECONDS
+	return SHIFT_CANCEL_BLOCK_SECONDS if blocking else 0.0
 
 func _ready() -> void:
 	super._ready()
@@ -182,6 +191,8 @@ func _move(delta: float) -> void:
 	elif fall_animation == FALL_ANIMATION and is_airborne() and OVERHEAD_SPRITE_ANIMATIONS.has(animated_sprite.animation):
 		# Slow falls don't switch animations by themselves, which would leave the shield drawn overhead.
 		_play_air_animation(FALL_ANIMATION)
+	if lingering and not blocking and _toss_animation_remaining <= 0.0:
+		end_lingering()
 
 # Picks the sprite sheet and the animations the base character plays for standing, walking and falling.
 func _update_animations() -> void:
@@ -279,6 +290,7 @@ func _before_move(_delta: float) -> void:
 		_set_blocking(want_block)
 	if blocking:
 		_update_block_position()
+		_push_enemies_out_of_shield()
 	if is_special_just_pressed() and not want_overhead_shield:
 		if toss_active:
 			_recall_shield()
@@ -367,6 +379,30 @@ func _update_block_position() -> void:
 		held_shield.place(collision_shape.position + BLOCK_OVERHEAD_OFFSET, true)
 	else:
 		held_shield.place(collision_shape.position + Vector2(BLOCK_OFFSET.x * block_facing, BLOCK_OFFSET.y), false)
+
+# The forward shield only holds enemies back from the front. An enemy that is between the Guardian and the shield when
+# it goes up (a last-second Block) or that the shield walks into would stay stuck inside it, so it is moved out past it.
+func _push_enemies_out_of_shield() -> void:
+	if _is_shield_overhead() or held_shield.forward_shape.disabled:
+		return
+	var shield_rect: Rect2 = held_shield.forward_shape.global_transform * held_shield.forward_shape.shape.get_rect()
+	var far_x := shield_rect.end.x if block_facing > 0 else shield_rect.position.x
+	var near_x := get_center().x
+	var zone := Rect2(minf(near_x, far_x), shield_rect.position.y, absf(far_x - near_x), shield_rect.size.y)
+	for node in get_tree().get_nodes_in_group("enemy"):
+		var enemy := node as Enemy
+		if enemy == null or not enemy.is_alive():
+			continue
+		var enemy_shape := enemy.get_node_or_null("CollisionShape2D") as CollisionShape2D
+		if enemy_shape == null:
+			continue
+		var enemy_rect: Rect2 = enemy_shape.global_transform * enemy_shape.shape.get_rect()
+		if not zone.intersects(enemy_rect) or (enemy_rect.get_center().x - near_x) * block_facing < 0.0:
+			continue
+		var enemy_edge := enemy_rect.position.x if block_facing > 0 else enemy_rect.end.x
+		enemy.add_collision_exception_with(held_shield)
+		enemy.move_and_collide(Vector2(far_x - enemy_edge + block_facing * PUSH_OUT_MARGIN, 0.0))
+		enemy.remove_collision_exception_with(held_shield)
 
 func _on_block_contact(target: Node2D) -> void:
 	if target.is_in_group("projectile"):

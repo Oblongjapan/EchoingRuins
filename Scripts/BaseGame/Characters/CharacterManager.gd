@@ -153,6 +153,8 @@ func _input(event: InputEvent) -> void:
 
 # Tapping the right shift button shifts to the next character on release; holding it opens the Shift Order menu instead.
 func _begin_shift_hold() -> void:
+	if _is_dying():
+		return
 	_shift_held = true
 	_shift_hold_time = 0.0
 
@@ -162,6 +164,8 @@ func _end_shift_hold() -> void:
 		return
 	_shift_held = false
 	shift_hold_progress.emit(0.0)
+	if _is_dying():
+		return
 	if _shift_pending:
 		_queued_shifts = mini(_queued_shifts + 1, MAX_LOADOUT_SIZE - 1)
 		return
@@ -231,8 +235,12 @@ func _get_players() -> Array[PlayerCharacter]:
 			players.append(child)
 	return players
 
+func _is_dying() -> bool:
+	var game := get_tree().get_first_node_in_group("game") as Game
+	return game != null and game.is_dying
+
 func _time_shift() -> void:
-	if _form_locked or not is_instance_valid(active_player) or active_player.is_shoot_animation_active():
+	if _form_locked or _is_dying() or not is_instance_valid(active_player) or active_player.is_shoot_animation_active():
 		return
 	var character_id := loadout[current_character_index]
 	if character_id == SCOUT_ID:
@@ -415,7 +423,8 @@ func _ignore_ghost_collisions() -> void:
 				a.add_collision_exception_with(b)
 
 func _shift_character() -> void:
-	if _form_locked or not is_instance_valid(active_player) or active_player.is_shoot_animation_active() or loadout.size() < 2:
+	# Swapping the character away would cut the death animation short.
+	if _form_locked or _is_dying() or not is_instance_valid(active_player) or active_player.is_shoot_animation_active() or loadout.size() < 2:
 		return
 
 	var inherited_velocity := active_player.velocity

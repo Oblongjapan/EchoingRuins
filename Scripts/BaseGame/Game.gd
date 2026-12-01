@@ -16,6 +16,12 @@ const MAP_PROGRESS_CHAPTER := &"Chapter3"
 ## Seconds to fade to black before, and back in after, the player is put at a checkpoint.
 const RESPAWN_FADE_OUT_TIME := 0.25
 const RESPAWN_FADE_IN_TIME := 0.3
+## Groups of StoryPlayer's text boxes and of the StoryTriggers; they are strings here to avoid a script dependency cycle.
+const TEXT_BOX_GROUP := &"text_box"
+const STORY_TRIGGER_GROUP := &"story_trigger"
+## Frames nothing story-related has to be going on before an unlock message appears, so a cutscene that
+## starts right after another one still holds the message back.
+const STORY_CALM_FRAMES := 45
 
 signal chapter_changed(chapter: Chapter)
 ## Emitted whenever the player is put back at a checkpoint or spawn point.
@@ -42,6 +48,7 @@ var damage_audio: AudioStreamPlayer
 var dying_audio: AudioStreamPlayer
 var _latest_checkpoint: Checkpoint
 var _current_room: Node2D
+## The Room (and Chapter) of the latest Chapter name shown; the name doesn't show again until another Room is entered.
 var _latest_checkpoint_by_chapter := {}
 var _death_chapter: Chapter
 var _visit_timer := 0.0
@@ -213,6 +220,15 @@ func show_progress_message(message: String) -> void:
 	_progress_messages.append(message)
 	_drain_progress_messages()
 
+## Shows `message` once every dialogue, cutscene and scripted travel that follows an unlock has finished and the
+## player has their controls back.
+func show_progress_message_when_story_is_over(message: String) -> void:
+	var calm_frames := 0
+	while calm_frames < STORY_CALM_FRAMES:
+		await get_tree().process_frame
+		calm_frames = 0 if _is_story_sequence_active() else calm_frames + 1
+	show_progress_message(message)
+
 func show_artifact_and_upgrade_unlocked() -> void:
 	show_progress_message("Artifact Found")
 	match Economy.collectibles_gathered:
@@ -230,9 +246,30 @@ func _drain_progress_messages() -> void:
 		return
 	_playing_progress_messages = true
 	while not _progress_messages.is_empty():
+		while _is_text_box_up_or_coming():
+			await get_tree().process_frame
 		chapter_reveal.show_chapter(_progress_messages.pop_front())
 		await chapter_reveal.wait_until_finished()
 	_playing_progress_messages = false
+
+# A DialogueBox or TutorialExplainer is on screen, or a StoryTrigger is about to open one.
+func _is_text_box_up_or_coming() -> bool:
+	if get_tree().get_first_node_in_group(TEXT_BOX_GROUP) != null:
+		return true
+	for node in get_tree().get_nodes_in_group(STORY_TRIGGER_GROUP):
+		if node.call("is_playing_or_about_to_play"):
+			return true
+	return false
+
+# Text boxes, StoryTriggers, pauses (menus, cutscenes), scripted input locks or screen fades are in the way.
+func _is_story_sequence_active() -> bool:
+	return (
+		_is_text_box_up_or_coming()
+		or get_tree().paused
+		or get_viewport().is_input_disabled()
+		or is_screen_transitioning()
+		or is_dying
+	)
 
 func _restore_progress(data: Dictionary) -> void:
 	_restoring_progress = true
@@ -418,6 +455,10 @@ func add_camera_bounds(polygon: PackedVector2Array, bounds_name: StringName = &"
 	camera.refresh_bounds()
 
 func take_player_hit(player: PlayerCharacter, source: Node = null) -> bool:
+	# A Shift Cancelled form takes no damage, but any hit interrupts the rest of its action.
+	if is_instance_valid(player) and player.lingering:
+		player.end_lingering()
+		return false
 	if is_dying or _respawning or player != character_manager.active_player or damage_cooldown > 0.0:
 		return false
 	player.apply_damage_feedback(source)
@@ -477,10 +518,16 @@ func _save_checkpoint_progress() -> void:
 		"chapter3_boss_defeated": chapter3_boss_defeated,
 	})
 
+## A Chapter's name shows only the first time the player enters it in the whole playthrough.
 func _set_chapter(chapter: Chapter) -> void:
 	if chapter == current_chapter:
 		return
 	current_chapter = chapter
 	chapter_changed.emit(chapter)
-	if chapter.show_chapter_reveal:
-		chapter_reveal.show_chapter(chapter.chapter_title)
+	if not chapter.show_chapter_reveal:
+		return
+	var key := str(get_path_to(chapter))
+	if Story.has_chapter_revealed(key):
+		return
+	Story.mark_chapter_revealed(key)
+	show_progress_message(chapter.chapter_title)
